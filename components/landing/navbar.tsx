@@ -16,9 +16,11 @@ import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const links = [
+  { href: "#features", label: "Features", id: "features" },
   { href: "#skins", label: "Skins", id: "skins" },
-  { href: "#how-it-works", label: "How it works", id: "how-it-works" },
+  { href: "#insights", label: "Insight", id: "insights" },
   { href: "#pricing", label: "Pricing", id: "pricing" },
+  { href: "#faq", label: "FAQ", id: "faq" },
 ] as const;
 
 const sectionIds = links.map((link) => link.id);

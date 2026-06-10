@@ -1,6 +1,13 @@
 "use client";
 
-import { Clock, Stack, UserFocus } from "@phosphor-icons/react";
+import {
+  ChartLineUp,
+  Clock,
+  DeviceMobile,
+  PaintBrush,
+  Stack,
+  UserFocus,
+} from "@phosphor-icons/react";
 import { motion } from "motion/react";
 
 import { FadeIn, Stagger, StaggerItem } from "@/components/common/motion";
@@ -19,7 +26,7 @@ const features = [
     icon: Stack,
     title: "Opinionated defaults",
     description:
-      "Pre-filled link slots, widgets, and copy for designers, developers, musicians, and doctors.",
+      "Pre-filled link slots, widgets, and copy tuned to how your profession presents online.",
   },
   {
     icon: Clock,
@@ -27,11 +34,29 @@ const features = [
     description:
       "Publish to cladly.bio/yourname and paste one link in your Instagram or LinkedIn bio.",
   },
+  {
+    icon: PaintBrush,
+    title: "Skins, not themes",
+    description:
+      "Each skin is a full server-rendered experience — typography, motion, and layout included.",
+  },
+  {
+    icon: ChartLineUp,
+    title: "Built-in insights",
+    description:
+      "Views, clicks, top links, referrers, and peak hours — without wiring up anything.",
+  },
+  {
+    icon: DeviceMobile,
+    title: "Mobile-perfect",
+    description:
+      "Most bio traffic is mobile. Every skin is designed phone-first and loads instantly.",
+  },
 ];
 
 export function Features() {
   return (
-    <section id="how-it-works" className="py-20 md:py-28">
+    <section id="features" className="py-20 md:py-28">
       <Container>
         <FadeIn className="mx-auto mb-14 max-w-2xl text-center">
           <p className="font-mono text-xs uppercase tracking-widest text-clad-copper">
@@ -42,12 +67,13 @@ export function Features() {
           </h2>
         </FadeIn>
 
-        <Stagger className="grid gap-8 md:grid-cols-3">
+        <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {features.map((feature) => (
             <StaggerItem key={feature.title}>
               <motion.div
                 whileHover={{ y: -4 }}
                 transition={transitions.spring}
+                className="h-full"
               >
                 <Card layered className="group h-full">
                   <feature.icon

@@ -1,78 +1,90 @@
 "use client";
 
-import { motion } from "motion/react";
+import { ArrowRight } from "@phosphor-icons/react";
+import Link from "next/link";
 
-import { FadeIn, Stagger, StaggerItem } from "@/components/common/motion";
+import { Marquee } from "@/components/common/marquee";
+import { FadeIn } from "@/components/common/motion";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { transitions } from "@/lib/motion";
+import { SKINS } from "@/lib/skins/registry";
+import type { SkinMeta } from "@/lib/skins/types";
 
-const skins = [
-  {
-    codename: "Atelier",
-    profession: "Designer",
-    tagline: "Your portfolio, one tap away.",
-    accent: "from-amber-500/20 to-stone-400/10",
-  },
-  {
-    codename: "Terminal",
-    profession: "Developer",
-    tagline: "Ship links like you ship code.",
-    accent: "from-emerald-500/20 to-slate-700/30",
-  },
-  {
-    codename: "Encore",
-    profession: "Musician",
-    tagline: "One link for every stage.",
-    accent: "from-rose-500/20 to-neutral-800/30",
-  },
-  {
-    codename: "Rounds",
-    profession: "Doctor",
-    tagline: "Trust-first. Booking-ready.",
-    accent: "from-blue-600/20 to-slate-200/20",
-  },
-];
+const splitIndex = Math.ceil(SKINS.length / 2);
+const rowOne = SKINS.slice(0, splitIndex);
+const rowTwo = SKINS.slice(splitIndex);
+
+function SkinMarqueeCard({ skin }: { skin: SkinMeta }) {
+  return (
+    <article className="w-64 shrink-0 overflow-hidden rounded-clad-lg border border-clad-border bg-clad-surface shadow-[0_1px_3px_var(--clad-shadow-layer)] transition-shadow hover:shadow-[0_8px_24px_var(--clad-shadow-layer)]">
+      <div
+        className={`flex h-24 items-start justify-between bg-gradient-to-br p-4 ${skin.previewAccent}`}
+      >
+        <Badge variant="neutral" className="text-[10px]">
+          {skin.profession}
+        </Badge>
+        {skin.comingSoon ? (
+          <Badge variant="pro" className="text-[10px]">
+            Soon
+          </Badge>
+        ) : null}
+      </div>
+      <div className="p-4">
+        <h3 className="font-display text-lg font-bold text-clad-ink">{skin.name}</h3>
+        <p className="mt-1 line-clamp-2 text-sm text-clad-ink-muted">{skin.tagline}</p>
+      </div>
+    </article>
+  );
+}
 
 export function SkinsPreview() {
   return (
-    <section id="skins" className="border-y border-clad-border bg-clad-surface-2/50 py-20 md:py-28">
+    <section
+      id="skins"
+      className="overflow-hidden border-y border-clad-border bg-clad-surface-2/50 py-20 md:py-28"
+    >
       <Container>
         <FadeIn className="mx-auto mb-14 max-w-2xl text-center">
           <p className="font-mono text-xs uppercase tracking-widest text-clad-copper">
             02 — Skins
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-clad-ink md:text-4xl">
-            Four professions. Four experiences.
+            A skin for every craft.
           </h2>
           <p className="mt-4 text-clad-ink-muted">
-            Each skin is a codename — a fully designed experience for how that role
-            presents online.
+            Every skin is a codename — a fully designed experience for how your
+            profession presents online. New skins ship all the time.
           </p>
         </FadeIn>
+      </Container>
 
-        <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {skins.map((skin) => (
-            <StaggerItem key={skin.codename}>
-              <motion.article
-                className="group overflow-hidden rounded-clad-lg border border-clad-border bg-clad-surface"
-                whileHover={{ y: -6, transition: transitions.spring }}
-              >
-                <div className={`h-28 bg-gradient-to-br ${skin.accent} p-5`}>
-                  <Badge variant="neutral" className="text-[10px]">
-                    {skin.profession}
-                  </Badge>
-                </div>
-                <div className="p-5">
-                  <h3 className="font-display text-xl font-bold text-clad-ink">
-                    {skin.codename}
-                  </h3>
-                  <p className="mt-2 text-sm text-clad-ink-muted">{skin.tagline}</p>
-                </div>
-              </motion.article>
-            </StaggerItem>
+      <FadeIn variant="fade" className="space-y-4">
+        <Marquee trackClassName="gap-4 pr-4">
+          {rowOne.map((skin) => (
+            <SkinMarqueeCard key={skin.id} skin={skin} />
           ))}
-        </Stagger>
+        </Marquee>
+        <Marquee reverse speed={52} trackClassName="gap-4 pr-4">
+          {rowTwo.map((skin) => (
+            <SkinMarqueeCard key={skin.id} skin={skin} />
+          ))}
+        </Marquee>
+      </FadeIn>
+
+      <Container>
+        <FadeIn className="mt-12 text-center">
+          <p className="text-sm text-clad-ink-muted">
+            Don&apos;t see your profession yet? Start with a universal skin —
+            switch any time.
+          </p>
+          <Button variant="secondary" className="mt-5" asChild>
+            <Link href="/signup">
+              Browse skins in the app
+              <ArrowRight className="h-4 w-4" weight="duotone" />
+            </Link>
+          </Button>
+        </FadeIn>
       </Container>
     </section>
   );

@@ -146,4 +146,77 @@
   .phone-preview-screen :where(.min-h-dvh) {
     min-height: 100%;
   }
+
+  /*
+   * Skins use sm: breakpoints, but those follow the browser viewport — not the
+   * phone frame. On desktop dashboards sm: would blow up type inside the bezel.
+   * Reset every sm: utility used by skins back to its mobile (base) size.
+   */
+  @media (min-width: 640px) {
+    .phone-preview-screen .sm\:px-10 {
+      padding-inline: 1.5rem;
+    }
+
+    .phone-preview-screen .sm\:px-9 {
+      padding-inline: 1.5rem;
+    }
+
+    .phone-preview-screen .sm\:px-8 {
+      padding-inline: 1.5rem;
+    }
+
+    .phone-preview-screen .sm\:px-7 {
+      padding-inline: 1.25rem;
+    }
+
+    .phone-preview-screen .sm\:p-8 {
+      padding: 1.5rem;
+    }
+
+    .phone-preview-screen .sm\:p-6 {
+      padding: 1.25rem;
+    }
+
+    .phone-preview-screen .sm\:py-16 {
+      padding-block: 3rem;
+    }
+
+    .phone-preview-screen .sm\:py-14 {
+      padding-block: 3rem;
+    }
+
+    .phone-preview-screen .sm\:py-12 {
+      padding-block: 2.5rem;
+    }
+
+    .phone-preview-screen .sm\:text-6xl {
+      font-size: 3rem;
+      line-height: 1;
+    }
+
+    .phone-preview-screen .sm\:text-4xl {
+      font-size: 1.875rem;
+      line-height: 2.25rem;
+    }
+
+    .phone-preview-screen .sm\:text-3xl {
+      font-size: 1.5rem;
+      line-height: 2rem;
+    }
+
+    .phone-preview-screen .sm\:text-2xl {
+      font-size: 1.25rem;
+      line-height: 1.75rem;
+    }
+  }
+
+  .clad-marquee-mask {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 8%,
+      black 92%,
+      transparent
+    );
+  }
 }

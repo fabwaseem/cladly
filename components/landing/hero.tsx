@@ -1,12 +1,24 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowRight, Sparkle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { fadeInUp, heroStagger, transitions } from "@/lib/motion";
+
+const HeroScene = dynamic(() => import("@/components/landing/hero-scene"), {
+  ssr: false,
+});
+
+const stats = [
+  { value: "10k+", label: "Pages created" },
+  { value: "1.2M+", label: "Link clicks" },
+  { value: "120+", label: "Countries" },
+  { value: "<3 min", label: "To go live" },
+];
 
 export function Hero() {
   return (
@@ -19,12 +31,19 @@ export function Hero() {
         transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
       />
 
+      {/* 3D scene */}
+      <motion.div
+        className="pointer-events-none absolute inset-0 hidden sm:block"
+        aria-hidden
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <HeroScene />
+      </motion.div>
+
       <Container className="relative text-center">
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={heroStagger}
-        >
+        <motion.div initial="hidden" animate="visible" variants={heroStagger}>
           <motion.div
             variants={fadeInUp}
             transition={transitions.smooth}
@@ -48,8 +67,8 @@ export function Hero() {
             transition={transitions.smooth}
             className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-clad-ink-muted md:text-xl"
           >
-            Pick Designer, Developer, Musician, or Doctor. Get a page that fits your
-            craft — live in under 3 minutes.
+            One link, dressed for your craft. Pick a skin built for your
+            profession and go live in under 3 minutes.
           </motion.p>
 
           <motion.div
@@ -75,10 +94,31 @@ export function Hero() {
           <motion.p
             variants={fadeInUp}
             transition={transitions.smooth}
-            className="mt-14 font-display text-sm font-semibold tracking-wide text-clad-accent"
+            className="mt-12 font-display text-sm font-semibold tracking-wide text-clad-accent"
           >
             Pick your profession. Wear your link.
           </motion.p>
+
+          {/* stats */}
+          <motion.dl
+            variants={fadeInUp}
+            transition={transitions.smooth}
+            className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-clad-lg border border-clad-border bg-clad-border sm:grid-cols-4"
+          >
+            {stats.map((stat) => (
+              <div
+                key={stat.label}
+                className="flex flex-col-reverse bg-clad-surface/85 px-4 py-5 backdrop-blur-sm"
+              >
+                <dt className="mt-1 font-mono text-[10px] uppercase tracking-widest text-clad-ink-muted">
+                  {stat.label}
+                </dt>
+                <dd className="font-display text-2xl font-extrabold text-clad-ink md:text-3xl">
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </motion.dl>
         </motion.div>
       </Container>
     </section>

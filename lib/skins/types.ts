@@ -26,4 +26,6 @@ export type SkinMeta = {
   description: string;
   /** Tailwind gradient classes used for the picker card thumbnail. */
   previewAccent: string;
+  /** Meta-only skin: shown in marketing/pickers but not selectable yet. */
+  comingSoon?: boolean;
 };

@@ -5,11 +5,15 @@ import {
   CellSignalFull,
   WifiHigh,
 } from "@phosphor-icons/react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { resolveSkinComponent } from "@/components/skins/registry";
 import type { ProfileDto } from "@/lib/api/types";
 import type { BioProfile } from "@/lib/skins/types";
 import { cn } from "@/lib/utils";
+
+/** Reference mobile viewport — matches a standard iPhone logical width. */
+const REFERENCE_WIDTH = 390;
 
 type PhonePreviewProps = {
   profile: ProfileDto;
@@ -17,6 +21,8 @@ type PhonePreviewProps = {
 };
 
 export function PhonePreview({ profile, className }: PhonePreviewProps) {
+  const screenRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState<number | null>(null);
   const Skin = resolveSkinComponent(profile.skinId);
 
   const bioProfile: BioProfile = {
@@ -30,6 +36,23 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
       .sort((a, b) => a.position - b.position)
       .map(({ id, platform, title, url }) => ({ id, platform, title, url })),
   };
+
+  useLayoutEffect(() => {
+    const screen = screenRef.current;
+    if (!screen) return;
+
+    const updateScale = () => {
+      const width = screen.clientWidth;
+      if (width > 0) {
+        setScale(width / REFERENCE_WIDTH);
+      }
+    };
+
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(screen);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div className={cn("relative mx-auto w-[290px] sm:w-[320px]", className)}>
@@ -56,9 +79,27 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
             aria-hidden
           />
 
-          {/* live page */}
-          <div className="phone-preview-screen h-full overflow-y-auto scrollbar-none">
-            <Skin profile={bioProfile} />
+          {/* live page — rendered at 390px then scaled to fit the bezel */}
+          <div
+            ref={screenRef}
+            className="phone-preview-screen h-full overflow-y-auto overflow-x-hidden scrollbar-none"
+          >
+            <div
+              className={cn(
+                "phone-preview-content",
+                scale === null && "invisible",
+              )}
+              style={
+                scale !== null
+                  ? {
+                      width: REFERENCE_WIDTH,
+                      zoom: scale,
+                    }
+                  : { width: REFERENCE_WIDTH }
+              }
+            >
+              <Skin profile={bioProfile} />
+            </div>
           </div>
 
           {/* home indicator */}

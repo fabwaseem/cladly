@@ -2,8 +2,18 @@ import type { ComponentType } from "react";
 
 import { AtelierSkin } from "@/components/skins/atelier-skin";
 import { BaseSkin } from "@/components/skins/base-skin";
+import { BlueprintSkin } from "@/components/skins/blueprint-skin";
+import { BriefSkin } from "@/components/skins/brief-skin";
+import { ChalkSkin } from "@/components/skins/chalk-skin";
 import { EncoreSkin } from "@/components/skins/encore-skin";
+import { FormSkin } from "@/components/skins/form-skin";
+import { LedgerSkin } from "@/components/skins/ledger-skin";
+import { LensSkin } from "@/components/skins/lens-skin";
+import { PlateSkin } from "@/components/skins/plate-skin";
+import { RoundsSkin } from "@/components/skins/rounds-skin";
+import { StageSkin } from "@/components/skins/stage-skin";
 import { TerminalSkin } from "@/components/skins/terminal-skin";
+import { VerseSkin } from "@/components/skins/verse-skin";
 import { DEFAULT_SKIN_ID } from "@/lib/skins/registry";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -16,6 +26,16 @@ const skinComponents: Record<string, ComponentType<SkinProps>> = {
   "skin.terminal": TerminalSkin,
   "skin.atelier": AtelierSkin,
   "skin.encore": EncoreSkin,
+  "skin.rounds": RoundsSkin,
+  "skin.lens": LensSkin,
+  "skin.plate": PlateSkin,
+  "skin.brief": BriefSkin,
+  "skin.form": FormSkin,
+  "skin.chalk": ChalkSkin,
+  "skin.stage": StageSkin,
+  "skin.ledger": LedgerSkin,
+  "skin.blueprint": BlueprintSkin,
+  "skin.verse": VerseSkin,
 };
 
 export function resolveSkinComponent(skinId: string): ComponentType<SkinProps> {
