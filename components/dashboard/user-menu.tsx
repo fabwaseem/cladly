@@ -64,7 +64,7 @@ export function UserMenu() {
         </DropdownHeader>
 
         <DropdownGroup>
-          <DropdownItem onClick={() => router.push(dashboardRoutes.page)}>
+          <DropdownItem onClick={() => router.push(dashboardRoutes.mylink)}>
             <User className="h-4 w-4" weight="duotone" />
             Your page
           </DropdownItem>

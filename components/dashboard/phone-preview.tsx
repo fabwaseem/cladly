@@ -1,0 +1,73 @@
+"use client";
+
+import {
+  BatteryFull,
+  CellSignalFull,
+  WifiHigh,
+} from "@phosphor-icons/react";
+
+import { resolveSkinComponent } from "@/components/skins/registry";
+import type { ProfileDto } from "@/lib/api/types";
+import type { BioProfile } from "@/lib/skins/types";
+import { cn } from "@/lib/utils";
+
+type PhonePreviewProps = {
+  profile: ProfileDto;
+  className?: string;
+};
+
+export function PhonePreview({ profile, className }: PhonePreviewProps) {
+  const Skin = resolveSkinComponent(profile.skinId);
+
+  const bioProfile: BioProfile = {
+    username: profile.username,
+    displayName: profile.displayName ?? profile.username,
+    bio: profile.bio,
+    accentColor: profile.accentColor,
+    skinId: profile.skinId,
+    links: [...profile.links]
+      .filter((link) => link.enabled)
+      .sort((a, b) => a.position - b.position)
+      .map(({ id, platform, title, url }) => ({ id, platform, title, url })),
+  };
+
+  return (
+    <div className={cn("relative mx-auto w-[290px] sm:w-[320px]", className)}>
+      <div className="rounded-[3.2rem] bg-[#15120f] p-[10px] shadow-[0_30px_90px_rgba(0,0,0,0.38)] ring-1 ring-black/30">
+        {/* side buttons */}
+        <div className="absolute -left-[2px] top-[110px] h-8 w-[3px] rounded-l-md bg-[#2a2620]" aria-hidden />
+        <div className="absolute -left-[2px] top-[150px] h-12 w-[3px] rounded-l-md bg-[#2a2620]" aria-hidden />
+        <div className="absolute -right-[2px] top-[130px] h-16 w-[3px] rounded-r-md bg-[#2a2620]" aria-hidden />
+
+        <div className="relative h-[580px] overflow-hidden rounded-[2.6rem] bg-clad-canvas sm:h-[640px]">
+          {/* status bar */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-7 pt-4 text-white mix-blend-difference">
+            <span className="text-[11px] font-semibold tracking-wide">9:41</span>
+            <span className="flex items-center gap-1">
+              <CellSignalFull className="h-3.5 w-3.5" weight="fill" />
+              <WifiHigh className="h-3.5 w-3.5" weight="bold" />
+              <BatteryFull className="h-4 w-4" weight="fill" />
+            </span>
+          </div>
+
+          {/* dynamic island */}
+          <div
+            className="pointer-events-none absolute left-1/2 top-3 z-30 h-[22px] w-[86px] -translate-x-1/2 rounded-full bg-black"
+            aria-hidden
+          />
+
+          {/* live page */}
+          <div className="phone-preview-screen h-full overflow-y-auto scrollbar-none">
+            <Skin profile={bioProfile} />
+          </div>
+
+          {/* home indicator */}
+          <div
+            className="pointer-events-none absolute bottom-2 left-1/2 z-20 h-1 w-28 -translate-x-1/2 rounded-full bg-white mix-blend-difference"
+            aria-hidden
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

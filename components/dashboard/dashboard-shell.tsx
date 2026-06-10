@@ -4,14 +4,11 @@ import { CircleNotch } from "@phosphor-icons/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { DashboardMobileNav } from "@/components/dashboard/dashboard-mobile-nav";
 import { DashboardProfileProvider } from "@/components/dashboard/dashboard-profile-context";
-import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
-import { dashboardContentClassName } from "@/lib/dashboard/layout";
+import { DashboardTopnav } from "@/components/dashboard/dashboard-topnav";
 import { getDashboardTabFromPath } from "@/lib/dashboard/nav";
 import { useProfile } from "@/lib/hooks/use-profile";
-import { cn } from "@/lib/utils";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -26,26 +23,22 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }, [isPending, profile, router]);
 
   return (
-    <div className="min-h-dvh bg-clad-canvas">
-      <DashboardSidebar activeTab={activeTab} className="hidden md:flex" />
+    <div className="flex min-h-dvh flex-col bg-clad-canvas">
+      <DashboardTopnav activeTab={activeTab} />
 
-      <div className="flex min-h-dvh min-w-0 flex-col pb-20 md:pb-0 md:pl-[260px]">
-        <DashboardHeader activeTab={activeTab} profile={profile ?? null} />
-
-        <main className="relative flex-1 clad-hero-glow">
-          <div className={cn("px-6 py-8 md:px-8 md:py-10", dashboardContentClassName)}>
-            {isPending || !profile ? (
-              <div className="flex min-h-[50vh] items-center justify-center">
-                <CircleNotch className="h-8 w-8 animate-spin text-clad-accent" />
-              </div>
-            ) : (
-              <DashboardProfileProvider profile={profile}>
-                {children}
-              </DashboardProfileProvider>
-            )}
-          </div>
-        </main>
-      </div>
+      <main className="relative flex-1 pb-24 md:pb-0">
+        <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 md:py-8 lg:px-8">
+          {isPending || !profile ? (
+            <div className="flex min-h-[60vh] items-center justify-center">
+              <CircleNotch className="h-8 w-8 animate-spin text-clad-accent" />
+            </div>
+          ) : (
+            <DashboardProfileProvider profile={profile}>
+              {children}
+            </DashboardProfileProvider>
+          )}
+        </div>
+      </main>
 
       <DashboardMobileNav activeTab={activeTab} />
     </div>

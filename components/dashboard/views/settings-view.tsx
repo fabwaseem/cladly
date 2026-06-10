@@ -33,7 +33,11 @@ export function SettingsView({ profile }: SettingsViewProps) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-3xl space-y-5">
+      <h1 className="font-display text-3xl font-bold tracking-tight text-clad-ink sm:text-4xl">
+        Settings
+      </h1>
+
       <Card className="p-6">
         <div className="mb-5 flex items-start gap-4">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-clad-accent-subtle text-clad-accent">

@@ -14,7 +14,7 @@ type SkinViewProps = {
   profile: ProfileDto;
 };
 
-export function SkinView({ profile }: SkinViewProps) {
+export function SkinPicker({ profile }: SkinViewProps) {
   const updateProfile = useUpdateProfile();
 
   function handleSelect(skinId: string) {
@@ -23,18 +23,7 @@ export function SkinView({ profile }: SkinViewProps) {
   }
 
   return (
-    <div className="space-y-5">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-clad-copper">
-            Skins
-          </p>
-          <p className="mt-1 max-w-xl text-sm text-clad-ink-muted">
-            Each skin is a full server-rendered experience for your public page.
-            Profession skins are coming soon.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-4 sm:grid-cols-2">
           {SKINS.map((skin) => {
             const isActive = skin.id === profile.skinId;
 
@@ -86,15 +75,32 @@ export function SkinView({ profile }: SkinViewProps) {
             );
           })}
 
-          <Card className="flex min-h-[230px] flex-col items-center justify-center border-dashed p-5 text-center">
-            <p className="font-display text-lg font-bold text-clad-ink">
-              More skins coming
-            </p>
-            <p className="mt-2 max-w-[220px] text-sm text-clad-ink-muted">
-              Rounds and more profession skins are on the way.
-            </p>
-          </Card>
-        </div>
+      <Card className="flex min-h-[230px] flex-col items-center justify-center border-dashed p-5 text-center">
+        <p className="font-display text-lg font-bold text-clad-ink">
+          More skins coming
+        </p>
+        <p className="mt-2 max-w-[220px] text-sm text-clad-ink-muted">
+          Rounds and more profession skins are on the way.
+        </p>
+      </Card>
+    </div>
+  );
+}
+
+export function SkinView({ profile }: SkinViewProps) {
+  return (
+    <div className="mx-auto w-full max-w-3xl space-y-6">
+      <div>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-clad-ink sm:text-4xl">
+          Skin
+        </h1>
+        <p className="mt-2 max-w-xl text-sm text-clad-ink-muted">
+          Each skin is a full server-rendered experience for your public page.
+          Profession skins are coming soon.
+        </p>
+      </div>
+
+      <SkinPicker profile={profile} />
     </div>
   );
 }

@@ -140,4 +140,10 @@
   .rounded-clad-xl {
     border-radius: var(--radius-clad-xl);
   }
+
+  /* Skins use min-h-dvh on their root; inside the phone preview the "viewport"
+     is the phone screen, not the browser window. */
+  .phone-preview-screen :where(.min-h-dvh) {
+    min-height: 100%;
+  }
 }
