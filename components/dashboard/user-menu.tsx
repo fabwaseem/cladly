@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 
 import { Avatar } from "@/components/ui/avatar";
 import { signOut } from "@/lib/auth-client";
-import { type DashboardTab } from "@/lib/dashboard/mock-data";
+import { type DashboardTab } from "@/lib/dashboard/nav";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";

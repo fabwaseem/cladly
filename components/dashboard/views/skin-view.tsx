@@ -1,29 +1,44 @@
-import { CheckCircle } from "@phosphor-icons/react";
+"use client";
+
+import { CheckCircle, CircleNotch } from "@phosphor-icons/react";
 
 import { PhonePreview } from "@/components/dashboard/phone-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { mockProfile, mockSkins } from "@/lib/dashboard/mock-data";
+import type { ProfileDto } from "@/lib/api/types";
+import { useUpdateProfile } from "@/lib/hooks/use-profile";
+import { SKINS } from "@/lib/skins/registry";
 import { cn } from "@/lib/utils";
 
-export function SkinView() {
+type SkinViewProps = {
+  profile: ProfileDto;
+};
+
+export function SkinView({ profile }: SkinViewProps) {
+  const updateProfile = useUpdateProfile();
+
+  function handleSelect(skinId: string) {
+    if (skinId === profile.skinId) return;
+    updateProfile.mutate({ skinId });
+  }
+
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_280px]">
       <div className="space-y-5">
         <div>
           <p className="font-mono text-xs uppercase tracking-widest text-clad-copper">
-            Profession skins
+            Skins
           </p>
           <p className="mt-1 max-w-xl text-sm text-clad-ink-muted">
-            Each skin is a full experience for how your role presents online — not
-            just a color swap.
+            Each skin is a full server-rendered experience for your public page.
+            Profession skins are coming soon.
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          {mockSkins.map((skin) => {
-            const isActive = skin.id === mockProfile.skinId;
+          {SKINS.map((skin) => {
+            const isActive = skin.id === profile.skinId;
 
             return (
               <Card
@@ -33,7 +48,7 @@ export function SkinView() {
                   isActive && "ring-2 ring-clad-accent/35",
                 )}
               >
-                <div className={cn("h-24 bg-gradient-to-br p-5", skin.accent)}>
+                <div className={cn("h-24 bg-gradient-to-br p-5", skin.previewAccent)}>
                   <Badge variant="neutral" className="text-[10px]">
                     {skin.profession}
                   </Badge>
@@ -57,22 +72,39 @@ export function SkinView() {
                     variant={isActive ? "secondary" : "primary"}
                     size="sm"
                     className="mt-4 w-full"
+                    disabled={isActive || updateProfile.isPending}
+                    onClick={() => handleSelect(skin.id)}
                   >
-                    {isActive ? "Current skin" : `Wear ${skin.name}`}
+                    {updateProfile.isPending ? (
+                      <CircleNotch className="h-4 w-4 animate-spin" />
+                    ) : isActive ? (
+                      "Current skin"
+                    ) : (
+                      `Wear ${skin.name}`
+                    )}
                   </Button>
                 </div>
               </Card>
             );
           })}
+
+          <Card className="flex min-h-[230px] flex-col items-center justify-center border-dashed p-5 text-center">
+            <p className="font-display text-lg font-bold text-clad-ink">
+              More skins coming
+            </p>
+            <p className="mt-2 max-w-[220px] text-sm text-clad-ink-muted">
+              Atelier, Terminal, Encore, and Rounds are on the way.
+            </p>
+          </Card>
         </div>
       </div>
 
-      <div className="xl:sticky xl:top-6 xl:self-start">
+      <div className="xl:sticky xl:top-24 xl:self-start">
         <Card className="p-4 clad-hero-glow">
           <p className="mb-3 text-center font-mono text-[10px] uppercase tracking-widest text-clad-ink-muted">
             Skin preview
           </p>
-          <PhonePreview compact />
+          <PhonePreview profile={profile} compact />
         </Card>
       </div>
     </div>

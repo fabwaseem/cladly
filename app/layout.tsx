@@ -46,7 +46,6 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="light"
       className={`${syne.variable} ${dmSans.variable} ${jetbrainsMono.variable} h-full`}
       suppressHydrationWarning
       data-scroll-behavior="smooth"

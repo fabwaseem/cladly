@@ -1,0 +1,48 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+import { requireApiSession } from "@/lib/api/auth-guard";
+import { prisma } from "@/lib/prisma";
+import { reorderLinksSchema } from "@/lib/validations/profile";
+
+export async function POST(request: NextRequest) {
+  const { session, response } = await requireApiSession(request);
+  if (!session) return response;
+
+  const profile = await prisma.profile.findUnique({
+    where: { userId: session.user.id },
+    select: { id: true },
+  });
+
+  if (!profile) {
+    return NextResponse.json({ error: "No page found" }, { status: 404 });
+  }
+
+  const parsed = reorderLinksSchema.safeParse(await request.json());
+
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+  }
+
+  const { ids } = parsed.data;
+
+  const ownedLinks = await prisma.link.findMany({
+    where: { profileId: profile.id },
+    select: { id: true },
+  });
+  const ownedIds = new Set(ownedLinks.map((link) => link.id));
+
+  if (ids.length !== ownedIds.size || !ids.every((id) => ownedIds.has(id))) {
+    return NextResponse.json(
+      { error: "Link list does not match your page" },
+      { status: 400 },
+    );
+  }
+
+  await prisma.$transaction(
+    ids.map((id, position) =>
+      prisma.link.update({ where: { id }, data: { position } }),
+    ),
+  );
+
+  return NextResponse.json({ success: true });
+}

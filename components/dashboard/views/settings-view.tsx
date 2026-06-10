@@ -1,12 +1,37 @@
-import { Globe, ShieldCheck, UserCircle } from "@phosphor-icons/react";
+"use client";
+
+import { CircleNotch, Copy, Globe, ShieldCheck, UserCircle } from "@phosphor-icons/react";
+import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { mockProfile } from "@/lib/dashboard/mock-data";
+import type { ProfileDto } from "@/lib/api/types";
+import { useAuth } from "@/lib/hooks/use-auth";
+import { useUpdateProfile } from "@/lib/hooks/use-profile";
 
-export function SettingsView() {
+type SettingsViewProps = {
+  profile: ProfileDto;
+};
+
+export function SettingsView({ profile }: SettingsViewProps) {
+  const { user } = useAuth();
+  const updateProfile = useUpdateProfile();
+  const [copied, setCopied] = useState(false);
+
+  const pageUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/${profile.username}`;
+
+  async function handleCopy() {
+    await navigator.clipboard.writeText(pageUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  function handleTogglePublish() {
+    updateProfile.mutate({ published: !profile.published });
+  }
+
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <Card className="p-6">
@@ -23,11 +48,11 @@ export function SettingsView() {
         <div className="space-y-4">
           <div className="space-y-2">
             <label className="text-sm font-medium text-clad-ink">Email</label>
-            <Input defaultValue="alex@studio.com" readOnly />
+            <Input value={user?.email ?? ""} readOnly />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium text-clad-ink">Display name</label>
-            <Input defaultValue={mockProfile.displayName} readOnly />
+            <label className="text-sm font-medium text-clad-ink">Name</label>
+            <Input value={user?.name ?? ""} readOnly />
           </div>
         </div>
       </Card>
@@ -46,16 +71,37 @@ export function SettingsView() {
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-clad-md border border-clad-border bg-clad-surface-2 p-4">
           <div>
             <p className="font-medium text-clad-ink">Page status</p>
-            <p className="mt-1 text-sm text-clad-ink-muted">{mockProfile.url}</p>
+            <p className="mt-1 font-mono text-sm text-clad-ink-muted">
+              cladly.bio/{profile.username}
+            </p>
           </div>
-          <Badge variant="live" dot>
-            Published
-          </Badge>
+          {profile.published ? (
+            <Badge variant="live" dot>
+              Published
+            </Badge>
+          ) : (
+            <Badge variant="draft">Draft</Badge>
+          )}
         </div>
 
-        <div className="mt-4 flex gap-3">
-          <Button variant="secondary">Unpublish</Button>
-          <Button>Copy link</Button>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Button
+            variant="secondary"
+            onClick={handleTogglePublish}
+            disabled={updateProfile.isPending}
+          >
+            {updateProfile.isPending ? (
+              <CircleNotch className="h-4 w-4 animate-spin" />
+            ) : profile.published ? (
+              "Unpublish"
+            ) : (
+              "Publish"
+            )}
+          </Button>
+          <Button onClick={handleCopy}>
+            <Copy className="h-4 w-4" weight="duotone" />
+            {copied ? "Copied!" : "Copy link"}
+          </Button>
         </div>
       </Card>
 
@@ -71,11 +117,15 @@ export function SettingsView() {
         </div>
 
         <div className="space-y-3">
-          <Button variant="secondary" className="w-full justify-start">
-            Change password
+          <Button variant="secondary" className="w-full justify-start" disabled>
+            Change password (coming soon)
           </Button>
-          <Button variant="ghost" className="w-full justify-start text-clad-error">
-            Delete account
+          <Button
+            variant="ghost"
+            className="w-full justify-start text-clad-error"
+            disabled
+          >
+            Delete account (coming soon)
           </Button>
         </div>
       </Card>

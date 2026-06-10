@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { CircleNotch } from "@phosphor-icons/react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { DashboardMobileNav } from "@/components/dashboard/dashboard-mobile-nav";
@@ -9,18 +11,19 @@ import { LinksView } from "@/components/dashboard/views/links-view";
 import { PageView } from "@/components/dashboard/views/page-view";
 import { SettingsView } from "@/components/dashboard/views/settings-view";
 import { SkinView } from "@/components/dashboard/views/skin-view";
-import { type DashboardTab } from "@/lib/dashboard/mock-data";
-
-const views = {
-  page: PageView,
-  links: LinksView,
-  skin: SkinView,
-  settings: SettingsView,
-} as const;
+import { type DashboardTab } from "@/lib/dashboard/nav";
+import { useProfile } from "@/lib/hooks/use-profile";
 
 export function DashboardApp() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<DashboardTab>("page");
-  const ActiveView = views[activeTab];
+  const { data: profile, isPending } = useProfile();
+
+  useEffect(() => {
+    if (!isPending && profile === null) {
+      router.replace("/onboarding");
+    }
+  }, [isPending, profile, router]);
 
   return (
     <div className="min-h-dvh bg-clad-canvas">
@@ -30,12 +33,28 @@ export function DashboardApp() {
         className="hidden md:flex"
       />
 
-      <div className="flex min-h-dvh min-w-0 flex-col pb-20 md:pl-[260px] md:pb-0">
-        <DashboardHeader activeTab={activeTab} onTabChange={setActiveTab} />
+      <div className="flex min-h-dvh min-w-0 flex-col pb-20 md:pb-0 md:pl-[260px]">
+        <DashboardHeader
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          profile={profile ?? null}
+        />
 
         <main className="relative flex-1 clad-hero-glow">
           <div className="px-6 py-8 md:px-8 md:py-10">
-            <ActiveView />
+            {isPending || !profile ? (
+              <div className="flex min-h-[50vh] items-center justify-center">
+                <CircleNotch className="h-8 w-8 animate-spin text-clad-accent" />
+              </div>
+            ) : activeTab === "page" ? (
+              <PageView profile={profile} />
+            ) : activeTab === "links" ? (
+              <LinksView profile={profile} />
+            ) : activeTab === "skin" ? (
+              <SkinView profile={profile} />
+            ) : (
+              <SettingsView profile={profile} />
+            )}
           </div>
         </main>
       </div>

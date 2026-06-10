@@ -7,7 +7,7 @@ import {
   Palette,
 } from "@phosphor-icons/react";
 
-import { dashboardNav, type DashboardTab } from "@/lib/dashboard/mock-data";
+import { dashboardNav, type DashboardTab } from "@/lib/dashboard/nav";
 import { cn } from "@/lib/utils";
 
 const navIcons = {

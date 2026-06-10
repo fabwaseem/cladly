@@ -1,0 +1,297 @@
+"use client";
+
+import { ArrowLeft, ArrowRight, Check, CircleNotch } from "@phosphor-icons/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+import { Logo } from "@/components/common/logo";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { checkUsername } from "@/lib/api/profile-client";
+import { useCreateProfile } from "@/lib/hooks/use-profile";
+import { transitions } from "@/lib/motion";
+import { cn } from "@/lib/utils";
+import {
+  createProfileSchema,
+  usernameSchema,
+} from "@/lib/validations/profile";
+
+type Step = 0 | 1 | 2;
+
+const steps = ["Claim your link", "About you", "You're set"] as const;
+
+export function OnboardingFlow({ defaultName }: { defaultName: string }) {
+  const router = useRouter();
+  const createProfile = useCreateProfile();
+
+  const [step, setStep] = useState<Step>(0);
+  const [username, setUsername] = useState("");
+  const [displayName, setDisplayName] = useState(defaultName);
+  const [bio, setBio] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  async function handleUsernameNext() {
+    setError(null);
+
+    const parsed = usernameSchema.safeParse(username);
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Invalid username");
+      return;
+    }
+
+    setChecking(true);
+    try {
+      const result = await checkUsername(parsed.data);
+      if (!result.available) {
+        setError(result.reason ?? "That username is taken");
+        return;
+      }
+      setUsername(parsed.data);
+      setStep(1);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not check username");
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  async function handleCreate() {
+    setError(null);
+
+    const parsed = createProfileSchema.safeParse({
+      username,
+      displayName,
+      bio: bio || undefined,
+    });
+
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Check your details");
+      return;
+    }
+
+    try {
+      await createProfile.mutateAsync(parsed.data);
+      setStep(2);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create your page");
+    }
+  }
+
+  return (
+    <div className="relative flex min-h-dvh flex-col items-center px-6 py-12">
+      <div className="pointer-events-none absolute inset-0 clad-hero-glow" aria-hidden />
+
+      <div className="relative w-full max-w-md">
+        <div className="mb-10 flex justify-center">
+          <Logo size="md" />
+        </div>
+
+        <div className="mb-8 flex items-center justify-center gap-2">
+          {steps.map((label, index) => (
+            <div key={label} className="flex items-center gap-2">
+              <div
+                className={cn(
+                  "flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold transition-colors",
+                  index < step
+                    ? "bg-clad-success text-white"
+                    : index === step
+                      ? "bg-clad-accent text-white"
+                      : "border border-clad-border bg-clad-surface text-clad-ink-muted",
+                )}
+              >
+                {index < step ? <Check className="h-3.5 w-3.5" weight="bold" /> : index + 1}
+              </div>
+              {index < steps.length - 1 ? (
+                <div
+                  className={cn(
+                    "h-px w-8 transition-colors",
+                    index < step ? "bg-clad-success" : "bg-clad-border",
+                  )}
+                />
+              ) : null}
+            </div>
+          ))}
+        </div>
+
+        <div className="rounded-clad-xl border border-clad-border bg-clad-surface p-8 shadow-[0_24px_80px_var(--clad-shadow-layer)]">
+          <AnimatePresence mode="wait">
+            {step === 0 ? (
+              <motion.div
+                key="step-username"
+                initial={{ opacity: 0, x: 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -24 }}
+                transition={transitions.subtle}
+              >
+                <h1 className="font-display text-2xl font-bold tracking-tight text-clad-ink">
+                  Claim your link
+                </h1>
+                <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
+                  This is the address you&apos;ll share everywhere. You can change it later.
+                </p>
+
+                <div className="mt-6 flex overflow-hidden rounded-clad-md border border-clad-border-strong bg-clad-surface focus-within:border-clad-accent">
+                  <span className="flex items-center border-r border-clad-border bg-clad-surface-2 px-4 font-mono text-sm text-clad-ink-muted">
+                    cladly.bio/
+                  </span>
+                  <Input
+                    value={username}
+                    onChange={(event) =>
+                      setUsername(event.target.value.toLowerCase().trim())
+                    }
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") handleUsernameNext();
+                    }}
+                    placeholder="yourname"
+                    autoFocus
+                    className="border-0 font-mono focus-visible:ring-0"
+                  />
+                </div>
+
+                {error ? (
+                  <p className="mt-3 text-sm text-clad-error">{error}</p>
+                ) : null}
+
+                <Button
+                  className="mt-6 w-full"
+                  onClick={handleUsernameNext}
+                  disabled={checking || username.length === 0}
+                >
+                  {checking ? (
+                    <CircleNotch className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <>
+                      Continue
+                      <ArrowRight className="h-4 w-4" weight="bold" />
+                    </>
+                  )}
+                </Button>
+              </motion.div>
+            ) : null}
+
+            {step === 1 ? (
+              <motion.div
+                key="step-details"
+                initial={{ opacity: 0, x: 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -24 }}
+                transition={transitions.subtle}
+              >
+                <h1 className="font-display text-2xl font-bold tracking-tight text-clad-ink">
+                  About you
+                </h1>
+                <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
+                  Shown at the top of{" "}
+                  <span className="font-mono text-clad-accent">cladly.bio/{username}</span>
+                </p>
+
+                <div className="mt-6 space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-clad-ink">
+                      Display name
+                    </label>
+                    <Input
+                      value={displayName}
+                      onChange={(event) => setDisplayName(event.target.value)}
+                      placeholder="Alex Rivera"
+                      autoFocus
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-clad-ink">
+                      Bio <span className="text-clad-ink-muted">(optional)</span>
+                    </label>
+                    <textarea
+                      value={bio}
+                      onChange={(event) => setBio(event.target.value)}
+                      maxLength={180}
+                      placeholder="Product designer building calm digital experiences."
+                      className="flex min-h-24 w-full rounded-clad-md border border-clad-border-strong bg-clad-surface px-4 py-3 text-sm text-clad-ink transition-colors placeholder:text-clad-ink-muted focus-visible:border-clad-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clad-accent/15"
+                    />
+                    <p className="text-right font-mono text-[11px] text-clad-ink-muted">
+                      {bio.length}/180
+                    </p>
+                  </div>
+                </div>
+
+                {error ? (
+                  <p className="mt-3 text-sm text-clad-error">{error}</p>
+                ) : null}
+
+                <div className="mt-6 flex gap-3">
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setError(null);
+                      setStep(0);
+                    }}
+                  >
+                    <ArrowLeft className="h-4 w-4" weight="bold" />
+                    Back
+                  </Button>
+                  <Button
+                    className="flex-1"
+                    onClick={handleCreate}
+                    disabled={createProfile.isPending || displayName.trim().length < 2}
+                  >
+                    {createProfile.isPending ? (
+                      <CircleNotch className="h-4 w-4 animate-spin" />
+                    ) : (
+                      "Create my page"
+                    )}
+                  </Button>
+                </div>
+              </motion.div>
+            ) : null}
+
+            {step === 2 ? (
+              <motion.div
+                key="step-done"
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={transitions.smooth}
+                className="text-center"
+              >
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-clad-success/15 text-clad-success">
+                  <Check className="h-7 w-7" weight="bold" />
+                </div>
+
+                <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-clad-ink">
+                  You&apos;re live!
+                </h1>
+                <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
+                  Your page is published at{" "}
+                  <a
+                    href={`/${username}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono font-medium text-clad-accent hover:underline"
+                  >
+                    cladly.bio/{username}
+                  </a>
+                </p>
+
+                <Button
+                  className="mt-8 w-full"
+                  onClick={() => {
+                    router.replace("/dashboard");
+                    router.refresh();
+                  }}
+                >
+                  Add your links
+                  <ArrowRight className="h-4 w-4" weight="bold" />
+                </Button>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
+
+        <p className="mt-8 text-center font-display text-sm font-semibold tracking-wide text-clad-ink-muted">
+          Pick your profession. Wear your link.
+        </p>
+      </div>
+    </div>
+  );
+}

@@ -78,12 +78,31 @@ model Profile {
   username    String   @unique
   displayName String?
   bio         String?
-  skinId      String   @default("skin.atelier")
+  skinId      String   @default("skin.base")
   accentColor String?
   published   Boolean  @default(false)
+  views       Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  links       Link[]
 
   @@index([username])
   @@map("profile")
+}
+
+model Link {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title     String
+  url       String
+  position  Int      @default(0)
+  enabled   Boolean  @default(true)
+  clicks    Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([profileId])
+  @@index([profileId, position])
+  @@map("link")
 }
