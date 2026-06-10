@@ -7,5 +7,5 @@ export default async function DashboardLayout({
 }) {
   await requireUser();
 
-  return children;
+  return <div className="min-h-dvh">{children}</div>;
 }
