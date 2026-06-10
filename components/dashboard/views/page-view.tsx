@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleNotch, Eye, LinkSimple, TrendUp } from "@phosphor-icons/react";
+import { CircleNotch, Eye, LinkSimple } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { PhonePreview } from "@/components/dashboard/phone-preview";
@@ -26,9 +26,7 @@ export function PageView({ profile }: PageViewProps) {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  const totalClicks = profile.links.reduce((sum, link) => sum + link.clicks, 0);
-  const ctr =
-    profile.views > 0 ? `${((totalClicks / profile.views) * 100).toFixed(1)}%` : "—";
+  const activeLinks = profile.links.filter((link) => link.enabled).length;
 
   const isDirty =
     displayName !== (profile.displayName ?? "") ||
@@ -61,7 +59,7 @@ export function PageView({ profile }: PageViewProps) {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
       <div className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Card className="p-5">
             <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-clad-accent-subtle text-clad-accent">
               <Eye className="h-4 w-4" weight="duotone" />
@@ -78,20 +76,11 @@ export function PageView({ profile }: PageViewProps) {
               <LinkSimple className="h-4 w-4" weight="duotone" />
             </div>
             <p className="font-mono text-xs uppercase tracking-widest text-clad-ink-muted">
-              Clicks
+              Active links
             </p>
             <p className="mt-1 font-display text-2xl font-bold text-clad-ink">
-              {totalClicks.toLocaleString()}
+              {activeLinks}
             </p>
-          </Card>
-          <Card className="p-5">
-            <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-clad-copper/15 text-clad-copper">
-              <TrendUp className="h-4 w-4" weight="duotone" />
-            </div>
-            <p className="font-mono text-xs uppercase tracking-widest text-clad-ink-muted">
-              CTR
-            </p>
-            <p className="mt-1 font-display text-2xl font-bold text-clad-ink">{ctr}</p>
           </Card>
         </div>
 

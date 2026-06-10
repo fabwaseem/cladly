@@ -15,6 +15,7 @@ export async function getPublishedProfile(username: string) {
   return prisma.profile.findFirst({
     where: { username: username.toLowerCase(), published: true },
     include: {
+      user: { select: { lastLoginIp: true } },
       links: {
         where: { enabled: true },
         orderBy: { position: "asc" },

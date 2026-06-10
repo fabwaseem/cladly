@@ -38,6 +38,7 @@ export async function POST(request: NextRequest) {
   const link = await prisma.link.create({
     data: {
       profileId: profile.id,
+      platform: parsed.data.platform,
       title: parsed.data.title,
       url: parsed.data.url,
       position: profile._count.links,

@@ -1,3 +1,4 @@
+import { PlatformIcon } from "@/components/icons/platform-icon";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import type { ProfileDto } from "@/lib/api/types";
@@ -57,9 +58,10 @@ export function PhonePreview({ profile, className, compact = false }: PhonePrevi
               activeLinks.map((link) => (
                 <div
                   key={link.id}
-                  className="rounded-clad-md border border-clad-border bg-clad-surface-2 px-3 py-3 text-center text-sm font-medium text-clad-ink"
+                  className="flex items-center justify-center gap-2 rounded-clad-md border border-clad-border bg-clad-surface-2 px-3 py-3 text-center text-sm font-medium text-clad-ink"
                 >
-                  {link.title}
+                  <PlatformIcon platform={link.platform} className="h-3.5 w-3.5 opacity-75" />
+                  <span className="truncate">{link.title}</span>
                 </div>
               ))
             )}

@@ -9,6 +9,7 @@ import {
   sendWelcomeEmail,
 } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
+import { updateUserLastLoginIp } from "@/lib/services/user-ip";
 
 export const auth = betterAuth({
   appName: "Cladly",
@@ -72,6 +73,15 @@ export const auth = betterAuth({
               email: user.email,
               name: user.name,
             });
+          }
+        },
+      },
+    },
+    session: {
+      create: {
+        after: async (session) => {
+          if (session.ipAddress) {
+            void updateUserLastLoginIp(session.userId, session.ipAddress);
           }
         },
       },

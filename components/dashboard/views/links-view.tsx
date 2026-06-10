@@ -12,9 +12,10 @@ import {
   Trash,
   X,
 } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { PhonePreview } from "@/components/dashboard/phone-preview";
+import { PlatformIcon } from "@/components/icons/platform-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -26,6 +27,13 @@ import {
   useReorderLinks,
   useUpdateLink,
 } from "@/lib/hooks/use-profile";
+import {
+  getPlatform,
+  isPresetPlatform,
+  PLATFORMS,
+  PRESET_PLATFORMS,
+  type PlatformId,
+} from "@/lib/links/platforms";
 import { createLinkSchema } from "@/lib/validations/profile";
 import { cn } from "@/lib/utils";
 
@@ -33,23 +41,104 @@ type LinksViewProps = {
   profile: ProfileDto;
 };
 
+function PlatformPicker({
+  value,
+  onChange,
+}: {
+  value: PlatformId;
+  onChange: (platform: PlatformId) => void;
+}) {
+  const social = PRESET_PLATFORMS.filter((p) => p.category === "social");
+  const professional = PRESET_PLATFORMS.filter((p) => p.category === "professional");
+
+  return (
+    <div className="space-y-3">
+      <PlatformGroup
+        label="Social"
+        platforms={social}
+        value={value}
+        onChange={onChange}
+      />
+      <PlatformGroup
+        label="Professional"
+        platforms={professional}
+        value={value}
+        onChange={onChange}
+      />
+      <PlatformGroup
+        label="Other"
+        platforms={PLATFORMS.filter((p) => p.id === "custom")}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
+  );
+}
+
+function PlatformGroup({
+  label,
+  platforms,
+  value,
+  onChange,
+}: {
+  label: string;
+  platforms: (typeof PLATFORMS)[number][];
+  value: PlatformId;
+  onChange: (platform: PlatformId) => void;
+}) {
+  return (
+    <div>
+      <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-clad-ink-muted">
+        {label}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {platforms.map((platform) => (
+          <button
+            key={platform.id}
+            type="button"
+            onClick={() => onChange(platform.id)}
+            className={cn(
+              "flex items-center gap-2 rounded-clad-md border px-3 py-2 text-left text-sm transition-colors",
+              value === platform.id
+                ? "border-clad-accent bg-clad-accent-subtle text-clad-ink"
+                : "border-clad-border bg-clad-surface text-clad-ink-muted hover:border-clad-border-strong hover:text-clad-ink",
+            )}
+          >
+            <PlatformIcon platform={platform.id} className="h-4 w-4" />
+            <span className="font-medium">{platform.name}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function AddLinkForm({ onDone }: { onDone: () => void }) {
   const createLink = useCreateLink();
+  const [platform, setPlatform] = useState<PlatformId>("instagram");
+  const [username, setUsername] = useState("");
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  const preset = getPlatform(platform);
+  const isCustom = platform === "custom";
+
   async function handleAdd() {
     setError(null);
 
-    const parsed = createLinkSchema.safeParse({ title, url });
+    const input = isCustom
+      ? { platform: "custom" as const, title, url }
+      : { platform, username };
+
+    const parsed = createLinkSchema.safeParse(input);
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check the link details");
       return;
     }
 
     try {
-      await createLink.mutateAsync({ title, url });
+      await createLink.mutateAsync(input);
       onDone();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not add link");
@@ -58,18 +147,36 @@ function AddLinkForm({ onDone }: { onDone: () => void }) {
 
   return (
     <Card className="border-clad-accent/30 p-4">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Input
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder="Title (e.g. Portfolio)"
-          autoFocus
-        />
-        <Input
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
-          placeholder="URL (e.g. yoursite.com)"
-        />
+      <PlatformPicker value={platform} onChange={setPlatform} />
+
+      <div className="mt-4">
+        {isCustom ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Input
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Title (e.g. Portfolio)"
+            />
+            <Input
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
+              placeholder="https://yoursite.com"
+            />
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-clad-ink">
+              {preset.name} username
+            </label>
+            <Input
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              placeholder={preset.placeholder}
+              autoFocus
+            />
+            <p className="text-xs text-clad-ink-muted">{preset.usernameHint}</p>
+          </div>
+        )}
       </div>
 
       {error ? <p className="mt-3 text-sm text-clad-error">{error}</p> : null}
@@ -104,16 +211,35 @@ function LinkCard({
   const updateLink = useUpdateLink();
   const deleteLink = useDeleteLink();
 
+  const preset = getPlatform(link.platform);
+  const isPreset = isPresetPlatform(link.platform);
+
+  const initialUsername = useMemo(
+    () => (isPreset ? preset.parseUsername(link.url) ?? "" : ""),
+    [isPreset, link.url, preset],
+  );
+
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(link.title);
   const [url, setUrl] = useState(link.url);
+  const [username, setUsername] = useState(initialUsername);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSave() {
     setError(null);
 
     try {
-      await updateLink.mutateAsync({ id: link.id, input: { title, url } });
+      if (isPreset) {
+        await updateLink.mutateAsync({
+          id: link.id,
+          input: { platform: link.platform as PlatformId, username },
+        });
+      } else {
+        await updateLink.mutateAsync({
+          id: link.id,
+          input: { platform: "custom", title, url },
+        });
+      }
       setEditing(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save link");
@@ -155,18 +281,33 @@ function LinkCard({
           </button>
         </div>
 
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-clad-md border border-clad-border bg-clad-surface-2 text-clad-ink">
+          <PlatformIcon platform={link.platform} />
+        </div>
+
         {editing ? (
-          <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
-            <Input
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              className="h-10"
-            />
-            <Input
-              value={url}
-              onChange={(event) => setUrl(event.target.value)}
-              className="h-10 font-mono text-xs"
-            />
+          <div className="grid min-w-0 flex-1 gap-2">
+            {isPreset ? (
+              <Input
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                placeholder={preset.placeholder}
+                className="h-10"
+              />
+            ) : (
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Input
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  className="h-10"
+                />
+                <Input
+                  value={url}
+                  onChange={(event) => setUrl(event.target.value)}
+                  className="h-10 font-mono text-xs"
+                />
+              </div>
+            )}
           </div>
         ) : (
           <div className="min-w-0 flex-1">
@@ -175,17 +316,10 @@ function LinkCard({
               {!link.enabled ? <Badge variant="draft">Hidden</Badge> : null}
             </div>
             <p className="mt-0.5 truncate font-mono text-xs text-clad-ink-muted">
-              {link.url}
+              {isPreset && initialUsername ? `@${initialUsername.replace(/^@/, "")}` : link.url}
             </p>
           </div>
         )}
-
-        <div className="hidden text-right sm:block">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-clad-ink-muted">
-            Clicks
-          </p>
-          <p className="font-display text-lg font-bold text-clad-ink">{link.clicks}</p>
-        </div>
 
         <div className="flex items-center gap-1.5">
           {editing ? (
@@ -204,6 +338,7 @@ function LinkCard({
                 onClick={() => {
                   setTitle(link.title);
                   setUrl(link.url);
+                  setUsername(initialUsername);
                   setError(null);
                   setEditing(false);
                 }}
@@ -282,7 +417,7 @@ export function LinksView({ profile }: LinksViewProps) {
               Link slots
             </p>
             <p className="mt-1 text-sm text-clad-ink-muted">
-              Reorder with the arrows · toggle to hide without deleting.
+              Pick a platform and enter your username, or add a custom website link.
             </p>
           </div>
           {!adding ? (
@@ -301,7 +436,7 @@ export function LinksView({ profile }: LinksViewProps) {
               No links yet
             </p>
             <p className="mx-auto mt-2 max-w-xs text-sm text-clad-ink-muted">
-              Add your first link — portfolio, socials, booking, anything.
+              Add social profiles, booking links, or your portfolio.
             </p>
             <Button className="mt-6" onClick={() => setAdding(true)}>
               <Plus className="h-4 w-4" weight="bold" />

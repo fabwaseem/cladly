@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { after } from "next/server";
 
 import { resolveSkinComponent } from "@/components/skins/registry";
-import { prisma } from "@/lib/prisma";
+import { getRequestContext } from "@/lib/request";
 import { getPublishedProfile } from "@/lib/services/profile";
+import { recordProfileView } from "@/lib/services/views";
 import type { BioProfile } from "@/lib/skins/types";
 
 type BioPageProps = {
@@ -39,11 +40,10 @@ export default async function BioPage({ params }: BioPageProps) {
     notFound();
   }
 
+  const request = await getRequestContext();
+
   after(async () => {
-    await prisma.profile.update({
-      where: { id: profile.id },
-      data: { views: { increment: 1 } },
-    });
+    await recordProfileView(profile.id, profile.user.lastLoginIp, request);
   });
 
   const bioProfile: BioProfile = {
@@ -54,6 +54,7 @@ export default async function BioPage({ params }: BioPageProps) {
     skinId: profile.skinId,
     links: profile.links.map((link) => ({
       id: link.id,
+      platform: link.platform,
       title: link.title,
       url: link.url,
     })),

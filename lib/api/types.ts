@@ -1,11 +1,11 @@
 export type LinkDto = {
   id: string;
   profileId: string;
+  platform: string;
   title: string;
   url: string;
   position: number;
   enabled: boolean;
-  clicks: number;
   createdAt: string;
   updatedAt: string;
 };

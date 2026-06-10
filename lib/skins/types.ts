@@ -1,5 +1,6 @@
 export type BioLink = {
   id: string;
+  platform: string;
   title: string;
   url: string;
 };

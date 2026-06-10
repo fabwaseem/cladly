@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
+import { isPresetPlatform } from "@/lib/links/platforms";
 import { prisma } from "@/lib/prisma";
 import { updateLinkSchema } from "@/lib/validations/profile";
 
@@ -9,7 +10,7 @@ type RouteContext = { params: Promise<{ id: string }> };
 async function findOwnedLink(linkId: string, userId: string) {
   return prisma.link.findFirst({
     where: { id: linkId, profile: { userId } },
-    select: { id: true },
+    select: { id: true, platform: true },
   });
 }
 
@@ -24,7 +25,16 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: "Link not found" }, { status: 404 });
   }
 
-  const parsed = updateLinkSchema.safeParse(await request.json());
+  const body = await request.json();
+
+  const parsed = updateLinkSchema.safeParse({
+    ...body,
+    platform:
+      body.platform ??
+      (body.username && isPresetPlatform(owned.platform)
+        ? owned.platform
+        : body.platform),
+  });
 
   if (!parsed.success) {
     return NextResponse.json(

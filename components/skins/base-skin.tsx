@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { PlatformIcon } from "@/components/icons/platform-icon";
 import { Avatar } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -47,11 +48,12 @@ export function BaseSkin({ profile }: SkinProps) {
             profile.links.map((link) => (
               <a
                 key={link.id}
-                href={`/api/links/${link.id}/click`}
+                href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block rounded-clad-md border border-clad-border-strong bg-clad-surface px-5 py-4 text-center text-sm font-semibold text-clad-ink shadow-[0_2px_0_var(--clad-shadow-layer)] transition-all duration-200 hover:-translate-y-0.5 hover:border-clad-accent/40 hover:shadow-[0_8px_24px_var(--clad-shadow-layer)]"
+                className="flex items-center justify-center gap-2.5 rounded-clad-md border border-clad-border-strong bg-clad-surface px-5 py-4 text-sm font-semibold text-clad-ink shadow-[0_2px_0_var(--clad-shadow-layer)] transition-all duration-200 hover:-translate-y-0.5 hover:border-clad-accent/40 hover:shadow-[0_8px_24px_var(--clad-shadow-layer)]"
               >
+                <PlatformIcon platform={link.platform} className="h-4.5 w-4.5 opacity-80" />
                 {link.title}
               </a>
             ))
