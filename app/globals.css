@@ -1,26 +1,133 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ── Cladly brand tokens (v2 — Tailored Layers) ── */
+:root,
+[data-theme="light"] {
+  --clad-ink: #12100e;
+  --clad-ink-muted: #6b6560;
+  --clad-surface: #fffcf8;
+  --clad-surface-2: #f3ede4;
+  --clad-canvas: #e8e2d8;
+  --clad-border: rgba(18, 16, 14, 0.1);
+  --clad-border-strong: rgba(18, 16, 14, 0.18);
+  --clad-accent: #5b4fe8;
+  --clad-accent-mid: #7b5fe8;
+  --clad-accent-hover: #4a3fd4;
+  --clad-copper: #c4864a;
+  --clad-copper-mid: #d4a574;
+  --clad-accent-glow: rgba(91, 79, 232, 0.35);
+  --clad-copper-glow: rgba(196, 134, 74, 0.25);
+  --clad-accent-subtle: rgba(91, 79, 232, 0.09);
+  --clad-success: #1a8f5b;
+  --clad-warning: #c47a12;
+  --clad-error: #c93434;
+  --clad-glass: rgba(255, 252, 248, 0.72);
+  --clad-grid: rgba(18, 16, 14, 0.04);
+  --clad-shadow-layer: rgba(18, 16, 14, 0.06);
+}
+
+[data-theme="dark"] {
+  --clad-ink: #f2ede6;
+  --clad-ink-muted: #9a948c;
+  --clad-surface: #161412;
+  --clad-surface-2: #1e1b18;
+  --clad-canvas: #0a0908;
+  --clad-border: rgba(242, 237, 230, 0.08);
+  --clad-border-strong: rgba(242, 237, 230, 0.14);
+  --clad-accent: #7b72ff;
+  --clad-accent-mid: #958eff;
+  --clad-accent-hover: #958eff;
+  --clad-copper: #e0a066;
+  --clad-copper-mid: #e8b88a;
+  --clad-accent-glow: rgba(123, 114, 255, 0.4);
+  --clad-copper-glow: rgba(224, 160, 102, 0.2);
+  --clad-accent-subtle: rgba(123, 114, 255, 0.12);
+  --clad-glass: rgba(22, 20, 18, 0.75);
+  --clad-grid: rgba(242, 237, 230, 0.03);
+  --clad-shadow-layer: rgba(0, 0, 0, 0.45);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-clad-ink: var(--clad-ink);
+  --color-clad-ink-muted: var(--clad-ink-muted);
+  --color-clad-surface: var(--clad-surface);
+  --color-clad-surface-2: var(--clad-surface-2);
+  --color-clad-canvas: var(--clad-canvas);
+  --color-clad-border: var(--clad-border);
+  --color-clad-border-strong: var(--clad-border-strong);
+  --color-clad-accent: var(--clad-accent);
+  --color-clad-accent-mid: var(--clad-accent-mid);
+  --color-clad-copper: var(--clad-copper);
+  --color-clad-copper-mid: var(--clad-copper-mid);
+  --color-clad-accent-subtle: var(--clad-accent-subtle);
+  --color-clad-success: var(--clad-success);
+  --color-clad-warning: var(--clad-warning);
+  --color-clad-error: var(--clad-error);
+  --color-clad-glass: var(--clad-glass);
+
+  --font-display: var(--font-syne);
+  --font-sans: var(--font-dm-sans);
+  --font-mono: var(--font-jetbrains-mono);
+
+  --radius-clad-sm: 8px;
+  --radius-clad-md: 14px;
+  --radius-clad-lg: 22px;
+  --radius-clad-xl: 32px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply min-h-full bg-clad-canvas font-sans text-clad-ink antialiased;
+    background-image:
+      linear-gradient(var(--clad-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--clad-grid) 1px, transparent 1px);
+    background-size: 48px 48px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .font-display {
+    font-family: var(--font-syne), system-ui, sans-serif;
+  }
+
+  .clad-hero-glow {
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, var(--clad-accent-glow), transparent 55%),
+      radial-gradient(ellipse 50% 40% at 90% 20%, var(--clad-copper-glow), transparent 50%);
+  }
+
+  .clad-text-gradient {
+    background: linear-gradient(135deg, var(--clad-accent), var(--clad-copper));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .footer-wordmark:hover .footer-letter-face {
+    background: linear-gradient(135deg, var(--clad-accent), var(--clad-copper));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .rounded-clad-sm {
+    border-radius: var(--radius-clad-sm);
+  }
+
+  .rounded-clad-md {
+    border-radius: var(--radius-clad-md);
+  }
+
+  .rounded-clad-lg {
+    border-radius: var(--radius-clad-lg);
+  }
+
+  .rounded-clad-xl {
+    border-radius: var(--radius-clad-xl);
+  }
 }
