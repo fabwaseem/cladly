@@ -30,7 +30,7 @@ export function Cta() {
                 transition={transitions.spring}
               >
                 <Button size="lg" asChild>
-                  <Link href="/api/auth/sign-in/social?provider=google">
+                  <Link href="/signup">
                     Create your page — free
                   </Link>
                 </Button>

@@ -59,7 +59,7 @@ export function Hero() {
           >
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
               <Button size="lg" asChild>
-                <Link href="/api/auth/sign-in/social?provider=google">
+                <Link href="/signup">
                   Start free
                   <ArrowRight className="h-4 w-4" weight="duotone" />
                 </Link>

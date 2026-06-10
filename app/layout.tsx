@@ -28,7 +28,9 @@ export const metadata: Metadata = {
   title: "Cladly — Pick your profession. Wear your link.",
   description:
     "Profession-native link-in-bio. Pick Designer, Developer, Musician, or Doctor — get a page that fits in under 3 minutes.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+  ),
   openGraph: {
     title: "Cladly — Profession-native link-in-bio",
     description: "Pick your profession. Wear your link.",
@@ -47,6 +49,7 @@ export default function RootLayout({
       data-theme="light"
       className={`${syne.variable} ${dmSans.variable} ${jetbrainsMono.variable} h-full`}
       suppressHydrationWarning
+      data-scroll-behavior="smooth"
     >
       <body className="min-h-full">
         <Providers>

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 
 import { Logo } from "@/components/common/logo";
 import { ThemeToggle } from "@/components/common/theme-toggle";
+import { NavbarAuthActions } from "@/components/landing/navbar-auth-actions";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { useActiveSection } from "@/lib/hooks/use-active-section";
@@ -105,12 +106,7 @@ export function Navbar() {
 
           <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle />
-            <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
-              <Link href="/api/auth/sign-in/social?provider=google">Log in</Link>
-            </Button>
-            <Button size="sm" className="hidden sm:inline-flex" asChild>
-              <Link href="/api/auth/sign-in/social?provider=google">Get started</Link>
-            </Button>
+            <NavbarAuthActions />
             <Button
               type="button"
               variant="ghost"
@@ -164,23 +160,8 @@ export function Navbar() {
                   </motion.div>
                 ))}
 
-                <div className="mt-3 flex flex-col gap-2 border-t border-clad-border pt-4">
-                  <Button variant="secondary" asChild>
-                    <Link
-                      href="/api/auth/sign-in/social?provider=google"
-                      onClick={closeMobileMenu}
-                    >
-                      Log in
-                    </Link>
-                  </Button>
-                  <Button asChild>
-                    <Link
-                      href="/api/auth/sign-in/social?provider=google"
-                      onClick={closeMobileMenu}
-                    >
-                      Get started
-                    </Link>
-                  </Button>
+                <div className="mt-3 border-t border-clad-border pt-4">
+                  <NavbarAuthActions mobile onNavigate={closeMobileMenu} />
                 </div>
               </Container>
             </motion.nav>

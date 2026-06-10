@@ -164,7 +164,7 @@ export function Footer() {
 
           <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
             <Link
-              href="/api/auth/sign-in/social?provider=google"
+              href="/signup"
               className="inline-flex items-center rounded-full border border-clad-border bg-clad-surface px-5 py-2.5 text-sm font-medium text-clad-ink shadow-[0_2px_0_var(--clad-shadow-layer)] transition-colors hover:border-clad-accent/30 hover:text-clad-accent"
             >
               Get started free

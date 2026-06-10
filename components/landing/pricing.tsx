@@ -56,7 +56,7 @@ export function Pricing() {
                   ))}
                 </ul>
                 <Button className="mt-8 w-full" variant="secondary" asChild>
-                  <Link href="/api/auth/sign-in/social?provider=google">Start free</Link>
+                  <Link href="/signup">Start free</Link>
                 </Button>
               </Card>
             </motion.div>
@@ -82,7 +82,7 @@ export function Pricing() {
                     ))}
                   </ul>
                   <Button className="mt-8 w-full" asChild>
-                    <Link href="/api/auth/sign-in/social?provider=google">Go Pro</Link>
+                    <Link href="/signup">Go Pro</Link>
                   </Button>
                 </div>
               </Card>
