@@ -1,5 +1,9 @@
-import { DashboardApp } from "@/components/dashboard/dashboard-app";
+"use client";
+
+import { PageView } from "@/components/dashboard/views/page-view";
+import { useDashboardProfile } from "@/components/dashboard/dashboard-profile-context";
 
 export default function DashboardPage() {
-  return <DashboardApp />;
+  const profile = useDashboardProfile();
+  return <PageView profile={profile} />;
 }

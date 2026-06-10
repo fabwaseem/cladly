@@ -18,13 +18,11 @@ const tabTitles: Record<DashboardTab, string> = {
 
 type DashboardHeaderProps = {
   activeTab: DashboardTab;
-  onTabChange: (tab: DashboardTab) => void;
   profile: ProfileDto | null;
 };
 
 export function DashboardHeader({
   activeTab,
-  onTabChange,
   profile,
 }: DashboardHeaderProps) {
   return (
@@ -60,7 +58,7 @@ export function DashboardHeader({
             </a>
           </Button>
         ) : null}
-        <UserMenu onTabChange={onTabChange} />
+        <UserMenu />
       </div>
     </header>
   );

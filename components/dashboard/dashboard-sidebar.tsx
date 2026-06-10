@@ -6,9 +6,10 @@ import {
   LinkSimple,
   Palette,
 } from "@phosphor-icons/react";
+import Link from "next/link";
 
 import { Logo } from "@/components/common/logo";
-import { dashboardNav, type DashboardTab } from "@/lib/dashboard/nav";
+import { dashboardNav, dashboardRoutes, type DashboardTab } from "@/lib/dashboard/nav";
 import { cn } from "@/lib/utils";
 
 const navIcons = {
@@ -20,13 +21,11 @@ const navIcons = {
 
 type DashboardSidebarProps = {
   activeTab: DashboardTab;
-  onTabChange: (tab: DashboardTab) => void;
   className?: string;
 };
 
 export function DashboardSidebar({
   activeTab,
-  onTabChange,
   className,
 }: DashboardSidebarProps) {
   return (
@@ -44,10 +43,9 @@ export function DashboardSidebar({
           const isActive = activeTab === item.id;
 
           return (
-            <button
+            <Link
               key={item.id}
-              type="button"
-              onClick={() => onTabChange(item.id)}
+              href={dashboardRoutes[item.id]}
               className={cn(
                 "flex items-center gap-3 rounded-clad-md px-3.5 py-2.5 text-left text-sm font-medium transition-all",
                 isActive
@@ -57,13 +55,13 @@ export function DashboardSidebar({
             >
               <Icon className="h-[18px] w-[18px] shrink-0" weight={isActive ? "duotone" : "regular"} />
               {item.label}
-            </button>
+            </Link>
           );
         })}
       </nav>
 
       <p className="px-2 font-mono text-[10px] uppercase tracking-widest text-clad-ink-muted">
-        Editor · preview
+        Editor
       </p>
     </aside>
   );

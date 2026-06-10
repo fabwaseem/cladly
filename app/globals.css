@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /* ── Cladly brand tokens (v2 — Tailored Layers) ── */
 :root,
@@ -91,6 +92,15 @@
 }
 
 @layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
   .font-display {
     font-family: var(--font-syne), system-ui, sans-serif;
   }

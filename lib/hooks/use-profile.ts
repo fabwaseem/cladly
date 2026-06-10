@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import type { LinkDto, ProfileDto } from "@/lib/api/types";
 import {
   createLink,
   createProfile,
@@ -74,9 +75,40 @@ export function useDeleteLink() {
 }
 
 export function useReorderLinks() {
-  const invalidate = useInvalidateProfile();
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: reorderLinks,
-    onSuccess: invalidate,
+    onMutate: async (ids: string[]) => {
+      await queryClient.cancelQueries({ queryKey: PROFILE_QUERY_KEY });
+
+      const previous = queryClient.getQueryData<{ profile: ProfileDto | null }>(
+        PROFILE_QUERY_KEY,
+      );
+
+      if (previous?.profile) {
+        const linkMap = new Map(previous.profile.links.map((link) => [link.id, link]));
+        const reordered = ids
+          .map((id, index) => {
+            const link = linkMap.get(id);
+            return link ? { ...link, position: index } : null;
+          })
+          .filter((link): link is LinkDto => link !== null);
+
+        queryClient.setQueryData(PROFILE_QUERY_KEY, {
+          profile: { ...previous.profile, links: reordered },
+        });
+      }
+
+      return { previous };
+    },
+    onError: (_error, _ids, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(PROFILE_QUERY_KEY, context.previous);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
+    },
   });
 }

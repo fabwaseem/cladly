@@ -1,10 +1,27 @@
 "use client";
 
 import {
-  ArrowDown,
-  ArrowUp,
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
+  CaretDown,
   Check,
   CircleNotch,
+  DotsSixVertical,
   PencilSimple,
   Plus,
   ToggleLeft,
@@ -12,13 +29,29 @@ import {
   Trash,
   X,
 } from "@phosphor-icons/react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { PhonePreview } from "@/components/dashboard/phone-preview";
 import { PlatformIcon } from "@/components/icons/platform-icon";
+import {
+  AlertModal,
+  AlertModalAction,
+  AlertModalCancel,
+  AlertModalContent,
+  AlertModalDescription,
+  AlertModalFooter,
+  AlertModalHeader,
+  AlertModalTitle,
+} from "@/components/ui/alert-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  Dropdown,
+  DropdownContent,
+  DropdownGroup,
+  DropdownItem,
+  DropdownTrigger,
+} from "@/components/ui/dropdown";
 import { Input } from "@/components/ui/input";
 import type { LinkDto, ProfileDto } from "@/lib/api/types";
 import {
@@ -41,75 +74,81 @@ type LinksViewProps = {
   profile: ProfileDto;
 };
 
-function PlatformPicker({
+function PlatformSelect({
   value,
   onChange,
+  className,
 }: {
   value: PlatformId;
   onChange: (platform: PlatformId) => void;
+  className?: string;
 }) {
   const social = PRESET_PLATFORMS.filter((p) => p.category === "social");
   const professional = PRESET_PLATFORMS.filter((p) => p.category === "professional");
+  const other = PLATFORMS.filter((p) => p.id === "custom");
+  const selected = getPlatform(value);
 
   return (
-    <div className="space-y-3">
-      <PlatformGroup
-        label="Social"
-        platforms={social}
-        value={value}
-        onChange={onChange}
-      />
-      <PlatformGroup
-        label="Professional"
-        platforms={professional}
-        value={value}
-        onChange={onChange}
-      />
-      <PlatformGroup
-        label="Other"
-        platforms={PLATFORMS.filter((p) => p.id === "custom")}
-        value={value}
-        onChange={onChange}
-      />
-    </div>
-  );
-}
+    <Dropdown id="platform-select-dropdown">
+      <DropdownTrigger
+        aria-label="Platform"
+        className={cn(
+          "group flex h-12 shrink-0 items-center gap-2 rounded-clad-md border border-clad-border-strong bg-clad-surface px-3 text-sm text-clad-ink transition-colors hover:border-clad-accent/25 focus-visible:border-clad-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clad-accent/15 aria-expanded:border-clad-accent/30",
+          className,
+        )}
+      >
+        <PlatformIcon platform={value} className="h-4 w-4 shrink-0" />
+        <span className="max-w-[5.5rem] truncate font-medium sm:max-w-[6.5rem]">
+          {selected.name}
+        </span>
+        <CaretDown
+          className="ml-auto h-3.5 w-3.5 shrink-0 text-clad-ink-muted transition-transform group-aria-expanded:rotate-180"
+          weight="bold"
+        />
+      </DropdownTrigger>
 
-function PlatformGroup({
-  label,
-  platforms,
-  value,
-  onChange,
-}: {
-  label: string;
-  platforms: (typeof PLATFORMS)[number][];
-  value: PlatformId;
-  onChange: (platform: PlatformId) => void;
-}) {
-  return (
-    <div>
-      <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-clad-ink-muted">
-        {label}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {platforms.map((platform) => (
-          <button
-            key={platform.id}
-            type="button"
-            onClick={() => onChange(platform.id)}
-            className={cn(
-              "flex items-center gap-2 rounded-clad-md border px-3 py-2 text-left text-sm transition-colors",
-              value === platform.id
-                ? "border-clad-accent bg-clad-accent-subtle text-clad-ink"
-                : "border-clad-border bg-clad-surface text-clad-ink-muted hover:border-clad-border-strong hover:text-clad-ink",
-            )}
-          >
-            <PlatformIcon platform={platform.id} className="h-4 w-4" />
-            <span className="font-medium">{platform.name}</span>
-          </button>
-        ))}
-      </div>
-    </div>
+      <DropdownContent align="start" matchTriggerWidth role="listbox" className="max-h-72 w-56 overflow-y-auto">
+        <DropdownGroup label="Social">
+          {social.map((platform) => (
+            <DropdownItem
+              key={platform.id}
+              role="option"
+              active={value === platform.id}
+              onClick={() => onChange(platform.id)}
+            >
+              <PlatformIcon platform={platform.id} className="h-4 w-4 shrink-0" />
+              {platform.name}
+            </DropdownItem>
+          ))}
+        </DropdownGroup>
+        <DropdownGroup label="Professional">
+          {professional.map((platform) => (
+            <DropdownItem
+              key={platform.id}
+              role="option"
+              active={value === platform.id}
+              onClick={() => onChange(platform.id)}
+            >
+              <PlatformIcon platform={platform.id} className="h-4 w-4 shrink-0" />
+              {platform.name}
+            </DropdownItem>
+          ))}
+        </DropdownGroup>
+        <DropdownGroup label="Other">
+          {other.map((platform) => (
+            <DropdownItem
+              key={platform.id}
+              role="option"
+              active={value === platform.id}
+              onClick={() => onChange(platform.id)}
+            >
+              <PlatformIcon platform={platform.id} className="h-4 w-4 shrink-0" />
+              {platform.name}
+            </DropdownItem>
+          ))}
+        </DropdownGroup>
+      </DropdownContent>
+    </Dropdown>
   );
 }
 
@@ -147,37 +186,47 @@ function AddLinkForm({ onDone }: { onDone: () => void }) {
 
   return (
     <Card className="border-clad-accent/30 p-4">
-      <PlatformPicker value={platform} onChange={setPlatform} />
-
-      <div className="mt-4">
-        {isCustom ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+      {isCustom ? (
+        <div className="flex flex-col gap-3">
+          <div className="flex gap-2">
+            <PlatformSelect
+              value={platform}
+              onChange={setPlatform}
+              className="w-36 sm:w-40"
+            />
             <Input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               placeholder="Title (e.g. Portfolio)"
-            />
-            <Input
-              value={url}
-              onChange={(event) => setUrl(event.target.value)}
-              placeholder="https://yoursite.com"
+              className="min-w-0 flex-1"
+              autoFocus
             />
           </div>
-        ) : (
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-clad-ink">
-              {preset.name} username
-            </label>
+          <Input
+            value={url}
+            onChange={(event) => setUrl(event.target.value)}
+            placeholder="https://yoursite.com"
+          />
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <div className="flex gap-2">
+            <PlatformSelect
+              value={platform}
+              onChange={setPlatform}
+              className="w-36 sm:w-40"
+            />
             <Input
               value={username}
               onChange={(event) => setUsername(event.target.value)}
               placeholder={preset.placeholder}
+              className="min-w-0 flex-1"
               autoFocus
             />
-            <p className="text-xs text-clad-ink-muted">{preset.usernameHint}</p>
           </div>
-        )}
-      </div>
+          <p className="text-xs text-clad-ink-muted">{preset.usernameHint}</p>
+        </div>
+      )}
 
       {error ? <p className="mt-3 text-sm text-clad-error">{error}</p> : null}
 
@@ -197,17 +246,7 @@ function AddLinkForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-function LinkCard({
-  link,
-  index,
-  total,
-  onMove,
-}: {
-  link: LinkDto;
-  index: number;
-  total: number;
-  onMove: (index: number, direction: -1 | 1) => void;
-}) {
+function LinkCard({ link }: { link: LinkDto }) {
   const updateLink = useUpdateLink();
   const deleteLink = useDeleteLink();
 
@@ -220,10 +259,28 @@ function LinkCard({
   );
 
   const [editing, setEditing] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [title, setTitle] = useState(link.title);
   const [url, setUrl] = useState(link.url);
   const [username, setUsername] = useState(initialUsername);
   const [error, setError] = useState<string | null>(null);
+
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: link.id,
+    disabled: editing,
+  });
+
+  const sortableStyle = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
 
   async function handleSave() {
     setError(null);
@@ -254,32 +311,42 @@ function LinkCard({
   }
 
   async function handleDelete() {
-    await deleteLink.mutateAsync(link.id);
+    try {
+      await deleteLink.mutateAsync(link.id);
+      setDeleteOpen(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete link");
+    }
   }
 
   return (
-    <Card className={cn("p-4 transition-opacity", !link.enabled && "opacity-55")}>
+    <>
+    <div
+      ref={setNodeRef}
+      style={sortableStyle}
+      className={cn(isDragging && "relative z-20")}
+    >
+    <Card
+      className={cn(
+        "p-4 transition-[opacity,box-shadow]",
+        !link.enabled && "opacity-55",
+        isDragging && "shadow-[0_12px_40px_var(--clad-shadow-layer)] ring-2 ring-clad-accent/25",
+      )}
+    >
       <div className="flex items-center gap-3">
-        <div className="flex flex-col gap-0.5">
-          <button
-            type="button"
-            onClick={() => onMove(index, -1)}
-            disabled={index === 0}
-            className="text-clad-ink-muted transition-colors hover:text-clad-ink disabled:opacity-30"
-            aria-label={`Move ${link.title} up`}
-          >
-            <ArrowUp className="h-4 w-4" weight="bold" />
-          </button>
-          <button
-            type="button"
-            onClick={() => onMove(index, 1)}
-            disabled={index === total - 1}
-            className="text-clad-ink-muted transition-colors hover:text-clad-ink disabled:opacity-30"
-            aria-label={`Move ${link.title} down`}
-          >
-            <ArrowDown className="h-4 w-4" weight="bold" />
-          </button>
-        </div>
+        <button
+          type="button"
+          className={cn(
+            "flex shrink-0 touch-none items-center justify-center rounded-clad-md p-1 text-clad-ink-muted transition-colors hover:bg-clad-surface-2 hover:text-clad-ink",
+            editing ? "cursor-not-allowed opacity-30" : "cursor-grab active:cursor-grabbing",
+          )}
+          aria-label={`Reorder ${link.title}`}
+          disabled={editing}
+          {...attributes}
+          {...listeners}
+        >
+          <DotsSixVertical className="size-5" weight="bold" />
+        </button>
 
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-clad-md border border-clad-border bg-clad-surface-2 text-clad-ink">
           <PlatformIcon platform={link.platform} />
@@ -360,7 +427,7 @@ function LinkCard({
               </button>
               <button
                 type="button"
-                onClick={handleDelete}
+                onClick={() => setDeleteOpen(true)}
                 disabled={deleteLink.isPending}
                 className="text-clad-ink-muted transition-colors hover:text-clad-error"
                 aria-label={`Delete ${link.title}`}
@@ -390,27 +457,72 @@ function LinkCard({
 
       {error ? <p className="mt-2 text-sm text-clad-error">{error}</p> : null}
     </Card>
+    </div>
+
+    <AlertModal open={deleteOpen} onOpenChange={setDeleteOpen}>
+      <AlertModalContent>
+        <AlertModalHeader>
+          <AlertModalTitle>Delete link?</AlertModalTitle>
+          <AlertModalDescription>
+            This will remove <span className="font-medium text-clad-ink">{link.title}</span> from
+            your page. This cannot be undone.
+          </AlertModalDescription>
+        </AlertModalHeader>
+        <AlertModalFooter>
+          <AlertModalCancel disabled={deleteLink.isPending}>Cancel</AlertModalCancel>
+          <AlertModalAction
+            destructive
+            disabled={deleteLink.isPending}
+            onClick={() => void handleDelete()}
+          >
+            {deleteLink.isPending ? (
+              <CircleNotch className="size-4 animate-spin" />
+            ) : (
+              "Delete link"
+            )}
+          </AlertModalAction>
+        </AlertModalFooter>
+      </AlertModalContent>
+    </AlertModal>
+    </>
   );
 }
 
 export function LinksView({ profile }: LinksViewProps) {
   const reorderLinks = useReorderLinks();
   const [adding, setAdding] = useState(false);
+  const [orderedLinks, setOrderedLinks] = useState(profile.links);
 
-  const links = profile.links;
+  useEffect(() => {
+    setOrderedLinks(profile.links);
+  }, [profile.links]);
 
-  function handleMove(index: number, direction: -1 | 1) {
-    const target = index + direction;
-    if (target < 0 || target >= links.length) return;
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: { distance: 6 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
 
-    const ids = links.map((link) => link.id);
-    [ids[index], ids[target]] = [ids[target], ids[index]];
-    reorderLinks.mutate(ids);
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    if (!over || active.id === over.id) {
+      return;
+    }
+
+    setOrderedLinks((items) => {
+      const oldIndex = items.findIndex((item) => item.id === active.id);
+      const newIndex = items.findIndex((item) => item.id === over.id);
+      const next = arrayMove(items, oldIndex, newIndex);
+      reorderLinks.mutate(next.map((item) => item.id));
+      return next;
+    });
   }
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_280px]">
-      <div className="space-y-4">
+    <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="font-mono text-xs uppercase tracking-widest text-clad-copper">
@@ -430,7 +542,7 @@ export function LinksView({ profile }: LinksViewProps) {
 
         {adding ? <AddLinkForm onDone={() => setAdding(false)} /> : null}
 
-        {links.length === 0 && !adding ? (
+        {orderedLinks.length === 0 && !adding ? (
           <Card className="p-10 text-center">
             <p className="font-display text-lg font-bold text-clad-ink">
               No links yet
@@ -444,28 +556,23 @@ export function LinksView({ profile }: LinksViewProps) {
             </Button>
           </Card>
         ) : (
-          <div className="space-y-3">
-            {links.map((link, index) => (
-              <LinkCard
-                key={link.id}
-                link={link}
-                index={index}
-                total={links.length}
-                onMove={handleMove}
-              />
-            ))}
-          </div>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={orderedLinks.map((link) => link.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <div className="flex flex-col gap-3">
+                {orderedLinks.map((link) => (
+                  <LinkCard key={link.id} link={link} />
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
         )}
-      </div>
-
-      <div className="hidden xl:block">
-        <Card className="p-4 clad-hero-glow xl:sticky xl:top-24">
-          <p className="mb-3 text-center font-mono text-[10px] uppercase tracking-widest text-clad-ink-muted">
-            Live preview
-          </p>
-          <PhonePreview profile={profile} compact />
-        </Card>
-      </div>
     </div>
   );
 }

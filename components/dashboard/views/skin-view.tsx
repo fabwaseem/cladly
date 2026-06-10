@@ -2,7 +2,6 @@
 
 import { CheckCircle, CircleNotch } from "@phosphor-icons/react";
 
-import { PhonePreview } from "@/components/dashboard/phone-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -24,8 +23,7 @@ export function SkinView({ profile }: SkinViewProps) {
   }
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_280px]">
-      <div className="space-y-5">
+    <div className="space-y-5">
         <div>
           <p className="font-mono text-xs uppercase tracking-widest text-clad-copper">
             Skins
@@ -97,16 +95,6 @@ export function SkinView({ profile }: SkinViewProps) {
             </p>
           </Card>
         </div>
-      </div>
-
-      <div className="xl:sticky xl:top-24 xl:self-start">
-        <Card className="p-4 clad-hero-glow">
-          <p className="mb-3 text-center font-mono text-[10px] uppercase tracking-widest text-clad-ink-muted">
-            Skin preview
-          </p>
-          <PhonePreview profile={profile} compact />
-        </Card>
-      </div>
     </div>
   );
 }
