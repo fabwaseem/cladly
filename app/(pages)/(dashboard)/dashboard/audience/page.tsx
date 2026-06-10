@@ -1,15 +1,7 @@
 "use client";
 
-import { UsersThree } from "@phosphor-icons/react";
-
-import { ComingSoon } from "@/components/dashboard/coming-soon";
+import { AudienceView } from "@/components/dashboard/views/audience-view";
 
 export default function DashboardAudiencePage() {
-  return (
-    <ComingSoon
-      icon={UsersThree}
-      title="Audience"
-      description="Collect emails, manage subscribers, and grow your community."
-    />
-  );
+  return <AudienceView />;
 }

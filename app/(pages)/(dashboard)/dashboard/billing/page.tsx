@@ -1,15 +1,7 @@
 "use client";
 
-import { CreditCard } from "@phosphor-icons/react";
-
-import { ComingSoon } from "@/components/dashboard/coming-soon";
+import { BillingView } from "@/components/dashboard/views/billing-view";
 
 export default function DashboardBillingPage() {
-  return (
-    <ComingSoon
-      icon={CreditCard}
-      title="Billing"
-      description="Manage your plan, payment methods, and invoices."
-    />
-  );
+  return <BillingView />;
 }

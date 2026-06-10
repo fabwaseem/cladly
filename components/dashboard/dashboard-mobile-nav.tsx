@@ -3,7 +3,6 @@
 import {
   ChartLineUp,
   CreditCard,
-  HandCoins,
   LinkSimple,
   UsersThree,
 } from "@phosphor-icons/react";
@@ -14,7 +13,6 @@ import { cn } from "@/lib/utils";
 
 const navIcons: Partial<Record<DashboardTab, React.ComponentType<{ className?: string; weight?: "regular" | "duotone" }>>> = {
   mylink: LinkSimple,
-  earn: HandCoins,
   audience: UsersThree,
   insight: ChartLineUp,
   billing: CreditCard,
