@@ -1,6 +1,9 @@
 import type { ComponentType } from "react";
 
+import { AtelierSkin } from "@/components/skins/atelier-skin";
 import { BaseSkin } from "@/components/skins/base-skin";
+import { EncoreSkin } from "@/components/skins/encore-skin";
+import { TerminalSkin } from "@/components/skins/terminal-skin";
 import { DEFAULT_SKIN_ID } from "@/lib/skins/registry";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -10,6 +13,9 @@ import type { SkinProps } from "@/lib/skins/types";
  */
 const skinComponents: Record<string, ComponentType<SkinProps>> = {
   [DEFAULT_SKIN_ID]: BaseSkin,
+  "skin.terminal": TerminalSkin,
+  "skin.atelier": AtelierSkin,
+  "skin.encore": EncoreSkin,
 };
 
 export function resolveSkinComponent(skinId: string): ComponentType<SkinProps> {

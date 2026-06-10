@@ -91,7 +91,7 @@ export function SkinView({ profile }: SkinViewProps) {
               More skins coming
             </p>
             <p className="mt-2 max-w-[220px] text-sm text-clad-ink-muted">
-              Atelier, Terminal, Encore, and Rounds are on the way.
+              Rounds and more profession skins are on the way.
             </p>
           </Card>
         </div>
