@@ -83,6 +83,33 @@ model Profile {
   accentColor String?
   published   Boolean       @default(false)
   views       Int           @default(0)
+
+  // Search / meta tags
+  seoTitle          String?  @db.VarChar(70)
+  seoDescription    String?  @db.VarChar(320)
+  seoKeywords       String?  @db.VarChar(500)
+  seoCanonicalUrl   String?  @db.VarChar(500)
+  seoRobotsNoIndex  Boolean  @default(false)
+  seoRobotsNoFollow Boolean  @default(false)
+
+  // Open Graph (social share cards)
+  ogTitle       String? @db.VarChar(95)
+  ogDescription String? @db.VarChar(300)
+  ogImageUrl    String? @db.VarChar(500)
+  ogType        String? @default("website") @db.VarChar(32)
+  ogLocale      String? @default("en_US") @db.VarChar(16)
+
+  // Twitter / X cards
+  twitterCard        String? @default("summary_large_image") @db.VarChar(32)
+  twitterTitle       String? @db.VarChar(70)
+  twitterDescription String? @db.VarChar(200)
+  twitterImageUrl    String? @db.VarChar(500)
+  twitterSite        String? @db.VarChar(50)
+
+  // Browser chrome
+  faviconUrl String? @db.VarChar(500)
+  themeColor String? @db.VarChar(7)
+
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   links       Link[]

@@ -4,6 +4,7 @@ import { after } from "next/server";
 
 import { resolveSkinComponent } from "@/components/skins/registry";
 import { getRequestContext } from "@/lib/request";
+import { buildProfileMetadata } from "@/lib/seo/profile-metadata";
 import { getPublishedProfile } from "@/lib/services/profile";
 import { recordProfileView } from "@/lib/services/views";
 import type { BioProfile } from "@/lib/skins/types";
@@ -20,16 +21,7 @@ export async function generateMetadata({ params }: BioPageProps): Promise<Metada
     return { title: "Page not found — Cladly" };
   }
 
-  const displayName = profile.displayName ?? profile.username;
-
-  return {
-    title: `${displayName} — Cladly`,
-    description: profile.bio ?? `${displayName}'s links on Cladly.`,
-    openGraph: {
-      title: displayName,
-      description: profile.bio ?? `${displayName}'s links on Cladly.`,
-    },
-  };
+  return buildProfileMetadata(profile);
 }
 
 export default async function BioPage({ params }: BioPageProps) {

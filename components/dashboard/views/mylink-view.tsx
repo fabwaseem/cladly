@@ -26,7 +26,6 @@ import {
   DotsSixVertical,
   GearSix,
   LinkSimple,
-  MagnifyingGlass,
   PencilSimple,
   Plus,
   PlusCircle,
@@ -35,9 +34,16 @@ import {
   X,
 } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { PhonePreview } from "@/components/dashboard/phone-preview";
+import {
+  computeSeoPreview,
+  SeoPreview,
+  type SeoPreviewData,
+} from "@/components/dashboard/seo-preview";
+import { PageSeoPanel } from "@/components/dashboard/views/page-seo-panel";
 import { SkinPicker } from "@/components/dashboard/views/skin-view";
 import { PlatformIcon } from "@/components/icons/platform-icon";
 import {
@@ -68,6 +74,11 @@ import {
   ModalTitle,
 } from "@/components/ui/modal";
 import type { LinkDto, ProfileDto } from "@/lib/api/types";
+import {
+  MYLINK_PAGE_TABS,
+  mylinkTabFromSlug,
+  mylinkTabHref,
+} from "@/lib/dashboard/mylink-tabs";
 import { dashboardRoutes } from "@/lib/dashboard/nav";
 import {
   useCreateLink,
@@ -84,13 +95,14 @@ import {
   type PlatformId,
 } from "@/lib/links/platforms";
 import { cn } from "@/lib/utils";
-import { createLinkSchema, updateProfileSchema } from "@/lib/validations/profile";
+import {
+  createLinkSchema,
+  updateProfileSchema,
+} from "@/lib/validations/profile";
 
 type MyLinkViewProps = {
   profile: ProfileDto;
 };
-
-const PAGE_TABS = ["Links", "Skins", "Page SEO"] as const;
 
 function useOrigin() {
   const [origin, setOrigin] = useState("");
@@ -147,7 +159,9 @@ function PageUrlBar({ username }: { username: string }) {
   const origin = useOrigin();
 
   async function handleCopy() {
-    const url = origin ? `${origin}/${username}` : `${window.location.origin}/${username}`;
+    const url = origin
+      ? `${origin}/${username}`
+      : `${window.location.origin}/${username}`;
     await navigator.clipboard.writeText(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -202,7 +216,11 @@ function ProfileEditModal({
 
   async function handleSave() {
     setError(null);
-    const parsed = updateProfileSchema.safeParse({ displayName, bio, username });
+    const parsed = updateProfileSchema.safeParse({
+      displayName,
+      bio,
+      username,
+    });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check your details");
       return;
@@ -225,7 +243,9 @@ function ProfileEditModal({
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-clad-ink">Display name</label>
+            <label className="text-sm font-medium text-clad-ink">
+              Display name
+            </label>
             <Input
               value={displayName}
               onChange={(event) => setDisplayName(event.target.value)}
@@ -243,14 +263,18 @@ function ProfileEditModal({
             />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium text-clad-ink">Public URL</label>
+            <label className="text-sm font-medium text-clad-ink">
+              Public URL
+            </label>
             <div className="flex overflow-hidden rounded-clad-md border border-clad-border-strong bg-clad-surface focus-within:border-clad-accent">
               <span className="flex max-w-[50%] shrink-0 items-center truncate border-r border-clad-border bg-clad-surface-2 px-3 font-mono text-xs text-clad-ink-muted sm:px-4 sm:text-sm">
                 {origin ? `${origin}/` : "/"}
               </span>
               <Input
                 value={username}
-                onChange={(event) => setUsername(event.target.value.toLowerCase().trim())}
+                onChange={(event) =>
+                  setUsername(event.target.value.toLowerCase().trim())
+                }
                 className="border-0 font-mono focus-visible:ring-0"
               />
             </div>
@@ -263,7 +287,11 @@ function ProfileEditModal({
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button size="sm" onClick={handleSave} disabled={updateProfile.isPending}>
+          <Button
+            size="sm"
+            onClick={handleSave}
+            disabled={updateProfile.isPending}
+          >
             {updateProfile.isPending ? (
               <CircleNotch className="h-4 w-4 animate-spin" />
             ) : (
@@ -293,9 +321,9 @@ function EnhanceModal({
           </ModalTitle>
         </ModalHeader>
         <p className="text-sm leading-relaxed text-clad-ink-muted">
-          AI-powered profile enhancement is on the way. Soon you&apos;ll be able to
-          polish your bio, suggest link layouts, and tune your page style in one
-          click.
+          AI-powered profile enhancement is on the way. Soon you&apos;ll be able
+          to polish your bio, suggest link layouts, and tune your page style in
+          one click.
         </p>
         <ModalFooter>
           <Button size="sm" onClick={() => onOpenChange(false)}>
@@ -364,7 +392,11 @@ function ProfileHeader({
         </div>
       </div>
 
-      <ProfileEditModal profile={profile} open={editOpen} onOpenChange={setEditOpen} />
+      <ProfileEditModal
+        profile={profile}
+        open={editOpen}
+        onOpenChange={setEditOpen}
+      />
     </div>
   );
 }
@@ -381,7 +413,9 @@ function PlatformSelect({
   className?: string;
 }) {
   const social = PRESET_PLATFORMS.filter((p) => p.category === "social");
-  const professional = PRESET_PLATFORMS.filter((p) => p.category === "professional");
+  const professional = PRESET_PLATFORMS.filter(
+    (p) => p.category === "professional",
+  );
   const other = PLATFORMS.filter((p) => p.id === "custom");
   const selected = getPlatform(value);
 
@@ -418,7 +452,10 @@ function PlatformSelect({
               active={value === platform.id}
               onClick={() => onChange(platform.id)}
             >
-              <PlatformIcon platform={platform.id} className="h-4 w-4 shrink-0" />
+              <PlatformIcon
+                platform={platform.id}
+                className="h-4 w-4 shrink-0"
+              />
               {platform.name}
             </DropdownItem>
           ))}
@@ -431,7 +468,10 @@ function PlatformSelect({
               active={value === platform.id}
               onClick={() => onChange(platform.id)}
             >
-              <PlatformIcon platform={platform.id} className="h-4 w-4 shrink-0" />
+              <PlatformIcon
+                platform={platform.id}
+                className="h-4 w-4 shrink-0"
+              />
               {platform.name}
             </DropdownItem>
           ))}
@@ -444,7 +484,10 @@ function PlatformSelect({
               active={value === platform.id}
               onClick={() => onChange(platform.id)}
             >
-              <PlatformIcon platform={platform.id} className="h-4 w-4 shrink-0" />
+              <PlatformIcon
+                platform={platform.id}
+                className="h-4 w-4 shrink-0"
+              />
               {platform.name}
             </DropdownItem>
           ))}
@@ -491,7 +534,11 @@ function AddLinkForm({ onDone }: { onDone: () => void }) {
       {isCustom ? (
         <div className="flex flex-col gap-3">
           <div className="flex gap-2">
-            <PlatformSelect value={platform} onChange={setPlatform} className="w-36 sm:w-40" />
+            <PlatformSelect
+              value={platform}
+              onChange={setPlatform}
+              className="w-36 sm:w-40"
+            />
             <Input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
@@ -509,7 +556,11 @@ function AddLinkForm({ onDone }: { onDone: () => void }) {
       ) : (
         <div className="flex flex-col gap-2">
           <div className="flex gap-2">
-            <PlatformSelect value={platform} onChange={setPlatform} className="w-36 sm:w-40" />
+            <PlatformSelect
+              value={platform}
+              onChange={setPlatform}
+              className="w-36 sm:w-40"
+            />
             <Input
               value={username}
               onChange={(event) => setUsername(event.target.value)}
@@ -550,7 +601,7 @@ function LinkCard({ link }: { link: LinkDto }) {
   const isPreset = isPresetPlatform(link.platform);
 
   const initialUsername = useMemo(
-    () => (isPreset ? preset.parseUsername(link.url) ?? "" : ""),
+    () => (isPreset ? (preset.parseUsername(link.url) ?? "") : ""),
     [isPreset, link.url, preset],
   );
 
@@ -561,8 +612,14 @@ function LinkCard({ link }: { link: LinkDto }) {
   const [username, setUsername] = useState(initialUsername);
   const [error, setError] = useState<string | null>(null);
 
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: link.id, disabled: editing });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: link.id, disabled: editing });
 
   const sortableStyle = {
     transform: CSS.Transform.toString(transform),
@@ -719,7 +776,10 @@ function LinkCard({ link }: { link: LinkDto }) {
           {!editing ? (
             <div className="mt-2.5 flex items-center gap-1.5 pl-10">
               <span className="flex h-7 w-7 items-center justify-center rounded-clad-sm border border-clad-border bg-clad-surface-2 text-clad-ink-muted">
-                <PlatformIcon platform={link.platform} className="h-3.5 w-3.5" />
+                <PlatformIcon
+                  platform={link.platform}
+                  className="h-3.5 w-3.5"
+                />
               </span>
               <span
                 className="flex h-7 max-w-44 items-center gap-1 truncate rounded-clad-sm border border-clad-border bg-clad-surface-2 px-2 font-mono text-[10px] text-clad-ink-muted sm:max-w-60"
@@ -745,7 +805,9 @@ function LinkCard({ link }: { link: LinkDto }) {
             </div>
           ) : null}
 
-          {error ? <p className="mt-2 text-sm text-clad-error">{error}</p> : null}
+          {error ? (
+            <p className="mt-2 text-sm text-clad-error">{error}</p>
+          ) : null}
         </div>
       </div>
 
@@ -755,12 +817,14 @@ function LinkCard({ link }: { link: LinkDto }) {
             <AlertModalTitle>Delete link?</AlertModalTitle>
             <AlertModalDescription>
               This will remove{" "}
-              <span className="font-medium text-clad-ink">{link.title}</span> from your
-              page. This cannot be undone.
+              <span className="font-medium text-clad-ink">{link.title}</span>{" "}
+              from your page. This cannot be undone.
             </AlertModalDescription>
           </AlertModalHeader>
           <AlertModalFooter>
-            <AlertModalCancel disabled={deleteLink.isPending}>Cancel</AlertModalCancel>
+            <AlertModalCancel disabled={deleteLink.isPending}>
+              Cancel
+            </AlertModalCancel>
             <AlertModalAction
               destructive
               disabled={deleteLink.isPending}
@@ -799,7 +863,9 @@ function LinkList({
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   function handleDragEnd(event: DragEndEvent) {
@@ -820,7 +886,9 @@ function LinkList({
   if (orderedLinks.length === 0 && !adding) {
     return (
       <div className="rounded-clad-lg border border-dashed border-clad-border-strong bg-clad-surface/60 p-10 text-center">
-        <p className="font-display text-lg font-bold text-clad-ink">No links yet</p>
+        <p className="font-display text-lg font-bold text-clad-ink">
+          No links yet
+        </p>
         <p className="mx-auto mt-2 max-w-xs text-sm text-clad-ink-muted">
           Add social profiles, booking links, or your portfolio.
         </p>
@@ -833,7 +901,11 @@ function LinkList({
   }
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={handleDragEnd}
+    >
       <SortableContext
         items={orderedLinks.map((link) => link.id)}
         strategy={verticalListSortingStrategy}
@@ -850,11 +922,65 @@ function LinkList({
 
 /* ── MyLink view ── */
 
+/** Matches sidebar preview `sticky top-24` (topnav + breathing room). */
+const SEO_SCROLL_OFFSET = 96;
+
 export function MyLinkView({ profile }: MyLinkViewProps) {
-  const [activePage, setActivePage] = useState<(typeof PAGE_TABS)[number]>("Links");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const activePage = mylinkTabFromSlug(searchParams.get("tab"));
+  const seoAnchorRef = useRef<HTMLDivElement>(null);
   const [adding, setAdding] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [enhanceOpen, setEnhanceOpen] = useState(false);
+  const [seoPreview, setSeoPreview] = useState<SeoPreviewData>(() =>
+    computeSeoPreview(profile),
+  );
+
+  const handleSeoPreviewChange = useCallback((preview: SeoPreviewData) => {
+    setSeoPreview(preview);
+  }, []);
+
+  const handleAddLink = useCallback(() => {
+    if (activePage !== "Links") {
+      router.replace(mylinkTabHref("Links"), { scroll: false });
+    }
+    setAdding(true);
+  }, [activePage, router]);
+
+  useEffect(() => {
+    if (activePage === "Page SEO") {
+      setSeoPreview(computeSeoPreview(profile));
+    }
+  }, [activePage, profile]);
+
+  useEffect(() => {
+    if (activePage !== "Page SEO") return;
+
+    const anchor = seoAnchorRef.current;
+    if (!anchor) return;
+
+    const scrollToSeo = () => {
+      if (!window.matchMedia("(min-width: 1024px)").matches) return;
+
+      const top =
+        window.scrollY + anchor.getBoundingClientRect().top - SEO_SCROLL_OFFSET;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    };
+
+    requestAnimationFrame(scrollToSeo);
+  }, [activePage]);
+
+  const showSeoSidebar = activePage === "Page SEO";
+  const sidebarPreview = useMemo(
+    () =>
+      showSeoSidebar ? (
+        <SeoPreview username={profile.username} preview={seoPreview} />
+      ) : (
+        <PhonePreview profile={profile} />
+      ),
+    [showSeoSidebar, profile, seoPreview],
+  );
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_400px]">
@@ -867,14 +993,18 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
           <PageUrlBar username={profile.username} />
         </div>
 
-        <ProfileHeader profile={profile} onAddLink={() => setAdding(true)} />
+        <ProfileHeader profile={profile} onAddLink={handleAddLink} />
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <h2 className="font-display text-lg font-bold tracking-tight text-clad-ink">
-            Your Pages
+            Your Page
           </h2>
           <div className="flex items-center gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setEnhanceOpen(true)}>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setEnhanceOpen(true)}
+            >
               <Sparkle className="h-4 w-4 text-clad-accent" weight="duotone" />
               Enhance
             </Button>
@@ -892,20 +1022,21 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
 
         {/* page tabs */}
         <div className="flex items-center rounded-full border border-clad-border bg-clad-surface-2/80 p-1">
-          {PAGE_TABS.map((tab) => (
-            <button
+          {MYLINK_PAGE_TABS.map((tab) => (
+            <Link
               key={tab}
-              type="button"
-              onClick={() => setActivePage(tab)}
+              href={mylinkTabHref(tab)}
+              scroll={false}
+              replace
               className={cn(
-                "flex-1 cursor-pointer rounded-full px-3 py-2 text-sm font-medium transition-all",
+                "flex-1 rounded-full px-3 py-2 text-center text-sm font-medium transition-all",
                 activePage === tab
                   ? "bg-clad-surface text-clad-ink shadow-[0_2px_8px_var(--clad-shadow-layer)]"
                   : "text-clad-ink-muted hover:text-clad-ink",
               )}
             >
               {tab}
-            </button>
+            </Link>
           ))}
         </div>
 
@@ -936,42 +1067,36 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
         ) : activePage === "Skins" ? (
           <div className="space-y-4">
             <p className="text-sm text-clad-ink-muted">
-              Pick a skin for your public page. Changes update the preview instantly.
+              Pick a skin for your public page. Changes update the preview
+              instantly.
             </p>
             <SkinPicker profile={profile} />
           </div>
         ) : (
-          <div className="rounded-clad-lg border border-dashed border-clad-border-strong bg-clad-surface/60 p-10 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-clad-lg border border-clad-border bg-clad-surface text-clad-accent">
-              <MagnifyingGlass className="h-7 w-7" weight="duotone" />
-            </div>
-            <p className="mt-5 font-display text-lg font-bold text-clad-ink">
-              Page SEO
-            </p>
-            <p className="mx-auto mt-2 max-w-xs text-sm text-clad-ink-muted">
-              Meta titles, descriptions, and social preview cards are coming soon.
-            </p>
+          <div ref={seoAnchorRef}>
+            <PageSeoPanel
+              profile={profile}
+              onPreviewChange={handleSeoPreviewChange}
+            />
           </div>
         )}
 
         <EnhanceModal open={enhanceOpen} onOpenChange={setEnhanceOpen} />
       </div>
 
-      {/* ── Phone preview (desktop) ── */}
+      {/* ── Sticky preview (desktop) ── */}
       <div className="hidden lg:block">
-        <div className="sticky top-24">
-          <PhonePreview profile={profile} />
-        </div>
+        <div className="sticky top-24">{sidebarPreview}</div>
       </div>
 
-      {/* ── Phone preview (mobile overlay) ── */}
+      {/* ── Preview (mobile overlay) ── */}
       <button
         type="button"
         onClick={() => setPreviewOpen(true)}
         className="fixed bottom-24 right-4 z-40 flex h-12 cursor-pointer items-center gap-2 rounded-full bg-gradient-to-br from-clad-accent to-clad-accent-mid px-5 text-sm font-semibold text-white shadow-[0_8px_28px_var(--clad-accent-glow)] transition-transform active:scale-95 md:bottom-6 lg:hidden"
       >
         <DeviceMobile className="h-5 w-5" weight="duotone" />
-        Preview
+        {showSeoSidebar ? "SEO Preview" : "Preview"}
       </button>
 
       {previewOpen ? (
@@ -979,11 +1104,14 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
           className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/70 p-6 backdrop-blur-sm lg:hidden"
           role="dialog"
           aria-modal="true"
-          aria-label="Page preview"
+          aria-label={showSeoSidebar ? "SEO preview" : "Page preview"}
           onClick={() => setPreviewOpen(false)}
         >
-          <div onClick={(event) => event.stopPropagation()}>
-            <PhonePreview profile={profile} />
+          <div
+            className="max-h-[85vh] w-full max-w-md overflow-y-auto"
+            onClick={(event) => event.stopPropagation()}
+          >
+            {sidebarPreview}
           </div>
           <button
             type="button"
