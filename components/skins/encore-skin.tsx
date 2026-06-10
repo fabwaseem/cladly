@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { getInitials } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -106,13 +105,11 @@ export function EncoreSkin({ profile }: SkinProps) {
       </main>
 
       <footer className="relative mt-auto pt-12">
-        <Link
-          href="/"
+        <SkinBrandingLink
+          hideBranding={profile.hideBranding}
           className="font-mono text-xs text-white/35 transition-colors hover:text-white/80"
-        >
-          made with{" "}
-          <span style={{ color: "var(--esk-accent)" }}>cladly</span>
-        </Link>
+          accentStyle={{ color: "var(--esk-accent)" }}
+        />
       </footer>
     </div>
   );

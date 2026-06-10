@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
 /**
@@ -125,12 +124,11 @@ export function LedgerSkin({ profile }: SkinProps) {
       </main>
 
       <footer className="relative mt-auto pt-10">
-        <Link
-          href="/"
+        <SkinBrandingLink
+          hideBranding={profile.hideBranding}
           className="font-mono text-xs text-[#74806f] transition-colors hover:text-[#1f2a24]"
-        >
-          made with <span style={{ color: "var(--gsk-accent)" }}>cladly</span>
-        </Link>
+          accentStyle={{ color: "var(--gsk-accent)" }}
+        />
       </footer>
     </div>
   );

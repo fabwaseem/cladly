@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import {
   computeSeoPreview,
   type SeoPreviewData,
@@ -135,23 +136,11 @@ function ToggleRow({
         <p className="text-sm font-medium text-clad-ink">{label}</p>
         <p className="mt-0.5 text-xs text-clad-ink-muted">{description}</p>
       </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={cn(
-          "relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors",
-          checked ? "bg-clad-accent" : "bg-clad-border-strong",
-        )}
-      >
-        <span
-          className={cn(
-            "absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform",
-            checked && "translate-x-5",
-          )}
-        />
-      </button>
+      <Switch
+        checked={checked}
+        onCheckedChange={onChange}
+        aria-label={label}
+      />
     </div>
   );
 }

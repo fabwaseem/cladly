@@ -38,6 +38,7 @@ export type ProfileDto = {
   twitterSite: string | null;
   faviconUrl: string | null;
   themeColor: string | null;
+  hideBranding: boolean;
   createdAt: string;
   updatedAt: string;
   links: LinkDto[];

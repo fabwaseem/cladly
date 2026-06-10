@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { Avatar } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -62,12 +61,11 @@ export function BaseSkin({ profile }: SkinProps) {
       </main>
 
       <footer className="relative mt-auto pt-12">
-        <Link
-          href="/"
+        <SkinBrandingLink
+          hideBranding={profile.hideBranding}
           className="font-mono text-xs text-clad-ink-muted transition-colors hover:text-clad-accent"
-        >
-          made with <span className="font-medium text-clad-accent">cladly</span>
-        </Link>
+          accentClassName="font-medium text-clad-accent"
+        />
       </footer>
     </div>
   );

@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -125,12 +124,11 @@ export function PlateSkin({ profile }: SkinProps) {
       </main>
 
       <footer className="relative mt-auto pt-10">
-        <Link
-          href="/"
+        <SkinBrandingLink
+          hideBranding={profile.hideBranding}
           className="font-mono text-xs text-[#8d7b66] transition-colors hover:text-[#2b2118]"
-        >
-          made with <span style={{ color: "var(--psk-accent)" }}>cladly</span>
-        </Link>
+          accentStyle={{ color: "var(--psk-accent)" }}
+        />
       </footer>
     </div>
   );

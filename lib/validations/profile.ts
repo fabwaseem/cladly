@@ -297,6 +297,8 @@ export const updateProfileSchema = z.object({
         value === undefined || value === null || /^#[0-9a-fA-F]{6}$/.test(value),
       "Use a hex color like #5B4FE8",
     ),
+
+  hideBranding: z.boolean().optional(),
 });
 
 export const reorderLinksSchema = z.object({

@@ -44,6 +44,7 @@ import {
   type SeoPreviewData,
 } from "@/components/dashboard/seo-preview";
 import { PageSeoPanel } from "@/components/dashboard/views/page-seo-panel";
+import { PageSettingsPanel } from "@/components/dashboard/views/page-settings-panel";
 import { SkinPicker } from "@/components/dashboard/views/skin-view";
 import { PlatformIcon } from "@/components/icons/platform-icon";
 import {
@@ -66,6 +67,7 @@ import {
   DropdownTrigger,
 } from "@/components/ui/dropdown";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import {
   Modal,
   ModalContent,
@@ -112,44 +114,6 @@ function useOrigin() {
   }, []);
 
   return origin;
-}
-
-/* ── Toggle switch (link enable/disable) ── */
-
-function Switch({
-  checked,
-  onChange,
-  disabled,
-  label,
-}: {
-  checked: boolean;
-  onChange: () => void;
-  disabled?: boolean;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      disabled={disabled}
-      onClick={onChange}
-      className={cn(
-        "relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clad-accent/40 disabled:opacity-50",
-        checked
-          ? "bg-gradient-to-br from-clad-accent to-clad-accent-mid"
-          : "bg-clad-border-strong",
-      )}
-    >
-      <span
-        className={cn(
-          "absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-sm transition-transform duration-200",
-          checked && "translate-x-5",
-        )}
-      />
-    </button>
-  );
 }
 
 /* ── Copy page URL pill ── */
@@ -765,9 +729,9 @@ function LinkCard({ link }: { link: LinkDto }) {
             ) : (
               <Switch
                 checked={link.enabled}
-                onChange={() => void handleToggle()}
+                onCheckedChange={() => void handleToggle()}
                 disabled={updateLink.isPending}
-                label={`Toggle ${link.title}`}
+                aria-label={`Toggle ${link.title}`}
               />
             )}
           </div>
@@ -1072,13 +1036,15 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
             </p>
             <SkinPicker profile={profile} />
           </div>
-        ) : (
+        ) : activePage === "Page SEO" ? (
           <div ref={seoAnchorRef}>
             <PageSeoPanel
               profile={profile}
               onPreviewChange={handleSeoPreviewChange}
             />
           </div>
+        ) : (
+          <PageSettingsPanel profile={profile} />
         )}
 
         <EnhanceModal open={enhanceOpen} onOpenChange={setEnhanceOpen} />

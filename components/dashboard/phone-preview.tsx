@@ -5,7 +5,7 @@ import {
   CellSignalFull,
   WifiHigh,
 } from "@phosphor-icons/react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { resolveSkinComponent } from "@/components/skins/registry";
 import type { ProfileDto } from "@/lib/api/types";
@@ -15,6 +15,25 @@ import { cn } from "@/lib/utils";
 /** Reference mobile viewport — matches a standard iPhone logical width. */
 const REFERENCE_WIDTH = 390;
 
+function formatStatusBarTime(date = new Date()) {
+  return date.toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function useStatusBarTime() {
+  const [time, setTime] = useState(formatStatusBarTime);
+
+  useEffect(() => {
+    const tick = () => setTime(formatStatusBarTime());
+    const id = window.setInterval(tick, 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return time;
+}
+
 type PhonePreviewProps = {
   profile: ProfileDto;
   className?: string;
@@ -23,6 +42,7 @@ type PhonePreviewProps = {
 export function PhonePreview({ profile, className }: PhonePreviewProps) {
   const screenRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState<number | null>(null);
+  const statusTime = useStatusBarTime();
   const Skin = resolveSkinComponent(profile.skinId);
 
   const bioProfile: BioProfile = {
@@ -31,6 +51,7 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
     bio: profile.bio,
     accentColor: profile.accentColor,
     skinId: profile.skinId,
+    hideBranding: profile.hideBranding,
     links: [...profile.links]
       .filter((link) => link.enabled)
       .sort((a, b) => a.position - b.position)
@@ -65,7 +86,9 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
         <div className="relative h-[580px] overflow-hidden rounded-[2.6rem] bg-clad-canvas sm:h-[640px]">
           {/* status bar */}
           <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-7 pt-4 text-white mix-blend-difference">
-            <span className="text-[11px] font-semibold tracking-wide">9:41</span>
+            <span className="text-[11px] font-semibold tracking-wide tabular-nums">
+              {statusTime}
+            </span>
             <span className="flex items-center gap-1">
               <CellSignalFull className="h-3.5 w-3.5" weight="fill" />
               <WifiHigh className="h-3.5 w-3.5" weight="bold" />

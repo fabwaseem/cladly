@@ -44,6 +44,7 @@ export default async function BioPage({ params }: BioPageProps) {
     bio: profile.bio,
     accentColor: profile.accentColor,
     skinId: profile.skinId,
+    hideBranding: profile.hideBranding,
     links: profile.links.map((link) => ({
       id: link.id,
       platform: link.platform,

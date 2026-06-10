@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
 /**
@@ -81,12 +80,11 @@ export function AtelierSkin({ profile }: SkinProps) {
 
       <footer className="mx-auto mt-auto w-full max-w-xl pt-16">
         <div className="flex items-center justify-between border-t border-[#1d1a16]/15 pt-5">
-          <Link
-            href="/"
+          <SkinBrandingLink
+            hideBranding={profile.hideBranding}
             className="font-mono text-[11px] uppercase tracking-[0.3em] text-[#8a8276] transition-colors hover:text-[#1d1a16]"
-          >
-            made with cladly
-          </Link>
+            plain
+          />
           <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-[#8a8276]">
             {new Date().getFullYear()}
           </span>

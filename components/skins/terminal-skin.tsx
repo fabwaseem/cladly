@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
 /**
@@ -104,12 +103,11 @@ export function TerminalSkin({ profile }: SkinProps) {
       </main>
 
       <footer className="relative mt-auto pt-12">
-        <Link
-          href="/"
+        <SkinBrandingLink
+          hideBranding={profile.hideBranding}
           className="text-xs text-white/30 transition-colors hover:text-white/70"
-        >
-          made with <span style={{ color: "var(--tsk-accent)" }}>cladly</span>
-        </Link>
+          accentStyle={{ color: "var(--tsk-accent)" }}
+        />
       </footer>
     </div>
   );

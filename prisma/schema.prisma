@@ -110,6 +110,9 @@ model Profile {
   faviconUrl String? @db.VarChar(500)
   themeColor String? @db.VarChar(7)
 
+  // Page settings
+  hideBranding Boolean @default(false)
+
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   links       Link[]

@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
 /**
@@ -144,12 +143,11 @@ export function BlueprintSkin({ profile }: SkinProps) {
       </main>
 
       <footer className="relative mt-auto pt-10">
-        <Link
-          href="/"
+        <SkinBrandingLink
+          hideBranding={profile.hideBranding}
           className="font-mono text-xs text-[#93b4d8] transition-colors hover:text-white"
-        >
-          made with <span style={{ color: "var(--bpk-accent)" }}>cladly</span>
-        </Link>
+          accentStyle={{ color: "var(--bpk-accent)" }}
+        />
       </footer>
     </div>
   );

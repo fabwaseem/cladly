@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { getInitials } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -145,12 +144,11 @@ export function FormSkin({ profile }: SkinProps) {
       </main>
 
       <footer className="relative mt-auto pt-10">
-        <Link
-          href="/"
+        <SkinBrandingLink
+          hideBranding={profile.hideBranding}
           className="font-mono text-xs text-[#9aa68a] transition-colors hover:text-white"
-        >
-          made with <span style={{ color: "var(--fsk-accent)" }}>cladly</span>
-        </Link>
+          accentStyle={{ color: "var(--fsk-accent)" }}
+        />
       </footer>
     </div>
   );

@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
 /** Hand-drawn chalk squiggle underline. */
@@ -153,12 +152,11 @@ export function ChalkSkin({ profile }: SkinProps) {
       </main>
 
       <footer className="relative mt-auto pt-10">
-        <Link
-          href="/"
+        <SkinBrandingLink
+          hideBranding={profile.hideBranding}
           className="font-mono text-xs text-[#9fb0a4] transition-colors hover:text-white"
-        >
-          made with <span style={{ color: "var(--csk-accent)" }}>cladly</span>
-        </Link>
+          accentStyle={{ color: "var(--csk-accent)" }}
+        />
       </footer>
     </div>
   );

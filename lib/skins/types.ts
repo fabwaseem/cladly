@@ -11,6 +11,7 @@ export type BioProfile = {
   bio: string | null;
   accentColor: string | null;
   skinId: string;
+  hideBranding: boolean;
   links: BioLink[];
 };
 

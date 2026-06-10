@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -146,12 +145,11 @@ export function VerseSkin({ profile }: SkinProps) {
       </main>
 
       <footer className="relative mt-auto pt-10">
-        <Link
-          href="/"
+        <SkinBrandingLink
+          hideBranding={profile.hideBranding}
           className="font-serif text-xs italic text-[#998a72] transition-colors hover:text-[#2e2418]"
-        >
-          made with <span style={{ color: "var(--vsk-accent)" }}>cladly</span>
-        </Link>
+          accentStyle={{ color: "var(--vsk-accent)" }}
+        />
       </footer>
     </div>
   );
