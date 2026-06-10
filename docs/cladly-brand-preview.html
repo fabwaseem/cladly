@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cladly — Brand Preview v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Tokens: "Tailored Layers" direction ── */
+    :root, [data-theme="light"] {
+      --clad-ink: #12100E;
+      --clad-ink-muted: #6B6560;
+      --clad-surface: #FFFCF8;
+      --clad-surface-2: #F3EDE4;
+      --clad-canvas: #E8E2D8;
+      --clad-border: rgba(18, 16, 14, 0.1);
+      --clad-border-strong: rgba(18, 16, 14, 0.18);
+      --clad-accent: #5B4FE8;
+      --clad-accent-2: #C4864A;
+      --clad-accent-hover: #4A3FD4;
+      --clad-accent-glow: rgba(91, 79, 232, 0.35);
+      --clad-copper-glow: rgba(196, 134, 74, 0.25);
+      --clad-success: #1A8F5B;
+      --clad-warning: #C47A12;
+      --clad-error: #C93434;
+      --clad-accent-subtle: rgba(91, 79, 232, 0.09);
+      --clad-glass: rgba(255, 252, 248, 0.72);
+      --clad-grid: rgba(18, 16, 14, 0.04);
+      --clad-shadow-layer: rgba(18, 16, 14, 0.06);
+      --clad-hero-grad: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(91, 79, 232, 0.14), transparent 55%),
+                         radial-gradient(ellipse 50% 40% at 90% 20%, rgba(196, 134, 74, 0.12), transparent 50%);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --radius-xl: 32px;
+      --font-display: 'Syne', system-ui, sans-serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    [data-theme="dark"] {
+      --clad-ink: #F2EDE6;
+      --clad-ink-muted: #9A948C;
+      --clad-surface: #161412;
+      --clad-surface-2: #1E1B18;
+      --clad-canvas: #0A0908;
+      --clad-border: rgba(242, 237, 230, 0.08);
+      --clad-border-strong: rgba(242, 237, 230, 0.14);
+      --clad-accent: #7B72FF;
+      --clad-accent-2: #E0A066;
+      --clad-accent-hover: #958EFF;
+      --clad-accent-glow: rgba(123, 114, 255, 0.4);
+      --clad-copper-glow: rgba(224, 160, 102, 0.2);
+      --clad-accent-subtle: rgba(123, 114, 255, 0.12);
+      --clad-glass: rgba(22, 20, 18, 0.75);
+      --clad-grid: rgba(242, 237, 230, 0.03);
+      --clad-shadow-layer: rgba(0, 0, 0, 0.45);
+      --clad-hero-grad: radial-gradient(ellipse 70% 55% at 50% -5%, rgba(123, 114, 255, 0.22), transparent 55%),
+                         radial-gradient(ellipse 45% 35% at 85% 30%, rgba(224, 160, 102, 0.1), transparent 50%);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--clad-ink);
+      background: var(--clad-canvas);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Grain + grid atmosphere */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--clad-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--clad-grid) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+      mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, black, transparent);
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      opacity: 0.35;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page { position: relative; z-index: 1; }
+
+    /* ── Sticky bar ── */
+    .preview-bar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 28px;
+      background: var(--clad-glass);
+      backdrop-filter: blur(16px) saturate(1.4);
+      border-bottom: 1px solid var(--clad-border);
+    }
+
+    .preview-bar__brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .preview-bar__label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--clad-ink-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .preview-bar__actions {
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      background: var(--clad-surface-2);
+      border-radius: 999px;
+      border: 1px solid var(--clad-border);
+    }
+
+    .toggle-btn {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 18px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--clad-ink-muted);
+      cursor: pointer;
+      transition: all 200ms ease;
+    }
+
+    .toggle-btn:hover { color: var(--clad-ink); }
+    .toggle-btn.is-active {
+      background: var(--clad-surface);
+      color: var(--clad-ink);
+      box-shadow: 0 2px 8px var(--clad-shadow-layer);
+    }
+
+    /* ── Side-by-side mode showcase ── */
+    .mode-showcase {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 72px;
+    }
+
+    @media (max-width: 768px) {
+      .mode-showcase { grid-template-columns: 1fr; }
+    }
+
+    .mode-panel {
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--clad-border-strong);
+      position: relative;
+    }
+
+    .mode-panel__tag {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 2;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+    }
+
+    .mode-panel--light {
+      background: #E8E2D8;
+      color: #12100E;
+    }
+
+    .mode-panel--light .mode-panel__tag {
+      background: rgba(255, 252, 248, 0.85);
+      color: #6B6560;
+      border: 1px solid rgba(18, 16, 14, 0.1);
+    }
+
+    .mode-panel--dark {
+      background: #0A0908;
+      color: #F2EDE6;
+    }
+
+    .mode-panel--dark .mode-panel__tag {
+      background: rgba(22, 20, 18, 0.85);
+      color: #9A948C;
+      border: 1px solid rgba(242, 237, 230, 0.1);
+    }
+
+    .mode-panel__inner {
+      padding: 56px 32px 40px;
+      text-align: center;
+      position: relative;
+    }
+
+    .mode-panel--light .mode-panel__inner {
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(91, 79, 232, 0.12), transparent 60%),
+                  radial-gradient(ellipse 40% 30% at 80% 40%, rgba(196, 134, 74, 0.1), transparent 50%);
+    }
+
+    .mode-panel--dark .mode-panel__inner {
+      background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(123, 114, 255, 0.2), transparent 55%),
+                  radial-gradient(ellipse 40% 30% at 75% 50%, rgba(224, 160, 102, 0.08), transparent 50%);
+    }
+
+    .mode-panel__logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -0.03em;
+    }
+
+    .mode-panel--light .mode-panel__logo { color: #12100E; }
+    .mode-panel--dark .mode-panel__logo { color: #F2EDE6; }
+
+    .mode-panel__headline {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: clamp(20px, 3vw, 26px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      max-width: 280px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .mode-panel__sub {
+      font-size: 13px;
+      opacity: 0.65;
+      margin-bottom: 24px;
+      max-width: 260px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .mode-panel__btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: default;
+    }
+
+    .mode-panel--light .mode-panel__btn {
+      background: linear-gradient(135deg, #5B4FE8, #7B5FE8);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(91, 79, 232, 0.35);
+    }
+
+    .mode-panel--dark .mode-panel__btn {
+      background: linear-gradient(135deg, #7B72FF, #958EFF);
+      color: #fff;
+      box-shadow: 0 4px 24px rgba(123, 114, 255, 0.4);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 24px 100px;
+    }
+
+    .section { margin-bottom: 72px; }
+
+    .section__head {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--clad-border);
+    }
+
+    .section__num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--clad-accent);
+      letter-spacing: 0.05em;
+    }
+
+    .section__title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    /* ── Logo ── */
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--clad-ink);
+    }
+
+    .logo__word {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .logo-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+    }
+
+    .logo-variant {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .logo-variant__label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--clad-ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .logo-plate {
+      padding: 28px 36px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--clad-border);
+      background: var(--clad-surface);
+    }
+
+    .logo-plate--dark {
+      background: #0A0908;
+      border-color: rgba(242, 237, 230, 0.1);
+    }
+
+    .logo-plate--dark .logo { color: #F2EDE6; }
+
+    .logo-plate--accent {
+      background: linear-gradient(145deg, var(--clad-accent), #8B5FE8);
+      border: none;
+    }
+
+    /* ── Swatches ── */
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 14px;
+    }
+
+    .swatch {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--clad-border);
+      background: var(--clad-surface);
+      transition: transform 200ms ease;
+    }
+
+    .swatch:hover { transform: translateY(-2px); }
+
+    .swatch__color { height: 76px; position: relative; }
+
+    .swatch__color--grad {
+      background: linear-gradient(135deg, #5B4FE8, #C4864A);
+    }
+
+    .swatch__info { padding: 12px; }
+    .swatch__name { font-size: 13px; font-weight: 600; }
+    .swatch__hex {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--clad-ink-muted);
+      margin-top: 3px;
+    }
+
+    /* ── Typography ── */
+    .type-block {
+      background: var(--clad-surface);
+      border: 1px solid var(--clad-border);
+      border-radius: var(--radius-xl);
+      padding: 36px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .type-block::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 200px; height: 200px;
+      background: var(--clad-hero-grad);
+      pointer-events: none;
+    }
+
+    .type-row {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--clad-border);
+      position: relative;
+    }
+
+    .type-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .type-row:first-child { padding-top: 0; }
+
+    .type-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--clad-accent-2);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .t-xl {
+      font-family: var(--font-display);
+      font-size: clamp(38px, 6vw, 58px);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+    }
+
+    .t-xl em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--clad-accent), var(--clad-accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .t-lg {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .t-body { font-size: 16px; max-width: 56ch; }
+    .t-muted { font-size: 16px; color: var(--clad-ink-muted); }
+    .t-small { font-size: 13px; color: var(--clad-ink-muted); }
+    .t-mono {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--clad-accent);
+      background: var(--clad-accent-subtle);
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ── Buttons ── */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 24px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn--primary {
+      background: linear-gradient(135deg, var(--clad-accent) 0%, color-mix(in srgb, var(--clad-accent) 70%, var(--clad-accent-2)) 100%);
+      color: #fff;
+      box-shadow: 0 4px 20px var(--clad-accent-glow), inset 0 1px 0 rgba(255,255,255,0.15);
+    }
+
+    .btn--primary:hover {
+      box-shadow: 0 6px 28px var(--clad-accent-glow), inset 0 1px 0 rgba(255,255,255,0.2);
+      transform: translateY(-1px);
+    }
+
+    .btn--secondary {
+      background: var(--clad-surface);
+      color: var(--clad-ink);
+      border: 1px solid var(--clad-border-strong);
+      box-shadow: 0 2px 0 var(--clad-shadow-layer);
+    }
+
+    .btn--secondary:hover { background: var(--clad-surface-2); }
+
+    .btn--ghost {
+      background: transparent;
+      color: var(--clad-accent);
+    }
+
+    .btn--ghost:hover { background: var(--clad-accent-subtle); }
+
+    .btn--copper {
+      background: linear-gradient(135deg, var(--clad-accent-2), color-mix(in srgb, var(--clad-accent-2) 80%, #E8B88A));
+      color: #fff;
+      box-shadow: 0 4px 16px var(--clad-copper-glow);
+    }
+
+    .btn--sm { min-height: 36px; padding: 0 16px; font-size: 13px; }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .badge--live {
+      background: rgba(26, 143, 91, 0.12);
+      color: var(--clad-success);
+      border: 1px solid rgba(26, 143, 91, 0.2);
+    }
+
+    .badge--live::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--clad-success);
+      box-shadow: 0 0 8px var(--clad-success);
+    }
+
+    .badge--pro {
+      background: var(--clad-accent-subtle);
+      color: var(--clad-accent);
+      border: 1px solid color-mix(in srgb, var(--clad-accent) 25%, transparent);
+    }
+
+    .badge--draft {
+      background: rgba(196, 122, 18, 0.1);
+      color: var(--clad-warning);
+    }
+
+    .badge--skin {
+      background: var(--clad-surface-2);
+      color: var(--clad-ink-muted);
+      border: 1px solid var(--clad-border);
+      font-family: var(--font-mono);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    /* ── Inputs ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+      max-width: 580px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 8px; }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--clad-ink-muted);
+    }
+
+    .input {
+      height: 48px;
+      padding: 0 16px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      color: var(--clad-ink);
+      background: var(--clad-surface);
+      border: 1px solid var(--clad-border-strong);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 180ms, box-shadow 180ms;
+    }
+
+    .input:focus {
+      border-color: var(--clad-accent);
+      box-shadow: 0 0 0 4px var(--clad-accent-subtle);
+    }
+
+    /* ── Layered cards (clad metaphor) ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .layer-card {
+      position: relative;
+      padding: 28px 26px 26px;
+      background: var(--clad-surface);
+      border: 1px solid var(--clad-border);
+      border-radius: var(--radius-lg);
+      transition: transform 250ms ease;
+    }
+
+    .layer-card::before,
+    .layer-card::after {
+      content: '';
+      position: absolute;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--clad-border);
+      background: var(--clad-surface-2);
+      z-index: -1;
+    }
+
+    .layer-card::before {
+      inset: -6px -6px 6px 6px;
+      opacity: 0.6;
+    }
+
+    .layer-card::after {
+      inset: -12px -12px 12px 12px;
+      opacity: 0.3;
+    }
+
+    .layer-card:hover { transform: translateY(-4px); }
+
+    .layer-card__icon {
+      width: 40px; height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--clad-accent-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-bottom: 16px;
+    }
+
+    .layer-card__title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .layer-card__text {
+      font-size: 14px;
+      color: var(--clad-ink-muted);
+      line-height: 1.55;
+    }
+
+    /* ── Hero mock ── */
+    .hero-mock {
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--clad-border-strong);
+      background: var(--clad-surface);
+      box-shadow: 0 24px 64px var(--clad-shadow-layer);
+    }
+
+    .hero-mock__nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--clad-border);
+      background: var(--clad-glass);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero-mock__nav-links {
+      display: flex;
+      gap: 32px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--clad-ink-muted);
+    }
+
+    .hero-mock__nav-links a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 150ms;
+    }
+
+    .hero-mock__nav-links a:hover { color: var(--clad-ink); }
+
+    .hero-mock__body {
+      padding: 72px 32px 80px;
+      text-align: center;
+      background: var(--clad-hero-grad);
+      position: relative;
+    }
+
+    .hero-mock__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--clad-accent-2);
+      margin-bottom: 24px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--clad-accent-2) 30%, transparent);
+      background: color-mix(in srgb, var(--clad-accent-2) 8%, transparent);
+    }
+
+    .hero-mock__headline {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin-bottom: 20px;
+      max-width: 580px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .hero-mock__headline span {
+      background: linear-gradient(135deg, var(--clad-accent), var(--clad-accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-mock__sub {
+      font-size: 17px;
+      color: var(--clad-ink-muted);
+      margin-bottom: 36px;
+      max-width: 440px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+
+    .hero-mock__cta {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .hero-mock__tagline {
+      margin-top: 56px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--clad-ink-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Dashboard ── */
+    .dash-mock {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      min-height: 440px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--clad-border-strong);
+      background: var(--clad-surface);
+      box-shadow: 0 24px 64px var(--clad-shadow-layer);
+    }
+
+    @media (max-width: 700px) {
+      .dash-mock { grid-template-columns: 1fr; }
+      .dash-mock__sidebar { display: none; }
+    }
+
+    .dash-mock__sidebar {
+      padding: 24px 14px;
+      border-right: 1px solid var(--clad-border);
+      background: var(--clad-surface-2);
+    }
+
+    .dash-mock__nav-item {
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--clad-ink-muted);
+      border-radius: var(--radius-md);
+      margin-bottom: 4px;
+      cursor: default;
+      transition: all 150ms;
+    }
+
+    .dash-mock__nav-item.is-active {
+      background: var(--clad-surface);
+      color: var(--clad-ink);
+      box-shadow: 0 2px 8px var(--clad-shadow-layer);
+    }
+
+    .dash-mock__main {
+      padding: 32px;
+      background: var(--clad-hero-grad);
+    }
+
+    .dash-mock__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .dash-mock__title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .dash-mock__stat {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--clad-ink-muted);
+      margin-top: 6px;
+    }
+
+    .phone-shell {
+      max-width: 260px;
+      margin: 0 auto;
+      padding: 12px;
+      background: var(--clad-surface-2);
+      border-radius: 28px;
+      border: 1px solid var(--clad-border);
+      box-shadow: 0 8px 32px var(--clad-shadow-layer);
+    }
+
+    .phone-frame {
+      background: var(--clad-surface);
+      border-radius: 20px;
+      border: 1px solid var(--clad-border);
+      padding: 28px 18px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .phone-frame__avatar {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--clad-accent-subtle), var(--clad-surface-2));
+      border: 2px solid var(--clad-border);
+    }
+
+    .phone-frame__line {
+      height: 8px;
+      border-radius: 4px;
+      background: var(--clad-surface-2);
+    }
+
+    .phone-frame__line--sm { width: 72px; }
+    .phone-frame__line--md { width: 110px; }
+    .phone-frame__line--lg {
+      width: 100%;
+      height: 38px;
+      border-radius: var(--radius-md);
+      margin-top: 6px;
+      border: 1px solid var(--clad-border);
+      background: var(--clad-surface-2);
+    }
+
+    .phone-frame__note {
+      font-size: 10px;
+      color: var(--clad-ink-muted);
+      text-align: center;
+      margin-top: 8px;
+      font-family: var(--font-mono);
+    }
+
+    /* ── Radius ── */
+    .radius-demo { display: flex; flex-wrap: wrap; gap: 28px; }
+
+    .radius-item { text-align: center; }
+
+    .radius-box {
+      width: 80px; height: 80px;
+      background: var(--clad-accent-subtle);
+      border: 2px solid var(--clad-accent);
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .radius-box::after {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px dashed color-mix(in srgb, var(--clad-accent) 40%, transparent);
+    }
+
+    .radius-box--sm { border-radius: var(--radius-sm); }
+    .radius-box--md { border-radius: var(--radius-md); }
+    .radius-box--lg { border-radius: var(--radius-lg); }
+
+    .radius-item span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--clad-ink-muted);
+    }
+
+    /* ── Toast ── */
+    .toast {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--clad-surface);
+      border: 1px solid var(--clad-border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 12px 40px var(--clad-shadow-layer);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .toast__icon {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: rgba(26, 143, 91, 0.15);
+      color: var(--clad-success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .made-with {
+      font-size: 12px;
+      color: var(--clad-ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    .made-with a {
+      color: var(--clad-accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    @media (max-width: 600px) {
+      .hero-mock__nav-links { display: none; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+<div class="page">
+
+  <div class="preview-bar">
+    <div class="preview-bar__brand">
+      <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="g1" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#5B4FE8"/>
+            <stop offset="1" stop-color="#C4864A"/>
+          </linearGradient>
+        </defs>
+        <rect x="4" y="11" width="17" height="17" rx="4" fill="url(#g1)" opacity="0.22"/>
+        <rect x="11" y="4" width="17" height="17" rx="4" fill="url(#g1)"/>
+      </svg>
+      <span class="preview-bar__label">Cladly brand · v2 tailored layers</span>
+    </div>
+    <div class="preview-bar__actions">
+      <button class="toggle-btn is-active" id="btn-light" type="button">Light</button>
+      <button class="toggle-btn" id="btn-dark" type="button">Dark</button>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- Side-by-side light / dark -->
+    <section class="mode-showcase" style="margin-top:48px">
+      <div class="mode-panel mode-panel--light">
+        <span class="mode-panel__tag">Light mode</span>
+        <div class="mode-panel__inner">
+          <div class="mode-panel__logo">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+              <rect x="4" y="11" width="17" height="17" rx="4" fill="#5B4FE8" opacity="0.2"/>
+              <rect x="11" y="4" width="17" height="17" rx="4" fill="#5B4FE8"/>
+            </svg>
+            Cladly
+          </div>
+          <p class="mode-panel__headline">Pick your profession. Wear your link.</p>
+          <p class="mode-panel__sub">Warm canvas · Indigo + copper accents</p>
+          <button class="mode-panel__btn" type="button">Start free →</button>
+        </div>
+      </div>
+      <div class="mode-panel mode-panel--dark">
+        <span class="mode-panel__tag">Dark mode</span>
+        <div class="mode-panel__inner">
+          <div class="mode-panel__logo">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+              <defs>
+                <linearGradient id="g2" x1="4" y1="4" x2="28" y2="28">
+                  <stop stop-color="#7B72FF"/>
+                  <stop offset="1" stop-color="#E0A066"/>
+                </linearGradient>
+              </defs>
+              <rect x="4" y="11" width="17" height="17" rx="4" fill="url(#g2)" opacity="0.25"/>
+              <rect x="11" y="4" width="17" height="17" rx="4" fill="url(#g2)"/>
+            </svg>
+            Cladly
+          </div>
+          <p class="mode-panel__headline">Pick your profession. Wear your link.</p>
+          <p class="mode-panel__sub">Obsidian base · Glowing violet layers</p>
+          <button class="mode-panel__btn" type="button">Start free →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Logo -->
+    <section class="section">
+      <div class="section__head">
+        <span class="section__num">01</span>
+        <h2 class="section__title">Logo &amp; mark</h2>
+      </div>
+      <div class="logo-row">
+        <div class="logo-variant">
+          <span class="logo-variant__label">Primary</span>
+          <div class="logo-plate">
+            <a class="logo" href="#">
+              <svg class="logo__mark" width="36" height="36" viewBox="0 0 32 32" fill="none">
+                <defs>
+                  <linearGradient id="logoGrad" x1="4" y1="4" x2="28" y2="28">
+                    <stop stop-color="var(--clad-accent)"/>
+                    <stop offset="1" stop-color="var(--clad-accent-2)"/>
+                  </linearGradient>
+                </defs>
+                <rect x="4" y="11" width="17" height="17" rx="4" fill="url(#logoGrad)" opacity="0.22"/>
+                <rect x="11" y="4" width="17" height="17" rx="4" fill="url(#logoGrad)"/>
+              </svg>
+              <span class="logo__word">Cladly</span>
+            </a>
+          </div>
+        </div>
+        <div class="logo-variant">
+          <span class="logo-variant__label">Reversed</span>
+          <div class="logo-plate logo-plate--dark">
+            <a class="logo" href="#">
+              <svg width="36" height="36" viewBox="0 0 32 32" fill="none">
+                <rect x="4" y="11" width="17" height="17" rx="4" fill="#F2EDE6" opacity="0.15"/>
+                <rect x="11" y="4" width="17" height="17" rx="4" fill="#F2EDE6"/>
+              </svg>
+              <span class="logo__word">Cladly</span>
+            </a>
+          </div>
+        </div>
+        <div class="logo-variant">
+          <span class="logo-variant__label">On accent</span>
+          <div class="logo-plate logo-plate--accent">
+            <a class="logo" href="#" style="color:#fff">
+              <svg width="36" height="36" viewBox="0 0 32 32" fill="none">
+                <rect x="4" y="11" width="17" height="17" rx="4" fill="#fff" opacity="0.2"/>
+                <rect x="11" y="4" width="17" height="17" rx="4" fill="#fff"/>
+              </svg>
+              <span class="logo__word">Cladly</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Colors -->
+    <section class="section">
+      <div class="section__head">
+        <span class="section__num">02</span>
+        <h2 class="section__title">Color system</h2>
+      </div>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch__color" style="background:#12100E"></div><div class="swatch__info"><div class="swatch__name">Ink</div><div class="swatch__hex">#12100E</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#6B6560"></div><div class="swatch__info"><div class="swatch__name">Muted</div><div class="swatch__hex">#6B6560</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#E8E2D8;border-bottom:1px solid #D5CEC3"></div><div class="swatch__info"><div class="swatch__name">Canvas</div><div class="swatch__hex">#E8E2D8</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#FFFCF8;border-bottom:1px solid #E8E2D8"></div><div class="swatch__info"><div class="swatch__name">Surface</div><div class="swatch__hex">#FFFCF8</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#5B4FE8"></div><div class="swatch__info"><div class="swatch__name">Indigo</div><div class="swatch__hex">#5B4FE8</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#C4864A"></div><div class="swatch__info"><div class="swatch__name">Copper</div><div class="swatch__hex">#C4864A</div></div></div>
+        <div class="swatch"><div class="swatch__color swatch__color--grad"></div><div class="swatch__info"><div class="swatch__name">Brand grad</div><div class="swatch__hex">indigo → copper</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#1A8F5B"></div><div class="swatch__info"><div class="swatch__name">Success</div><div class="swatch__hex">#1A8F5B</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#0A0908"></div><div class="swatch__info"><div class="swatch__name">Dark canvas</div><div class="swatch__hex">#0A0908</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#7B72FF"></div><div class="swatch__info"><div class="swatch__name">Dark accent</div><div class="swatch__hex">#7B72FF</div></div></div>
+      </div>
+    </section>
+
+    <!-- Typography -->
+    <section class="section">
+      <div class="section__head">
+        <span class="section__num">03</span>
+        <h2 class="section__title">Typography</h2>
+      </div>
+      <div class="type-block">
+        <div class="type-row">
+          <div class="type-meta">Syne · 58px / 800</div>
+          <p class="t-xl">The link-in-bio that <em>knows</em> what you do.</p>
+        </div>
+        <div class="type-row">
+          <div class="type-meta">Syne · 32px / 700</div>
+          <p class="t-lg">Four professions. Four experiences. One link.</p>
+        </div>
+        <div class="type-row">
+          <div class="type-meta">DM Sans · 16px</div>
+          <p class="t-body">Cladly is where professionals get clad in a page built for their craft — not another generic link list.</p>
+        </div>
+        <div class="type-row">
+          <div class="type-meta">DM Sans · muted</div>
+          <p class="t-muted">Same one link. A page that fits your job.</p>
+        </div>
+        <div class="type-row">
+          <div class="type-meta">JetBrains Mono · URL</div>
+          <p class="t-mono">cladly.bio/alex</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Components -->
+    <section class="section">
+      <div class="section__head">
+        <span class="section__num">04</span>
+        <h2 class="section__title">Components</h2>
+      </div>
+      <div class="btn-row" style="margin-bottom:28px">
+        <button class="btn btn--primary" type="button">Start free</button>
+        <button class="btn btn--secondary" type="button">Log in</button>
+        <button class="btn btn--ghost" type="button">View pricing</button>
+        <button class="btn btn--copper btn--sm" type="button">Publish</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:36px; gap:10px">
+        <span class="badge badge--live">Live</span>
+        <span class="badge badge--pro">Pro</span>
+        <span class="badge badge--draft">Draft</span>
+        <span class="badge badge--skin">skin.atelier</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="username">Username</label>
+          <input class="input" id="username" type="text" placeholder="alex" />
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" type="email" placeholder="you@example.com" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Layered cards -->
+    <section class="section">
+      <div class="section__head">
+        <span class="section__num">05</span>
+        <h2 class="section__title">Layered cards</h2>
+      </div>
+      <div class="cards-grid">
+        <div class="layer-card">
+          <div class="layer-card__icon">◈</div>
+          <div class="layer-card__title">Profession-first</div>
+          <p class="layer-card__text">What you do drives the layout — not a color picker.</p>
+        </div>
+        <div class="layer-card">
+          <div class="layer-card__icon">◎</div>
+          <div class="layer-card__title">Opinionated defaults</div>
+          <p class="layer-card__text">Slots, widgets, and copy pre-filled for your role.</p>
+        </div>
+        <div class="layer-card">
+          <div class="layer-card__icon">→</div>
+          <div class="layer-card__title">Live in 3 minutes</div>
+          <p class="layer-card__text">Publish to cladly.bio/yourname. Paste. Done.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Radius -->
+    <section class="section">
+      <div class="section__head">
+        <span class="section__num">06</span>
+        <h2 class="section__title">Border radius</h2>
+      </div>
+      <div class="radius-demo">
+        <div class="radius-item"><div class="radius-box radius-box--sm"></div><span>sm · 8px</span></div>
+        <div class="radius-item"><div class="radius-box radius-box--md"></div><span>md · 14px</span></div>
+        <div class="radius-item"><div class="radius-box radius-box--lg"></div><span>lg · 22px</span></div>
+      </div>
+    </section>
+
+    <!-- Hero -->
+    <section class="section">
+      <div class="section__head">
+        <span class="section__num">07</span>
+        <h2 class="section__title">Marketing hero</h2>
+      </div>
+      <div class="hero-mock">
+        <div class="hero-mock__nav">
+          <a class="logo" href="#">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+              <rect x="4" y="11" width="17" height="17" rx="4" fill="url(#logoGrad)" opacity="0.22"/>
+              <rect x="11" y="4" width="17" height="17" rx="4" fill="url(#logoGrad)"/>
+            </svg>
+            <span class="logo__word" style="font-size:20px">Cladly</span>
+          </a>
+          <nav class="hero-mock__nav-links">
+            <a href="#">Skins</a>
+            <a href="#">Pricing</a>
+          </nav>
+          <div class="btn-row">
+            <button class="btn btn--ghost btn--sm" type="button">Log in</button>
+            <button class="btn btn--primary btn--sm" type="button">Get started</button>
+          </div>
+        </div>
+        <div class="hero-mock__body">
+          <div class="hero-mock__eyebrow">Profession-native link-in-bio</div>
+          <h1 class="hero-mock__headline">The link-in-bio that already <span>knows</span> what you do.</h1>
+          <p class="hero-mock__sub">Pick Designer, Developer, Musician, or Doctor. Get a page that fits — in under 3 minutes.</p>
+          <div class="hero-mock__cta">
+            <button class="btn btn--primary" type="button">Start free</button>
+            <button class="btn btn--secondary" type="button">See how it works</button>
+          </div>
+          <p class="hero-mock__tagline">Pick your profession. Wear your link.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section class="section">
+      <div class="section__head">
+        <span class="section__num">08</span>
+        <h2 class="section__title">Dashboard chrome</h2>
+      </div>
+      <div class="dash-mock">
+        <aside class="dash-mock__sidebar">
+          <a class="logo" href="#" style="margin-bottom:28px">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+              <rect x="4" y="11" width="17" height="17" rx="4" fill="url(#logoGrad)" opacity="0.22"/>
+              <rect x="11" y="4" width="17" height="17" rx="4" fill="url(#logoGrad)"/>
+            </svg>
+            <span class="logo__word" style="font-size:18px">Cladly</span>
+          </a>
+          <div class="dash-mock__nav-item is-active">Page</div>
+          <div class="dash-mock__nav-item">Links</div>
+          <div class="dash-mock__nav-item">Skin</div>
+          <div class="dash-mock__nav-item">Settings</div>
+        </aside>
+        <main class="dash-mock__main">
+          <div class="dash-mock__header">
+            <div>
+              <h3 class="dash-mock__title">Your page</h3>
+              <p class="dash-mock__stat">cladly.bio/alex · <span class="badge badge--live" style="vertical-align:middle;font-size:10px">Live</span></p>
+            </div>
+            <button class="btn btn--primary btn--sm" type="button">Open live page</button>
+          </div>
+          <div class="phone-shell">
+            <div class="phone-frame">
+              <div class="phone-frame__avatar"></div>
+              <div class="phone-frame__line phone-frame__line--md"></div>
+              <div class="phone-frame__line phone-frame__line--sm"></div>
+              <div class="phone-frame__line phone-frame__line--lg"></div>
+              <div class="phone-frame__line phone-frame__line--lg"></div>
+              <p class="phone-frame__note">profile preview · skins later</p>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- States -->
+    <section class="section">
+      <div class="section__head">
+        <span class="section__num">09</span>
+        <h2 class="section__title">States &amp; microcopy</h2>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;align-items:flex-start">
+        <div class="toast">
+          <span class="toast__icon">✓</span>
+          You're live at cladly.bio/alex
+        </div>
+        <p class="made-with">made with <a href="#">cladly</a></p>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  const body = document.body;
+  const btnLight = document.getElementById('btn-light');
+  const btnDark = document.getElementById('btn-dark');
+
+  btnLight.addEventListener('click', () => {
+    body.setAttribute('data-theme', 'light');
+    btnLight.classList.add('is-active');
+    btnDark.classList.remove('is-active');
+  });
+
+  btnDark.addEventListener('click', () => {
+    body.setAttribute('data-theme', 'dark');
+    btnDark.classList.add('is-active');
+    btnLight.classList.remove('is-active');
+  });
+</script>
+</body>
+</html>
