@@ -40,6 +40,8 @@ type PhonePreviewProps = {
 export function PhonePreview({ profile, className }: PhonePreviewProps) {
   const screenRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState<number | null>(null);
+  /** Unzoomed min-height so the skin fills the bezel after CSS zoom. */
+  const [minContentHeight, setMinContentHeight] = useState<number | null>(null);
   const statusTime = useStatusBarTime();
   const Skin = resolveSkinComponent(profile.skinId);
 
@@ -63,8 +65,11 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
 
     const updateScale = () => {
       const width = screen.clientWidth;
-      if (width > 0) {
-        setScale(width / REFERENCE_WIDTH);
+      const height = screen.clientHeight;
+      if (width > 0 && height > 0) {
+        const nextScale = width / REFERENCE_WIDTH;
+        setScale(nextScale);
+        setMinContentHeight(height / nextScale);
       }
     };
 
@@ -140,12 +145,16 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
                 scale !== null
                   ? {
                       width: REFERENCE_WIDTH,
+                      minHeight: minContentHeight ?? undefined,
                       zoom: scale,
                     }
                   : { width: REFERENCE_WIDTH }
               }
             >
-              <ProfileThemeShell fontId={bioProfile.fontId}>
+              <ProfileThemeShell
+                fontId={bioProfile.fontId}
+                className="min-h-full flex flex-1 flex-col"
+              >
                 <Skin profile={bioProfile} />
               </ProfileThemeShell>
             </div>
