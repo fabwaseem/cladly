@@ -48,14 +48,22 @@ function EmptyHint({ children }: { children: React.ReactNode }) {
 
 /* ── Charts ── */
 
+function barHeight(value: number, max: number) {
+  if (value <= 0) return 0;
+  return Math.min(100, Math.max((value / max) * 100, 2));
+}
+
 function TrafficChart({ daily }: { daily: DailyPoint[] }) {
-  const max = Math.max(...daily.map((d) => d.views), 1);
+  const max = Math.max(
+    ...daily.flatMap((d) => [d.views, d.clicks]),
+    1,
+  );
   const [active, setActive] = useState<number | null>(null);
   const labelEvery = Math.max(1, Math.ceil(daily.length / 14));
 
   return (
     <div>
-      <div className="flex h-48 items-end gap-px sm:gap-1">
+      <div className="flex h-48 items-end gap-px overflow-hidden sm:gap-1">
         {daily.map((point, index) => (
           <button
             key={point.date}
@@ -73,18 +81,13 @@ function TrafficChart({ daily }: { daily: DailyPoint[] }) {
                 {point.clicks} clicks
               </span>
             ) : null}
-            <span
-              className="relative flex w-full items-end"
-              style={{ height: "100%" }}
-            >
+            <span className="relative h-full w-full">
               <span
                 className={cn(
                   "absolute bottom-0 w-full rounded-t-sm transition-colors",
                   active === index ? "bg-clad-accent/35" : "bg-clad-accent/15",
                 )}
-                style={{
-                  height: `${Math.max((point.views / max) * 100, point.views > 0 ? 2 : 0)}%`,
-                }}
+                style={{ height: `${barHeight(point.views, max)}%` }}
               />
               <span
                 className={cn(
@@ -93,9 +96,7 @@ function TrafficChart({ daily }: { daily: DailyPoint[] }) {
                     ? "bg-gradient-to-t from-clad-accent to-clad-accent-mid"
                     : "bg-clad-accent/55",
                 )}
-                style={{
-                  height: `${Math.max((point.clicks / max) * 100, point.clicks > 0 ? 2 : 0)}%`,
-                }}
+                style={{ height: `${barHeight(point.clicks, max)}%` }}
               />
             </span>
           </button>
@@ -139,7 +140,7 @@ function PeakHoursChart({ hourly }: { hourly: number[] }) {
 
   return (
     <div>
-      <div className="flex h-28 items-end gap-1.5">
+      <div className="flex h-28 items-end gap-1.5 overflow-hidden">
         {buckets.map((value, index) => (
           <div
             key={HOUR_BUCKETS[index]}
@@ -148,9 +149,7 @@ function PeakHoursChart({ hourly }: { hourly: number[] }) {
           >
             <span
               className="w-full rounded-t-md bg-gradient-to-t from-clad-copper to-clad-copper-mid opacity-80"
-              style={{
-                height: `${Math.max((value / max) * 100, value > 0 ? 4 : 0)}%`,
-              }}
+              style={{ height: `${barHeight(value, max)}%` }}
             />
           </div>
         ))}
