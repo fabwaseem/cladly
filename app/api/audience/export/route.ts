@@ -1,15 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
-import { prisma } from "@/lib/prisma";
+import { requireOwnedProfileId } from "@/lib/api/profile-access";
 import { subscribersToCsv } from "@/lib/services/analytics";
+import { prisma } from "@/lib/prisma";
 
 export async function GET(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
   if (!session) return response;
 
+  const owned = await requireOwnedProfileId(request, session.user.id);
+  if (owned.response) return owned.response;
+
   const profile = await prisma.profile.findUnique({
-    where: { userId: session.user.id },
+    where: { id: owned.profileId },
     select: { id: true, username: true },
   });
 

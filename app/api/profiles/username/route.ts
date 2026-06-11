@@ -9,6 +9,8 @@ export async function GET(request: NextRequest) {
   if (!session) return response;
 
   const raw = request.nextUrl.searchParams.get("username") ?? "";
+  const excludeProfileId =
+    request.nextUrl.searchParams.get("excludeProfileId") ?? undefined;
   const parsed = usernameSchema.safeParse(raw);
 
   if (!parsed.success) {
@@ -18,7 +20,7 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const taken = await isUsernameTaken(parsed.data, session.user.id);
+  const taken = await isUsernameTaken(parsed.data, excludeProfileId);
 
   return NextResponse.json({
     available: !taken,

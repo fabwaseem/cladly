@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import type { AudienceDto, InsightsDto } from "@/lib/analytics/types";
+import { useProfile } from "@/lib/hooks/use-profile";
 
 async function request<T>(input: string): Promise<T> {
   const response = await fetch(input);
@@ -18,20 +19,31 @@ async function request<T>(input: string): Promise<T> {
 }
 
 export function useInsights(days: number) {
+  const { data: profile } = useProfile();
+
   return useQuery({
-    queryKey: ["insights", days],
+    queryKey: ["insights", profile?.id, days],
     queryFn: () =>
-      request<{ insights: InsightsDto }>(`/api/analytics?days=${days}`),
+      request<{ insights: InsightsDto }>(
+        `/api/analytics?days=${days}&profileId=${encodeURIComponent(profile!.id)}`,
+      ),
     select: (data) => data.insights,
+    enabled: Boolean(profile?.id),
     staleTime: 60 * 1000,
   });
 }
 
 export function useAudience() {
+  const { data: profile } = useProfile();
+
   return useQuery({
-    queryKey: ["audience"],
-    queryFn: () => request<{ audience: AudienceDto }>("/api/audience"),
+    queryKey: ["audience", profile?.id],
+    queryFn: () =>
+      request<{ audience: AudienceDto }>(
+        `/api/audience?profileId=${encodeURIComponent(profile!.id)}`,
+      ),
     select: (data) => data.audience,
+    enabled: Boolean(profile?.id),
     staleTime: 60 * 1000,
   });
 }

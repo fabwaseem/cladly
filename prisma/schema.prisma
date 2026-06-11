@@ -18,7 +18,7 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
-  profile       Profile?
+  profiles      Profile[]
 
   @@unique([email])
   @@map("user")
@@ -74,7 +74,7 @@ model Verification {
 
 model Profile {
   id          String        @id @default(cuid())
-  userId      String        @unique
+  userId      String
   user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   username    String        @unique
   displayName      String?
@@ -125,6 +125,7 @@ model Profile {
   contactSubmissions ContactSubmission[]
 
   @@index([username])
+  @@index([userId])
   @@map("profile")
 }
 

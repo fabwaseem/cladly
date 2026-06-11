@@ -5,7 +5,7 @@ export type BlockDto = BlockData & {
   enabled: boolean;
 };
 
-export type ProfileDto = {
+export type ProfileSummaryDto = {
   id: string;
   userId: string;
   username: string;
@@ -18,6 +18,11 @@ export type ProfileDto = {
   fontId: string;
   published: boolean;
   views: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ProfileDto = ProfileSummaryDto & {
   seoTitle: string | null;
   seoDescription: string | null;
   seoKeywords: string | null;

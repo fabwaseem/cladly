@@ -1,0 +1,90 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+import { requireApiSession } from "@/lib/api/auth-guard";
+import { serializeProfile } from "@/lib/api/serialize-profile";
+import { prisma } from "@/lib/prisma";
+import {
+  getProfileByIdForUser,
+  isUsernameTaken,
+  profileWithBlocksInclude,
+} from "@/lib/services/profile";
+import { isValidSkinId } from "@/lib/skins/registry";
+import { updateProfileSchema } from "@/lib/validations/profile";
+
+type RouteContext = { params: Promise<{ id: string }> };
+
+export async function GET(request: NextRequest, { params }: RouteContext) {
+  const { session, response } = await requireApiSession(request);
+  if (!session) return response;
+
+  const { id } = await params;
+  const profile = await getProfileByIdForUser(id, session.user.id);
+
+  if (!profile) {
+    return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+  }
+
+  return NextResponse.json({ profile: serializeProfile(profile) });
+}
+
+export async function PATCH(request: NextRequest, { params }: RouteContext) {
+  const { session, response } = await requireApiSession(request);
+  if (!session) return response;
+
+  const { id } = await params;
+  const profile = await getProfileByIdForUser(id, session.user.id);
+
+  if (!profile) {
+    return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+  }
+
+  const parsed = updateProfileSchema.safeParse(await request.json());
+
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? "Invalid input" },
+      { status: 400 },
+    );
+  }
+
+  const { username, skinId, ...rest } = parsed.data;
+
+  if (username && (await isUsernameTaken(username, profile.id))) {
+    return NextResponse.json(
+      { error: "That username is already taken" },
+      { status: 409 },
+    );
+  }
+
+  if (skinId && !isValidSkinId(skinId)) {
+    return NextResponse.json({ error: "Unknown skin" }, { status: 400 });
+  }
+
+  const updated = await prisma.profile.update({
+    where: { id: profile.id },
+    data: {
+      ...rest,
+      ...(username ? { username } : {}),
+      ...(skinId ? { skinId } : {}),
+    },
+    include: profileWithBlocksInclude,
+  });
+
+  return NextResponse.json({ profile: serializeProfile(updated) });
+}
+
+export async function DELETE(request: NextRequest, { params }: RouteContext) {
+  const { session, response } = await requireApiSession(request);
+  if (!session) return response;
+
+  const { id } = await params;
+  const profile = await getProfileByIdForUser(id, session.user.id);
+
+  if (!profile) {
+    return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+  }
+
+  await prisma.profile.delete({ where: { id: profile.id } });
+
+  return NextResponse.json({ success: true });
+}

@@ -100,6 +100,8 @@ export const createProfileSchema = z
     bio: z.string().trim().max(180, "Bio must be 180 characters or fewer").optional(),
     profession: professionIdSchema,
     professionOther: optionalProfessionOtherSchema,
+    skinId: z.string().trim().min(1).optional(),
+    published: z.boolean().optional(),
   })
   .superRefine(refineProfessionFields)
   .transform((data) => ({

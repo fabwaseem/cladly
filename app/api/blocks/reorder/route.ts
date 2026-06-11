@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
+import { requireOwnedProfileId } from "@/lib/api/profile-access";
 import { prisma } from "@/lib/prisma";
 import { reorderBlocksSchema } from "@/lib/validations/blocks";
 
@@ -8,8 +9,11 @@ export async function POST(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
   if (!session) return response;
 
+  const owned = await requireOwnedProfileId(request, session.user.id);
+  if (owned.response) return owned.response;
+
   const profile = await prisma.profile.findUnique({
-    where: { userId: session.user.id },
+    where: { id: owned.profileId },
     select: { id: true },
   });
 

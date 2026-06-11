@@ -1,4 +1,4 @@
-import type { BlockDto, ProfileDto } from "@/lib/api/types";
+import type { BlockDto, ProfileDto, ProfileSummaryDto } from "@/lib/api/types";
 import type {
   CreateBlockInput,
   UpdateBlockInput,
@@ -28,32 +28,57 @@ async function request<T>(input: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
-export function fetchProfile() {
-  return request<{ profile: ProfileDto | null }>("/api/profile");
+function withProfileId(path: string, profileId: string) {
+  const url = new URL(path, "http://local");
+  url.searchParams.set("profileId", profileId);
+  return `${url.pathname}${url.search}`;
+}
+
+export function fetchProfiles() {
+  return request<{ profiles: ProfileSummaryDto[] }>("/api/profiles");
+}
+
+export function fetchProfileById(profileId: string) {
+  return request<{ profile: ProfileDto }>(`/api/profiles/${profileId}`);
+}
+
+/** Active profile = oldest profile on the account (until profile switching UI exists). */
+export async function fetchProfile() {
+  const { profiles } = await fetchProfiles();
+  if (profiles.length === 0) {
+    return { profile: null };
+  }
+
+  return fetchProfileById(profiles[0].id);
 }
 
 export function createProfile(input: CreateProfileInput) {
-  return request<{ profile: ProfileDto }>("/api/profile", {
+  return request<{ profile: ProfileDto }>("/api/profiles", {
     method: "POST",
     body: JSON.stringify(input),
   });
 }
 
-export function updateProfile(input: UpdateProfileInput) {
-  return request<{ profile: ProfileDto }>("/api/profile", {
+export function updateProfile(profileId: string, input: UpdateProfileInput) {
+  return request<{ profile: ProfileDto }>(`/api/profiles/${profileId}`, {
     method: "PATCH",
     body: JSON.stringify(input),
   });
 }
 
-export function checkUsername(username: string) {
+export function checkUsername(username: string, excludeProfileId?: string) {
+  const params = new URLSearchParams({ username });
+  if (excludeProfileId) {
+    params.set("excludeProfileId", excludeProfileId);
+  }
+
   return request<{ available: boolean; reason: string | null }>(
-    `/api/profile/username?username=${encodeURIComponent(username)}`,
+    `/api/profiles/username?${params.toString()}`,
   );
 }
 
-export function createBlock(input: CreateBlockInput) {
-  return request<{ block: BlockDto }>("/api/blocks", {
+export function createBlock(profileId: string, input: CreateBlockInput) {
+  return request<{ block: BlockDto }>(withProfileId("/api/blocks", profileId), {
     method: "POST",
     body: JSON.stringify(input),
   });
@@ -72,9 +97,12 @@ export function deleteBlock(id: string) {
   });
 }
 
-export function reorderBlocks(ids: string[]) {
-  return request<{ success: boolean }>("/api/blocks/reorder", {
-    method: "POST",
-    body: JSON.stringify({ ids }),
-  });
+export function reorderBlocks(profileId: string, ids: string[]) {
+  return request<{ success: boolean }>(
+    withProfileId("/api/blocks/reorder", profileId),
+    {
+      method: "POST",
+      body: JSON.stringify({ ids }),
+    },
+  );
 }

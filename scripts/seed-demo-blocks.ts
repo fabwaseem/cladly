@@ -219,8 +219,9 @@ async function main() {
   const prisma = createPrisma();
 
   try {
-    const profile = await prisma.profile.findUnique({
+    const profile = await prisma.profile.findFirst({
       where: { userId },
+      orderBy: { createdAt: "asc" },
       select: { id: true, username: true, _count: { select: { blocks: true } } },
     });
 

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { serializeBlock } from "@/lib/api/serialize-profile";
 import { requireApiSession } from "@/lib/api/auth-guard";
+import { requireOwnedProfileId } from "@/lib/api/profile-access";
 import { getBlockMeta, MAX_BLOCKS } from "@/lib/blocks/registry";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -11,8 +12,11 @@ export async function POST(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
   if (!session) return response;
 
+  const owned = await requireOwnedProfileId(request, session.user.id);
+  if (owned.response) return owned.response;
+
   const profile = await prisma.profile.findUnique({
-    where: { userId: session.user.id },
+    where: { id: owned.profileId },
     select: { id: true, _count: { select: { blocks: true } } },
   });
 

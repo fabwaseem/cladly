@@ -17,8 +17,26 @@ import {
   updateProfile,
 } from "@/lib/api/profile-client";
 import type { UpdateBlockInput } from "@/lib/validations/blocks";
+import type { UpdateProfileInput } from "@/lib/validations/profile";
 
 export const PROFILE_QUERY_KEY = ["profile"] as const;
+
+type ProfileQueryData = { profile: ProfileDto | null };
+
+function useActiveProfileId() {
+  const queryClient = useQueryClient();
+
+  return () => {
+    const current = queryClient.getQueryData<ProfileQueryData>(PROFILE_QUERY_KEY);
+    const profileId = current?.profile?.id;
+
+    if (!profileId) {
+      throw new Error("No profile");
+    }
+
+    return profileId;
+  };
+}
 
 export function useProfile(options?: { initialData?: ProfileDto | null }) {
   return useQuery({
@@ -47,16 +65,22 @@ export function useCreateProfile() {
 
 export function useUpdateProfile() {
   const invalidate = useInvalidateProfile();
+  const getProfileId = useActiveProfileId();
+
   return useMutation({
-    mutationFn: updateProfile,
+    mutationFn: (input: UpdateProfileInput) =>
+      updateProfile(getProfileId(), input),
     onSuccess: invalidate,
   });
 }
 
 export function useCreateBlock() {
   const invalidate = useInvalidateProfile();
+  const getProfileId = useActiveProfileId();
+
   return useMutation({
-    mutationFn: createBlock,
+    mutationFn: (input: Parameters<typeof createBlock>[1]) =>
+      createBlock(getProfileId(), input),
     onSuccess: invalidate,
   });
 }
@@ -80,13 +104,14 @@ export function useDeleteBlock() {
 
 export function useReorderBlocks() {
   const queryClient = useQueryClient();
+  const getProfileId = useActiveProfileId();
 
   return useMutation({
-    mutationFn: reorderBlocks,
+    mutationFn: (ids: string[]) => reorderBlocks(getProfileId(), ids),
     onMutate: async (ids: string[]) => {
       await queryClient.cancelQueries({ queryKey: PROFILE_QUERY_KEY });
 
-      const previous = queryClient.getQueryData<{ profile: ProfileDto | null }>(
+      const previous = queryClient.getQueryData<ProfileQueryData>(
         PROFILE_QUERY_KEY,
       );
 

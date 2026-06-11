@@ -1,13 +1,14 @@
-import type { BlockDto, ProfileDto } from "@/lib/api/types";
+import type { BlockDto, ProfileDto, ProfileSummaryDto } from "@/lib/api/types";
 import type { BlockConfig, BlockData, BlockType } from "@/lib/blocks/types";
 import { isBlockType } from "@/lib/blocks/types";
-import type { getProfileForUser } from "@/lib/services/profile";
+import type {
+  ProfileSummary,
+  ProfileWithBlocks,
+} from "@/lib/services/profile";
 
-type ProfileWithBlocks = NonNullable<Awaited<ReturnType<typeof getProfileForUser>>>;
+type BlockRecord = ProfileWithBlocks["blocks"][number];
 
-export function serializeBlock(
-  block: ProfileWithBlocks["blocks"][number],
-): BlockDto {
+export function serializeBlock(block: BlockRecord): BlockDto {
   const type: BlockType = isBlockType(block.type) ? block.type : "link";
 
   return {
@@ -19,7 +20,9 @@ export function serializeBlock(
   } as BlockData & { position: number; enabled: boolean };
 }
 
-export function serializeProfile(profile: ProfileWithBlocks): ProfileDto {
+export function serializeProfileSummary(
+  profile: ProfileSummary,
+): ProfileSummaryDto {
   return {
     id: profile.id,
     userId: profile.userId,
@@ -33,6 +36,14 @@ export function serializeProfile(profile: ProfileWithBlocks): ProfileDto {
     fontId: profile.fontId,
     published: profile.published,
     views: profile.views,
+    createdAt: profile.createdAt.toISOString(),
+    updatedAt: profile.updatedAt.toISOString(),
+  };
+}
+
+export function serializeProfile(profile: ProfileWithBlocks): ProfileDto {
+  return {
+    ...serializeProfileSummary(profile),
     seoTitle: profile.seoTitle,
     seoDescription: profile.seoDescription,
     seoKeywords: profile.seoKeywords,
@@ -52,8 +63,6 @@ export function serializeProfile(profile: ProfileWithBlocks): ProfileDto {
     faviconUrl: profile.faviconUrl,
     themeColor: profile.themeColor,
     hideBranding: profile.hideBranding,
-    createdAt: profile.createdAt.toISOString(),
-    updatedAt: profile.updatedAt.toISOString(),
     blocks: profile.blocks.map(serializeBlock),
   };
 }

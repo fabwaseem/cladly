@@ -28,6 +28,7 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import type { MonthlyPoint } from "@/lib/analytics/types";
 import { countryFlag, countryName } from "@/lib/analytics/track";
 import { useAudience } from "@/lib/hooks/use-analytics";
+import { useProfile } from "@/lib/hooks/use-profile";
 import { cn } from "@/lib/utils";
 
 const DEVICE_ICONS = {
@@ -116,10 +117,12 @@ function GrowthChart({ monthly }: { monthly: MonthlyPoint[] }) {
 /* ── Audience view ── */
 
 export function AudienceView() {
+  const { data: profile } = useProfile();
   const { data: audience, isPending, isError } = useAudience();
 
   function handleExport() {
-    window.location.href = "/api/audience/export";
+    if (!profile?.id) return;
+    window.location.href = `/api/audience/export?profileId=${encodeURIComponent(profile.id)}`;
   }
 
   return (
