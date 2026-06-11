@@ -48,7 +48,7 @@ export function DashboardTopnav({ activeTab }: DashboardTopnavProps) {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <button
+          {/* <button
             type="button"
             aria-label="Search"
             className="hidden h-9 w-9 items-center justify-center rounded-full border border-clad-border bg-clad-surface text-clad-ink-muted transition-colors hover:bg-clad-surface-2 hover:text-clad-ink sm:flex"
@@ -62,7 +62,7 @@ export function DashboardTopnav({ activeTab }: DashboardTopnavProps) {
           >
             <Bell className="h-4 w-4" weight="duotone" />
             <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-clad-error" />
-          </button>
+          </button> */}
           <ThemeToggle />
           <UserMenu />
         </div>

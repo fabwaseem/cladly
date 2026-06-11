@@ -5,8 +5,10 @@ import {
   CreditCard,
   Crown,
   DownloadSimple,
+  Gift,
   Plus,
   Receipt,
+  Sparkle,
 } from "@phosphor-icons/react";
 
 import { Badge } from "@/components/ui/badge";
@@ -78,9 +80,44 @@ const INVOICES = [
 
 /* ── Billing view ── */
 
+function BetaOverlay() {
+  return (
+    <div
+      className={cn(
+        "z-30 flex justify-center bg-clad-surface/75 backdrop-blur-[6px]",
+        /* Mobile: pin to visible viewport, card at top — no scrolling to find it */
+        "fixed inset-x-0 top-16 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] items-start overflow-y-auto px-4 pt-5 pb-6",
+        /* Desktop: cover billing section, centered card */
+        "md:absolute md:inset-0 md:bottom-0 md:z-10 md:items-center md:overflow-visible md:rounded-clad-lg md:p-6",
+      )}
+    >
+      <div className="w-full max-w-md rounded-clad-xl border border-clad-border-strong bg-clad-surface p-6 text-center shadow-[0_24px_80px_var(--clad-shadow-layer)] md:p-8">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-clad-accent-subtle text-clad-accent">
+          <Gift className="h-7 w-7" weight="duotone" />
+        </div>
+        <Badge variant="pro" className="mt-5">
+          <Sparkle className="h-3 w-3" weight="fill" />
+          Beta
+        </Badge>
+        <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-clad-ink">
+          Everything is free
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
+          Cladly is in beta — all features, skins, analytics, and email collection
+          are included at no cost. Billing will open when we launch paid plans.
+        </p>
+        <p className="mt-4 font-mono text-xs text-clad-ink-muted">
+          No card required · No charges during beta
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function BillingView() {
   return (
-    <div className="space-y-6">
+    <div className="relative space-y-6">
+      <BetaOverlay />
       <div>
         <h1 className="font-display text-3xl font-bold tracking-tight text-clad-ink sm:text-4xl">
           Billing

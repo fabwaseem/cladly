@@ -1,6 +1,11 @@
 "use client";
 
-import { CircleNotch, GearSix, PaintBrush } from "@phosphor-icons/react";
+import {
+  CircleNotch,
+  EnvelopeSimple,
+  GearSix,
+  PaintBrush,
+} from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 
 import { FontSelect } from "@/components/dashboard/font-select";
@@ -135,6 +140,24 @@ export function PageSettingsPanel({ profile, onPreviewChange }: PageSettingsPane
     if ("accentColor" in patch) {
       setHexDraft(patch.accentColor ?? "");
     }
+  }
+
+  function handleCollectEmailsChange(collectEmails: boolean) {
+    updateProfile.mutate(
+      { collectEmails },
+      {
+        onSuccess: () =>
+          toast.success(
+            collectEmails
+              ? "Subscribe form enabled on your page"
+              : "Subscribe form disabled",
+          ),
+        onError: (err) =>
+          toast.error(
+            err instanceof Error ? err.message : "Could not update subscriptions",
+          ),
+      },
+    );
   }
 
   function handleHideBrandingChange(hideBranding: boolean) {
@@ -318,6 +341,22 @@ export function PageSettingsPanel({ profile, onPreviewChange }: PageSettingsPane
             )}
           </Button>
         </div>
+      </Card>
+
+      <Card className="space-y-5 p-5 sm:p-6">
+        <SectionHeader
+          icon={EnvelopeSimple}
+          title="Subscribers"
+          description="Collect emails from visitors with a subscribe form."
+        />
+
+        <SettingRow
+          label="Show subscribe form"
+          description="Adds a floating Subscribe button to your public page. Emails show up in Audience."
+          checked={profile.collectEmails}
+          onCheckedChange={handleCollectEmailsChange}
+          disabled={updateProfile.isPending}
+        />
       </Card>
 
       <Card className="space-y-5 p-5 sm:p-6">

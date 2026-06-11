@@ -1,16 +1,19 @@
 "use client";
 
+import { AudienceSkeleton } from "@/components/dashboard/skeletons/audience-skeleton";
 import {
-  DeviceMobile,
   Desktop,
+  DeviceMobile,
   DeviceTablet,
   DownloadSimple,
   EnvelopeSimple,
   Globe,
+  Question,
   TrendUp,
   UserPlus,
   UsersThree,
 } from "@phosphor-icons/react";
+import moment from "moment";
 import { useState } from "react";
 
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -18,58 +21,23 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import type { MonthlyPoint } from "@/lib/analytics/types";
+import { countryFlag, countryName } from "@/lib/analytics/track";
+import { useAudience } from "@/lib/hooks/use-analytics";
+import { useProfile, useUpdateProfile } from "@/lib/hooks/use-profile";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
-/* ── Temp data (replace with real analytics later) ── */
+const DEVICE_ICONS = {
+  mobile: DeviceMobile,
+  desktop: Desktop,
+  tablet: DeviceTablet,
+} as const;
 
-const GROWTH_BY_MONTH = [
-  { month: "Jul", subscribers: 12 },
-  { month: "Aug", subscribers: 28 },
-  { month: "Sep", subscribers: 41 },
-  { month: "Oct", subscribers: 54 },
-  { month: "Nov", subscribers: 78 },
-  { month: "Dec", subscribers: 96 },
-  { month: "Jan", subscribers: 132 },
-  { month: "Feb", subscribers: 158 },
-  { month: "Mar", subscribers: 201 },
-  { month: "Apr", subscribers: 248 },
-  { month: "May", subscribers: 297 },
-  { month: "Jun", subscribers: 342 },
-];
-
-const RECENT_SUBSCRIBERS = [
-  { name: "Ayesha Khan", email: "ayesha.k@gmail.com", source: "Instagram", date: "2 hours ago" },
-  { name: "Daniel Reyes", email: "dan.reyes@outlook.com", source: "Direct", date: "5 hours ago" },
-  { name: "Mei Lin", email: "meilin.dev@gmail.com", source: "TikTok", date: "Yesterday" },
-  { name: "Omar Farouk", email: "omarf@proton.me", source: "X", date: "Yesterday" },
-  { name: "Sofia Marquez", email: "sofia.mqz@gmail.com", source: "YouTube", date: "2 days ago" },
-  { name: "Jonas Weber", email: "jweber@icloud.com", source: "Instagram", date: "3 days ago" },
-];
-
-const TOP_LOCATIONS = [
-  { country: "Pakistan", flag: "🇵🇰", visitors: 1240, share: 34 },
-  { country: "United States", flag: "🇺🇸", visitors: 890, share: 24 },
-  { country: "United Kingdom", flag: "🇬🇧", visitors: 512, share: 14 },
-  { country: "Germany", flag: "🇩🇪", visitors: 330, share: 9 },
-  { country: "India", flag: "🇮🇳", visitors: 264, share: 7 },
-  { country: "Other", flag: "🌍", visitors: 438, share: 12 },
-];
-
-const TRAFFIC_SOURCES = [
-  { source: "Instagram", share: 42 },
-  { source: "Direct / QR", share: 23 },
-  { source: "TikTok", share: 15 },
-  { source: "X", share: 11 },
-  { source: "YouTube", share: 9 },
-];
-
-const DEVICES = [
-  { label: "Mobile", icon: DeviceMobile, share: 78 },
-  { label: "Desktop", icon: Desktop, share: 17 },
-  { label: "Tablet", icon: DeviceTablet, share: 5 },
-];
-
-/* ── Small building blocks ── */
+function formatTrend(change: number | null): string | undefined {
+  if (change === null) return undefined;
+  return `${change >= 0 ? "+" : ""}${change}%`;
+}
 
 function ShareBar({ value, className }: { value: number; className?: string }) {
   return (
@@ -85,14 +53,22 @@ function ShareBar({ value, className }: { value: number; className?: string }) {
   );
 }
 
-function GrowthChart() {
-  const max = Math.max(...GROWTH_BY_MONTH.map((m) => m.subscribers));
+function EmptyHint({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-clad-md border border-dashed border-clad-border-strong bg-clad-surface-2/50 p-5 text-center">
+      <p className="text-xs leading-relaxed text-clad-ink-muted">{children}</p>
+    </div>
+  );
+}
+
+function GrowthChart({ monthly }: { monthly: MonthlyPoint[] }) {
+  const max = Math.max(...monthly.map((point) => point.total), 1);
   const [active, setActive] = useState<number | null>(null);
 
   return (
     <div>
       <div className="flex h-44 items-end gap-1.5 sm:gap-2.5">
-        {GROWTH_BY_MONTH.map((point, index) => (
+        {monthly.map((point, index) => (
           <button
             key={point.month}
             type="button"
@@ -100,12 +76,13 @@ function GrowthChart() {
             onMouseLeave={() => setActive(null)}
             onFocus={() => setActive(index)}
             onBlur={() => setActive(null)}
-            aria-label={`${point.month}: ${point.subscribers} subscribers`}
+            aria-label={`${moment(point.month, "YYYY-MM").format("MMM YYYY")}: ${point.total} subscribers`}
             className="group relative flex h-full flex-1 cursor-pointer flex-col items-center justify-end"
           >
             {active === index ? (
               <span className="absolute -top-7 z-10 whitespace-nowrap rounded-full bg-clad-ink px-2 py-0.5 font-mono text-[10px] font-semibold text-clad-surface">
-                {point.subscribers}
+                {point.total} ({point.added >= 0 ? "+" : ""}
+                {point.added})
               </span>
             ) : null}
             <span
@@ -115,18 +92,18 @@ function GrowthChart() {
                   ? "bg-gradient-to-t from-clad-accent to-clad-accent-mid"
                   : "bg-clad-accent/25 group-hover:bg-clad-accent/40",
               )}
-              style={{ height: `${(point.subscribers / max) * 100}%` }}
+              style={{ height: `${Math.max((point.total / max) * 100, 2)}%` }}
             />
           </button>
         ))}
       </div>
       <div className="mt-2 flex gap-1.5 sm:gap-2.5">
-        {GROWTH_BY_MONTH.map((point) => (
+        {monthly.map((point) => (
           <span
             key={point.month}
             className="flex-1 text-center font-mono text-[9px] uppercase text-clad-ink-muted sm:text-[10px]"
           >
-            {point.month}
+            {moment(point.month, "YYYY-MM").format("MMM")}
           </span>
         ))}
       </div>
@@ -137,6 +114,32 @@ function GrowthChart() {
 /* ── Audience view ── */
 
 export function AudienceView() {
+  const { data: audience, isPending, isError } = useAudience();
+  const { data: profile } = useProfile();
+  const updateProfile = useUpdateProfile();
+
+  function handleToggleCollectEmails() {
+    if (!profile) return;
+    const next = !profile.collectEmails;
+    updateProfile.mutate(
+      { collectEmails: next },
+      {
+        onSuccess: () =>
+          toast.success(
+            next ? "Subscribe form enabled on your page" : "Subscribe form disabled",
+          ),
+        onError: (err) =>
+          toast.error(
+            err instanceof Error ? err.message : "Could not update subscriptions",
+          ),
+      },
+    );
+  }
+
+  function handleExport() {
+    window.location.href = "/api/audience/export";
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -149,170 +152,233 @@ export function AudienceView() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleExport}
+            disabled={!audience || audience.totalSubscribers === 0}
+          >
             <DownloadSimple className="h-4 w-4" weight="duotone" />
             Export CSV
           </Button>
-          <Button size="sm">
+          <Button
+            size="sm"
+            onClick={handleToggleCollectEmails}
+            disabled={!profile || updateProfile.isPending}
+          >
             <EnvelopeSimple className="h-4 w-4" weight="duotone" />
-            Collect emails
+            {profile?.collectEmails ? "Collecting emails" : "Collect emails"}
           </Button>
         </div>
       </div>
 
-      {/* stats */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          icon={UsersThree}
-          label="Total subscribers"
-          value="342"
-          trend="+15.2%"
-          trendLabel="vs. last month"
-        />
-        <StatCard
-          icon={UserPlus}
-          label="New this month"
-          value="45"
-          trend="+8.9%"
-          trendLabel="vs. last month"
-        />
-        <StatCard
-          icon={TrendUp}
-          label="Growth rate"
-          value="12.4%"
-          trend="+2.1%"
-          trendLabel="monthly average"
-        />
-        <StatCard
-          icon={Globe}
-          label="Unique visitors"
-          value="3,674"
-          trend="-3.4%"
-          trendLabel="last 30 days"
-        />
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        {/* growth chart */}
-        <Card className="p-6 lg:col-span-2">
-          <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle>Subscriber growth</CardTitle>
-              <CardDescription>Total subscribers over the last 12 months.</CardDescription>
-            </div>
-            <Badge variant="pro">+330 this year</Badge>
+      {isPending ? (
+        <AudienceSkeleton />
+      ) : isError || !audience ? (
+        <EmptyHint>Could not load audience data. Try refreshing.</EmptyHint>
+      ) : (
+        <>
+          {/* stats */}
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              icon={UsersThree}
+              label="Total subscribers"
+              value={audience.totalSubscribers.toLocaleString()}
+            />
+            <StatCard
+              icon={UserPlus}
+              label="New this month"
+              value={audience.newThisMonth.value.toLocaleString()}
+              trend={formatTrend(audience.newThisMonth.change)}
+              trendLabel="vs. last month"
+            />
+            <StatCard
+              icon={TrendUp}
+              label="Growth rate"
+              value={
+                audience.growthRate === null ? "—" : `${audience.growthRate}%`
+              }
+              trendLabel="monthly average"
+            />
+            <StatCard
+              icon={Globe}
+              label="Unique visitors"
+              value={audience.uniqueVisitors30d.value.toLocaleString()}
+              trend={formatTrend(audience.uniqueVisitors30d.change)}
+              trendLabel="last 30 days"
+            />
           </div>
-          <GrowthChart />
-        </Card>
 
-        {/* devices */}
-        <Card className="p-6">
-          <CardTitle>Devices</CardTitle>
-          <CardDescription>How your audience views your page.</CardDescription>
-          <div className="mt-6 space-y-5">
-            {DEVICES.map((device) => (
-              <div key={device.label}>
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-sm font-medium text-clad-ink">
-                    <device.icon className="h-4 w-4 text-clad-accent" weight="duotone" />
-                    {device.label}
-                  </span>
-                  <span className="font-mono text-xs text-clad-ink-muted">
-                    {device.share}%
-                  </span>
+          <div className="grid gap-4 lg:grid-cols-3">
+            {/* growth chart */}
+            <Card className="p-6 lg:col-span-2">
+              <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <CardTitle>Subscriber growth</CardTitle>
+                  <CardDescription>
+                    Total subscribers over the last 12 months.
+                  </CardDescription>
                 </div>
-                <ShareBar value={device.share} />
+                {audience.monthly.length > 0 ? (
+                  <Badge variant="pro">
+                    +
+                    {audience.monthly.reduce(
+                      (sum, point) => sum + point.added,
+                      0,
+                    )}{" "}
+                    this year
+                  </Badge>
+                ) : null}
               </div>
-            ))}
-          </div>
+              {audience.totalSubscribers === 0 ? (
+                <EmptyHint>
+                  No subscribers yet. Turn on the subscribe form to start
+                  collecting emails from your visitors.
+                </EmptyHint>
+              ) : (
+                <GrowthChart monthly={audience.monthly} />
+              )}
+            </Card>
 
-          <div className="mt-8 rounded-clad-md border border-dashed border-clad-border-strong bg-clad-surface-2/50 p-4 text-center">
-            <p className="text-xs leading-relaxed text-clad-ink-muted">
-              78% of your audience is on mobile — your page is optimized for it.
-            </p>
-          </div>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        {/* recent subscribers */}
-        <Card className="p-6 lg:col-span-2">
-          <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle>Recent subscribers</CardTitle>
-              <CardDescription>People who shared their email with you.</CardDescription>
-            </div>
-            <Button variant="ghost" size="sm">
-              View all
-            </Button>
-          </div>
-
-          <div className="divide-y divide-clad-border">
-            {RECENT_SUBSCRIBERS.map((subscriber) => (
-              <div key={subscriber.email} className="flex items-center gap-3 py-3">
-                <Avatar name={subscriber.name} size="sm" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-clad-ink">
-                    {subscriber.name}
-                  </p>
-                  <p className="truncate font-mono text-xs text-clad-ink-muted">
-                    {subscriber.email}
-                  </p>
-                </div>
-                <Badge variant="neutral" className="hidden sm:inline-flex">
-                  {subscriber.source}
-                </Badge>
-                <span className="shrink-0 text-xs text-clad-ink-muted">
-                  {subscriber.date}
-                </span>
+            {/* devices */}
+            <Card className="p-6">
+              <CardTitle>Devices</CardTitle>
+              <CardDescription>How your audience views your page.</CardDescription>
+              <div className="mt-6 space-y-5">
+                {audience.devices.length === 0 ? (
+                  <EmptyHint>No visits recorded yet.</EmptyHint>
+                ) : (
+                  audience.devices.map((device) => {
+                    const Icon =
+                      DEVICE_ICONS[device.label as keyof typeof DEVICE_ICONS] ??
+                      Question;
+                    return (
+                      <div key={device.label}>
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-2 text-sm font-medium capitalize text-clad-ink">
+                            <Icon
+                              className="h-4 w-4 text-clad-accent"
+                              weight="duotone"
+                            />
+                            {device.label}
+                          </span>
+                          <span className="font-mono text-xs text-clad-ink-muted">
+                            {device.share}%
+                          </span>
+                        </div>
+                        <ShareBar value={device.share} />
+                      </div>
+                    );
+                  })
+                )}
               </div>
-            ))}
+            </Card>
           </div>
-        </Card>
 
-        {/* locations + sources */}
-        <div className="space-y-4">
-          <Card className="p-6">
-            <CardTitle>Top locations</CardTitle>
-            <div className="mt-5 space-y-4">
-              {TOP_LOCATIONS.map((location) => (
-                <div key={location.country}>
-                  <div className="mb-1.5 flex items-center justify-between gap-2 text-sm">
-                    <span className="flex min-w-0 items-center gap-2 font-medium text-clad-ink">
-                      <span aria-hidden>{location.flag}</span>
-                      <span className="truncate">{location.country}</span>
-                    </span>
-                    <span className="shrink-0 font-mono text-xs text-clad-ink-muted">
-                      {location.visitors.toLocaleString()}
-                    </span>
-                  </div>
-                  <ShareBar value={location.share} />
+          <div className="grid gap-4 lg:grid-cols-3">
+            {/* recent subscribers */}
+            <Card className="p-6 lg:col-span-2">
+              <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <CardTitle>Recent subscribers</CardTitle>
+                  <CardDescription>
+                    People who shared their email with you.
+                  </CardDescription>
                 </div>
-              ))}
-            </div>
-          </Card>
+              </div>
 
-          <Card className="p-6">
-            <CardTitle>Traffic sources</CardTitle>
-            <div className="mt-5 space-y-4">
-              {TRAFFIC_SOURCES.map((item) => (
-                <div key={item.source}>
-                  <div className="mb-1.5 flex items-center justify-between gap-2 text-sm">
-                    <span className="font-medium text-clad-ink">{item.source}</span>
-                    <span className="font-mono text-xs text-clad-ink-muted">
-                      {item.share}%
-                    </span>
-                  </div>
-                  <ShareBar
-                    value={item.share}
-                    className="from-clad-copper to-clad-copper-mid"
-                  />
+              {audience.recentSubscribers.length === 0 ? (
+                <EmptyHint>
+                  Subscribers will show up here once people join your list.
+                </EmptyHint>
+              ) : (
+                <div className="divide-y divide-clad-border">
+                  {audience.recentSubscribers.map((subscriber) => (
+                    <div
+                      key={subscriber.id}
+                      className="flex items-center gap-3 py-3"
+                    >
+                      <Avatar
+                        name={subscriber.name ?? subscriber.email}
+                        size="sm"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-clad-ink">
+                          {subscriber.name ?? subscriber.email.split("@")[0]}
+                        </p>
+                        <p className="truncate font-mono text-xs text-clad-ink-muted">
+                          {subscriber.email}
+                        </p>
+                      </div>
+                      <Badge variant="neutral" className="hidden sm:inline-flex">
+                        {subscriber.source ?? "Direct"}
+                      </Badge>
+                      <span className="shrink-0 text-xs text-clad-ink-muted">
+                        {moment(subscriber.createdAt).fromNow()}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
+            </Card>
+
+            {/* locations + sources */}
+            <div className="space-y-4">
+              <Card className="p-6">
+                <CardTitle>Top locations</CardTitle>
+                <div className="mt-5 space-y-4">
+                  {audience.countries.length === 0 ? (
+                    <EmptyHint>No location data yet.</EmptyHint>
+                  ) : (
+                    audience.countries.map((location) => (
+                      <div key={location.code ?? "unknown"}>
+                        <div className="mb-1.5 flex items-center justify-between gap-2 text-sm">
+                          <span className="flex min-w-0 items-center gap-2 font-medium text-clad-ink">
+                            <span aria-hidden>{countryFlag(location.code)}</span>
+                            <span className="truncate">
+                              {countryName(location.code)}
+                            </span>
+                          </span>
+                          <span className="shrink-0 font-mono text-xs text-clad-ink-muted">
+                            {location.count.toLocaleString()}
+                          </span>
+                        </div>
+                        <ShareBar value={location.share} />
+                      </div>
+                    ))
+                  )}
+                </div>
+              </Card>
+
+              <Card className="p-6">
+                <CardTitle>Traffic sources</CardTitle>
+                <div className="mt-5 space-y-4">
+                  {audience.sources.length === 0 ? (
+                    <EmptyHint>No traffic data yet.</EmptyHint>
+                  ) : (
+                    audience.sources.map((item) => (
+                      <div key={item.label}>
+                        <div className="mb-1.5 flex items-center justify-between gap-2 text-sm">
+                          <span className="font-medium text-clad-ink">
+                            {item.label}
+                          </span>
+                          <span className="font-mono text-xs text-clad-ink-muted">
+                            {item.share}%
+                          </span>
+                        </div>
+                        <ShareBar
+                          value={item.share}
+                          className="from-clad-copper to-clad-copper-mid"
+                        />
+                      </div>
+                    ))
+                  )}
+                </div>
+              </Card>
             </div>
-          </Card>
-        </div>
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

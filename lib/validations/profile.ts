@@ -305,6 +305,7 @@ export const updateProfileSchema = z.object({
     ),
 
   hideBranding: z.boolean().optional(),
+  collectEmails: z.boolean().optional(),
 });
 
 export const reorderLinksSchema = z.object({

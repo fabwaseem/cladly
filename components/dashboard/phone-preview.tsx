@@ -1,12 +1,9 @@
 "use client";
 
-import {
-  BatteryFull,
-  CellSignalFull,
-  WifiHigh,
-} from "@phosphor-icons/react";
+import { BatteryFull, CellSignalFull, WifiHigh } from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { BioSubscribeWidget } from "@/components/bio/bio-subscribe-widget";
 import { resolveSkinComponent } from "@/components/skins/registry";
 import { ProfileThemeShell } from "@/components/skins/profile-theme-shell";
 import type { ProfileDto } from "@/lib/api/types";
@@ -97,9 +94,18 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
     <div className={cn("relative mx-auto w-[290px] sm:w-[320px]", className)}>
       <div className="rounded-[3.2rem] bg-[#15120f] p-[10px] shadow-[0_30px_90px_rgba(0,0,0,0.38)] ring-1 ring-black/30">
         {/* side buttons */}
-        <div className="absolute -left-[2px] top-[110px] h-8 w-[3px] rounded-l-md bg-[#2a2620]" aria-hidden />
-        <div className="absolute -left-[2px] top-[150px] h-12 w-[3px] rounded-l-md bg-[#2a2620]" aria-hidden />
-        <div className="absolute -right-[2px] top-[130px] h-16 w-[3px] rounded-r-md bg-[#2a2620]" aria-hidden />
+        <div
+          className="absolute -left-[2px] top-[110px] h-8 w-[3px] rounded-l-md bg-[#2a2620]"
+          aria-hidden
+        />
+        <div
+          className="absolute -left-[2px] top-[150px] h-12 w-[3px] rounded-l-md bg-[#2a2620]"
+          aria-hidden
+        />
+        <div
+          className="absolute -right-[2px] top-[130px] h-16 w-[3px] rounded-r-md bg-[#2a2620]"
+          aria-hidden
+        />
 
         <div className="relative h-[580px] overflow-hidden rounded-[2.6rem] bg-clad-canvas sm:h-[640px]">
           {/* status bar */}
@@ -144,6 +150,15 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
               </ProfileThemeShell>
             </div>
           </div>
+
+          {profile.collectEmails ? (
+            <BioSubscribeWidget
+              username={profile.username}
+              accentColor={profile.accentColor}
+              previewMode
+              position="absolute"
+            />
+          ) : null}
 
           {/* home indicator */}
           <div

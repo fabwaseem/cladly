@@ -40,6 +40,7 @@ export type ProfileDto = {
   faviconUrl: string | null;
   themeColor: string | null;
   hideBranding: boolean;
+  collectEmails: boolean;
   createdAt: string;
   updatedAt: string;
   links: LinkDto[];

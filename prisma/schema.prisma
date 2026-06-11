@@ -112,29 +112,72 @@ model Profile {
   themeColor String? @db.VarChar(7)
 
   // Page settings
-  hideBranding Boolean @default(false)
+  hideBranding  Boolean @default(false)
+  collectEmails Boolean @default(false)
 
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   links       Link[]
   profileViews ProfileView[]
+  linkClicks   LinkClick[]
+  subscribers  Subscriber[]
 
   @@index([username])
   @@map("profile")
 }
 
 model ProfileView {
-  id        String   @id @default(cuid())
-  profileId String
-  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  ipAddress String?
-  userAgent String?
-  referrer  String?
-  createdAt DateTime @default(now())
+  id           String   @id @default(cuid())
+  profileId    String
+  profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  ipAddress    String?
+  userAgent    String?
+  referrer     String?
+  referrerHost String?  @db.VarChar(255)
+  country      String?  @db.VarChar(2)
+  deviceType   String?  @db.VarChar(16)
+  createdAt    DateTime @default(now())
 
   @@index([profileId])
   @@index([profileId, createdAt])
   @@map("profile_view")
+}
+
+model LinkClick {
+  id           String   @id @default(cuid())
+  profileId    String
+  profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  linkId       String?
+  link         Link?    @relation(fields: [linkId], references: [id], onDelete: SetNull)
+  // Snapshot so analytics survive link deletion
+  linkTitle    String
+  linkPlatform String
+  linkUrl      String
+  ipAddress    String?
+  userAgent    String?
+  referrerHost String?  @db.VarChar(255)
+  country      String?  @db.VarChar(2)
+  deviceType   String?  @db.VarChar(16)
+  createdAt    DateTime @default(now())
+
+  @@index([profileId, createdAt])
+  @@index([linkId])
+  @@map("link_click")
+}
+
+model Subscriber {
+  id           String   @id @default(cuid())
+  profileId    String
+  profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  email        String   @db.VarChar(320)
+  name         String?  @db.VarChar(100)
+  source       String?  @db.VarChar(255)
+  country      String?  @db.VarChar(2)
+  createdAt    DateTime @default(now())
+
+  @@unique([profileId, email])
+  @@index([profileId, createdAt])
+  @@map("subscriber")
 }
 
 model Link {
@@ -148,6 +191,7 @@ model Link {
   enabled   Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  clicks    LinkClick[]
 
   @@index([profileId])
   @@index([profileId, position])

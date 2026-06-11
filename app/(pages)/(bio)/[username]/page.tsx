@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
 
+import { BioClickTracker } from "@/components/bio/bio-click-tracker";
+import { BioSubscribeWidget } from "@/components/bio/bio-subscribe-widget";
 import { resolveSkinComponent } from "@/components/skins/registry";
 import { ProfileThemeShell } from "@/components/skins/profile-theme-shell";
 import { getRequestContext } from "@/lib/request";
@@ -14,7 +16,9 @@ type BioPageProps = {
   params: Promise<{ username: string }>;
 };
 
-export async function generateMetadata({ params }: BioPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: BioPageProps): Promise<Metadata> {
   const { username } = await params;
   const profile = await getPublishedProfile(username);
 
@@ -60,6 +64,15 @@ export default async function BioPage({ params }: BioPageProps) {
   return (
     <ProfileThemeShell fontId={bioProfile.fontId}>
       <Skin profile={bioProfile} />
+      <BioClickTracker
+        links={bioProfile.links.map(({ id, url }) => ({ id, url }))}
+      />
+      {profile.collectEmails ? (
+        <BioSubscribeWidget
+          username={profile.username}
+          accentColor={profile.accentColor}
+        />
+      ) : null}
     </ProfileThemeShell>
   );
 }
