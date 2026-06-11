@@ -20,11 +20,15 @@ import type { UpdateLinkInput } from "@/lib/validations/profile";
 
 export const PROFILE_QUERY_KEY = ["profile"] as const;
 
-export function useProfile() {
+export function useProfile(options?: { initialData?: ProfileDto | null }) {
   return useQuery({
     queryKey: PROFILE_QUERY_KEY,
     queryFn: fetchProfile,
     select: (data) => data.profile,
+    initialData:
+      options?.initialData !== undefined
+        ? { profile: options.initialData }
+        : undefined,
   });
 }
 

@@ -93,10 +93,7 @@ import {
   useUpdateLink,
   useUpdateProfile,
 } from "@/lib/hooks/use-profile";
-import {
-  isValidProfessionId,
-  type ProfessionId,
-} from "@/lib/professions";
+import { isValidProfessionId, type ProfessionId } from "@/lib/professions";
 import { toast } from "@/lib/toast";
 import {
   getPlatform,
@@ -130,9 +127,7 @@ function useOrigin() {
 function PageUrlBar({ username }: { username: string }) {
   const [copied, setCopied] = useState(false);
   const origin = useOrigin();
-  const pageUrl = origin
-    ? `${origin}/${username}`
-    : `/${username}`;
+  const pageUrl = origin ? `${origin}/${username}` : `/${username}`;
 
   async function handleCopy() {
     const url = origin
@@ -222,8 +217,7 @@ function ProfileEditModal({
       ...(profession
         ? {
             profession,
-            professionOther:
-              profession === "other" ? professionOther : null,
+            professionOther: profession === "other" ? professionOther : null,
           }
         : {}),
     });
@@ -237,7 +231,8 @@ function ProfileEditModal({
       toast.success("Profile updated");
       onOpenChange(false);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Could not save changes";
+      const message =
+        err instanceof Error ? err.message : "Could not save changes";
       setError(message);
       toast.error(message);
     }
@@ -665,7 +660,8 @@ function LinkCard({ link }: { link: LinkDto }) {
       setEditing(false);
       toast.success("Link updated");
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Could not save link";
+      const message =
+        err instanceof Error ? err.message : "Could not save link";
       setError(message);
       toast.error(message);
     }
@@ -689,7 +685,8 @@ function LinkCard({ link }: { link: LinkDto }) {
       setDeleteOpen(false);
       toast.success("Link removed");
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Could not delete link";
+      const message =
+        err instanceof Error ? err.message : "Could not delete link";
       setError(message);
       toast.error(message);
     }
@@ -968,12 +965,11 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
   const [seoPreview, setSeoPreview] = useState<SeoPreviewData>(() =>
     computeSeoPreview(profile),
   );
-  const [appearancePreview, setAppearancePreview] = useState<AppearancePreviewData>(
-    () => ({
+  const [appearancePreview, setAppearancePreview] =
+    useState<AppearancePreviewData>(() => ({
       fontId: profile.fontId,
       accentColor: profile.accentColor,
-    }),
-  );
+    }));
 
   const handleSeoPreviewChange = useCallback((preview: SeoPreviewData) => {
     setSeoPreview(preview);
@@ -1069,10 +1065,11 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
               <Sparkle className="h-4 w-4 text-clad-accent" weight="duotone" />
               Enhance
             </Button>
-            <Button size="sm" title="Coming soon">
+            {/* TODO: multi page */}
+            {/* <Button size="sm" title="Coming soon">
               <Plus className="h-4 w-4" weight="bold" />
               Add Page
-            </Button>
+            </Button> */}
             <Button variant="secondary" size="icon" className="h-9 w-9" asChild>
               <Link href={dashboardRoutes.settings} aria-label="Page settings">
                 <GearSix className="h-4 w-4" weight="duotone" />

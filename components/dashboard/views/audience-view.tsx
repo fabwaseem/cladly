@@ -13,7 +13,11 @@ import {
   UserPlus,
   UsersThree,
 } from "@phosphor-icons/react";
-import moment from "moment";
+import {
+  formatMonthShort,
+  formatMonthYear,
+  formatRelativeTime,
+} from "@/lib/format/date";
 import { useState } from "react";
 
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -76,7 +80,7 @@ function GrowthChart({ monthly }: { monthly: MonthlyPoint[] }) {
             onMouseLeave={() => setActive(null)}
             onFocus={() => setActive(index)}
             onBlur={() => setActive(null)}
-            aria-label={`${moment(point.month, "YYYY-MM").format("MMM YYYY")}: ${point.total} subscribers`}
+            aria-label={`${formatMonthYear(point.month)}: ${point.total} subscribers`}
             className="group relative flex h-full flex-1 cursor-pointer flex-col items-center justify-end"
           >
             {active === index ? (
@@ -103,7 +107,7 @@ function GrowthChart({ monthly }: { monthly: MonthlyPoint[] }) {
             key={point.month}
             className="flex-1 text-center font-mono text-[9px] uppercase text-clad-ink-muted sm:text-[10px]"
           >
-            {moment(point.month, "YYYY-MM").format("MMM")}
+            {formatMonthShort(point.month)}
           </span>
         ))}
       </div>
@@ -314,7 +318,7 @@ export function AudienceView() {
                         {subscriber.source ?? "Direct"}
                       </Badge>
                       <span className="shrink-0 text-xs text-clad-ink-muted">
-                        {moment(subscriber.createdAt).fromNow()}
+                        {formatRelativeTime(subscriber.createdAt)}
                       </span>
                     </div>
                   ))}

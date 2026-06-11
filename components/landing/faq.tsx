@@ -5,42 +5,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
 import { FadeIn } from "@/components/common/motion";
+import { faqs } from "@/components/landing/faq-data";
 import { Container } from "@/components/ui/container";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-
-const faqs = [
-  {
-    question: "Is Cladly really free?",
-    answer:
-      "Yes. The free plan gives you a full page, unlimited links, skins, and basic analytics — forever. Pro adds advanced analytics, email collection, and removes the Cladly badge.",
-  },
-  {
-    question: "What makes a skin different from a theme?",
-    answer:
-      "A theme swaps colors. A skin is a complete experience — layout, typography, motion, and widgets designed around how your profession presents online. A developer's page shouldn't look like a musician's.",
-  },
-  {
-    question: "Can I switch skins later?",
-    answer:
-      "Any time, with one click. Your links, bio, and analytics stay exactly as they are — only the presentation changes.",
-  },
-  {
-    question: "My profession doesn't have a skin yet. Should I wait?",
-    answer:
-      "No — start with a universal skin today. New profession skins ship regularly, and you can switch the moment yours lands.",
-  },
-  {
-    question: "Do I need to know how to code?",
-    answer:
-      "Not at all. Pick platforms, type your username, and Cladly builds the links. The whole setup takes under three minutes.",
-  },
-  {
-    question: "Can I use my own domain?",
-    answer:
-      "Custom domains are part of the Business plan. Free and Pro pages live at cladly.bio/yourname — short, clean, and memorable.",
-  },
-];
 
 function FaqItem({
   question,
@@ -102,7 +70,7 @@ export function Faq() {
             07 — FAQ
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-clad-ink md:text-4xl">
-            Questions, answered.
+            Questions before you commit.
           </h2>
         </FadeIn>
 

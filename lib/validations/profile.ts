@@ -6,7 +6,7 @@ import {
   PLATFORM_IDS,
   type PlatformId,
 } from "@/lib/links/platforms";
-import { isValidProfileFontId } from "@/lib/fonts/profile-fonts";
+import { isValidProfileFontId } from "@/lib/fonts/profile-font-meta";
 import { isValidPublicUrl, normalizeUrl } from "@/lib/links/url";
 import {
   isValidProfessionId,

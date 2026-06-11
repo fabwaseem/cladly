@@ -14,14 +14,15 @@ export default function BioNotFound() {
         </div>
 
         <h1 className="font-display text-3xl font-bold tracking-tight text-clad-ink">
-          This page isn&apos;t claimed yet
+          This username is available
         </h1>
         <p className="mx-auto mt-3 max-w-sm text-clad-ink-muted">
-          There&apos;s no published Cladly page at this address — but it could be yours.
+          No one&apos;s published a Cladly page here yet — claim it and make it
+          yours.
         </p>
 
         <Button className="mt-8" asChild>
-          <Link href="/signup">Claim this username</Link>
+          <Link href="/signup">Create your page — free</Link>
         </Button>
       </div>
     </div>

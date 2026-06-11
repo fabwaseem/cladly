@@ -149,8 +149,8 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                   Claim your link
                 </h1>
                 <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
-                  This is the address you&apos;ll share everywhere. You can
-                  change it later.
+                  This is the link you&apos;ll paste in every bio. You can change
+                  it later in settings.
                 </p>
 
                 <div className="mt-6 flex overflow-hidden rounded-clad-md border border-clad-border-strong bg-clad-surface focus-within:border-clad-accent">
@@ -294,10 +294,10 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                 </div>
 
                 <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-clad-ink">
-                  You&apos;re live!
+                  You&apos;re live
                 </h1>
                 <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
-                  Your page is published at{" "}
+                  Your page is published. Share it at{" "}
                   <a
                     href={`/${username}`}
                     target="_blank"

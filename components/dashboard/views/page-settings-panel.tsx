@@ -14,7 +14,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import type { ProfileDto } from "@/lib/api/types";
-import { PROFILE_ACCENT_PRESETS } from "@/lib/fonts/profile-fonts";
+import { PROFILE_ACCENT_PRESETS } from "@/lib/fonts/profile-font-meta";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";

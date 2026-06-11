@@ -4,8 +4,8 @@ import { BatteryFull, CellSignalFull, WifiHigh } from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { BioSubscribeWidget } from "@/components/bio/bio-subscribe-widget";
-import { resolveSkinComponent } from "@/components/skins/registry";
-import { ProfileThemeShell } from "@/components/skins/profile-theme-shell";
+import { PhonePreviewSkin } from "@/components/dashboard/phone-preview-skin";
+import { ProfileThemeShellClient } from "@/components/skins/profile-theme-shell-client";
 import type { ProfileDto } from "@/lib/api/types";
 import type { BioProfile } from "@/lib/skins/types";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,6 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
   /** Unzoomed min-height so the skin fills the bezel after CSS zoom. */
   const [minContentHeight, setMinContentHeight] = useState<number | null>(null);
   const statusTime = useStatusBarTime();
-  const Skin = resolveSkinComponent(profile.skinId);
 
   const bioProfile: BioProfile = {
     username: profile.username,
@@ -151,12 +150,12 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
                   : { width: REFERENCE_WIDTH }
               }
             >
-              <ProfileThemeShell
+              <ProfileThemeShellClient
                 fontId={bioProfile.fontId}
                 className="min-h-full flex flex-1 flex-col"
               >
-                <Skin profile={bioProfile} />
-              </ProfileThemeShell>
+                <PhonePreviewSkin skinId={profile.skinId} profile={bioProfile} />
+              </ProfileThemeShellClient>
             </div>
           </div>
 

@@ -9,23 +9,23 @@ const steps = [
   {
     icon: IdentificationBadge,
     step: "Step 1",
-    title: "Claim your name",
+    title: "Claim your link",
     description:
-      "Sign up, tell us what you do, and grab cladly.bio/yourname before someone else does.",
+      "Sign up, tell us your profession, and grab cladly.bio/yourname before someone else does.",
   },
   {
     icon: LinkSimple,
     step: "Step 2",
-    title: "Drop in your links",
+    title: "Add your links",
     description:
-      "Pick platforms and type your username — we build the URLs. Drag to reorder, toggle to hide.",
+      "Pick your platforms and type your handle — we build the URLs. Drag to reorder, toggle to hide.",
   },
   {
     icon: RocketLaunch,
     step: "Step 3",
-    title: "Wear it everywhere",
+    title: "Paste it everywhere",
     description:
-      "Publish and paste your one link in every bio. Watch views and clicks roll into Insight.",
+      "Hit publish and drop your one link in every bio. Watch views and clicks roll into Insight.",
   },
 ];
 
@@ -38,7 +38,7 @@ export function HowItWorks() {
             03 — How it works
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-clad-ink md:text-4xl">
-            Live before your coffee cools.
+            Three steps. Three minutes. You&apos;re live.
           </h2>
         </FadeIn>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleNotch } from "@phosphor-icons/react";
 import { Suspense } from "react";
 
 import { useDashboardProfile } from "@/components/dashboard/dashboard-profile-context";
@@ -10,9 +11,17 @@ function MyLinkPageContent() {
   return <MyLinkView profile={profile} />;
 }
 
+function MyLinkPageFallback() {
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center">
+      <CircleNotch className="h-8 w-8 animate-spin text-clad-accent" />
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<MyLinkPageFallback />}>
       <MyLinkPageContent />
     </Suspense>
   );

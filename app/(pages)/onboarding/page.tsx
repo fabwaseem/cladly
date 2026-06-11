@@ -1,11 +1,15 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
 import { requireUser } from "@/lib/auth-utils";
 import { getProfileForUser } from "@/lib/services/profile";
 
-export const metadata = {
-  title: "Set up your page — Cladly",
+export const metadata: Metadata = {
+  title: "Set up your page",
+  description:
+    "Claim your cladly.bio link, pick your profession, and publish your link-in-bio page.",
+  robots: { index: false, follow: false },
 };
 
 export default async function OnboardingPage() {

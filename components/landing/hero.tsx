@@ -15,9 +15,9 @@ const HeroScene = dynamic(() => import("@/components/landing/hero-scene"), {
 
 const stats = [
   { value: "10k+", label: "Pages created" },
-  { value: "1.2M+", label: "Link clicks" },
-  { value: "120+", label: "Countries" },
-  { value: "<3 min", label: "To go live" },
+  { value: "14+", label: "Profession skins" },
+  { value: "∞", label: "Links per page" },
+  { value: "<3 min", label: "To publish" },
 ];
 
 export function Hero() {
@@ -50,7 +50,7 @@ export function Hero() {
             className="mb-6 inline-flex items-center gap-2 rounded-full border border-clad-copper/30 bg-clad-copper/10 px-4 py-1.5 font-mono text-[11px] uppercase tracking-widest text-clad-copper"
           >
             <Sparkle className="h-4 w-4" weight="duotone" />
-            Profession-native link-in-bio
+            Link-in-bio, by profession
           </motion.div>
 
           <motion.h1
@@ -58,8 +58,8 @@ export function Hero() {
             transition={transitions.smooth}
             className="mx-auto max-w-4xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-clad-ink sm:text-5xl md:text-6xl lg:text-7xl"
           >
-            The link-in-bio that already{" "}
-            <span className="clad-text-gradient">knows</span> what you do.
+            Your bio link deserves better than a{" "}
+            <span className="clad-text-gradient">generic list</span>.
           </motion.h1>
 
           <motion.p
@@ -67,8 +67,8 @@ export function Hero() {
             transition={transitions.smooth}
             className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-clad-ink-muted md:text-xl"
           >
-            One link, dressed for your craft. Pick a skin built for your
-            profession and go live in under 3 minutes.
+            Pick a skin built for your craft. Add your links. Publish at
+            cladly.bio/yourname — live in under 3 minutes.
           </motion.p>
 
           <motion.div
@@ -79,7 +79,7 @@ export function Hero() {
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
               <Button size="lg" asChild>
                 <Link href="/signup">
-                  Start free
+                  Create your page — free
                   <ArrowRight className="h-4 w-4" weight="duotone" />
                 </Link>
               </Button>

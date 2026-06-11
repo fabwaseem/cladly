@@ -10,37 +10,37 @@ import { Container } from "@/components/ui/container";
 const testimonials = [
   {
     quote:
-      "I replaced my generic link list the day I found Cladly. The Terminal skin looks like it was built just for devs — because it was.",
+      "I swapped my Linktree the same day. Terminal looks like it shipped with my stack — because it was built for devs.",
     name: "Hamza Iqbal",
     role: "Full-stack developer",
   },
   {
     quote:
-      "Clients kept telling me my old link page felt cheap. Atelier made my bio feel like an extension of my portfolio.",
+      "Clients kept saying my old bio link felt cheap. Atelier made it feel like an extension of my portfolio, not an afterthought.",
     name: "Lena Fischer",
     role: "Brand designer",
   },
   {
     quote:
-      "Setup genuinely took under three minutes. I typed my Instagram handle and the link just… worked.",
+      "I typed my Instagram handle and the link just worked. Genuinely under three minutes from signup to live page.",
     name: "Marcus Cole",
     role: "Content creator",
   },
   {
     quote:
-      "The insights page told me my audience clicks at 9pm. I moved my drops and doubled my click-through in a week.",
+      "Insight showed me my audience clicks at 9pm. I moved my drops and doubled my click-through in a week.",
     name: "Aaliyah Noor",
     role: "Indie musician",
   },
   {
     quote:
-      "One link in my email signature, my LinkedIn, my conference slides. Everything in one place, finally.",
+      "One link in my email signature, LinkedIn, and conference slides. Everything in one place — finally.",
     name: "Dr. Sofia Reyes",
     role: "Consultant",
   },
   {
     quote:
-      "I've tried every link-in-bio tool out there. Cladly is the first one that doesn't look like every other one.",
+      "I've tried every link-in-bio tool. Cladly is the first one that doesn't make me look like everyone else.",
     name: "Tom Beckett",
     role: "Photographer",
   },
@@ -55,7 +55,7 @@ export function Testimonials() {
             05 — Loved by professionals
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-clad-ink md:text-4xl">
-            People who mean business use Cladly.
+            Professionals who stopped settling for generic.
           </h2>
         </FadeIn>
 

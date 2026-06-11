@@ -24,13 +24,19 @@ export type ProfileSeoFields = {
   themeColor: string | null;
 };
 
+export type ProfileMetadataOptions = {
+  pageUrl?: string;
+  fallbackOgImage?: string;
+};
+
 export function buildProfileMetadata(
   profile: ProfileSeoFields,
-  pageUrl?: string,
+  options: ProfileMetadataOptions = {},
 ): Metadata {
+  const { pageUrl, fallbackOgImage } = options;
   const displayName = profile.displayName ?? profile.username;
   const fallbackDescription =
-    profile.bio ?? `${displayName}'s links on Cladly.`;
+    profile.bio ?? `${displayName}'s links, socials, and more — on Cladly.`;
 
   const title = profile.seoTitle?.trim() || `${displayName} — Cladly`;
   const description = profile.seoDescription?.trim() || fallbackDescription;
@@ -40,7 +46,7 @@ export function buildProfileMetadata(
     profile.ogDescription?.trim() ||
     profile.seoDescription?.trim() ||
     fallbackDescription;
-  const ogImage = profile.ogImageUrl?.trim() || undefined;
+  const ogImage = profile.ogImageUrl?.trim() || fallbackOgImage || undefined;
 
   const twitterTitle =
     profile.twitterTitle?.trim() || ogTitle;
@@ -55,7 +61,8 @@ export function buildProfileMetadata(
     .filter(Boolean);
 
   const metadata: Metadata = {
-    title,
+    // Bypass the root `%s | Cladly` template — profile titles are self-contained
+    title: { absolute: title },
     description,
     keywords: keywords?.length ? keywords : undefined,
     robots: {

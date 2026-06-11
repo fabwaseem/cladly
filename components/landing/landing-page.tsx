@@ -1,15 +1,42 @@
-import { Cta } from "@/components/landing/cta";
-import { Faq } from "@/components/landing/faq";
-import { Features } from "@/components/landing/features";
+import dynamic from "next/dynamic";
+
 import { Footer } from "@/components/landing/footer";
 import { Hero } from "@/components/landing/hero";
-import { HowItWorks } from "@/components/landing/how-it-works";
-import { InsightsShowcase } from "@/components/landing/insights-showcase";
 import { Navbar } from "@/components/landing/navbar";
 import { PlatformMarquee } from "@/components/landing/platform-marquee";
-import { Pricing } from "@/components/landing/pricing";
-import { SkinsPreview } from "@/components/landing/skins-preview";
-import { Testimonials } from "@/components/landing/testimonials";
+
+const Features = dynamic(() =>
+  import("@/components/landing/features").then((m) => ({ default: m.Features })),
+);
+const SkinsPreview = dynamic(() =>
+  import("@/components/landing/skins-preview").then((m) => ({
+    default: m.SkinsPreview,
+  })),
+);
+const HowItWorks = dynamic(() =>
+  import("@/components/landing/how-it-works").then((m) => ({
+    default: m.HowItWorks,
+  })),
+);
+const InsightsShowcase = dynamic(() =>
+  import("@/components/landing/insights-showcase").then((m) => ({
+    default: m.InsightsShowcase,
+  })),
+);
+const Testimonials = dynamic(() =>
+  import("@/components/landing/testimonials").then((m) => ({
+    default: m.Testimonials,
+  })),
+);
+const Pricing = dynamic(() =>
+  import("@/components/landing/pricing").then((m) => ({ default: m.Pricing })),
+);
+const Faq = dynamic(() =>
+  import("@/components/landing/faq").then((m) => ({ default: m.Faq })),
+);
+const Cta = dynamic(() =>
+  import("@/components/landing/cta").then((m) => ({ default: m.Cta })),
+);
 
 export function LandingPage() {
   return (

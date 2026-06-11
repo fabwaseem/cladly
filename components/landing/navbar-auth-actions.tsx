@@ -46,7 +46,7 @@ export function NavbarAuthActions({ onNavigate, mobile = false }: NavbarAuthActi
         </Button>
         <Button asChild>
           <Link href="/signup" onClick={onNavigate}>
-            Get started
+            Create your page
           </Link>
         </Button>
       </div>
@@ -59,7 +59,7 @@ export function NavbarAuthActions({ onNavigate, mobile = false }: NavbarAuthActi
         <Link href="/login">Log in</Link>
       </Button>
       <Button size="sm" className="hidden sm:inline-flex" asChild>
-        <Link href="/signup">Get started</Link>
+        <Link href="/signup">Create your page</Link>
       </Button>
     </>
   );

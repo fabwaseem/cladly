@@ -1,17 +1,19 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { prisma } from "@/lib/prisma";
 
-export async function getProfileForUser(userId: string) {
+export const getProfileForUser = cache(async (userId: string) => {
   return prisma.profile.findUnique({
     where: { userId },
     include: {
       links: { orderBy: { position: "asc" } },
     },
   });
-}
+});
 
-export async function getPublishedProfile(username: string) {
+export const getPublishedProfile = cache(async (username: string) => {
   return prisma.profile.findFirst({
     where: { username: username.toLowerCase(), published: true },
     include: {
@@ -22,7 +24,7 @@ export async function getPublishedProfile(username: string) {
       },
     },
   });
-}
+});
 
 export async function isUsernameTaken(username: string, excludeUserId?: string) {
   const existing = await prisma.profile.findUnique({

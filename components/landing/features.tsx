@@ -18,39 +18,39 @@ import { transitions } from "@/lib/motion";
 const features = [
   {
     icon: UserFocus,
-    title: "Profession-first",
+    title: "Profession-first setup",
     description:
-      "Signup asks what you do — not which color you like. Your role drives the layout.",
+      "We ask what you do before we ask what color you like. Your page starts with the right layout for your job.",
   },
   {
     icon: Stack,
-    title: "Opinionated defaults",
+    title: "Defaults that get it",
     description:
-      "Pre-filled link slots, widgets, and copy tuned to how your profession presents online.",
+      "Pre-built link slots and starter copy tuned to how designers, developers, and musicians actually show up online.",
   },
   {
     icon: Clock,
-    title: "Live in 3 minutes",
+    title: "Live in minutes",
     description:
-      "Publish to cladly.bio/yourname and paste one link in your Instagram or LinkedIn bio.",
+      "Publish at cladly.bio/yourname and paste one URL into Instagram, LinkedIn, TikTok, or your email signature.",
   },
   {
     icon: PaintBrush,
     title: "Skins, not themes",
     description:
-      "Each skin is a full server-rendered experience — typography, motion, and layout included.",
+      "A theme swaps colors. A skin rebuilds layout, typography, and motion — designed for your profession from scratch.",
   },
   {
     icon: ChartLineUp,
-    title: "Built-in insights",
+    title: "Analytics built in",
     description:
-      "Views, clicks, top links, referrers, and peak hours — without wiring up anything.",
+      "Views, clicks, CTR, top links, and peak hours — no tracking pixels, no setup doc, no third-party dashboard.",
   },
   {
     icon: DeviceMobile,
-    title: "Mobile-perfect",
+    title: "Built for phones",
     description:
-      "Most bio traffic is mobile. Every skin is designed phone-first and loads instantly.",
+      "Most bio traffic is mobile. Every skin loads fast, reads clearly, and looks sharp on a small screen.",
   },
 ];
 
@@ -63,7 +63,7 @@ export function Features() {
             01 — Why Cladly
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-clad-ink md:text-4xl">
-            Same one link. A page that fits your job.
+            Everything a generic link-in-bio can&apos;t give you.
           </h2>
         </FadeIn>
 

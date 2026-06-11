@@ -18,8 +18,8 @@ const plans = [
     name: "Free",
     price: "$0",
     period: "forever",
-    description: "Everything you need to get started.",
-    cta: "Start free",
+    description: "Everything you need to launch your page.",
+    cta: "Create your page",
     features: [
       "1 link-in-bio page",
       "Unlimited links",
@@ -33,8 +33,8 @@ const plans = [
     name: "Pro",
     price: "$6",
     period: "per month",
-    description: "For creators growing their audience.",
-    cta: "Go Pro",
+    description: "For creators growing an audience.",
+    cta: "Start Pro",
     highlighted: true,
     features: [
       "Everything in Free",
@@ -50,7 +50,7 @@ const plans = [
     name: "Business",
     price: "$18",
     period: "per month",
-    description: "For teams and power users.",
+    description: "For teams, agencies, and power users.",
     cta: "Get Business",
     features: [
       "Everything in Pro",
@@ -71,11 +71,10 @@ export function Pricing() {
             06 — Pricing
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-clad-ink md:text-4xl">
-            Simple pricing for professionals
+            Start free. Upgrade when your audience grows.
           </h2>
           <p className="mt-4 text-clad-ink-muted">
-            Start free, upgrade when your audience does. No hidden fees, cancel
-            any time.
+            No credit card to start. No hidden fees. Cancel any time.
           </p>
         </FadeIn>
 

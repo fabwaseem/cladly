@@ -50,11 +50,11 @@ export function SkinsPreview() {
             02 — Skins
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-clad-ink md:text-4xl">
-            A skin for every craft.
+            A page that looks like your profession — not a template.
           </h2>
           <p className="mt-4 text-clad-ink-muted">
-            Every skin is a codename — a fully designed experience for how your
-            profession presents online. New skins ship all the time.
+            Each skin is a full experience: layout, type, motion, and widgets
+            built for how your craft shows up online. New skins ship regularly.
           </p>
         </FadeIn>
       </Container>
@@ -75,12 +75,12 @@ export function SkinsPreview() {
       <Container>
         <FadeIn className="mt-12 text-center">
           <p className="text-sm text-clad-ink-muted">
-            Don&apos;t see your profession yet? Start with a universal skin —
-            switch any time.
+            Don&apos;t see your profession yet? Start with a universal skin and
+            switch the moment yours lands.
           </p>
           <Button variant="secondary" className="mt-5" asChild>
             <Link href="/signup">
-              Browse skins in the app
+              Pick your skin
               <ArrowRight className="h-4 w-4" weight="duotone" />
             </Link>
           </Button>

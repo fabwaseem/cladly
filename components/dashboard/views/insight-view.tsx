@@ -8,7 +8,13 @@ import {
   Globe,
   Lightning,
 } from "@phosphor-icons/react";
-import moment from "moment";
+import {
+  formatDayOfMonth,
+  formatMonthShort,
+  formatMonthYear,
+  formatRelativeTime,
+  formatShortDate,
+} from "@/lib/format/date";
 import { useState } from "react";
 
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -58,12 +64,12 @@ function TrafficChart({ daily }: { daily: DailyPoint[] }) {
             onMouseLeave={() => setActive(null)}
             onFocus={() => setActive(index)}
             onBlur={() => setActive(null)}
-            aria-label={`${moment(point.date).format("MMM D")}: ${point.views} views, ${point.clicks} clicks`}
+            aria-label={`${formatShortDate(point.date)}: ${point.views} views, ${point.clicks} clicks`}
             className="group relative flex h-full flex-1 cursor-pointer items-end"
           >
             {active === index ? (
               <span className="absolute -top-9 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-clad-sm bg-clad-ink px-2 py-1 font-mono text-[10px] font-semibold text-clad-surface">
-                {moment(point.date).format("MMM D")} · {point.views} views ·{" "}
+                {formatShortDate(point.date)} · {point.views} views ·{" "}
                 {point.clicks} clicks
               </span>
             ) : null}
@@ -101,7 +107,7 @@ function TrafficChart({ daily }: { daily: DailyPoint[] }) {
             key={point.date}
             className="flex-1 truncate text-center font-mono text-[8px] uppercase text-clad-ink-muted"
           >
-            {index % labelEvery === 0 ? moment(point.date).format("D") : ""}
+            {index % labelEvery === 0 ? formatDayOfMonth(point.date) : ""}
           </span>
         ))}
       </div>
@@ -442,7 +448,7 @@ export function InsightView() {
                       </span>
                     ) : null}
                     <span className="shrink-0 font-mono text-xs text-clad-ink-muted">
-                      {moment(activity.at).fromNow()}
+                      {formatRelativeTime(activity.at)}
                     </span>
                   </div>
                 ))}

@@ -42,20 +42,19 @@ export function InsightsShowcase() {
               04 — Insight
             </p>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-clad-ink md:text-4xl">
-              Know what works. Double down on it.
+              See what&apos;s working. Cut what isn&apos;t.
             </h2>
             <p className="mt-5 max-w-lg leading-relaxed text-clad-ink-muted">
-              Every page ships with analytics built in — views, clicks,
-              click-through rate, top links, referrers, devices, and the hours
-              your audience is actually awake. No pixels, no setup, no third-party
-              scripts.
+              Every page ships with analytics — views, clicks, click-through
+              rate, top links, referrers, devices, and the hours your audience
+              is actually online. No pixels. No setup. No extra tab to check.
             </p>
 
             <ul className="mt-7 space-y-3">
               {[
-                "See which links earn their slot",
-                "Find your peak posting hours",
-                "Track growth across countries and devices",
+                "Find out which links earn their spot",
+                "Post when your audience is actually awake",
+                "Track growth by country, device, and referrer",
               ].map((item) => (
                 <li
                   key={item}
@@ -71,7 +70,7 @@ export function InsightsShowcase() {
 
             <Button className="mt-9" asChild>
               <Link href="/signup">
-                Get your insights
+                Start with analytics included
                 <ArrowRight className="h-4 w-4" weight="duotone" />
               </Link>
             </Button>

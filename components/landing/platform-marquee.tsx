@@ -12,7 +12,7 @@ export function PlatformMarquee() {
     <section className="border-y border-clad-border bg-clad-surface-2/50 py-10">
       <FadeIn variant="fade">
         <p className="mb-7 text-center font-mono text-xs uppercase tracking-widest text-clad-ink-muted">
-          One link. Every platform you&apos;re on.
+          One link. Every platform your audience checks.
         </p>
 
         <Marquee speed={48} trackClassName="gap-3 pr-3">

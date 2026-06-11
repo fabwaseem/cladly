@@ -10,11 +10,11 @@ import {
   DropdownTrigger,
 } from "@/components/ui/dropdown";
 import {
-  getProfileFont,
-  PROFILE_FONTS,
+  getProfileFontMeta,
+  PROFILE_FONTS_META,
   type ProfileFontCategory,
   type ProfileFontId,
-} from "@/lib/fonts/profile-fonts";
+} from "@/lib/fonts/profile-font-meta";
 import { cn } from "@/lib/utils";
 
 const FONT_CATEGORY_ORDER: ProfileFontCategory[] = [
@@ -31,11 +31,11 @@ type FontSelectProps = {
 };
 
 export function FontSelect({ value, onChange, disabled }: FontSelectProps) {
-  const selected = getProfileFont(value);
+  const selected = getProfileFontMeta(value);
 
   const fontsByCategory = FONT_CATEGORY_ORDER.map((category) => ({
     category,
-    fonts: PROFILE_FONTS.filter((font) => font.category === category),
+    fonts: PROFILE_FONTS_META.filter((font) => font.category === category),
   }));
 
   return (
@@ -51,10 +51,16 @@ export function FontSelect({ value, onChange, disabled }: FontSelectProps) {
         aria-label="Choose font"
       >
         <span className="min-w-0">
-          <span className={cn("block truncate font-semibold text-clad-ink", selected.className)}>
+          <span
+            className="block truncate font-semibold text-clad-ink"
+            style={{ fontFamily: selected.family }}
+          >
             {selected.name}
           </span>
-          <span className="mt-0.5 block truncate text-xs text-clad-ink-muted">
+          <span
+            className="mt-0.5 block truncate text-xs text-clad-ink-muted"
+            style={{ fontFamily: selected.family }}
+          >
             {selected.category} · The quick brown fox
           </span>
         </span>
@@ -81,18 +87,14 @@ export function FontSelect({ value, onChange, disabled }: FontSelectProps) {
                 >
                   <span className="min-w-0 flex-1">
                     <span
-                      className={cn(
-                        "block truncate text-base font-semibold leading-tight",
-                        font.className,
-                      )}
+                      className="block truncate text-base font-semibold leading-tight"
+                      style={{ fontFamily: font.family }}
                     >
                       {font.name}
                     </span>
                     <span
-                      className={cn(
-                        "mt-0.5 block truncate text-xs opacity-80",
-                        font.className,
-                      )}
+                      className="mt-0.5 block truncate text-xs opacity-80"
+                      style={{ fontFamily: font.family }}
                     >
                       The quick brown fox jumps
                     </span>

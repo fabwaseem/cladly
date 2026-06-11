@@ -1,3 +1,20 @@
+import "server-only";
+
+import {
+  DEFAULT_PROFILE_FONT_ID,
+  type ProfileFontCategory,
+  type ProfileFontId,
+} from "@/lib/fonts/profile-font-meta";
+
+export {
+  DEFAULT_PROFILE_FONT_ID,
+  PROFILE_FONT_IDS,
+  PROFILE_ACCENT_PRESETS,
+  type ProfileFontCategory,
+  type ProfileFontId,
+  isValidProfileFontId,
+} from "@/lib/fonts/profile-font-meta";
+
 import {
   Crimson_Pro,
   DM_Sans,
@@ -24,39 +41,6 @@ import {
   Syne,
   Work_Sans,
 } from "next/font/google";
-
-export const DEFAULT_PROFILE_FONT_ID = "syne" as const;
-
-export const PROFILE_FONT_IDS = [
-  "syne",
-  "dm-sans",
-  "inter",
-  "poppins",
-  "montserrat",
-  "outfit",
-  "space-grotesk",
-  "sora",
-  "manrope",
-  "raleway",
-  "nunito",
-  "work-sans",
-  "rubik",
-  "ibm-plex-sans",
-  "oswald",
-  "playfair-display",
-  "dm-serif-display",
-  "lora",
-  "merriweather",
-  "libre-baskerville",
-  "source-serif-4",
-  "crimson-pro",
-  "fraunces",
-  "jetbrains-mono",
-] as const;
-
-export type ProfileFontId = (typeof PROFILE_FONT_IDS)[number];
-
-export type ProfileFontCategory = "Sans" | "Serif" | "Display" | "Mono";
 
 export type ProfileFontDefinition = {
   id: ProfileFontId;
@@ -225,23 +209,3 @@ export function getProfileFont(
   }
   return PROFILE_FONT_MAP[DEFAULT_PROFILE_FONT_ID];
 }
-
-export function isValidProfileFontId(fontId: string): boolean {
-  return fontId in PROFILE_FONT_MAP;
-}
-
-/** Preset accent swatches for the appearance settings picker. */
-export const PROFILE_ACCENT_PRESETS = [
-  "#5B4FE8",
-  "#2563EB",
-  "#0EA5E9",
-  "#14B8A6",
-  "#22C55E",
-  "#A3E635",
-  "#F59E0B",
-  "#F97316",
-  "#EF4444",
-  "#EC4899",
-  "#C084FC",
-  "#1D1A16",
-] as const;

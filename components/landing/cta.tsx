@@ -17,11 +17,11 @@ export function Cta() {
             <div className="pointer-events-none absolute inset-0 clad-hero-glow" aria-hidden />
             <div className="relative">
               <h2 className="font-display text-3xl font-bold tracking-tight text-clad-ink md:text-4xl">
-                Ready to wear your link?
+                Your profession has a page waiting.
               </h2>
               <p className="mx-auto mt-4 max-w-lg text-clad-ink-muted">
-                Join professionals who stopped using generic link lists and started
-                looking like they mean business.
+                Stop sending people to a link list that looks like everyone
+                else&apos;s. Build a page that looks like you mean business.
               </p>
               <motion.div
                 className="mt-8 inline-block"

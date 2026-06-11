@@ -7,14 +7,20 @@ import { useEffect } from "react";
 import { DashboardMobileNav } from "@/components/dashboard/dashboard-mobile-nav";
 import { DashboardProfileProvider } from "@/components/dashboard/dashboard-profile-context";
 import { DashboardTopnav } from "@/components/dashboard/dashboard-topnav";
+import type { ProfileDto } from "@/lib/api/types";
 import { getDashboardTabFromPath } from "@/lib/dashboard/nav";
 import { useProfile } from "@/lib/hooks/use-profile";
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+type DashboardShellProps = {
+  children: React.ReactNode;
+  initialProfile: ProfileDto;
+};
+
+export function DashboardShell({ children, initialProfile }: DashboardShellProps) {
   const router = useRouter();
   const pathname = usePathname();
   const activeTab = getDashboardTabFromPath(pathname);
-  const { data: profile, isPending } = useProfile();
+  const { data: profile, isPending } = useProfile({ initialData: initialProfile });
 
   useEffect(() => {
     if (!isPending && profile === null) {

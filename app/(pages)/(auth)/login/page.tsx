@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { AuthCard } from "@/components/auth/auth-card";
 import { LoginForm } from "@/components/auth/login-form";
+
+export const metadata: Metadata = {
+  title: "Log in",
+  description:
+    "Sign in to Cladly to edit your link-in-bio page, manage links, and track views and clicks.",
+  alternates: { canonical: "/login" },
+};
 
 type LoginPageProps = {
   searchParams: Promise<{ reset?: string }>;
@@ -15,7 +23,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <AuthCard
       title="Welcome back"
-      description="Sign in to manage your Cladly page."
+      description="Sign in to edit your page, links, and analytics."
       footer={
         <>
           Don&apos;t have an account?{" "}

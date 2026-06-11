@@ -1,9 +1,24 @@
+import { requireUser } from "@/lib/auth-utils";
+import { serializeProfile } from "@/lib/api/serialize-profile";
+import { getProfileForUser } from "@/lib/services/profile";
+
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 
-export default function DashboardSectionLayout({
+export default async function DashboardSectionLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <DashboardShell>{children}</DashboardShell>;
+  const session = await requireUser();
+  const profile = await getProfileForUser(session.user.id);
+
+  if (!profile) {
+    return null;
+  }
+
+  return (
+    <DashboardShell initialProfile={serializeProfile(profile)}>
+      {children}
+    </DashboardShell>
+  );
 }

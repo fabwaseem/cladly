@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { after } from "next/server";
 import { z } from "zod";
 
 import { buildRequestContext } from "@/lib/request";
@@ -18,11 +19,11 @@ export async function POST(request: NextRequest) {
 
   const context = buildRequestContext(request.headers);
 
-  try {
-    await recordLinkClick(parsed.data.linkId, context);
-  } catch {
-    // Tracking must never break the visitor experience.
-  }
+  after(() => {
+    recordLinkClick(parsed.data.linkId, context).catch(() => {
+      // Tracking must never break the visitor experience.
+    });
+  });
 
   return NextResponse.json({ ok: true });
 }
