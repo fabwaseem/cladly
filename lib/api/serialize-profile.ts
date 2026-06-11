@@ -1,23 +1,25 @@
-import type { LinkDto, ProfileDto } from "@/lib/api/types";
+import type { BlockDto, ProfileDto } from "@/lib/api/types";
+import type { BlockConfig, BlockData, BlockType } from "@/lib/blocks/types";
+import { isBlockType } from "@/lib/blocks/types";
 import type { getProfileForUser } from "@/lib/services/profile";
 
-type ProfileWithLinks = NonNullable<Awaited<ReturnType<typeof getProfileForUser>>>;
+type ProfileWithBlocks = NonNullable<Awaited<ReturnType<typeof getProfileForUser>>>;
 
-function serializeLink(link: ProfileWithLinks["links"][number]): LinkDto {
+export function serializeBlock(
+  block: ProfileWithBlocks["blocks"][number],
+): BlockDto {
+  const type: BlockType = isBlockType(block.type) ? block.type : "link";
+
   return {
-    id: link.id,
-    profileId: link.profileId,
-    platform: link.platform,
-    title: link.title,
-    url: link.url,
-    position: link.position,
-    enabled: link.enabled,
-    createdAt: link.createdAt.toISOString(),
-    updatedAt: link.updatedAt.toISOString(),
-  };
+    id: block.id,
+    type,
+    config: block.config as BlockConfig,
+    position: block.position,
+    enabled: block.enabled,
+  } as BlockData & { position: number; enabled: boolean };
 }
 
-export function serializeProfile(profile: ProfileWithLinks): ProfileDto {
+export function serializeProfile(profile: ProfileWithBlocks): ProfileDto {
   return {
     id: profile.id,
     userId: profile.userId,
@@ -50,9 +52,8 @@ export function serializeProfile(profile: ProfileWithLinks): ProfileDto {
     faviconUrl: profile.faviconUrl,
     themeColor: profile.themeColor,
     hideBranding: profile.hideBranding,
-    collectEmails: profile.collectEmails,
     createdAt: profile.createdAt.toISOString(),
     updatedAt: profile.updatedAt.toISOString(),
-    links: profile.links.map(serializeLink),
+    blocks: profile.blocks.map(serializeBlock),
   };
 }

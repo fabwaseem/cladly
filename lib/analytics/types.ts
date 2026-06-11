@@ -25,7 +25,7 @@ export type CountryItem = {
 };
 
 export type TopLinkItem = {
-  linkId: string | null;
+  blockId: string | null;
   title: string;
   platform: string;
   clicks: number;
@@ -62,6 +62,16 @@ export type SubscriberDto = {
   createdAt: string;
 };
 
+export type ContactSubmissionDto = {
+  id: string;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  message: string;
+  country: string | null;
+  createdAt: string;
+};
+
 export type MonthlyPoint = {
   /** yyyy-mm (UTC). */
   month: string;
@@ -77,6 +87,7 @@ export type AudienceDto = {
   uniqueVisitors30d: TrendStat;
   monthly: MonthlyPoint[];
   recentSubscribers: SubscriberDto[];
+  contactSubmissions: ContactSubmissionDto[];
   devices: ShareItem[];
   countries: CountryItem[];
   sources: ShareItem[];

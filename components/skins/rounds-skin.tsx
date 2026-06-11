@@ -1,22 +1,20 @@
-import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { getInitials } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
 
 /**
  * skin.rounds — clinical calm for doctors and clinics. Soft blues, a pulsing
- * "accepting patients" status, and the first link promoted to a booking CTA.
+ * "accepting patients" status, and featured-first block layout.
  */
 export function RoundsSkin({ profile }: SkinProps) {
   const accent = profile.accentColor ?? "#2563eb";
-  const [primaryLink, ...restLinks] = profile.links;
 
   return (
     <div
       className="relative flex min-h-dvh flex-col items-center bg-[#f4f7fb] px-5 py-12 text-[#16243a]"
       style={{ "--rsk-accent": accent } as React.CSSProperties}
     >
-      {/* medical cross pattern */}
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.5]"
         aria-hidden
@@ -29,7 +27,6 @@ export function RoundsSkin({ profile }: SkinProps) {
 
       <main className="relative w-full max-w-md">
         <div className="overflow-hidden rounded-3xl border border-[#dce6f3] bg-white shadow-[0_24px_60px_rgba(22,36,58,0.08)]">
-          {/* header band */}
           <div
             className="h-20"
             style={{
@@ -47,7 +44,6 @@ export function RoundsSkin({ profile }: SkinProps) {
                 {getInitials(profile.displayName)}
               </span>
 
-              {/* pulsing status */}
               <span className="mb-1 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
@@ -73,57 +69,15 @@ export function RoundsSkin({ profile }: SkinProps) {
               </p>
             ) : null}
 
-            {/* primary booking CTA */}
-            {primaryLink ? (
-              <a
-                href={primaryLink.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-6 flex items-center justify-center gap-2.5 rounded-2xl px-5 py-4 text-sm font-bold text-white transition-transform duration-200 hover:-translate-y-0.5"
-                style={{
-                  background:
-                    "linear-gradient(135deg, var(--rsk-accent), color-mix(in srgb, var(--rsk-accent) 75%, #60a5fa))",
-                  boxShadow:
-                    "0 12px 32px color-mix(in srgb, var(--rsk-accent) 35%, transparent)",
-                }}
-              >
-                <PlatformIcon platform={primaryLink.platform} className="h-4.5 w-4.5" />
-                {primaryLink.title}
-              </a>
-            ) : (
-              <p className="mt-6 text-center text-sm text-[#5a6b84]">
-                No links on file yet.
-              </p>
-            )}
-
-            {/* remaining links */}
-            {restLinks.length > 0 ? (
-              <div className="mt-4 flex flex-col gap-2.5">
-                {restLinks.map((link) => (
-                  <a
-                    key={link.id}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center gap-3 rounded-2xl border border-[#dce6f3] bg-[#f8fafd] px-4 py-3.5 text-sm font-semibold transition-all duration-200 hover:border-[color-mix(in_srgb,var(--rsk-accent)_40%,transparent)] hover:bg-white"
-                  >
-                    <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white shadow-[0_1px_3px_rgba(22,36,58,0.08)]"
-                      style={{ color: "var(--rsk-accent)" }}
-                    >
-                      <PlatformIcon platform={link.platform} className="h-4 w-4" />
-                    </span>
-                    <span className="flex-1 truncate">{link.title}</span>
-                    <span
-                      className="text-lg leading-none opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
-                      style={{ color: "var(--rsk-accent)" }}
-                    >
-                      ›
-                    </span>
-                  </a>
-                ))}
-              </div>
-            ) : null}
+            <SkinBlocks
+              profile={profile}
+              className="mt-6"
+              empty={
+                <p className="text-center text-sm text-[#5a6b84]">
+                  No blocks on file yet.
+                </p>
+              }
+            />
           </div>
         </div>
 

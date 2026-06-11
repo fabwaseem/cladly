@@ -1,9 +1,13 @@
+import type { BlockData } from "@/lib/blocks/types";
+
 export type BioLink = {
   id: string;
   platform: string;
   title: string;
   url: string;
 };
+
+export type BioBlock = BlockData;
 
 export type BioProfile = {
   username: string;
@@ -13,7 +17,15 @@ export type BioProfile = {
   skinId: string;
   hideBranding: boolean;
   fontId: string;
+  /** Ordered, enabled blocks for the page. */
+  blocks: BioBlock[];
+  /**
+   * Link-shaped view over the blocks, derived via `bioLinksFromBlocks`.
+   * Consumed by skins that don't render the full block set yet.
+   */
   links: BioLink[];
+  /** True inside the dashboard phone preview — forms simulate success. */
+  preview?: boolean;
 };
 
 export type SkinProps = {

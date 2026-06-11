@@ -1,4 +1,4 @@
-import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -70,51 +70,30 @@ export function LedgerSkin({ profile }: SkinProps) {
               <span>Ref</span>
             </div>
 
-            {profile.links.length === 0 ? (
-              <p className="py-8 text-center font-mono text-sm text-[#74806f]">
-                — nil entries recorded —
-              </p>
-            ) : (
-              <div className="flex flex-col">
-                {profile.links.map((link, index) => (
-                  <a
-                    key={link.id}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center gap-4 border-b border-dashed border-[#1f2a24]/15 py-3.5 transition-colors duration-150 odd:bg-[#1f2a24]/[0.025] hover:bg-[color-mix(in_srgb,var(--gsk-accent)_7%,transparent)]"
-                  >
-                    <span className="w-14 shrink-0 font-mono text-xs tabular-nums text-[#74806f] transition-colors group-hover:text-[var(--gsk-accent)]">
-                      {String(1000 + (index + 1) * 10)}
-                    </span>
-                    <PlatformIcon
-                      platform={link.platform}
-                      className="h-4 w-4 shrink-0 text-[#74806f] transition-colors group-hover:text-[var(--gsk-accent)]"
-                    />
-                    <span className="flex-1 truncate text-sm font-semibold group-hover:text-[var(--gsk-accent)]">
-                      {link.title}
-                    </span>
-                    <span className="shrink-0 font-mono text-xs text-[#74806f] transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--gsk-accent)]">
-                      ↗
-                    </span>
-                  </a>
-                ))}
+            <SkinBlocks
+              profile={profile}
+              empty={
+                <p className="py-8 text-center font-mono text-sm text-[#74806f]">
+                  — nil entries recorded —
+                </p>
+              }
+            />
 
-                {/* TOTAL row */}
+            {profile.blocks.length > 0 ? (
+              <>
                 <div className="flex items-center justify-between border-t-2 border-[#1f2a24] py-3.5 font-mono text-sm font-bold">
                   <span className="uppercase tracking-[0.2em]">Total assets</span>
                   <span
                     className="tabular-nums"
                     style={{ color: "var(--gsk-accent)" }}
                   >
-                    {profile.links.length}.00
+                    {profile.blocks.length}.00
                   </span>
                 </div>
-                {/* double rule under total */}
                 <div className="border-t border-[#1f2a24]" aria-hidden />
                 <div className="mt-[3px] border-t border-[#1f2a24]" aria-hidden />
-              </div>
-            )}
+              </>
+            ) : null}
 
             <p className="mt-5 text-center font-mono text-[9px] uppercase tracking-[0.3em] text-[#74806f]">
               All figures in clicks · unaudited returns may vary

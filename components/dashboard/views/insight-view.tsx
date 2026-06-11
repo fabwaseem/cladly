@@ -329,7 +329,7 @@ export function InsightView() {
                 <div className="space-y-4">
                   {insights.topLinks.map((link, index) => (
                     <div
-                      key={link.linkId ?? `${link.title}-${index}`}
+                      key={link.blockId ?? `${link.title}-${index}`}
                       className="flex items-center gap-3"
                     >
                       <span className="w-5 shrink-0 text-center font-mono text-xs text-clad-ink-muted">

@@ -3,6 +3,7 @@ import "server-only";
 import type {
   ActivityItem,
   AudienceDto,
+  ContactSubmissionDto,
   CountryItem,
   DailyPoint,
   InsightsDto,
@@ -112,7 +113,7 @@ export async function getInsights(
       GROUP BY 1
     `,
     prisma.linkClick.groupBy({
-      by: ["linkId", "linkTitle", "linkPlatform"],
+      by: ["blockId", "linkTitle", "linkPlatform"],
       where: { profileId, createdAt: { gte: since } },
       _count: { _all: true },
     }),
@@ -174,7 +175,7 @@ export async function getInsights(
     .sort((a, b) => b._count._all - a._count._all)
     .slice(0, 6)
     .map((row) => ({
-      linkId: row.linkId,
+      blockId: row.blockId,
       title: row.linkTitle,
       platform: row.linkPlatform,
       clicks: row._count._all,
@@ -257,6 +258,7 @@ export async function getAudience(profileId: string): Promise<AudienceDto> {
     newPrevMonth,
     monthlyRows,
     recentRows,
+    contactRows,
     unique30Rows,
     uniquePrev30Rows,
     deviceRows,
@@ -286,6 +288,11 @@ export async function getAudience(profileId: string): Promise<AudienceDto> {
       where: { profileId },
       orderBy: { createdAt: "desc" },
       take: 8,
+    }),
+    prisma.contactSubmission.findMany({
+      where: { profileId },
+      orderBy: { createdAt: "desc" },
+      take: 12,
     }),
     prisma.profileView.findMany({
       where: { profileId, createdAt: { gte: since30 } },
@@ -343,6 +350,16 @@ export async function getAudience(profileId: string): Promise<AudienceDto> {
     createdAt: sub.createdAt.toISOString(),
   }));
 
+  const contactSubmissions: ContactSubmissionDto[] = contactRows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    phone: row.phone,
+    message: row.message,
+    country: row.country,
+    createdAt: row.createdAt.toISOString(),
+  }));
+
   const devices = toShares(
     deviceRows.map((row) => ({
       label: row.deviceType ?? "unknown",
@@ -389,6 +406,7 @@ export async function getAudience(profileId: string): Promise<AudienceDto> {
     uniqueVisitors30d: trend(unique30Rows.length, uniquePrev30Rows.length),
     monthly,
     recentSubscribers,
+    contactSubmissions,
     devices,
     countries,
     sources,

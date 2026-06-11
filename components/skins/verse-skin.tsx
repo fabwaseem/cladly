@@ -1,8 +1,6 @@
-import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
-
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 /**
  * skin.verse — a book page for writers and poets. Cream paper, a drop cap
@@ -85,50 +83,20 @@ export function VerseSkin({ profile }: SkinProps) {
               Contents
             </p>
 
-            {profile.links.length === 0 ? (
-              <p className="mt-6 text-center font-serif text-sm italic text-[#998a72]">
-                The next page is still being written.
-              </p>
-            ) : (
-              <ol className="mt-5 space-y-0.5">
-                {profile.links.map((link, index) => (
-                  <li key={link.id}>
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex items-baseline gap-3 rounded px-2 py-3 transition-colors duration-200 hover:bg-[#2e2418]/[0.04]"
-                    >
-                      <span
-                        className="w-8 shrink-0 text-right font-serif text-sm italic"
-                        style={{ color: "var(--vsk-accent)" }}
-                      >
-                        {ROMAN[index % ROMAN.length]}.
-                      </span>
-                      <span className="min-w-0 truncate font-serif text-lg tracking-tight transition-colors group-hover:text-[var(--vsk-accent)]">
-                        {link.title}
-                      </span>
-                      <span
-                        className="mx-1 flex-1 self-center border-b border-dotted border-[#2e2418]/30"
-                        aria-hidden
-                      />
-                      <span className="shrink-0 self-center text-[#998a72] transition-colors group-hover:text-[var(--vsk-accent)]">
-                        <PlatformIcon platform={link.platform} className="h-4 w-4" />
-                      </span>
-                      <span className="w-7 shrink-0 text-right font-serif text-sm tabular-nums text-[#998a72] transition-colors group-hover:text-[var(--vsk-accent)]">
-                        {index + 1}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            )}
+            <SkinBlocks
+              profile={profile}
+              className="mt-5"
+              empty={
+                <p className="mt-6 text-center font-serif text-sm italic text-[#998a72]">
+                  The next page is still being written.
+                </p>
+              }
+            />
           </div>
 
-          {/* folio footer */}
           <div className="mt-10 flex items-center justify-center gap-4 font-serif text-xs italic text-[#998a72]">
             <span className="w-10 border-t border-[#2e2418]/25" aria-hidden />
-            <span>— {profile.links.length + 1} —</span>
+            <span>— {profile.blocks.length + 1} —</span>
             <span className="w-10 border-t border-[#2e2418]/25" aria-hidden />
           </div>
         </div>

@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
       professionOther,
       published: true,
     },
-    include: { links: { orderBy: { position: "asc" } } },
+    include: { blocks: { orderBy: { position: "asc" } } },
   });
 
   return NextResponse.json(
@@ -116,7 +116,7 @@ export async function PATCH(request: NextRequest) {
       ...(username ? { username } : {}),
       ...(skinId ? { skinId } : {}),
     },
-    include: { links: { orderBy: { position: "asc" } } },
+    include: { blocks: { orderBy: { position: "asc" } } },
   });
 
   return NextResponse.json({ profile: serializeProfile(updated) });

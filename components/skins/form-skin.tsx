@@ -1,4 +1,4 @@
-import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { getInitials } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
@@ -82,60 +82,19 @@ export function FormSkin({ profile }: SkinProps) {
               Today&apos;s program
             </p>
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#9aa68a]">
-              {profile.links.length} sets
+              {profile.blocks.length} sets
             </p>
           </div>
 
-          <div className="mt-3 flex flex-col gap-3">
-            {profile.links.length === 0 ? (
+          <SkinBlocks
+            profile={profile}
+            className="mt-3"
+            empty={
               <p className="py-6 text-center text-sm text-[#9aa68a]">
                 Rest day — no sets programmed.
               </p>
-            ) : (
-              profile.links.map((link, index) => (
-                <a
-                  key={link.id}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group relative overflow-hidden rounded-lg border border-white/10 bg-white/[0.04] px-4 py-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--fsk-accent)_55%,transparent)]"
-                >
-                  {/* power bar fill */}
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-y-0 left-0 w-0 transition-[width] duration-300 ease-out group-hover:w-full"
-                    style={{
-                      background:
-                        "linear-gradient(90deg, color-mix(in srgb, var(--fsk-accent) 16%, transparent), color-mix(in srgb, var(--fsk-accent) 5%, transparent))",
-                    }}
-                  />
-
-                  <span className="relative flex items-center gap-4">
-                    <span
-                      className="font-display text-2xl font-extrabold italic tabular-nums leading-none"
-                      style={{ color: "var(--fsk-accent)" }}
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="h-8 w-px bg-white/10" aria-hidden />
-                    <PlatformIcon
-                      platform={link.platform}
-                      className="h-4.5 w-4.5 text-[#9aa68a] transition-colors group-hover:text-white"
-                    />
-                    <span className="flex-1 truncate text-sm font-bold uppercase tracking-wide text-[#eef2e6] group-hover:text-white">
-                      {link.title}
-                    </span>
-                    <span
-                      className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
-                      style={{ color: "var(--fsk-accent)" }}
-                    >
-                      Go →
-                    </span>
-                  </span>
-                </a>
-              ))
-            )}
-          </div>
+            }
+          />
 
           <p className="mt-7 text-center font-mono text-[10px] font-bold uppercase tracking-[0.35em] text-[#9aa68a]">
             No excuses <span style={{ color: "var(--fsk-accent)" }}>///</span> just reps

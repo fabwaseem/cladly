@@ -1,4 +1,4 @@
-import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { getInitials } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
@@ -35,7 +35,7 @@ export function EncoreSkin({ profile }: SkinProps) {
         }}
       />
 
-      <main className="relative w-full max-w-md">
+      <main className="relative w-full max-w-lg">
         <div className="flex flex-col items-center text-center">
           {/* gradient ring avatar */}
           <div
@@ -70,38 +70,15 @@ export function EncoreSkin({ profile }: SkinProps) {
           ) : null}
         </div>
 
-        <div className="mt-9 flex flex-col gap-3.5">
-          {profile.links.length === 0 ? (
+        <SkinBlocks
+          profile={profile}
+          className="mt-9"
+          empty={
             <p className="text-center text-sm text-[#b3abc4]">
               The setlist is empty for now.
             </p>
-          ) : (
-            profile.links.map((link) => (
-              <a
-                key={link.id}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative flex items-center gap-3 overflow-hidden rounded-full border border-white/12 bg-white/[0.05] px-6 py-4 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--esk-accent)_55%,transparent)] hover:bg-white/[0.08] hover:shadow-[0_8px_40px_color-mix(in_srgb,var(--esk-accent)_30%,transparent)]"
-              >
-                <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors"
-                  style={{
-                    backgroundColor:
-                      "color-mix(in srgb, var(--esk-accent) 18%, transparent)",
-                    color: "var(--esk-accent)",
-                  }}
-                >
-                  <PlatformIcon platform={link.platform} className="h-4 w-4" />
-                </span>
-                <span className="flex-1 truncate text-center">{link.title}</span>
-                <span className="w-8 shrink-0 text-right text-white/0 transition-colors group-hover:text-white/60">
-                  →
-                </span>
-              </a>
-            ))
-          )}
-        </div>
+          }
+        />
       </main>
 
       <footer className="relative mt-auto pt-12">

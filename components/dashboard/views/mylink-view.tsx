@@ -1,42 +1,26 @@
 "use client";
 
 import {
-  closestCenter,
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import {
-  CaretDown,
-  Check,
   CircleNotch,
   Copy,
   DeviceMobile,
-  DotsSixVertical,
   GearSix,
-  LinkSimple,
   PencilSimple,
   Plus,
   PlusCircle,
   Sparkle,
-  Trash,
   X,
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { AddBlockModal } from "@/components/dashboard/blocks/add-block-modal";
+import {
+  BlockEditorModal,
+  type BlockEditorState,
+} from "@/components/dashboard/blocks/block-editor";
+import { BlockList } from "@/components/dashboard/blocks/block-list";
 import { PhonePreview } from "@/components/dashboard/phone-preview";
 import { ProfessionField } from "@/components/dashboard/profession-field";
 import {
@@ -51,27 +35,9 @@ import {
 } from "@/components/dashboard/views/page-settings-panel";
 import { SkinPicker } from "@/components/dashboard/views/skin-view";
 import { PlatformIcon } from "@/components/icons/platform-icon";
-import {
-  AlertModal,
-  AlertModalAction,
-  AlertModalCancel,
-  AlertModalContent,
-  AlertModalDescription,
-  AlertModalFooter,
-  AlertModalHeader,
-  AlertModalTitle,
-} from "@/components/ui/alert-modal";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import {
-  Dropdown,
-  DropdownContent,
-  DropdownGroup,
-  DropdownItem,
-  DropdownTrigger,
-} from "@/components/ui/dropdown";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import {
   Modal,
   ModalContent,
@@ -79,34 +45,20 @@ import {
   ModalHeader,
   ModalTitle,
 } from "@/components/ui/modal";
-import type { LinkDto, ProfileDto } from "@/lib/api/types";
+import type { BlockDto, ProfileDto } from "@/lib/api/types";
+import type { BlockType } from "@/lib/blocks/types";
 import {
   MYLINK_PAGE_TABS,
   mylinkTabFromSlug,
   mylinkTabHref,
 } from "@/lib/dashboard/mylink-tabs";
 import { dashboardRoutes } from "@/lib/dashboard/nav";
-import {
-  useCreateLink,
-  useDeleteLink,
-  useReorderLinks,
-  useUpdateLink,
-  useUpdateProfile,
-} from "@/lib/hooks/use-profile";
+import { useUpdateProfile } from "@/lib/hooks/use-profile";
 import { isValidProfessionId, type ProfessionId } from "@/lib/professions";
 import { toast } from "@/lib/toast";
-import {
-  getPlatform,
-  isPresetPlatform,
-  PLATFORMS,
-  PRESET_PLATFORMS,
-  type PlatformId,
-} from "@/lib/links/platforms";
+import { isPresetPlatform } from "@/lib/links/platforms";
 import { cn } from "@/lib/utils";
-import {
-  createLinkSchema,
-  updateProfileSchema,
-} from "@/lib/validations/profile";
+import { updateProfileSchema } from "@/lib/validations/profile";
 
 type MyLinkViewProps = {
   profile: ProfileDto;
@@ -350,15 +302,28 @@ function EnhanceModal({
 
 function ProfileHeader({
   profile,
-  onAddLink,
+  onAddBlock,
 }: {
   profile: ProfileDto;
-  onAddLink: () => void;
+  onAddBlock: () => void;
 }) {
   const [editOpen, setEditOpen] = useState(false);
 
-  const socialLinks = profile.links
-    .filter((link) => link.enabled && isPresetPlatform(link.platform))
+  const socialPlatforms = profile.blocks
+    .filter((block) => block.enabled)
+    .flatMap((block) => {
+      if (block.type === "link" && isPresetPlatform(block.config.platform)) {
+        return [{ id: block.id, platform: block.config.platform, title: block.config.title }];
+      }
+      if (block.type === "social") {
+        return block.config.items.map((item, index) => ({
+          id: `${block.id}:${index}`,
+          platform: item.platform,
+          title: item.platform,
+        }));
+      }
+      return [];
+    })
     .slice(0, 5);
 
   return (
@@ -385,19 +350,19 @@ function ProfileHeader({
         </div>
 
         <div className="mt-2 flex items-center gap-1.5">
-          {socialLinks.map((link) => (
+          {socialPlatforms.map((item) => (
             <span
-              key={link.id}
-              title={link.title}
+              key={item.id}
+              title={item.title}
               className="flex h-8 w-8 items-center justify-center rounded-full border border-clad-border bg-clad-surface text-clad-ink shadow-[0_1px_3px_var(--clad-shadow-layer)]"
             >
-              <PlatformIcon platform={link.platform} className="h-4 w-4" />
+              <PlatformIcon platform={item.platform} className="h-4 w-4" />
             </span>
           ))}
           <button
             type="button"
-            onClick={onAddLink}
-            aria-label="Add link"
+            onClick={onAddBlock}
+            aria-label="Add block"
             className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-dashed border-clad-border-strong text-clad-ink-muted transition-colors hover:border-clad-accent hover:text-clad-accent"
           >
             <Plus className="h-4 w-4" weight="bold" />
@@ -414,549 +379,6 @@ function ProfileHeader({
   );
 }
 
-/* ── Platform picker + add link form ── */
-
-function PlatformSelect({
-  value,
-  onChange,
-  className,
-}: {
-  value: PlatformId;
-  onChange: (platform: PlatformId) => void;
-  className?: string;
-}) {
-  const social = PRESET_PLATFORMS.filter((p) => p.category === "social");
-  const professional = PRESET_PLATFORMS.filter(
-    (p) => p.category === "professional",
-  );
-  const other = PLATFORMS.filter((p) => p.id === "custom");
-  const selected = getPlatform(value);
-
-  return (
-    <Dropdown id="platform-select-dropdown">
-      <DropdownTrigger
-        aria-label="Platform"
-        className={cn(
-          "group flex h-12 shrink-0 cursor-pointer items-center gap-2 rounded-clad-md border border-clad-border-strong bg-clad-surface px-3 text-sm text-clad-ink transition-colors hover:border-clad-accent/25 focus-visible:border-clad-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clad-accent/15 aria-expanded:border-clad-accent/30",
-          className,
-        )}
-      >
-        <PlatformIcon platform={value} className="h-4 w-4 shrink-0" />
-        <span className="max-w-[5.5rem] truncate font-medium sm:max-w-[6.5rem]">
-          {selected.name}
-        </span>
-        <CaretDown
-          className="ml-auto h-3.5 w-3.5 shrink-0 text-clad-ink-muted transition-transform group-aria-expanded:rotate-180"
-          weight="bold"
-        />
-      </DropdownTrigger>
-
-      <DropdownContent
-        align="start"
-        matchTriggerWidth
-        role="listbox"
-        className="max-h-72 w-56 overflow-y-auto"
-      >
-        <DropdownGroup label="Social">
-          {social.map((platform) => (
-            <DropdownItem
-              key={platform.id}
-              role="option"
-              active={value === platform.id}
-              onClick={() => onChange(platform.id)}
-            >
-              <PlatformIcon
-                platform={platform.id}
-                className="h-4 w-4 shrink-0"
-              />
-              {platform.name}
-            </DropdownItem>
-          ))}
-        </DropdownGroup>
-        <DropdownGroup label="Professional">
-          {professional.map((platform) => (
-            <DropdownItem
-              key={platform.id}
-              role="option"
-              active={value === platform.id}
-              onClick={() => onChange(platform.id)}
-            >
-              <PlatformIcon
-                platform={platform.id}
-                className="h-4 w-4 shrink-0"
-              />
-              {platform.name}
-            </DropdownItem>
-          ))}
-        </DropdownGroup>
-        <DropdownGroup label="Other">
-          {other.map((platform) => (
-            <DropdownItem
-              key={platform.id}
-              role="option"
-              active={value === platform.id}
-              onClick={() => onChange(platform.id)}
-            >
-              <PlatformIcon
-                platform={platform.id}
-                className="h-4 w-4 shrink-0"
-              />
-              {platform.name}
-            </DropdownItem>
-          ))}
-        </DropdownGroup>
-      </DropdownContent>
-    </Dropdown>
-  );
-}
-
-function AddLinkForm({ onDone }: { onDone: () => void }) {
-  const createLink = useCreateLink();
-  const [platform, setPlatform] = useState<PlatformId>("instagram");
-  const [username, setUsername] = useState("");
-  const [title, setTitle] = useState("");
-  const [url, setUrl] = useState("");
-  const [error, setError] = useState<string | null>(null);
-
-  const preset = getPlatform(platform);
-  const isCustom = platform === "custom";
-
-  async function handleAdd() {
-    setError(null);
-
-    const input = isCustom
-      ? { platform: "custom" as const, title, url }
-      : { platform, username };
-
-    const parsed = createLinkSchema.safeParse(input);
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Check the link details");
-      return;
-    }
-
-    try {
-      await createLink.mutateAsync(input);
-      toast.success("Link added");
-      onDone();
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Could not add link";
-      setError(message);
-      toast.error(message);
-    }
-  }
-
-  return (
-    <div className="rounded-clad-lg border border-clad-accent/30 bg-clad-surface p-4 shadow-[0_4px_20px_var(--clad-shadow-layer)]">
-      {isCustom ? (
-        <div className="flex flex-col gap-3">
-          <div className="flex gap-2">
-            <PlatformSelect
-              value={platform}
-              onChange={setPlatform}
-              className="w-36 sm:w-40"
-            />
-            <Input
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder="Title (e.g. Portfolio)"
-              className="min-w-0 flex-1"
-              autoFocus
-            />
-          </div>
-          <Input
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-            placeholder="https://yoursite.com"
-          />
-        </div>
-      ) : (
-        <div className="flex flex-col gap-2">
-          <div className="flex gap-2">
-            <PlatformSelect
-              value={platform}
-              onChange={setPlatform}
-              className="w-36 sm:w-40"
-            />
-            <Input
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
-              placeholder={preset.placeholder}
-              className="min-w-0 flex-1"
-              autoFocus
-            />
-          </div>
-          <p className="text-xs text-clad-ink-muted">{preset.usernameHint}</p>
-        </div>
-      )}
-
-      {error ? <p className="mt-3 text-sm text-clad-error">{error}</p> : null}
-
-      <div className="mt-4 flex gap-2">
-        <Button size="sm" onClick={handleAdd} disabled={createLink.isPending}>
-          {createLink.isPending ? (
-            <CircleNotch className="h-4 w-4 animate-spin" />
-          ) : (
-            "Add link"
-          )}
-        </Button>
-        <Button size="sm" variant="ghost" onClick={onDone}>
-          Cancel
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-/* ── Link card ── */
-
-function LinkCard({ link }: { link: LinkDto }) {
-  const updateLink = useUpdateLink();
-  const deleteLink = useDeleteLink();
-
-  const preset = getPlatform(link.platform);
-  const isPreset = isPresetPlatform(link.platform);
-
-  const initialUsername = useMemo(
-    () => (isPreset ? (preset.parseUsername(link.url) ?? "") : ""),
-    [isPreset, link.url, preset],
-  );
-
-  const [editing, setEditing] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [title, setTitle] = useState(link.title);
-  const [url, setUrl] = useState(link.url);
-  const [username, setUsername] = useState(initialUsername);
-  const [error, setError] = useState<string | null>(null);
-
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: link.id, disabled: editing });
-
-  const sortableStyle = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
-
-  async function handleSave() {
-    setError(null);
-
-    try {
-      if (isPreset) {
-        await updateLink.mutateAsync({
-          id: link.id,
-          input: { platform: link.platform as PlatformId, username },
-        });
-      } else {
-        await updateLink.mutateAsync({
-          id: link.id,
-          input: { platform: "custom", title, url },
-        });
-      }
-      setEditing(false);
-      toast.success("Link updated");
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Could not save link";
-      setError(message);
-      toast.error(message);
-    }
-  }
-
-  async function handleToggle() {
-    try {
-      await updateLink.mutateAsync({
-        id: link.id,
-        input: { enabled: !link.enabled },
-      });
-      toast.success(link.enabled ? "Link hidden" : "Link visible");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not update link");
-    }
-  }
-
-  async function handleDelete() {
-    try {
-      await deleteLink.mutateAsync(link.id);
-      setDeleteOpen(false);
-      toast.success("Link removed");
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Could not delete link";
-      setError(message);
-      toast.error(message);
-    }
-  }
-
-  return (
-    <>
-      <div
-        ref={setNodeRef}
-        style={sortableStyle}
-        className={cn(isDragging && "relative z-20")}
-      >
-        <div
-          className={cn(
-            "rounded-clad-lg border border-clad-border bg-clad-surface p-4 shadow-[0_1px_3px_var(--clad-shadow-layer)] transition-[opacity,box-shadow]",
-            !link.enabled && "opacity-55",
-            isDragging &&
-              "shadow-[0_12px_40px_var(--clad-shadow-layer)] ring-2 ring-clad-accent/25",
-          )}
-        >
-          {/* top row: handle / title / toggle */}
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className={cn(
-                "flex shrink-0 touch-none items-center justify-center rounded-clad-md p-1 text-clad-ink-muted transition-colors hover:bg-clad-surface-2 hover:text-clad-ink",
-                editing
-                  ? "cursor-not-allowed opacity-30"
-                  : "cursor-grab active:cursor-grabbing",
-              )}
-              aria-label={`Reorder ${link.title}`}
-              disabled={editing}
-              {...attributes}
-              {...listeners}
-            >
-              <DotsSixVertical className="size-5" weight="bold" />
-            </button>
-
-            {editing ? (
-              <div className="grid min-w-0 flex-1 gap-2">
-                {isPreset ? (
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-clad-md border border-clad-border bg-clad-surface-2 text-clad-ink">
-                      <PlatformIcon
-                        platform={link.platform}
-                        className="h-4 w-4"
-                      />
-                    </span>
-                    <Input
-                      value={username}
-                      onChange={(event) => setUsername(event.target.value)}
-                      placeholder={preset.placeholder}
-                      className="h-10 min-w-0 flex-1"
-                    />
-                  </div>
-                ) : (
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <Input
-                      value={title}
-                      onChange={(event) => setTitle(event.target.value)}
-                      className="h-10"
-                    />
-                    <Input
-                      value={url}
-                      onChange={(event) => setUrl(event.target.value)}
-                      className="h-10 font-mono text-xs"
-                    />
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="flex min-w-0 flex-1 items-center gap-2">
-                <p className="truncate text-sm font-semibold text-clad-ink sm:text-[15px]">
-                  {link.title}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setEditing(true)}
-                  className="shrink-0 cursor-pointer rounded-full p-1 text-clad-ink-muted transition-colors hover:bg-clad-surface-2 hover:text-clad-ink"
-                  aria-label={`Edit ${link.title}`}
-                >
-                  <PencilSimple className="h-4 w-4" weight="duotone" />
-                </button>
-              </div>
-            )}
-
-            {editing ? (
-              <div className="flex shrink-0 items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  disabled={updateLink.isPending}
-                  className="cursor-pointer text-clad-success transition-colors hover:opacity-80"
-                  aria-label="Save link"
-                >
-                  <Check className="h-5 w-5" weight="bold" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTitle(link.title);
-                    setUrl(link.url);
-                    setUsername(initialUsername);
-                    setError(null);
-                    setEditing(false);
-                  }}
-                  className="cursor-pointer text-clad-ink-muted transition-colors hover:text-clad-ink"
-                  aria-label="Cancel edit"
-                >
-                  <X className="h-5 w-5" weight="bold" />
-                </button>
-              </div>
-            ) : (
-              <Switch
-                checked={link.enabled}
-                onCheckedChange={() => void handleToggle()}
-                disabled={updateLink.isPending}
-                aria-label={`Toggle ${link.title}`}
-              />
-            )}
-          </div>
-
-          {/* bottom row: type icons / delete */}
-          {!editing ? (
-            <div className="mt-2.5 flex items-center gap-1.5 pl-10">
-              <span className="flex h-7 w-7 items-center justify-center rounded-clad-sm border border-clad-border bg-clad-surface-2 text-clad-ink-muted">
-                <PlatformIcon
-                  platform={link.platform}
-                  className="h-3.5 w-3.5"
-                />
-              </span>
-              <span
-                className="flex h-7 max-w-44 items-center gap-1 truncate rounded-clad-sm border border-clad-border bg-clad-surface-2 px-2 font-mono text-[10px] text-clad-ink-muted sm:max-w-60"
-                title={link.url}
-              >
-                <LinkSimple className="h-3 w-3 shrink-0" weight="bold" />
-                <span className="truncate">
-                  {isPreset && initialUsername
-                    ? `@${initialUsername.replace(/^@/, "")}`
-                    : link.url.replace(/^https?:\/\//, "")}
-                </span>
-              </span>
-
-              <button
-                type="button"
-                onClick={() => setDeleteOpen(true)}
-                disabled={deleteLink.isPending}
-                className="ml-auto cursor-pointer rounded-full p-1.5 text-clad-ink-muted transition-colors hover:bg-clad-error/10 hover:text-clad-error"
-                aria-label={`Delete ${link.title}`}
-              >
-                <Trash className="h-4 w-4" weight="duotone" />
-              </button>
-            </div>
-          ) : null}
-
-          {error ? (
-            <p className="mt-2 text-sm text-clad-error">{error}</p>
-          ) : null}
-        </div>
-      </div>
-
-      <AlertModal open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <AlertModalContent>
-          <AlertModalHeader>
-            <AlertModalTitle>Delete link?</AlertModalTitle>
-            <AlertModalDescription>
-              This will remove{" "}
-              <span className="font-medium text-clad-ink">{link.title}</span>{" "}
-              from your page. This cannot be undone.
-            </AlertModalDescription>
-          </AlertModalHeader>
-          <AlertModalFooter>
-            <AlertModalCancel disabled={deleteLink.isPending}>
-              Cancel
-            </AlertModalCancel>
-            <AlertModalAction
-              destructive
-              disabled={deleteLink.isPending}
-              onClick={() => void handleDelete()}
-            >
-              {deleteLink.isPending ? (
-                <CircleNotch className="size-4 animate-spin" />
-              ) : (
-                "Delete link"
-              )}
-            </AlertModalAction>
-          </AlertModalFooter>
-        </AlertModalContent>
-      </AlertModal>
-    </>
-  );
-}
-
-/* ── Link list with drag & drop ── */
-
-function LinkList({
-  links,
-  adding,
-  onStartAdding,
-}: {
-  links: LinkDto[];
-  adding: boolean;
-  onStartAdding: () => void;
-}) {
-  const reorderLinks = useReorderLinks();
-  const [orderedLinks, setOrderedLinks] = useState(links);
-
-  useEffect(() => {
-    setOrderedLinks(links);
-  }, [links]);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
-  );
-
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (!over || active.id === over.id) {
-      return;
-    }
-
-    setOrderedLinks((items) => {
-      const oldIndex = items.findIndex((item) => item.id === active.id);
-      const newIndex = items.findIndex((item) => item.id === over.id);
-      const next = arrayMove(items, oldIndex, newIndex);
-      reorderLinks.mutate(next.map((item) => item.id));
-      return next;
-    });
-  }
-
-  if (orderedLinks.length === 0 && !adding) {
-    return (
-      <div className="rounded-clad-lg border border-dashed border-clad-border-strong bg-clad-surface/60 p-10 text-center">
-        <p className="font-display text-lg font-bold text-clad-ink">
-          No links yet
-        </p>
-        <p className="mx-auto mt-2 max-w-xs text-sm text-clad-ink-muted">
-          Add social profiles, booking links, or your portfolio.
-        </p>
-        <Button className="mt-6" onClick={onStartAdding}>
-          <Plus className="h-4 w-4" weight="bold" />
-          Add your first link
-        </Button>
-      </div>
-    );
-  }
-
-  return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragEnd={handleDragEnd}
-    >
-      <SortableContext
-        items={orderedLinks.map((link) => link.id)}
-        strategy={verticalListSortingStrategy}
-      >
-        <div className="flex flex-col gap-3">
-          {orderedLinks.map((link) => (
-            <LinkCard key={link.id} link={link} />
-          ))}
-        </div>
-      </SortableContext>
-    </DndContext>
-  );
-}
-
 /* ── MyLink view ── */
 
 /** Matches sidebar preview `sticky top-24` (topnav + breathing room). */
@@ -967,7 +389,8 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
   const searchParams = useSearchParams();
   const activePage = mylinkTabFromSlug(searchParams.get("tab"));
   const seoAnchorRef = useRef<HTMLDivElement>(null);
-  const [adding, setAdding] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [editorState, setEditorState] = useState<BlockEditorState | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [enhanceOpen, setEnhanceOpen] = useState(false);
   const [seoPreview, setSeoPreview] = useState<SeoPreviewData>(() =>
@@ -990,12 +413,21 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
     [],
   );
 
-  const handleAddLink = useCallback(() => {
-    if (activePage !== "Links") {
-      router.replace(mylinkTabHref("Links"), { scroll: false });
+  const handleAddBlock = useCallback(() => {
+    if (activePage !== "Blocks") {
+      router.replace(mylinkTabHref("Blocks"), { scroll: false });
     }
-    setAdding(true);
+    setAddOpen(true);
   }, [activePage, router]);
+
+  const handlePickBlockType = useCallback((type: BlockType) => {
+    setAddOpen(false);
+    setEditorState({ mode: "create", type });
+  }, []);
+
+  const handleEditBlock = useCallback((block: BlockDto) => {
+    setEditorState({ mode: "edit", block });
+  }, []);
 
   useEffect(() => {
     if (activePage === "Page SEO") {
@@ -1058,7 +490,7 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
           <PageUrlBar username={profile.username} />
         </div>
 
-        <ProfileHeader profile={profile} onAddLink={handleAddLink} />
+        <ProfileHeader profile={profile} onAddBlock={handleAddBlock} />
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <h2 className="font-display text-lg font-bold tracking-tight text-clad-ink">
@@ -1106,27 +538,23 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
           ))}
         </div>
 
-        {activePage === "Links" ? (
+        {activePage === "Blocks" ? (
           <>
-            {!adding ? (
-              <button
-                type="button"
-                onClick={() => setAdding(true)}
-                className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-br from-clad-accent to-clad-accent-mid text-sm font-semibold text-white shadow-[0_4px_20px_var(--clad-accent-glow)] transition-all hover:-translate-y-px hover:shadow-[0_6px_28px_var(--clad-accent-glow)] active:scale-[0.99]"
-              >
-                <PlusCircle className="h-5 w-5" weight="fill" />
-                Add Link
-              </button>
-            ) : (
-              <AddLinkForm onDone={() => setAdding(false)} />
-            )}
+            <button
+              type="button"
+              onClick={() => setAddOpen(true)}
+              className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-br from-clad-accent to-clad-accent-mid text-sm font-semibold text-white shadow-[0_4px_20px_var(--clad-accent-glow)] transition-all hover:-translate-y-px hover:shadow-[0_6px_28px_var(--clad-accent-glow)] active:scale-[0.99]"
+            >
+              <PlusCircle className="h-5 w-5" weight="fill" />
+              Add Block
+            </button>
 
             <div className="space-y-3">
-              <h3 className="text-sm font-bold text-clad-ink">Link List</h3>
-              <LinkList
-                links={profile.links}
-                adding={adding}
-                onStartAdding={() => setAdding(true)}
+              <h3 className="text-sm font-bold text-clad-ink">Your Blocks</h3>
+              <BlockList
+                blocks={profile.blocks}
+                onEdit={handleEditBlock}
+                onStartAdding={() => setAddOpen(true)}
               />
             </div>
           </>
@@ -1153,6 +581,16 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
         )}
 
         <EnhanceModal open={enhanceOpen} onOpenChange={setEnhanceOpen} />
+        <AddBlockModal
+          open={addOpen}
+          onOpenChange={setAddOpen}
+          blocks={profile.blocks}
+          onPick={handlePickBlockType}
+        />
+        <BlockEditorModal
+          state={editorState}
+          onClose={() => setEditorState(null)}
+        />
       </div>
 
       {/* ── Sticky preview (desktop) ── */}
@@ -1179,7 +617,7 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
           onClick={() => setPreviewOpen(false)}
         >
           <div
-            className="max-h-[85vh] w-full max-w-md overflow-y-auto"
+            className="max-h-[85vh] w-full max-w-md overflow-y-auto scrollbar-none"
             onClick={(event) => event.stopPropagation()}
           >
             {sidebarPreview}

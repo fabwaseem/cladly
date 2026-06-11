@@ -64,17 +64,17 @@ export async function recordProfileView(
 }
 
 export async function recordLinkClick(
-  linkId: string,
+  blockId: string,
   username: string,
+  clickedUrl: string | null,
   request: RequestContext,
 ) {
-  const link = await prisma.link.findUnique({
-    where: { id: linkId },
+  const block = await prisma.block.findUnique({
+    where: { id: blockId },
     select: {
       id: true,
-      title: true,
-      platform: true,
-      url: true,
+      type: true,
+      config: true,
       enabled: true,
       profile: {
         select: {
@@ -87,19 +87,19 @@ export async function recordLinkClick(
     },
   });
 
-  if (!link || !link.enabled || !link.profile.published) {
+  if (!block || !block.enabled || !block.profile.published) {
     return;
   }
 
-  // The token was issued for a specific profile — the link must belong to it.
-  if (link.profile.username !== username.toLowerCase()) {
+  // The token was issued for a specific profile — the block must belong to it.
+  if (block.profile.username !== username.toLowerCase()) {
     return;
   }
 
   if (
     request.ipAddress &&
-    link.profile.user.lastLoginIp &&
-    request.ipAddress === link.profile.user.lastLoginIp
+    block.profile.user.lastLoginIp &&
+    request.ipAddress === block.profile.user.lastLoginIp
   ) {
     return;
   }
@@ -107,7 +107,7 @@ export async function recordLinkClick(
   if (request.ipAddress) {
     const recent = await prisma.linkClick.findFirst({
       where: {
-        linkId: link.id,
+        blockId: block.id,
         ipAddress: request.ipAddress,
         createdAt: { gte: new Date(Date.now() - CLICK_DEDUP_WINDOW_MS) },
       },
@@ -116,13 +116,30 @@ export async function recordLinkClick(
     if (recent) return;
   }
 
+  const config = (block.config ?? {}) as Record<string, unknown>;
+  const title =
+    typeof config.title === "string" && config.title
+      ? config.title
+      : typeof config.label === "string" && config.label
+        ? config.label
+        : block.type;
+  const platform =
+    typeof config.platform === "string" ? config.platform : block.type;
+  const url =
+    clickedUrl ??
+    (typeof config.url === "string"
+      ? config.url
+      : typeof config.buyUrl === "string"
+        ? config.buyUrl
+        : "");
+
   await prisma.linkClick.create({
     data: {
-      profileId: link.profile.id,
-      linkId: link.id,
-      linkTitle: link.title,
-      linkPlatform: link.platform,
-      linkUrl: link.url,
+      profileId: block.profile.id,
+      blockId: block.id,
+      linkTitle: title,
+      linkPlatform: platform,
+      linkUrl: url,
       ipAddress: request.ipAddress,
       userAgent: request.userAgent,
       referrerHost: parseReferrerHost(request.referrer, ownHost()),
@@ -142,11 +159,18 @@ export async function addSubscriber(
 > {
   const profile = await prisma.profile.findFirst({
     where: { username: username.toLowerCase(), published: true },
-    select: { id: true, collectEmails: true },
+    select: {
+      id: true,
+      blocks: {
+        where: { type: "newsletter", enabled: true },
+        select: { id: true },
+        take: 1,
+      },
+    },
   });
 
   if (!profile) return { ok: false, reason: "not_found" };
-  if (!profile.collectEmails) return { ok: false, reason: "disabled" };
+  if (profile.blocks.length === 0) return { ok: false, reason: "disabled" };
 
   const email = input.email.trim().toLowerCase();
 
@@ -170,4 +194,53 @@ export async function addSubscriber(
   });
 
   return { ok: true, alreadySubscribed: false };
+}
+
+export async function addContactSubmission(
+  username: string,
+  blockId: string,
+  input: {
+    name?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    message: string;
+  },
+  request: RequestContext,
+): Promise<{ ok: true } | { ok: false; reason: "not_found" | "disabled" }> {
+  const block = await prisma.block.findUnique({
+    where: { id: blockId },
+    select: {
+      id: true,
+      type: true,
+      enabled: true,
+      profile: { select: { id: true, username: true, published: true } },
+    },
+  });
+
+  if (
+    !block ||
+    block.type !== "contact" ||
+    block.profile.username !== username.toLowerCase() ||
+    !block.profile.published
+  ) {
+    return { ok: false, reason: "not_found" };
+  }
+
+  if (!block.enabled) {
+    return { ok: false, reason: "disabled" };
+  }
+
+  await prisma.contactSubmission.create({
+    data: {
+      profileId: block.profile.id,
+      blockId: block.id,
+      name: input.name?.trim() || null,
+      email: input.email?.trim().toLowerCase() || null,
+      phone: input.phone?.trim() || null,
+      message: input.message.trim(),
+      country: request.country,
+    },
+  });
+
+  return { ok: true };
 }

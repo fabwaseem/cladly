@@ -1,8 +1,6 @@
-import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
-
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 /**
  * skin.plate — a restaurant menu for chefs. Serif headings, dotted leader
@@ -73,47 +71,15 @@ export function PlateSkin({ profile }: SkinProps) {
               La carte du jour
             </p>
 
-            {profile.links.length === 0 ? (
-              <p className="mt-6 text-center font-serif text-sm italic text-[#8d7b66]">
-                The kitchen is preparing. Check back soon.
-              </p>
-            ) : (
-              <ol className="mt-6 space-y-1">
-                {profile.links.map((link, index) => (
-                  <li key={link.id}>
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex items-baseline gap-3 rounded-md px-2 py-3 transition-colors duration-200 hover:bg-[#2b2118]/[0.04]"
-                    >
-                      <span
-                        className="w-7 shrink-0 font-serif text-sm italic"
-                        style={{ color: "var(--psk-accent)" }}
-                      >
-                        {ROMAN[index % ROMAN.length]}.
-                      </span>
-                      <span className="shrink-0 self-center text-[#8d7b66] transition-colors group-hover:text-[var(--psk-accent)]">
-                        <PlatformIcon platform={link.platform} className="h-4 w-4" />
-                      </span>
-                      <span className="min-w-0 truncate font-serif text-lg font-semibold tracking-tight transition-colors group-hover:text-[var(--psk-accent)]">
-                        {link.title}
-                      </span>
-                      {/* dotted leader */}
-                      <span
-                        className="mx-1 flex-1 self-center border-b border-dotted border-[#2b2118]/30"
-                        aria-hidden
-                      />
-                      <span
-                        className="shrink-0 self-center font-serif text-sm italic text-[#8d7b66] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--psk-accent)]"
-                      >
-                        servir →
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            )}
+            <SkinBlocks
+              profile={profile}
+              className="mt-6"
+              empty={
+                <p className="mt-6 text-center font-serif text-sm italic text-[#8d7b66]">
+                  The kitchen is preparing. Check back soon.
+                </p>
+              }
+            />
           </div>
 
           {/* menu footer */}

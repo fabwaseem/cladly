@@ -115,14 +115,14 @@ model Profile {
 
   // Page settings
   hideBranding  Boolean @default(false)
-  collectEmails Boolean @default(false)
 
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
-  links       Link[]
+  blocks      Block[]
   profileViews ProfileView[]
   linkClicks   LinkClick[]
   subscribers  Subscriber[]
+  contactSubmissions ContactSubmission[]
 
   @@index([username])
   @@map("profile")
@@ -149,9 +149,9 @@ model LinkClick {
   id           String   @id @default(cuid())
   profileId    String
   profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  linkId       String?
-  link         Link?    @relation(fields: [linkId], references: [id], onDelete: SetNull)
-  // Snapshot so analytics survive link deletion
+  blockId      String?
+  block        Block?   @relation(fields: [blockId], references: [id], onDelete: SetNull)
+  // Snapshot so analytics survive block deletion
   linkTitle    String
   linkPlatform String
   linkUrl      String
@@ -163,7 +163,7 @@ model LinkClick {
   createdAt    DateTime @default(now())
 
   @@index([profileId, createdAt])
-  @@index([linkId])
+  @@index([blockId])
   @@map("link_click")
 }
 
@@ -182,13 +182,12 @@ model Subscriber {
   @@map("subscriber")
 }
 
-model Link {
+model Block {
   id        String   @id @default(cuid())
   profileId String
   profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  platform  String   @default("custom")
-  title     String
-  url       String
+  type      String   @db.VarChar(32)
+  config    Json
   position  Int      @default(0)
   enabled   Boolean  @default(true)
   createdAt DateTime @default(now())
@@ -197,5 +196,21 @@ model Link {
 
   @@index([profileId])
   @@index([profileId, position])
-  @@map("link")
+  @@map("block")
+}
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  blockId   String?
+  name      String?  @db.VarChar(100)
+  email     String?  @db.VarChar(320)
+  phone     String?  @db.VarChar(32)
+  message   String   @db.VarChar(2000)
+  country   String?  @db.VarChar(2)
+  createdAt DateTime @default(now())
+
+  @@index([profileId, createdAt])
+  @@map("contact_submission")
 }

@@ -7,6 +7,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -17,6 +18,9 @@ import { createPortal } from "react-dom";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
+/** Used by modals to allow interaction with portaled dropdown panels. */
+export const DROPDOWN_PANEL_ATTR = "data-dropdown-panel";
+
 type DropdownAlign = "start" | "end";
 
 type DropdownPosition = {
@@ -24,6 +28,7 @@ type DropdownPosition = {
   left?: number;
   right?: number;
   minWidth?: number;
+  strategy: "fixed" | "absolute";
 };
 
 type DropdownContextValue = {
@@ -41,6 +46,15 @@ function useDropdownContext() {
     throw new Error("Dropdown components must be used within Dropdown");
   }
   return context;
+}
+
+function resolvePortalContainer(
+  trigger: HTMLElement | null,
+  portal: "auto" | "body",
+): HTMLElement {
+  if (portal === "body") return document.body;
+  const dialog = trigger?.closest("[role='dialog']");
+  return dialog instanceof HTMLElement ? dialog : document.body;
 }
 
 type DropdownProps = {
@@ -99,6 +113,8 @@ type DropdownContentProps = {
   matchTriggerWidth?: boolean;
   className?: string;
   role?: "menu" | "listbox";
+  /** auto portals into open dialogs (clickable + overlay); body always uses document.body */
+  portal?: "auto" | "body";
 };
 
 export function DropdownContent({
@@ -107,39 +123,69 @@ export function DropdownContent({
   matchTriggerWidth = false,
   className,
   role = "menu",
+  portal = "auto",
 }: DropdownContentProps) {
   const { open, setOpen, dropdownId, triggerRef } = useDropdownContext();
   const [mounted, setMounted] = useState(false);
-  const [position, setPosition] = useState<DropdownPosition>({ top: 0 });
+  const [position, setPosition] = useState<DropdownPosition>({
+    top: 0,
+    strategy: "fixed",
+  });
+  const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
 
   const updatePosition = useCallback(() => {
     const trigger = triggerRef.current;
     if (!trigger) return;
 
-    const rect = trigger.getBoundingClientRect();
+    const triggerRect = trigger.getBoundingClientRect();
+    const container = resolvePortalContainer(trigger, portal);
+    setPortalContainer(container);
+
+    if (container !== document.body) {
+      const containerRect = container.getBoundingClientRect();
+      setPosition({
+        strategy: "absolute",
+        top: triggerRect.bottom - containerRect.top + container.scrollTop + 8,
+        left:
+          align === "start" ? triggerRect.left - containerRect.left : undefined,
+        right:
+          align === "end"
+            ? containerRect.right - triggerRect.right
+            : undefined,
+        minWidth: matchTriggerWidth ? triggerRect.width : undefined,
+      });
+      return;
+    }
+
     setPosition({
-      top: rect.bottom + 8,
-      left: align === "start" ? Math.max(16, rect.left) : undefined,
+      strategy: "fixed",
+      top: triggerRect.bottom + 8,
+      left: align === "start" ? Math.max(16, triggerRect.left) : undefined,
       right:
-        align === "end" ? Math.max(16, window.innerWidth - rect.right) : undefined,
-      minWidth: matchTriggerWidth ? rect.width : undefined,
+        align === "end"
+          ? Math.max(16, window.innerWidth - triggerRect.right)
+          : undefined,
+      minWidth: matchTriggerWidth ? triggerRect.width : undefined,
     });
-  }, [align, triggerRef]);
+  }, [align, matchTriggerWidth, portal, triggerRef]);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  useLayoutEffect(() => {
+    if (open) updatePosition();
+  }, [open, updatePosition]);
+
   useEffect(() => {
     if (!open) return;
 
-    updatePosition();
-
     function handlePointerDown(event: MouseEvent) {
       const target = event.target as Node;
+      const panel = document.getElementById(dropdownId);
       if (
         !triggerRef.current?.contains(target) &&
-        !document.getElementById(dropdownId)?.contains(target)
+        !panel?.contains(target)
       ) {
         setOpen(false);
       }
@@ -156,9 +202,23 @@ export function DropdownContent({
     function handleScroll(event: Event) {
       const panel = document.getElementById(dropdownId);
       const target = event.target;
+
       if (target instanceof Node && panel?.contains(target)) {
         return;
       }
+
+      const trigger = triggerRef.current;
+      if (trigger && target instanceof Node) {
+        let node: Node | null = trigger;
+        while (node) {
+          if (node === target) {
+            updatePosition();
+            return;
+          }
+          node = node.parentNode;
+        }
+      }
+
       setOpen(false);
     }
 
@@ -175,35 +235,39 @@ export function DropdownContent({
     };
   }, [dropdownId, open, setOpen, triggerRef, updatePosition]);
 
-  const panel =
-    mounted && open ? (
-      <AnimatePresence>
-        <motion.div
-          id={dropdownId}
-          role={role}
-          initial={{ opacity: 0, y: 8, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 8, scale: 0.98 }}
-          transition={transitions.subtle}
-          style={{
-            position: "fixed",
-            top: position.top,
-            left: position.left,
-            right: position.right,
-            minWidth: position.minWidth,
-            zIndex: 200,
-          }}
-          className={cn(
-            "scrollbar-none rounded-clad-lg border border-clad-border-strong bg-clad-surface shadow-[0_20px_60px_rgba(18,16,14,0.18)]",
-            className,
-          )}
-        >
-          {children}
-        </motion.div>
-      </AnimatePresence>
-    ) : null;
+  if (!mounted || !open) return null;
 
-  return mounted ? createPortal(panel, document.body) : null;
+  const target = portalContainer ?? document.body;
+
+  const panel = (
+    <motion.div
+      id={dropdownId}
+      role={role}
+      {...{ [DROPDOWN_PANEL_ATTR]: "" }}
+      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 8, scale: 0.98 }}
+      transition={transitions.subtle}
+      onWheel={(event) => event.stopPropagation()}
+      onTouchMove={(event) => event.stopPropagation()}
+      style={{
+        position: position.strategy,
+        top: position.top,
+        left: position.left,
+        right: position.right,
+        minWidth: position.minWidth,
+        zIndex: 250,
+      }}
+      className={cn(
+        "overscroll-y-contain rounded-clad-lg border border-clad-border-strong bg-clad-surface shadow-[0_20px_60px_rgba(18,16,14,0.18)]",
+        className,
+      )}
+    >
+      {children}
+    </motion.div>
+  );
+
+  return createPortal(<AnimatePresence>{panel}</AnimatePresence>, target);
 }
 
 type DropdownGroupProps = {
@@ -254,12 +318,12 @@ export function DropdownItem({
         setOpen(false);
       }}
       className={cn(
-        "flex w-full items-center gap-2.5 rounded-clad-md px-3 py-2.5 text-left text-sm font-medium transition-colors",
+        "flex w-full cursor-pointer items-center gap-2.5 rounded-clad-md px-3 py-2.5 text-left text-sm font-medium transition-colors",
         active
           ? "bg-clad-accent-subtle text-clad-ink"
           : destructive
             ? "text-clad-error hover:bg-clad-error/5"
-            : "text-clad-ink-muted hover:bg-clad-surface-2 hover:text-clad-ink",
+            : "text-clad-ink hover:bg-clad-surface-2",
         className,
       )}
     >

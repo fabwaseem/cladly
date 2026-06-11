@@ -1,13 +1,8 @@
-export type LinkDto = {
-  id: string;
-  profileId: string;
-  platform: string;
-  title: string;
-  url: string;
+import type { BlockData } from "@/lib/blocks/types";
+
+export type BlockDto = BlockData & {
   position: number;
   enabled: boolean;
-  createdAt: string;
-  updatedAt: string;
 };
 
 export type ProfileDto = {
@@ -42,8 +37,7 @@ export type ProfileDto = {
   faviconUrl: string | null;
   themeColor: string | null;
   hideBranding: boolean;
-  collectEmails: boolean;
   createdAt: string;
   updatedAt: string;
-  links: LinkDto[];
+  blocks: BlockDto[];
 };

@@ -2,11 +2,11 @@
 
 import { AudienceSkeleton } from "@/components/dashboard/skeletons/audience-skeleton";
 import {
+  ChatsCircle,
   Desktop,
   DeviceMobile,
   DeviceTablet,
   DownloadSimple,
-  EnvelopeSimple,
   Globe,
   Question,
   TrendUp,
@@ -28,8 +28,6 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import type { MonthlyPoint } from "@/lib/analytics/types";
 import { countryFlag, countryName } from "@/lib/analytics/track";
 import { useAudience } from "@/lib/hooks/use-analytics";
-import { useProfile, useUpdateProfile } from "@/lib/hooks/use-profile";
-import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 const DEVICE_ICONS = {
@@ -119,26 +117,6 @@ function GrowthChart({ monthly }: { monthly: MonthlyPoint[] }) {
 
 export function AudienceView() {
   const { data: audience, isPending, isError } = useAudience();
-  const { data: profile } = useProfile();
-  const updateProfile = useUpdateProfile();
-
-  function handleToggleCollectEmails() {
-    if (!profile) return;
-    const next = !profile.collectEmails;
-    updateProfile.mutate(
-      { collectEmails: next },
-      {
-        onSuccess: () =>
-          toast.success(
-            next ? "Subscribe form enabled on your page" : "Subscribe form disabled",
-          ),
-        onError: (err) =>
-          toast.error(
-            err instanceof Error ? err.message : "Could not update subscriptions",
-          ),
-      },
-    );
-  }
 
   function handleExport() {
     window.location.href = "/api/audience/export";
@@ -164,14 +142,6 @@ export function AudienceView() {
           >
             <DownloadSimple className="h-4 w-4" weight="duotone" />
             Export CSV
-          </Button>
-          <Button
-            size="sm"
-            onClick={handleToggleCollectEmails}
-            disabled={!profile || updateProfile.isPending}
-          >
-            <EnvelopeSimple className="h-4 w-4" weight="duotone" />
-            {profile?.collectEmails ? "Collecting emails" : "Collect emails"}
           </Button>
         </div>
       </div>
@@ -236,8 +206,8 @@ export function AudienceView() {
               </div>
               {audience.totalSubscribers === 0 ? (
                 <EmptyHint>
-                  No subscribers yet. Turn on the subscribe form to start
-                  collecting emails from your visitors.
+                  No subscribers yet. Add a Newsletter block to your page to
+                  start collecting emails from your visitors.
                 </EmptyHint>
               ) : (
                 <GrowthChart monthly={audience.monthly} />
@@ -381,6 +351,65 @@ export function AudienceView() {
               </Card>
             </div>
           </div>
+
+          {/* contact messages */}
+          <Card className="p-6">
+            <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <ChatsCircle
+                    className="h-5 w-5 text-clad-accent"
+                    weight="duotone"
+                  />
+                  Contact messages
+                </CardTitle>
+                <CardDescription>
+                  Messages sent through the contact form on your page.
+                </CardDescription>
+              </div>
+            </div>
+
+            {audience.contactSubmissions.length === 0 ? (
+              <EmptyHint>
+                No messages yet. Add a Contact Form block to your page so
+                visitors can reach you.
+              </EmptyHint>
+            ) : (
+              <div className="divide-y divide-clad-border">
+                {audience.contactSubmissions.map((submission) => (
+                  <div key={submission.id} className="py-4 first:pt-0 last:pb-0">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <Avatar
+                        name={submission.name ?? submission.email ?? "Visitor"}
+                        size="sm"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-clad-ink">
+                          {submission.name ?? "Anonymous"}
+                          {submission.country ? (
+                            <span className="ml-1.5" aria-hidden>
+                              {countryFlag(submission.country)}
+                            </span>
+                          ) : null}
+                        </p>
+                        <p className="truncate font-mono text-xs text-clad-ink-muted">
+                          {[submission.email, submission.phone]
+                            .filter(Boolean)
+                            .join(" · ") || "No contact details"}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-xs text-clad-ink-muted">
+                        {formatRelativeTime(submission.createdAt)}
+                      </span>
+                    </div>
+                    <p className="mt-2.5 whitespace-pre-wrap rounded-clad-md bg-clad-surface-2/70 px-3.5 py-2.5 text-sm leading-relaxed text-clad-ink">
+                      {submission.message}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
         </>
       )}
     </div>

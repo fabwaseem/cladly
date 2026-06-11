@@ -1,8 +1,10 @@
-import type { LinkDto, ProfileDto } from "@/lib/api/types";
+import type { BlockDto, ProfileDto } from "@/lib/api/types";
 import type {
-  CreateLinkInput,
+  CreateBlockInput,
+  UpdateBlockInput,
+} from "@/lib/validations/blocks";
+import type {
   CreateProfileInput,
-  UpdateLinkInput,
   UpdateProfileInput,
 } from "@/lib/validations/profile";
 
@@ -50,28 +52,28 @@ export function checkUsername(username: string) {
   );
 }
 
-export function createLink(input: CreateLinkInput) {
-  return request<{ link: LinkDto }>("/api/links", {
+export function createBlock(input: CreateBlockInput) {
+  return request<{ block: BlockDto }>("/api/blocks", {
     method: "POST",
     body: JSON.stringify(input),
   });
 }
 
-export function updateLink(id: string, input: UpdateLinkInput) {
-  return request<{ link: LinkDto }>(`/api/links/${id}`, {
+export function updateBlock(id: string, input: UpdateBlockInput) {
+  return request<{ block: BlockDto }>(`/api/blocks/${id}`, {
     method: "PATCH",
     body: JSON.stringify(input),
   });
 }
 
-export function deleteLink(id: string) {
-  return request<{ success: boolean }>(`/api/links/${id}`, {
+export function deleteBlock(id: string) {
+  return request<{ success: boolean }>(`/api/blocks/${id}`, {
     method: "DELETE",
   });
 }
 
-export function reorderLinks(ids: string[]) {
-  return request<{ success: boolean }>("/api/links/reorder", {
+export function reorderBlocks(ids: string[]) {
+  return request<{ success: boolean }>("/api/blocks/reorder", {
     method: "POST",
     body: JSON.stringify({ ids }),
   });

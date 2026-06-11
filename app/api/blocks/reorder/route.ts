@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
 import { prisma } from "@/lib/prisma";
-import { reorderLinksSchema } from "@/lib/validations/profile";
+import { reorderBlocksSchema } from "@/lib/validations/blocks";
 
 export async function POST(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "No page found" }, { status: 404 });
   }
 
-  const parsed = reorderLinksSchema.safeParse(await request.json());
+  const parsed = reorderBlocksSchema.safeParse(await request.json());
 
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid input" }, { status: 400 });
@@ -25,22 +25,22 @@ export async function POST(request: NextRequest) {
 
   const { ids } = parsed.data;
 
-  const ownedLinks = await prisma.link.findMany({
+  const ownedBlocks = await prisma.block.findMany({
     where: { profileId: profile.id },
     select: { id: true },
   });
-  const ownedIds = new Set(ownedLinks.map((link) => link.id));
+  const ownedIds = new Set(ownedBlocks.map((block) => block.id));
 
   if (ids.length !== ownedIds.size || !ids.every((id) => ownedIds.has(id))) {
     return NextResponse.json(
-      { error: "Link list does not match your page" },
+      { error: "Block list does not match your page" },
       { status: 400 },
     );
   }
 
   await prisma.$transaction(
     ids.map((id, position) =>
-      prisma.link.update({ where: { id }, data: { position } }),
+      prisma.block.update({ where: { id }, data: { position } }),
     ),
   );
 

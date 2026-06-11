@@ -4,7 +4,14 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "@phosphor-icons/react";
 import * as React from "react";
 
+import { DROPDOWN_PANEL_ATTR } from "@/components/ui/dropdown";
 import { cn } from "@/lib/utils";
+
+function isDropdownPanelTarget(target: EventTarget | null) {
+  return (
+    target instanceof Element && target.closest(`[${DROPDOWN_PANEL_ATTR}]`) !== null
+  );
+}
 
 const Modal = DialogPrimitive.Root;
 const ModalTrigger = DialogPrimitive.Trigger;
@@ -31,15 +38,32 @@ const ModalContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
     showClose?: boolean;
   }
->(({ className, children, showClose = true, ...props }, ref) => (
+>(({ className, children, showClose = true, onPointerDownOutside, onInteractOutside, ...props }, ref) => (
   <ModalPortal>
     <ModalOverlay />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-1/2 top-1/2 z-[51] grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-clad-lg border border-clad-border-strong bg-clad-surface p-6 shadow-[0_20px_60px_rgba(18,16,14,0.22)] duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+        "fixed left-1/2 top-1/2 z-[51] grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-clad-lg border border-clad-border-strong bg-clad-surface p-6 shadow-[0_20px_60px_rgba(18,16,14,0.22)] duration-200 scrollbar-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
         className,
       )}
+      onPointerDownOutside={(event) => {
+        if (isDropdownPanelTarget(event.target)) {
+          event.preventDefault();
+        }
+        onPointerDownOutside?.(event);
+      }}
+      onInteractOutside={(event) => {
+        if (isDropdownPanelTarget(event.target)) {
+          event.preventDefault();
+        }
+        onInteractOutside?.(event);
+      }}
+      onFocusOutside={(event) => {
+        if (isDropdownPanelTarget(event.target)) {
+          event.preventDefault();
+        }
+      }}
       {...props}
     >
       {children}

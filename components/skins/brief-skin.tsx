@@ -1,4 +1,4 @@
-import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { getInitials } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
@@ -57,52 +57,15 @@ export function BriefSkin({ profile }: SkinProps) {
               Index of exhibits
             </p>
 
-            {profile.links.length === 0 ? (
-              <p className="mt-6 text-center font-serif text-sm italic text-[#7b8494]">
-                No exhibits have been filed.
-              </p>
-            ) : (
-              <div className="mt-5 flex flex-col">
-                {profile.links.map((link, index) => (
-                  <a
-                    key={link.id}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center gap-4 border-b border-[#22272e]/10 px-1 py-4 transition-colors duration-200 first:border-t hover:bg-[#22272e]/[0.03]"
-                  >
-                    <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center border font-serif text-sm font-bold"
-                      style={{
-                        borderColor:
-                          "color-mix(in srgb, var(--bsk-accent) 30%, transparent)",
-                        color: "var(--bsk-accent)",
-                      }}
-                    >
-                      {String.fromCharCode(65 + (index % 26))}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-serif text-base font-semibold tracking-tight group-hover:text-[var(--bsk-accent)]">
-                        {link.title}
-                      </span>
-                      <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.25em] text-[#7b8494]">
-                        Exhibit {String.fromCharCode(65 + (index % 26))} · attached
-                      </span>
-                    </span>
-                    <PlatformIcon
-                      platform={link.platform}
-                      className="h-4 w-4 shrink-0 text-[#7b8494] transition-colors group-hover:text-[var(--bsk-accent)]"
-                    />
-                    <span
-                      className="shrink-0 font-serif italic opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
-                      style={{ color: "var(--bsk-accent)" }}
-                    >
-                      ⤷
-                    </span>
-                  </a>
-                ))}
-              </div>
-            )}
+            <SkinBlocks
+              profile={profile}
+              className="mt-5"
+              empty={
+                <p className="mt-6 text-center font-serif text-sm italic text-[#7b8494]">
+                  No exhibits have been filed.
+                </p>
+              }
+            />
           </div>
 
           {/* signature line */}

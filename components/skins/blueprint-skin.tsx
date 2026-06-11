@@ -1,4 +1,4 @@
-import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -29,7 +29,7 @@ export function BlueprintSkin({ profile }: SkinProps) {
         }}
       />
 
-      <main className="relative w-full max-w-md">
+      <main className="relative w-full max-w-lg">
         <div className="border-2 border-[#dbeafe]/60 bg-[#0e3161]/60 shadow-[0_24px_64px_rgba(4,18,42,0.55)]">
           {/* sheet margin frame */}
           <div className="m-2 border border-[#dbeafe]/30 px-5 py-7 sm:px-7">
@@ -65,53 +65,19 @@ export function BlueprintSkin({ profile }: SkinProps) {
 
             {/* link schedule */}
             <div className="mt-8">
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#93b4d8]">
-                Schedule of openings
-              </p>
-
-              <div className="mt-3 flex flex-col gap-2.5">
-                {profile.links.length === 0 ? (
+              <SkinBlocks
+                profile={profile}
+                sectionLabel={
+                  <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#93b4d8]">
+                    Schedule of openings
+                  </p>
+                }
+                empty={
                   <p className="py-6 text-center font-mono text-sm text-[#93b4d8]">
                     No details drawn at this scale.
                   </p>
-                ) : (
-                  profile.links.map((link, index) => (
-                    <a
-                      key={link.id}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group relative flex items-center gap-3.5 border border-[#dbeafe]/30 px-4 py-3.5 transition-all duration-200 hover:border-[var(--bpk-accent)] hover:bg-[#dbeafe]/[0.05]"
-                    >
-                      {/* corner registration marks */}
-                      <span
-                        aria-hidden
-                        className="absolute -left-px -top-px h-2 w-2 border-l-2 border-t-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                        style={{ borderColor: "var(--bpk-accent)" }}
-                      />
-                      <span
-                        aria-hidden
-                        className="absolute -bottom-px -right-px h-2 w-2 border-b-2 border-r-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                        style={{ borderColor: "var(--bpk-accent)" }}
-                      />
-
-                      <span className="font-mono text-[10px] tabular-nums text-[#93b4d8] transition-colors group-hover:text-[var(--bpk-accent)]">
-                        D-{String(index + 1).padStart(2, "0")}
-                      </span>
-                      <PlatformIcon
-                        platform={link.platform}
-                        className="h-4 w-4 text-[#93b4d8] transition-colors group-hover:text-[var(--bpk-accent)]"
-                      />
-                      <span className="flex-1 truncate text-sm font-semibold text-[#dbeafe] group-hover:text-white">
-                        {link.title}
-                      </span>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#93b4d8]/0 transition-colors duration-200 group-hover:text-[var(--bpk-accent)]">
-                        open
-                      </span>
-                    </a>
-                  ))
-                )}
-              </div>
+                }
+              />
             </div>
 
             {/* title block */}

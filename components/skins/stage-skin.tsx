@@ -1,4 +1,4 @@
-import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { getInitials } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
@@ -43,7 +43,7 @@ export function StageSkin({ profile }: SkinProps) {
         }}
       />
 
-      <main className="relative w-full max-w-md">
+      <main className="relative w-full max-w-lg">
         <div className="flex flex-col items-center text-center">
           {/* spinning conic border avatar */}
           <div className="relative h-24 w-24">
@@ -92,49 +92,15 @@ export function StageSkin({ profile }: SkinProps) {
           ) : null}
         </div>
 
-        <div className="mt-9 flex flex-col gap-4">
-          {profile.links.length === 0 ? (
+        <SkinBlocks
+          profile={profile}
+          className="mt-9"
+          empty={
             <p className="text-center text-sm text-[#b4aac6]">
-              Stream starting soon — no links yet.
+              Stream starting soon — no blocks yet.
             </p>
-          ) : (
-            profile.links.map((link) => (
-              <a
-                key={link.id}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative block rounded-2xl p-px transition-transform duration-200 hover:-translate-y-1"
-                style={{
-                  background:
-                    "linear-gradient(120deg, color-mix(in srgb, var(--ssk-accent) 55%, transparent), rgba(56,189,248,0.35), color-mix(in srgb, var(--ssk-accent) 55%, transparent))",
-                }}
-              >
-                <span className="flex items-center gap-3.5 rounded-[calc(1rem-1px)] bg-[#100b1c]/95 px-5 py-4.5 transition-colors duration-200 group-hover:bg-[#150e26]/95">
-                  <span
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-shadow duration-200 group-hover:shadow-[0_0_24px_color-mix(in_srgb,var(--ssk-accent)_45%,transparent)]"
-                    style={{
-                      backgroundColor:
-                        "color-mix(in srgb, var(--ssk-accent) 16%, transparent)",
-                      color: "var(--ssk-accent)",
-                    }}
-                  >
-                    <PlatformIcon platform={link.platform} className="h-4.5 w-4.5" />
-                  </span>
-                  <span className="flex-1 truncate text-left text-[15px] font-bold text-white">
-                    {link.title}
-                  </span>
-                  <span
-                    className="text-lg leading-none opacity-40 transition-all duration-200 group-hover:translate-x-1 group-hover:opacity-100"
-                    style={{ color: "var(--ssk-accent)" }}
-                  >
-                    ⇢
-                  </span>
-                </span>
-              </a>
-            ))
-          )}
-        </div>
+          }
+        />
 
         <p className="mt-8 text-center font-mono text-[10px] uppercase tracking-[0.35em] text-[#7a6f8f]">
           ▶ Don&apos;t forget to follow

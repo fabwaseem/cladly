@@ -3,10 +3,10 @@
 import { BatteryFull, CellSignalFull, WifiHigh } from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { BioSubscribeWidget } from "@/components/bio/bio-subscribe-widget";
 import { PhonePreviewSkin } from "@/components/dashboard/phone-preview-skin";
 import { ProfileThemeShellClient } from "@/components/skins/profile-theme-shell-client";
 import type { ProfileDto } from "@/lib/api/types";
+import { bioLinksFromBlocks } from "@/lib/blocks/derive";
 import type { BioProfile } from "@/lib/skins/types";
 import { cn } from "@/lib/utils";
 
@@ -44,6 +44,11 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
   const [minContentHeight, setMinContentHeight] = useState<number | null>(null);
   const statusTime = useStatusBarTime();
 
+  const blocks = [...profile.blocks]
+    .filter((block) => block.enabled)
+    .sort((a, b) => a.position - b.position)
+    .map(({ id, type, config }) => ({ id, type, config }) as BioProfile["blocks"][number]);
+
   const bioProfile: BioProfile = {
     username: profile.username,
     displayName: profile.displayName ?? profile.username,
@@ -52,10 +57,9 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
     skinId: profile.skinId,
     hideBranding: profile.hideBranding,
     fontId: profile.fontId,
-    links: [...profile.links]
-      .filter((link) => link.enabled)
-      .sort((a, b) => a.position - b.position)
-      .map(({ id, platform, title, url }) => ({ id, platform, title, url })),
+    blocks,
+    links: bioLinksFromBlocks(blocks),
+    preview: true,
   };
 
   useLayoutEffect(() => {
@@ -158,15 +162,6 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
               </ProfileThemeShellClient>
             </div>
           </div>
-
-          {profile.collectEmails ? (
-            <BioSubscribeWidget
-              username={profile.username}
-              accentColor={profile.accentColor}
-              previewMode
-              position="absolute"
-            />
-          ) : null}
 
           {/* home indicator */}
           <div

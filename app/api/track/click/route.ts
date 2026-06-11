@@ -11,7 +11,8 @@ import { buildRequestContext } from "@/lib/request";
 import { recordLinkClick } from "@/lib/services/views";
 
 const clickSchema = z.object({
-  linkId: z.string().trim().min(1).max(64),
+  blockId: z.string().trim().min(1).max(64),
+  url: z.string().trim().max(500).optional(),
   username: z.string().trim().min(1).max(64),
   token: z.string().min(1).max(256),
 });
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   }
 
-  const { linkId, username, token } = parsed.data;
+  const { blockId, url, username, token } = parsed.data;
 
   if (!verifyTrackingToken(token, username)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
   const context = buildRequestContext(request.headers);
 
   after(() => {
-    recordLinkClick(linkId, username, context).catch(() => {
+    recordLinkClick(blockId, username, url ?? null, context).catch(() => {
       // Tracking must never break the visitor experience.
     });
   });

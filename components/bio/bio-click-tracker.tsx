@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-type TrackedLink = {
-  id: string;
+type TrackedUrl = {
+  blockId: string;
   url: string;
 };
 
@@ -16,16 +16,19 @@ function normalizeHref(href: string): string {
  * skins keep rendering plain anchors — no per-skin wiring needed.
  */
 export function BioClickTracker({
-  links,
+  urls,
   username,
   token,
 }: {
-  links: TrackedLink[];
+  urls: TrackedUrl[];
   username: string;
   token: string;
 }) {
-  const linksRef = useRef(links);
-  linksRef.current = links;
+  const urlsRef = useRef(urls);
+
+  useEffect(() => {
+    urlsRef.current = urls;
+  }, [urls]);
 
   useEffect(() => {
     function handleClick(event: MouseEvent) {
@@ -33,12 +36,17 @@ export function BioClickTracker({
       if (!anchor?.href) return;
 
       const href = normalizeHref(anchor.href);
-      const match = linksRef.current.find(
-        (link) => normalizeHref(link.url) === href,
+      const match = urlsRef.current.find(
+        (item) => normalizeHref(item.url) === href,
       );
       if (!match) return;
 
-      const payload = JSON.stringify({ linkId: match.id, username, token });
+      const payload = JSON.stringify({
+        blockId: match.blockId,
+        url: match.url,
+        username,
+        token,
+      });
 
       if (navigator.sendBeacon) {
         navigator.sendBeacon(

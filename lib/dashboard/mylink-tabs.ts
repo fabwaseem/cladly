@@ -1,26 +1,26 @@
-export const MYLINK_PAGE_TABS = ["Links", "Skins", "Page SEO", "Settings"] as const;
+export const MYLINK_PAGE_TABS = ["Blocks", "Skins", "Page SEO", "Settings"] as const;
 
 export type MylinkPageTab = (typeof MYLINK_PAGE_TABS)[number];
 
-export type MylinkTabSlug = "links" | "skins" | "seo" | "settings";
+export type MylinkTabSlug = "blocks" | "skins" | "seo" | "settings";
 
 const TAB_TO_SLUG: Record<MylinkPageTab, MylinkTabSlug | null> = {
-  Links: null,
+  Blocks: null,
   Skins: "skins",
   "Page SEO": "seo",
   Settings: "settings",
 };
 
 const SLUG_TO_TAB: Record<MylinkTabSlug, MylinkPageTab> = {
-  links: "Links",
+  blocks: "Blocks",
   skins: "Skins",
   seo: "Page SEO",
   settings: "Settings",
 };
 
 export function mylinkTabFromSlug(slug: string | null | undefined): MylinkPageTab {
-  if (!slug) return "Links";
-  return SLUG_TO_TAB[slug as MylinkTabSlug] ?? "Links";
+  if (!slug) return "Blocks";
+  return SLUG_TO_TAB[slug as MylinkTabSlug] ?? "Blocks";
 }
 
 export function mylinkTabToSlug(tab: MylinkPageTab): MylinkTabSlug | null {

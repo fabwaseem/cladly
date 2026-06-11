@@ -2,16 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { BioClickTracker } from "@/components/bio/bio-click-tracker";
-import { BioSubscribeWidget } from "@/components/bio/bio-subscribe-widget";
 import { BioViewTracker } from "@/components/bio/bio-view-tracker";
 import { resolveSkinComponent } from "@/components/skins/registry";
 import { ProfileThemeShell } from "@/components/skins/profile-theme-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { createTrackingToken } from "@/lib/analytics/guard";
+import { bioLinksFromBlocks } from "@/lib/blocks/derive";
+import { blockTrackedUrls, isBlockType, type BlockConfig } from "@/lib/blocks/types";
 import { buildProfileMetadata } from "@/lib/seo/profile-metadata";
 import { absoluteUrl } from "@/lib/seo/site";
 import { getPublishedProfile } from "@/lib/services/profile";
-import type { BioProfile } from "@/lib/skins/types";
+import type { BioBlock, BioProfile } from "@/lib/skins/types";
 
 type BioPageProps = {
   params: Promise<{ username: string }>;
@@ -44,6 +45,17 @@ export default async function BioPage({ params }: BioPageProps) {
     notFound();
   }
 
+  const blocks = profile.blocks
+    .filter((block) => isBlockType(block.type))
+    .map(
+      (block) =>
+        ({
+          id: block.id,
+          type: block.type,
+          config: block.config as BlockConfig,
+        }) as BioBlock,
+    );
+
   const bioProfile: BioProfile = {
     username: profile.username,
     displayName: profile.displayName ?? profile.username,
@@ -52,12 +64,8 @@ export default async function BioPage({ params }: BioPageProps) {
     skinId: profile.skinId,
     hideBranding: profile.hideBranding,
     fontId: profile.fontId,
-    links: profile.links.map((link) => ({
-      id: link.id,
-      platform: link.platform,
-      title: link.title,
-      url: link.url,
-    })),
+    blocks,
+    links: bioLinksFromBlocks(blocks),
   };
 
   const Skin = resolveSkinComponent(profile.skinId);
@@ -90,14 +98,10 @@ export default async function BioPage({ params }: BioPageProps) {
       <BioClickTracker
         username={profile.username}
         token={trackingToken}
-        links={bioProfile.links.map(({ id, url }) => ({ id, url }))}
+        urls={blocks.flatMap((block) =>
+          blockTrackedUrls(block).map(({ url }) => ({ blockId: block.id, url })),
+        )}
       />
-      {profile.collectEmails ? (
-        <BioSubscribeWidget
-          username={profile.username}
-          accentColor={profile.accentColor}
-        />
-      ) : null}
     </ProfileThemeShell>
   );
 }

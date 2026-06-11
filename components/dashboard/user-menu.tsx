@@ -52,7 +52,7 @@ export function UserMenu() {
         />
       </DropdownTrigger>
 
-      <DropdownContent align="end" className="w-64">
+      <DropdownContent align="end" portal="body" className="w-64">
         <DropdownHeader>
           <div className="flex items-center gap-3">
             <Avatar name={user.name} image={user.image} size="md" />

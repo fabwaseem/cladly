@@ -6,17 +6,17 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import type { LinkDto, ProfileDto } from "@/lib/api/types";
+import type { BlockDto, ProfileDto } from "@/lib/api/types";
 import {
-  createLink,
+  createBlock,
   createProfile,
-  deleteLink,
+  deleteBlock,
   fetchProfile,
-  reorderLinks,
-  updateLink,
+  reorderBlocks,
+  updateBlock,
   updateProfile,
 } from "@/lib/api/profile-client";
-import type { UpdateLinkInput } from "@/lib/validations/profile";
+import type { UpdateBlockInput } from "@/lib/validations/blocks";
 
 export const PROFILE_QUERY_KEY = ["profile"] as const;
 
@@ -53,36 +53,36 @@ export function useUpdateProfile() {
   });
 }
 
-export function useCreateLink() {
+export function useCreateBlock() {
   const invalidate = useInvalidateProfile();
   return useMutation({
-    mutationFn: createLink,
+    mutationFn: createBlock,
     onSuccess: invalidate,
   });
 }
 
-export function useUpdateLink() {
+export function useUpdateBlock() {
   const invalidate = useInvalidateProfile();
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: UpdateLinkInput }) =>
-      updateLink(id, input),
+    mutationFn: ({ id, input }: { id: string; input: UpdateBlockInput }) =>
+      updateBlock(id, input),
     onSuccess: invalidate,
   });
 }
 
-export function useDeleteLink() {
+export function useDeleteBlock() {
   const invalidate = useInvalidateProfile();
   return useMutation({
-    mutationFn: deleteLink,
+    mutationFn: deleteBlock,
     onSuccess: invalidate,
   });
 }
 
-export function useReorderLinks() {
+export function useReorderBlocks() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: reorderLinks,
+    mutationFn: reorderBlocks,
     onMutate: async (ids: string[]) => {
       await queryClient.cancelQueries({ queryKey: PROFILE_QUERY_KEY });
 
@@ -91,16 +91,18 @@ export function useReorderLinks() {
       );
 
       if (previous?.profile) {
-        const linkMap = new Map(previous.profile.links.map((link) => [link.id, link]));
+        const blockMap = new Map(
+          previous.profile.blocks.map((block) => [block.id, block]),
+        );
         const reordered = ids
           .map((id, index) => {
-            const link = linkMap.get(id);
-            return link ? { ...link, position: index } : null;
+            const block = blockMap.get(id);
+            return block ? { ...block, position: index } : null;
           })
-          .filter((link): link is LinkDto => link !== null);
+          .filter((block): block is BlockDto => block !== null);
 
         queryClient.setQueryData(PROFILE_QUERY_KEY, {
-          profile: { ...previous.profile, links: reordered },
+          profile: { ...previous.profile, blocks: reordered },
         });
       }
 

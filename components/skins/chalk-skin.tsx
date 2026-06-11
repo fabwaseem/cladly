@@ -1,4 +1,4 @@
-import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -84,55 +84,19 @@ export function ChalkSkin({ profile }: SkinProps) {
                 Lesson plan
               </p>
               <p className="font-mono text-[10px] tabular-nums text-[#9fb0a4]">
-                pg. {profile.links.length}
+                pg. {profile.blocks.length}
               </p>
             </div>
 
-            <div className="mt-4 flex flex-col gap-3">
-              {profile.links.length === 0 ? (
+            <SkinBlocks
+              profile={profile}
+              className="mt-4"
+              empty={
                 <p className="py-6 text-center text-sm text-[#9fb0a4]">
                   Class dismissed — nothing on the board yet.
                 </p>
-              ) : (
-                profile.links.map((link, index) => (
-                  <a
-                    key={link.id}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center gap-3.5 rounded-lg border border-dashed border-white/25 px-4 py-3.5 transition-all duration-200 hover:border-solid hover:border-[color-mix(in_srgb,var(--csk-accent)_60%,transparent)] hover:bg-white/[0.04]"
-                  >
-                    {/* tick box that checks on hover */}
-                    <span className="relative flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border border-white/40">
-                      <span
-                        className="text-sm font-bold opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                        style={{ color: "var(--csk-accent)" }}
-                        aria-hidden
-                      >
-                        ✓
-                      </span>
-                    </span>
-
-                    <span className="font-mono text-xs tabular-nums text-[#9fb0a4]">
-                      {index + 1}.
-                    </span>
-                    <PlatformIcon
-                      platform={link.platform}
-                      className="h-4 w-4 text-[#9fb0a4] transition-colors group-hover:text-[var(--csk-accent)]"
-                    />
-                    <span className="flex-1 truncate text-sm font-semibold text-[#e9ebe4] group-hover:text-white">
-                      {link.title}
-                    </span>
-                    <span
-                      className="font-mono text-xs opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
-                      style={{ color: "var(--csk-accent)" }}
-                    >
-                      →
-                    </span>
-                  </a>
-                ))
-              )}
-            </div>
+              }
+            />
           </div>
 
           <p className="mt-8 text-center font-mono text-[10px] uppercase tracking-[0.3em] text-[#9fb0a4]">

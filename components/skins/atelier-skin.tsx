@@ -1,4 +1,4 @@
-import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -37,44 +37,14 @@ export function AtelierSkin({ profile }: SkinProps) {
               Selected links
             </span>
             <span className="font-mono text-[11px] tabular-nums text-[#8a8276]">
-              {String(profile.links.length).padStart(2, "0")}
+              {String(profile.blocks.length).padStart(2, "0")}
             </span>
           </div>
 
-          {profile.links.length === 0 ? (
-            <p className="py-8 text-sm text-[#8a8276]">Nothing catalogued yet.</p>
-          ) : (
-            <ol>
-              {profile.links.map((link, index) => (
-                <li key={link.id} className="border-b border-[#1d1a16]/15">
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center gap-5 py-5 transition-colors"
-                  >
-                    <span className="font-mono text-xs tabular-nums text-[#8a8276] transition-colors group-hover:text-[var(--ask-accent)]">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="flex-1 truncate font-display text-xl font-bold tracking-tight transition-transform duration-200 group-hover:translate-x-1.5 sm:text-2xl">
-                      {link.title}
-                    </span>
-                    <PlatformIcon
-                      platform={link.platform}
-                      className="h-4.5 w-4.5 text-[#8a8276] transition-colors group-hover:text-[var(--ask-accent)]"
-                    />
-                    <span
-                      aria-hidden
-                      className="font-display text-xl leading-none opacity-0 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
-                      style={{ color: "var(--ask-accent)" }}
-                    >
-                      ↗
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          )}
+          <SkinBlocks
+            profile={profile}
+            empty={<p className="py-8 text-sm text-[#8a8276]">Nothing catalogued yet.</p>}
+          />
         </div>
       </main>
 

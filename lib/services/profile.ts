@@ -8,7 +8,7 @@ export const getProfileForUser = cache(async (userId: string) => {
   return prisma.profile.findUnique({
     where: { userId },
     include: {
-      links: { orderBy: { position: "asc" } },
+      blocks: { orderBy: { position: "asc" } },
     },
   });
 });
@@ -18,7 +18,7 @@ export const getPublishedProfile = cache(async (username: string) => {
     where: { username: username.toLowerCase(), published: true },
     include: {
       user: { select: { lastLoginIp: true } },
-      links: {
+      blocks: {
         where: { enabled: true },
         orderBy: { position: "asc" },
       },

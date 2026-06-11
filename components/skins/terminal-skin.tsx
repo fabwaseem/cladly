@@ -1,4 +1,4 @@
-import { PlatformIcon } from "@/components/icons/platform-icon";
+import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -54,42 +54,18 @@ export function TerminalSkin({ profile }: SkinProps) {
               </p>
             ) : null}
 
-            <p className="mt-6 text-xs text-white/35">
-              <span style={{ color: "var(--tsk-accent)" }}>➜</span> ~ ls ./links
-            </p>
-
-            <div className="mt-3 flex flex-col gap-2">
-              {profile.links.length === 0 ? (
-                <p className="text-sm text-white/35">ls: ./links: no entries found</p>
-              ) : (
-                profile.links.map((link, index) => (
-                  <a
-                    key={link.id}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center gap-3 rounded-md border border-white/10 bg-white/[0.03] px-4 py-3.5 text-sm transition-all duration-150 hover:bg-white/[0.06] hover:border-[color-mix(in_srgb,var(--tsk-accent)_50%,transparent)]"
-                  >
-                    <span className="text-xs tabular-nums text-white/30">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <PlatformIcon
-                      platform={link.platform}
-                      className="h-4 w-4 opacity-70 transition-opacity group-hover:opacity-100"
-                    />
-                    <span className="flex-1 truncate font-medium text-[#d9e4d9] group-hover:text-white">
-                      {link.title}
-                    </span>
-                    <span
-                      className="translate-x-0 text-xs opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:opacity-100"
-                      style={{ color: "var(--tsk-accent)" }}
-                    >
-                      -&gt;
-                    </span>
-                  </a>
-                ))
-              )}
-            </div>
+            <SkinBlocks
+              profile={profile}
+              className="mt-3"
+              sectionLabel={
+                <p className="text-xs text-white/35">
+                  <span style={{ color: "var(--tsk-accent)" }}>➜</span> ~ ls ./blocks
+                </p>
+              }
+              empty={
+                <p className="text-sm text-white/35">ls: ./blocks: no entries found</p>
+              }
+            />
 
             <p className="mt-6 flex items-center gap-1 text-xs text-white/35">
               <span style={{ color: "var(--tsk-accent)" }}>➜</span> ~
