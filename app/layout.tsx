@@ -63,6 +63,21 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
+  icons: {
+    apple: "/apple-touch-icon.png",
+    icon: [
+      {
+        url: "/favicon-16x16.png",
+        type: "image/png",
+        sizes: "16x16",
+      },
+      {
+        url: "/favicon-32x32.png",
+        type: "image/png",
+        sizes: "32x32",
+      },
+    ],
+  },
   openGraph: {
     type: "website",
     locale: siteConfig.locale,

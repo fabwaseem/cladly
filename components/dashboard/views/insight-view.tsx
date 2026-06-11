@@ -54,10 +54,7 @@ function barHeight(value: number, max: number) {
 }
 
 function TrafficChart({ daily }: { daily: DailyPoint[] }) {
-  const max = Math.max(
-    ...daily.flatMap((d) => [d.views, d.clicks]),
-    1,
-  );
+  const max = Math.max(...daily.flatMap((d) => [d.views, d.clicks]), 1);
   const [active, setActive] = useState<number | null>(null);
   const labelEvery = Math.max(1, Math.ceil(daily.length / 14));
 
@@ -291,7 +288,9 @@ export function InsightView() {
             {/* peak hours */}
             <Card className="p-6">
               <CardTitle>Peak hours</CardTitle>
-              <CardDescription>When your audience is most active.</CardDescription>
+              <CardDescription>
+                When your audience is most active.
+              </CardDescription>
               <div className="mt-6">
                 <PeakHoursChart hourly={insights.hourly} />
               </div>

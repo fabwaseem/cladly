@@ -10,7 +10,11 @@ type LogoProps = {
 
 const sizes = { sm: 24, md: 28, lg: 36 };
 
-export function Logo({ className, showWordmark = true, size = "md" }: LogoProps) {
+export function Logo({
+  className,
+  showWordmark = true,
+  size = "md",
+}: LogoProps) {
   const dim = sizes[size];
   const textSize =
     size === "sm" ? "text-lg" : size === "lg" ? "text-2xl" : "text-xl";
@@ -31,22 +35,23 @@ export function Logo({ className, showWordmark = true, size = "md" }: LogoProps)
         aria-hidden
         className="shrink-0"
       >
-        <defs>
-          <linearGradient id="clad-logo-grad" x1="4" y1="4" x2="28" y2="28">
-            <stop stopColor="var(--clad-accent)" />
-            <stop offset="1" stopColor="var(--clad-copper)" />
-          </linearGradient>
-        </defs>
         <rect
           x="4"
           y="11"
           width="17"
           height="17"
           rx="4"
-          fill="url(#clad-logo-grad)"
+          fill="var(--clad-accent)"
           opacity="0.22"
         />
-        <rect x="11" y="4" width="17" height="17" rx="4" fill="url(#clad-logo-grad)" />
+        <rect
+          x="11"
+          y="4"
+          width="17"
+          height="17"
+          rx="4"
+          fill="var(--clad-accent)"
+        />
       </svg>
       {showWordmark && <span className={textSize}>Cladly</span>}
     </Link>
