@@ -6,6 +6,7 @@ import {
   PLATFORM_IDS,
   type PlatformId,
 } from "@/lib/links/platforms";
+import { isValidProfileFontId } from "@/lib/fonts/profile-fonts";
 import { isValidPublicUrl, normalizeUrl } from "@/lib/links/url";
 
 export const RESERVED_USERNAMES = new Set([
@@ -235,6 +236,11 @@ export const updateProfileSchema = z.object({
     .trim()
     .regex(/^#[0-9a-fA-F]{6}$/, "Use a hex color like #5B4FE8")
     .nullable()
+    .optional(),
+  fontId: z
+    .string()
+    .trim()
+    .refine(isValidProfileFontId, "Unknown font")
     .optional(),
   published: z.boolean().optional(),
 

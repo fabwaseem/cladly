@@ -81,6 +81,7 @@ model Profile {
   bio         String?
   skinId      String        @default("skin.base")
   accentColor String?
+  fontId      String        @default("syne")
   published   Boolean       @default(false)
   views       Int           @default(0)
 

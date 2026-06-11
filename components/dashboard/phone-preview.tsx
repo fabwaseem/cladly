@@ -8,6 +8,7 @@ import {
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { resolveSkinComponent } from "@/components/skins/registry";
+import { ProfileThemeShell } from "@/components/skins/profile-theme-shell";
 import type { ProfileDto } from "@/lib/api/types";
 import type { BioProfile } from "@/lib/skins/types";
 import { cn } from "@/lib/utils";
@@ -52,6 +53,7 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
     accentColor: profile.accentColor,
     skinId: profile.skinId,
     hideBranding: profile.hideBranding,
+    fontId: profile.fontId,
     links: [...profile.links]
       .filter((link) => link.enabled)
       .sort((a, b) => a.position - b.position)
@@ -74,6 +76,22 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
     observer.observe(screen);
     return () => observer.disconnect();
   }, []);
+
+  const prevHideBranding = useRef(profile.hideBranding);
+
+  useEffect(() => {
+    if (prevHideBranding.current === profile.hideBranding) return;
+    prevHideBranding.current = profile.hideBranding;
+
+    const screen = screenRef.current;
+    if (!screen) return;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        screen.scrollTo({ top: screen.scrollHeight, behavior: "smooth" });
+      });
+    });
+  }, [profile.hideBranding]);
 
   return (
     <div className={cn("relative mx-auto w-[290px] sm:w-[320px]", className)}>
@@ -121,7 +139,9 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
                   : { width: REFERENCE_WIDTH }
               }
             >
-              <Skin profile={bioProfile} />
+              <ProfileThemeShell fontId={bioProfile.fontId}>
+                <Skin profile={bioProfile} />
+              </ProfileThemeShell>
             </div>
           </div>
 

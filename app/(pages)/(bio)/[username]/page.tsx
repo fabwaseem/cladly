@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { after } from "next/server";
 
 import { resolveSkinComponent } from "@/components/skins/registry";
+import { ProfileThemeShell } from "@/components/skins/profile-theme-shell";
 import { getRequestContext } from "@/lib/request";
 import { buildProfileMetadata } from "@/lib/seo/profile-metadata";
 import { getPublishedProfile } from "@/lib/services/profile";
@@ -45,6 +46,7 @@ export default async function BioPage({ params }: BioPageProps) {
     accentColor: profile.accentColor,
     skinId: profile.skinId,
     hideBranding: profile.hideBranding,
+    fontId: profile.fontId,
     links: profile.links.map((link) => ({
       id: link.id,
       platform: link.platform,
@@ -55,5 +57,9 @@ export default async function BioPage({ params }: BioPageProps) {
 
   const Skin = resolveSkinComponent(profile.skinId);
 
-  return <Skin profile={bioProfile} />;
+  return (
+    <ProfileThemeShell fontId={bioProfile.fontId}>
+      <Skin profile={bioProfile} />
+    </ProfileThemeShell>
+  );
 }

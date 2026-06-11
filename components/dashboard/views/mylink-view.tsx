@@ -44,7 +44,10 @@ import {
   type SeoPreviewData,
 } from "@/components/dashboard/seo-preview";
 import { PageSeoPanel } from "@/components/dashboard/views/page-seo-panel";
-import { PageSettingsPanel } from "@/components/dashboard/views/page-settings-panel";
+import {
+  PageSettingsPanel,
+  type AppearancePreviewData,
+} from "@/components/dashboard/views/page-settings-panel";
 import { SkinPicker } from "@/components/dashboard/views/skin-view";
 import { PlatformIcon } from "@/components/icons/platform-icon";
 import {
@@ -121,6 +124,9 @@ function useOrigin() {
 function PageUrlBar({ username }: { username: string }) {
   const [copied, setCopied] = useState(false);
   const origin = useOrigin();
+  const pageUrl = origin
+    ? `${origin}/${username}`
+    : `/${username}`;
 
   async function handleCopy() {
     const url = origin
@@ -132,13 +138,21 @@ function PageUrlBar({ username }: { username: string }) {
   }
 
   return (
-    <div className="flex min-w-0 items-center gap-1 rounded-full border border-clad-border bg-clad-surface-2 p-1 pl-3.5">
-      <span className="min-w-0 truncate font-mono text-xs text-clad-ink-muted sm:text-sm">
-        {origin}/
-      </span>
-      <span className="shrink-0 text-sm font-medium text-clad-ink">
-        {username}
-      </span>
+    <div className="flex min-w-0 items-center gap-1 rounded-full border border-clad-border bg-clad-surface-2 p-1 pl-1">
+      <a
+        href={pageUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Open ${pageUrl} in a new tab`}
+        className="flex min-w-0 flex-1 items-center gap-0 truncate rounded-full py-1.5 pr-2 pl-2.5 transition-colors hover:bg-clad-surface cursor-open-tab"
+      >
+        <span className="min-w-0 truncate font-mono text-xs text-clad-ink-muted sm:text-sm">
+          {origin}/
+        </span>
+        <span className="shrink-0 text-sm font-medium text-clad-ink">
+          {username}
+        </span>
+      </a>
       <button
         type="button"
         onClick={handleCopy}
@@ -900,10 +914,23 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
   const [seoPreview, setSeoPreview] = useState<SeoPreviewData>(() =>
     computeSeoPreview(profile),
   );
+  const [appearancePreview, setAppearancePreview] = useState<AppearancePreviewData>(
+    () => ({
+      fontId: profile.fontId,
+      accentColor: profile.accentColor,
+    }),
+  );
 
   const handleSeoPreviewChange = useCallback((preview: SeoPreviewData) => {
     setSeoPreview(preview);
   }, []);
+
+  const handleAppearancePreviewChange = useCallback(
+    (preview: AppearancePreviewData) => {
+      setAppearancePreview(preview);
+    },
+    [],
+  );
 
   const handleAddLink = useCallback(() => {
     if (activePage !== "Links") {
@@ -915,6 +942,15 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
   useEffect(() => {
     if (activePage === "Page SEO") {
       setSeoPreview(computeSeoPreview(profile));
+    }
+  }, [activePage, profile]);
+
+  useEffect(() => {
+    if (activePage === "Settings") {
+      setAppearancePreview({
+        fontId: profile.fontId,
+        accentColor: profile.accentColor,
+      });
     }
   }, [activePage, profile]);
 
@@ -936,14 +972,21 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
   }, [activePage]);
 
   const showSeoSidebar = activePage === "Page SEO";
+  const previewProfile = useMemo(
+    () =>
+      activePage === "Settings"
+        ? { ...profile, ...appearancePreview }
+        : profile,
+    [activePage, profile, appearancePreview],
+  );
   const sidebarPreview = useMemo(
     () =>
       showSeoSidebar ? (
         <SeoPreview username={profile.username} preview={seoPreview} />
       ) : (
-        <PhonePreview profile={profile} />
+        <PhonePreview profile={previewProfile} />
       ),
-    [showSeoSidebar, profile, seoPreview],
+    [showSeoSidebar, profile.username, previewProfile, seoPreview],
   );
 
   return (
@@ -1044,7 +1087,10 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
             />
           </div>
         ) : (
-          <PageSettingsPanel profile={profile} />
+          <PageSettingsPanel
+            profile={profile}
+            onPreviewChange={handleAppearancePreviewChange}
+          />
         )}
 
         <EnhanceModal open={enhanceOpen} onOpenChange={setEnhanceOpen} />

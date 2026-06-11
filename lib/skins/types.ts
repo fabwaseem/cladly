@@ -12,6 +12,7 @@ export type BioProfile = {
   accentColor: string | null;
   skinId: string;
   hideBranding: boolean;
+  fontId: string;
   links: BioLink[];
 };
 

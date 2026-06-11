@@ -18,6 +18,7 @@ export type ProfileDto = {
   bio: string | null;
   skinId: string;
   accentColor: string | null;
+  fontId: string;
   published: boolean;
   views: number;
   seoTitle: string | null;
