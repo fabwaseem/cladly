@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { after } from "next/server";
 
 import { BioClickTracker } from "@/components/bio/bio-click-tracker";
 import { BioSubscribeWidget } from "@/components/bio/bio-subscribe-widget";
+import { BioViewTracker } from "@/components/bio/bio-view-tracker";
 import { resolveSkinComponent } from "@/components/skins/registry";
 import { ProfileThemeShell } from "@/components/skins/profile-theme-shell";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getRequestContext } from "@/lib/request";
+import { createTrackingToken } from "@/lib/analytics/guard";
 import { buildProfileMetadata } from "@/lib/seo/profile-metadata";
 import { absoluteUrl } from "@/lib/seo/site";
 import { getPublishedProfile } from "@/lib/services/profile";
-import { recordProfileView } from "@/lib/services/views";
 import type { BioProfile } from "@/lib/skins/types";
 
 type BioPageProps = {
@@ -45,11 +44,6 @@ export default async function BioPage({ params }: BioPageProps) {
     notFound();
   }
 
-  after(async () => {
-    const request = await getRequestContext();
-    await recordProfileView(profile.id, profile.user.lastLoginIp, request);
-  });
-
   const bioProfile: BioProfile = {
     username: profile.username,
     displayName: profile.displayName ?? profile.username,
@@ -67,6 +61,7 @@ export default async function BioPage({ params }: BioPageProps) {
   };
 
   const Skin = resolveSkinComponent(profile.skinId);
+  const trackingToken = createTrackingToken(profile.username);
 
   const pageUrl = absoluteUrl(`/${profile.username}`);
   const profilePageSchema = {
@@ -89,9 +84,12 @@ export default async function BioPage({ params }: BioPageProps) {
 
   return (
     <ProfileThemeShell fontId={bioProfile.fontId}>
+      <BioViewTracker username={profile.username} token={trackingToken} />
       <JsonLd data={profilePageSchema} />
       <Skin profile={bioProfile} />
       <BioClickTracker
+        username={profile.username}
+        token={trackingToken}
         links={bioProfile.links.map(({ id, url }) => ({ id, url }))}
       />
       {profile.collectEmails ? (

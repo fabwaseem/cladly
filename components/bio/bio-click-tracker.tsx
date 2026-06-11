@@ -15,7 +15,15 @@ function normalizeHref(href: string): string {
  * Invisible click tracker for public bio pages. Uses event delegation so
  * skins keep rendering plain anchors — no per-skin wiring needed.
  */
-export function BioClickTracker({ links }: { links: TrackedLink[] }) {
+export function BioClickTracker({
+  links,
+  username,
+  token,
+}: {
+  links: TrackedLink[];
+  username: string;
+  token: string;
+}) {
   const linksRef = useRef(links);
   linksRef.current = links;
 
@@ -30,7 +38,7 @@ export function BioClickTracker({ links }: { links: TrackedLink[] }) {
       );
       if (!match) return;
 
-      const payload = JSON.stringify({ linkId: match.id });
+      const payload = JSON.stringify({ linkId: match.id, username, token });
 
       if (navigator.sendBeacon) {
         navigator.sendBeacon(
@@ -49,7 +57,7 @@ export function BioClickTracker({ links }: { links: TrackedLink[] }) {
 
     document.addEventListener("click", handleClick, true);
     return () => document.removeEventListener("click", handleClick, true);
-  }, []);
+  }, [username, token]);
 
   return null;
 }

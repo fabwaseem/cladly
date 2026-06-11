@@ -4,6 +4,11 @@ import { parseDeviceType, parseReferrerHost } from "@/lib/analytics/track";
 import { prisma } from "@/lib/prisma";
 import type { RequestContext } from "@/lib/request";
 
+/** One counted view per IP per profile within this window. */
+const VIEW_DEDUP_WINDOW_MS = 30 * 60 * 1000;
+/** One counted click per IP per link within this window. */
+const CLICK_DEDUP_WINDOW_MS = 60 * 1000;
+
 function ownHost(): string | null {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
   if (!appUrl) return null;
@@ -27,6 +32,18 @@ export async function recordProfileView(
     return;
   }
 
+  if (request.ipAddress) {
+    const recent = await prisma.profileView.findFirst({
+      where: {
+        profileId,
+        ipAddress: request.ipAddress,
+        createdAt: { gte: new Date(Date.now() - VIEW_DEDUP_WINDOW_MS) },
+      },
+      select: { id: true },
+    });
+    if (recent) return;
+  }
+
   await prisma.$transaction([
     prisma.profileView.create({
       data: {
@@ -48,6 +65,7 @@ export async function recordProfileView(
 
 export async function recordLinkClick(
   linkId: string,
+  username: string,
   request: RequestContext,
 ) {
   const link = await prisma.link.findUnique({
@@ -61,6 +79,7 @@ export async function recordLinkClick(
       profile: {
         select: {
           id: true,
+          username: true,
           published: true,
           user: { select: { lastLoginIp: true } },
         },
@@ -72,12 +91,29 @@ export async function recordLinkClick(
     return;
   }
 
+  // The token was issued for a specific profile — the link must belong to it.
+  if (link.profile.username !== username.toLowerCase()) {
+    return;
+  }
+
   if (
     request.ipAddress &&
     link.profile.user.lastLoginIp &&
     request.ipAddress === link.profile.user.lastLoginIp
   ) {
     return;
+  }
+
+  if (request.ipAddress) {
+    const recent = await prisma.linkClick.findFirst({
+      where: {
+        linkId: link.id,
+        ipAddress: request.ipAddress,
+        createdAt: { gte: new Date(Date.now() - CLICK_DEDUP_WINDOW_MS) },
+      },
+      select: { id: true },
+    });
+    if (recent) return;
   }
 
   await prisma.linkClick.create({
