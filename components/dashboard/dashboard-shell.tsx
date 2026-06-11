@@ -1,11 +1,11 @@
 "use client";
 
-import { CircleNotch } from "@phosphor-icons/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { DashboardMobileNav } from "@/components/dashboard/dashboard-mobile-nav";
 import { DashboardProfileProvider } from "@/components/dashboard/dashboard-profile-context";
+import { DashboardTabSkeleton } from "@/components/dashboard/dashboard-tab-skeleton";
 import { DashboardTopnav } from "@/components/dashboard/dashboard-topnav";
 import type { ProfileDto } from "@/lib/api/types";
 import { getDashboardTabFromPath } from "@/lib/dashboard/nav";
@@ -21,6 +21,7 @@ export function DashboardShell({ children, initialProfile }: DashboardShellProps
   const pathname = usePathname();
   const activeTab = getDashboardTabFromPath(pathname);
   const { data: profile, isPending } = useProfile({ initialData: initialProfile });
+  const activeProfile = profile ?? initialProfile;
 
   useEffect(() => {
     if (!isPending && profile === null) {
@@ -34,14 +35,12 @@ export function DashboardShell({ children, initialProfile }: DashboardShellProps
 
       <main className="relative flex-1 pb-24 md:pb-0">
         <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 md:py-8 lg:px-8">
-          {isPending || !profile ? (
-            <div className="flex min-h-[60vh] items-center justify-center">
-              <CircleNotch className="h-8 w-8 animate-spin text-clad-accent" />
-            </div>
-          ) : (
-            <DashboardProfileProvider profile={profile}>
+          {activeProfile ? (
+            <DashboardProfileProvider profile={activeProfile}>
               {children}
             </DashboardProfileProvider>
+          ) : (
+            <DashboardTabSkeleton tab={activeTab} />
           )}
         </div>
       </main>

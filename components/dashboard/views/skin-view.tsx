@@ -99,21 +99,3 @@ export function SkinPicker({ profile }: SkinViewProps) {
     </div>
   );
 }
-
-export function SkinView({ profile }: SkinViewProps) {
-  return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
-      <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-clad-ink sm:text-4xl">
-          Skin
-        </h1>
-        <p className="mt-2 max-w-xl text-sm text-clad-ink-muted">
-          Each skin is a full server-rendered experience for your public page.
-          Profession skins are coming soon.
-        </p>
-      </div>
-
-      <SkinPicker profile={profile} />
-    </div>
-  );
-}

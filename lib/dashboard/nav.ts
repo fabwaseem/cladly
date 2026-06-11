@@ -3,7 +3,6 @@ export type DashboardTab =
   | "audience"
   | "insight"
   | "billing"
-  | "skin"
   | "settings";
 
 /** Tabs shown in the top app navigation. */
@@ -19,7 +18,6 @@ export const dashboardRoutes: Record<DashboardTab, string> = {
   audience: "/dashboard/audience",
   insight: "/dashboard/insight",
   billing: "/dashboard/billing",
-  skin: "/dashboard/skin",
   settings: "/dashboard/settings",
 };
 
@@ -27,7 +25,6 @@ export function getDashboardTabFromPath(pathname: string): DashboardTab {
   if (pathname.startsWith("/dashboard/audience")) return "audience";
   if (pathname.startsWith("/dashboard/insight")) return "insight";
   if (pathname.startsWith("/dashboard/billing")) return "billing";
-  if (pathname.startsWith("/dashboard/skin")) return "skin";
   if (pathname.startsWith("/dashboard/settings")) return "settings";
   return "mylink";
 }

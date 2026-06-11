@@ -728,12 +728,20 @@ function LinkCard({ link }: { link: LinkDto }) {
             {editing ? (
               <div className="grid min-w-0 flex-1 gap-2">
                 {isPreset ? (
-                  <Input
-                    value={username}
-                    onChange={(event) => setUsername(event.target.value)}
-                    placeholder={preset.placeholder}
-                    className="h-10"
-                  />
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-clad-md border border-clad-border bg-clad-surface-2 text-clad-ink">
+                      <PlatformIcon
+                        platform={link.platform}
+                        className="h-4 w-4"
+                      />
+                    </span>
+                    <Input
+                      value={username}
+                      onChange={(event) => setUsername(event.target.value)}
+                      placeholder={preset.placeholder}
+                      className="h-10 min-w-0 flex-1"
+                    />
+                  </div>
                 ) : (
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Input
