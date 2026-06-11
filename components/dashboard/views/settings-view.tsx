@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import type { ProfileDto } from "@/lib/api/types";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
+import { toast } from "@/lib/toast";
 
 type SettingsViewProps = {
   profile: ProfileDto;
@@ -25,11 +26,23 @@ export function SettingsView({ profile }: SettingsViewProps) {
   async function handleCopy() {
     await navigator.clipboard.writeText(pageUrl);
     setCopied(true);
+    toast.success("Link copied to clipboard");
     setTimeout(() => setCopied(false), 2000);
   }
 
   function handleTogglePublish() {
-    updateProfile.mutate({ published: !profile.published });
+    const nextPublished = !profile.published;
+    updateProfile.mutate(
+      { published: nextPublished },
+      {
+        onSuccess: () =>
+          toast.success(nextPublished ? "Page published" : "Page unpublished"),
+        onError: (err) =>
+          toast.error(
+            err instanceof Error ? err.message : "Could not update page status",
+          ),
+      },
+    );
   }
 
   return (

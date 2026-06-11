@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import type { ProfileDto } from "@/lib/api/types";
 import { PROFILE_ACCENT_PRESETS } from "@/lib/fonts/profile-fonts";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { updateProfileSchema } from "@/lib/validations/profile";
 
@@ -105,12 +106,10 @@ export function PageSettingsPanel({ profile, onPreviewChange }: PageSettingsPane
   );
   const [hexDraft, setHexDraft] = useState(profile.accentColor ?? "");
   const [appearanceError, setAppearanceError] = useState<string | null>(null);
-  const [appearanceSaved, setAppearanceSaved] = useState(false);
 
   useEffect(() => {
     setAppearance(toAppearanceForm(profile));
     setHexDraft(profile.accentColor ?? "");
-    setAppearanceSaved(false);
   }, [profile]);
 
   const preview = useMemo(
@@ -131,7 +130,6 @@ export function PageSettingsPanel({ profile, onPreviewChange }: PageSettingsPane
     appearance.accentColor !== profile.accentColor;
 
   function patchAppearance(patch: Partial<AppearanceFormState>) {
-    setAppearanceSaved(false);
     setAppearanceError(null);
     setAppearance((current) => ({ ...current, ...patch }));
     if ("accentColor" in patch) {
@@ -140,7 +138,19 @@ export function PageSettingsPanel({ profile, onPreviewChange }: PageSettingsPane
   }
 
   function handleHideBrandingChange(hideBranding: boolean) {
-    updateProfile.mutate({ hideBranding });
+    updateProfile.mutate(
+      { hideBranding },
+      {
+        onSuccess: () =>
+          toast.success(
+            hideBranding ? "Cladly branding hidden" : "Cladly branding restored",
+          ),
+        onError: (err) =>
+          toast.error(
+            err instanceof Error ? err.message : "Could not update branding",
+          ),
+      },
+    );
   }
 
   function commitHexDraft() {
@@ -161,7 +171,6 @@ export function PageSettingsPanel({ profile, onPreviewChange }: PageSettingsPane
 
   async function handleSaveAppearance() {
     setAppearanceError(null);
-    setAppearanceSaved(false);
 
     const payload = {
       fontId: appearance.fontId,
@@ -176,9 +185,11 @@ export function PageSettingsPanel({ profile, onPreviewChange }: PageSettingsPane
 
     try {
       await updateProfile.mutateAsync(parsed.data);
-      setAppearanceSaved(true);
+      toast.success("Appearance settings saved");
     } catch {
-      setAppearanceError("Could not save appearance settings");
+      const message = "Could not save appearance settings";
+      setAppearanceError(message);
+      toast.error(message);
     }
   }
 
@@ -274,7 +285,6 @@ export function PageSettingsPanel({ profile, onPreviewChange }: PageSettingsPane
               value={hexDraft}
               disabled={updateProfile.isPending}
               onChange={(event) => {
-                setAppearanceSaved(false);
                 setHexDraft(event.target.value);
               }}
               onBlur={commitHexDraft}
@@ -297,9 +307,6 @@ export function PageSettingsPanel({ profile, onPreviewChange }: PageSettingsPane
         ) : null}
 
         <div className="flex items-center justify-end gap-3 border-t border-clad-border pt-4">
-          {appearanceSaved && !appearanceDirty ? (
-            <span className="text-sm font-medium text-clad-success">Saved</span>
-          ) : null}
           <Button
             onClick={handleSaveAppearance}
             disabled={updateProfile.isPending || !appearanceDirty}

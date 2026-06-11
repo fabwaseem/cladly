@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import type { ProfileDto } from "@/lib/api/types";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
 import { SKINS } from "@/lib/skins/registry";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 type SkinViewProps = {
@@ -19,7 +20,15 @@ export function SkinPicker({ profile }: SkinViewProps) {
 
   function handleSelect(skinId: string) {
     if (skinId === profile.skinId) return;
-    updateProfile.mutate({ skinId });
+    const skin = SKINS.find((item) => item.id === skinId);
+    updateProfile.mutate(
+      { skinId },
+      {
+        onSuccess: () => toast.success(`${skin?.name ?? "Skin"} applied`),
+        onError: (err) =>
+          toast.error(err instanceof Error ? err.message : "Could not update skin"),
+      },
+    );
   }
 
   return (

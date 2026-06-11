@@ -20,6 +20,7 @@ import {
 } from "@/components/dashboard/seo-preview";
 import type { ProfileDto } from "@/lib/api/types";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { updateProfileSchema } from "@/lib/validations/profile";
 
@@ -181,7 +182,6 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
   const updateProfile = useUpdateProfile();
   const [form, setForm] = useState<SeoFormState>(() => toFormState(profile));
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     setForm(toFormState(profile));
@@ -210,13 +210,11 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
     profile.bio ?? `${displayName}'s links on Cladly.`;
 
   function patch<K extends keyof SeoFormState>(key: K, value: SeoFormState[K]) {
-    setSaved(false);
     setForm((current) => ({ ...current, [key]: value }));
   }
 
   async function handleSave() {
     setError(null);
-    setSaved(false);
 
     const payload = {
       seoTitle: form.seoTitle || null,
@@ -247,12 +245,12 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
 
     try {
       await updateProfile.mutateAsync(parsed.data);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2500);
+      toast.success("SEO settings saved");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not save SEO settings",
-      );
+      const message =
+        err instanceof Error ? err.message : "Could not save SEO settings";
+      setError(message);
+      toast.error(message);
     }
   }
 
@@ -551,9 +549,6 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
       {error ? <p className="text-sm text-clad-error">{error}</p> : null}
 
       <div className="flex items-center justify-end gap-3 max-lg:-mt-1 max-lg:pb-8 lg:pb-0">
-        {saved ? (
-          <span className="text-sm font-medium text-clad-success">Saved</span>
-        ) : null}
         <Button onClick={handleSave} disabled={updateProfile.isPending}>
           {updateProfile.isPending ? (
             <CircleNotch className="h-4 w-4 animate-spin" />

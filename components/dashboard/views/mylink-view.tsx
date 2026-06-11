@@ -92,6 +92,7 @@ import {
   useUpdateLink,
   useUpdateProfile,
 } from "@/lib/hooks/use-profile";
+import { toast } from "@/lib/toast";
 import {
   getPlatform,
   isPresetPlatform,
@@ -134,6 +135,7 @@ function PageUrlBar({ username }: { username: string }) {
       : `${window.location.origin}/${username}`;
     await navigator.clipboard.writeText(url);
     setCopied(true);
+    toast.success("Link copied to clipboard");
     setTimeout(() => setCopied(false), 2000);
   }
 
@@ -206,9 +208,12 @@ function ProfileEditModal({
 
     try {
       await updateProfile.mutateAsync(parsed.data);
+      toast.success("Profile updated");
       onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save changes");
+      const message = err instanceof Error ? err.message : "Could not save changes";
+      setError(message);
+      toast.error(message);
     }
   }
 
@@ -501,9 +506,12 @@ function AddLinkForm({ onDone }: { onDone: () => void }) {
 
     try {
       await createLink.mutateAsync(input);
+      toast.success("Link added");
       onDone();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not add link");
+      const message = err instanceof Error ? err.message : "Could not add link";
+      setError(message);
+      toast.error(message);
     }
   }
 
@@ -620,24 +628,35 @@ function LinkCard({ link }: { link: LinkDto }) {
         });
       }
       setEditing(false);
+      toast.success("Link updated");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save link");
+      const message = err instanceof Error ? err.message : "Could not save link";
+      setError(message);
+      toast.error(message);
     }
   }
 
   async function handleToggle() {
-    await updateLink.mutateAsync({
-      id: link.id,
-      input: { enabled: !link.enabled },
-    });
+    try {
+      await updateLink.mutateAsync({
+        id: link.id,
+        input: { enabled: !link.enabled },
+      });
+      toast.success(link.enabled ? "Link hidden" : "Link visible");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update link");
+    }
   }
 
   async function handleDelete() {
     try {
       await deleteLink.mutateAsync(link.id);
       setDeleteOpen(false);
+      toast.success("Link removed");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete link");
+      const message = err instanceof Error ? err.message : "Could not delete link";
+      setError(message);
+      toast.error(message);
     }
   }
 

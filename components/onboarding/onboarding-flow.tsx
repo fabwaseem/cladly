@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { checkUsername } from "@/lib/api/profile-client";
 import { useCreateProfile } from "@/lib/hooks/use-profile";
+import { toast } from "@/lib/toast";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import {
@@ -73,9 +74,13 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
 
     try {
       await createProfile.mutateAsync(parsed.data);
+      toast.success("Your page is ready");
       setStep(2);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create your page");
+      const message =
+        err instanceof Error ? err.message : "Could not create your page";
+      setError(message);
+      toast.error(message);
     }
   }
 
