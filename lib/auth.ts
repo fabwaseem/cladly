@@ -8,7 +8,6 @@ import {
   sendPasswordResetOtpEmail,
   sendVerificationOtpEmail,
   sendWelcomeEmail,
-  verifySmtpConnection,
 } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { updateUserLastLoginIp } from "@/lib/services/user-ip";
@@ -65,8 +64,6 @@ export const auth = betterAuth({
       expiresIn: 300,
       allowedAttempts: 5,
       async sendVerificationOTP({ email, otp, type }) {
-        console.info("[auth] sendVerificationOTP queued", { email, type });
-
         if (type === "email-verification") {
           runEmailInBackground("verification-otp", () =>
             sendVerificationOtpEmail({ email, otp }),
@@ -110,7 +107,3 @@ export const auth = betterAuth({
 });
 
 export type Session = typeof auth.$Infer.Session;
-
-if (process.env.NODE_ENV === "development") {
-  void verifySmtpConnection();
-}

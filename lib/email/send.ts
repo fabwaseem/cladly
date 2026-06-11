@@ -3,12 +3,7 @@ import {
   getFromAddress,
   isSmtpConfigured,
 } from "@/lib/email/client";
-import {
-  logEmailAttempt,
-  logEmailDevFallback,
-  logEmailFailure,
-  logEmailSuccess,
-} from "@/lib/email/logger";
+import { logEmailDevFallback, logEmailFailure } from "@/lib/email/logger";
 import { renderPasswordChangedEmail } from "@/lib/email/templates/password-changed";
 import { renderPasswordResetOtpEmail } from "@/lib/email/templates/password-reset-otp";
 import { renderVerificationOtpEmail } from "@/lib/email/templates/verification-otp";
@@ -30,8 +25,6 @@ async function deliverEmail({ to, subject, html, text, kind }: SendEmailInput) {
     return { delivered: false as const, mode: "dev" as const };
   }
 
-  logEmailAttempt({ to, subject, kind, mode: "smtp" });
-
   try {
     const result = await transporter.sendMail({
       from: getFromAddress(),
@@ -41,7 +34,6 @@ async function deliverEmail({ to, subject, html, text, kind }: SendEmailInput) {
       text,
     });
 
-    logEmailSuccess({ to, kind, messageId: result.messageId });
     return { delivered: true as const, mode: "smtp" as const, messageId: result.messageId };
   } catch (error) {
     logEmailFailure({ to, kind, error });
@@ -131,7 +123,6 @@ export async function sendPasswordChangedEmail({
 
 export async function verifySmtpConnection() {
   if (!isSmtpConfigured()) {
-    console.warn("[email] SMTP_HOST is not configured — emails will not be delivered");
     return false;
   }
 
@@ -140,12 +131,6 @@ export async function verifySmtpConnection() {
 
   try {
     await transporter.verify();
-    console.info("[email] SMTP connection verified", {
-      host: process.env.SMTP_HOST,
-      port: process.env.SMTP_PORT ?? 587,
-      user: process.env.SMTP_USER,
-      from: getFromAddress(),
-    });
     return true;
   } catch (error) {
     console.error("[email] SMTP connection failed", {
