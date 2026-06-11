@@ -3,6 +3,11 @@ import { DM_Sans, JetBrains_Mono, Syne } from "next/font/google";
 
 import { Providers } from "@/components/common/providers";
 import { ThemeProvider } from "@/components/common/theme-provider";
+import {
+  SiteGoogleAnalytics,
+  SiteTagManager,
+  SiteTagManagerPageViews,
+} from "@/components/analytics/site-analytics";
 import { JsonLd } from "@/components/seo/json-ld";
 import { absoluteUrl, siteConfig } from "@/lib/seo/site";
 
@@ -137,12 +142,15 @@ export default function RootLayout({
       suppressHydrationWarning
       data-scroll-behavior="smooth"
     >
+      <SiteTagManager />
       <body className="min-h-full">
         <JsonLd data={websiteSchema} />
         <JsonLd data={organizationSchema} />
         <Providers>
           <ThemeProvider>{children}</ThemeProvider>
         </Providers>
+        <SiteGoogleAnalytics />
+        <SiteTagManagerPageViews />
       </body>
     </html>
   );
