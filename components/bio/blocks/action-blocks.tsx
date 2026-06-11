@@ -11,9 +11,259 @@ import type {
   SocialBlockConfig,
 } from "@/lib/blocks/types";
 import { getPlatform } from "@/lib/links/platforms";
+import type { BlockVariant } from "@/lib/skins/block-variants";
 import { cn } from "@/lib/utils";
 
 /* ── Link (classic standalone button) ── */
+
+function MenuLineLink({ config }: { config: LinkBlockConfig }) {
+  return (
+    <a
+      href={config.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex items-baseline gap-2.5 py-2.5 font-serif text-[1.05rem] font-semibold text-clad-ink transition-colors hover:text-clad-accent"
+    >
+      <PlatformIcon platform={config.platform} className="h-4 w-4 shrink-0 self-center opacity-70" />
+      <span className="min-w-0 truncate">{config.title}</span>
+      <span
+        className="mx-0.5 min-w-[1.5rem] flex-1 self-center border-b border-dotted border-clad-border-strong"
+        aria-hidden
+      />
+      <span className="shrink-0 self-center font-serif text-sm italic text-clad-ink-muted transition-all group-hover:translate-x-0.5 group-hover:text-clad-accent">
+        servir →
+      </span>
+    </a>
+  );
+}
+
+function TerminalRowLink({ config }: { config: LinkBlockConfig }) {
+  return (
+    <a
+      href={config.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex items-center gap-2 py-1 font-mono text-sm text-clad-ink transition-colors hover:text-clad-accent"
+    >
+      <span className="text-clad-accent" aria-hidden>
+        &gt;
+      </span>
+      <PlatformIcon platform={config.platform} className="h-3.5 w-3.5 opacity-70" />
+      <span className="truncate">{config.title}</span>
+    </a>
+  );
+}
+
+function ExhibitLink({ config }: { config: LinkBlockConfig }) {
+  return (
+    <a
+      href={config.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex items-center gap-3 border-b border-clad-border py-3 transition-colors hover:bg-clad-surface-2/80"
+    >
+      <PlatformIcon platform={config.platform} className="h-4 w-4 text-clad-ink-muted" />
+      <span className="min-w-0 flex-1 truncate font-serif font-semibold text-clad-ink group-hover:text-clad-accent">
+        {config.title}
+      </span>
+      <span className="font-serif text-sm italic text-clad-ink-muted group-hover:text-clad-accent">
+        ⤷
+      </span>
+    </a>
+  );
+}
+
+function LedgerLineLink({ config }: { config: LinkBlockConfig }) {
+  return (
+    <a
+      href={config.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-sm px-1 py-2.5 font-mono text-sm transition-colors hover:text-clad-accent"
+    >
+      <span className="flex min-w-0 items-center gap-2.5">
+        <PlatformIcon platform={config.platform} className="h-4 w-4 shrink-0 opacity-70" />
+        <span className="truncate font-semibold">{config.title}</span>
+      </span>
+      <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-clad-ink-muted group-hover:text-clad-accent">
+        ref ↗
+      </span>
+    </a>
+  );
+}
+
+function SetRowLink({ config, setNumber }: { config: LinkBlockConfig; setNumber: number }) {
+  return (
+    <a
+      href={config.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="skin-form-set-row group relative flex items-center gap-3 overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] px-3 py-3 font-mono text-sm text-clad-ink transition-colors hover:border-clad-accent/50"
+    >
+      <span
+        className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-clad-accent"
+        aria-hidden
+      >
+        Set {String(setNumber).padStart(2, "0")}
+      </span>
+      <PlatformIcon platform={config.platform} className="h-4 w-4 shrink-0 opacity-80" />
+      <span className="min-w-0 flex-1 truncate font-extrabold uppercase italic tracking-tight">
+        {config.title}
+      </span>
+      <span className="shrink-0 text-xs font-bold text-clad-accent opacity-0 transition-opacity group-hover:opacity-100">
+        GO →
+      </span>
+    </a>
+  );
+}
+
+function LessonLineLink({ config, lessonNumber }: { config: LinkBlockConfig; lessonNumber: number }) {
+  return (
+    <a
+      href={config.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex items-center gap-3 py-2 text-sm text-clad-ink transition-colors hover:text-clad-accent"
+    >
+      <span
+        className="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-dashed border-current/40 text-[10px] text-clad-ink-muted group-hover:border-clad-accent group-hover:text-clad-accent"
+        aria-hidden
+      >
+        ☐
+      </span>
+      <span className="shrink-0 font-mono text-xs tabular-nums text-clad-ink-muted">{lessonNumber}.</span>
+      <PlatformIcon platform={config.platform} className="h-4 w-4 shrink-0 opacity-70" />
+      <span className="min-w-0 flex-1 truncate font-semibold">{config.title}</span>
+    </a>
+  );
+}
+
+function SpecLineLink({ config }: { config: LinkBlockConfig }) {
+  return (
+    <a
+      href={config.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex items-center gap-2 py-1.5 font-mono text-sm uppercase tracking-wide text-clad-ink transition-colors hover:text-clad-accent"
+    >
+      <span className="shrink-0 text-clad-ink-muted" aria-hidden>
+        ├──
+      </span>
+      <PlatformIcon platform={config.platform} className="h-3.5 w-3.5 shrink-0 opacity-70" />
+      <span className="min-w-0 flex-1 truncate">{config.title}</span>
+      <span className="shrink-0 text-[10px] text-clad-ink-muted group-hover:text-clad-accent">REF↗</span>
+    </a>
+  );
+}
+
+function FolioLineLink({ config }: { config: LinkBlockConfig }) {
+  return (
+    <a
+      href={config.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex items-baseline gap-2 py-2 font-serif text-[1.02rem] text-clad-ink transition-colors hover:text-clad-accent"
+    >
+      <PlatformIcon platform={config.platform} className="h-4 w-4 shrink-0 self-center opacity-70" />
+      <span className="min-w-0 truncate font-semibold">{config.title}</span>
+      <span
+        className="mx-0.5 min-w-[1rem] flex-1 self-center border-b border-dotted border-clad-border-strong"
+        aria-hidden
+      />
+      <span className="shrink-0 font-serif text-sm italic text-clad-ink-muted group-hover:text-clad-accent">
+        p. →
+      </span>
+    </a>
+  );
+}
+
+function PortfolioIndexLink({ config }: { config: LinkBlockConfig }) {
+  const platform = getPlatform(config.platform);
+
+  return (
+    <a
+      href={config.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="skin-atelier-index-link group flex items-center gap-4 py-4 transition-colors"
+    >
+      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-sm border border-clad-border bg-clad-surface-2 text-clad-ink shadow-[0_1px_2px_var(--clad-shadow-layer)] transition-all duration-300 group-hover:border-clad-accent/40 group-hover:text-clad-accent">
+        <PlatformIcon platform={config.platform} className="h-6 w-6 opacity-85" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-[family-name:var(--font-playfair)] text-lg font-semibold tracking-[-0.02em] text-clad-ink transition-colors group-hover:text-clad-accent sm:text-xl">
+          {config.title}
+        </span>
+        <span className="mt-0.5 block truncate font-[family-name:var(--font-inter)] text-[11px] font-medium uppercase tracking-[0.18em] text-clad-ink-muted">
+          {platform.name}
+        </span>
+      </span>
+      <ArrowUpRight
+        className="h-5 w-5 shrink-0 text-clad-ink-muted opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-clad-accent group-hover:opacity-100"
+        weight="bold"
+      />
+    </a>
+  );
+}
+
+function PillCtaLink({ config }: { config: LinkBlockConfig }) {
+  return (
+    <a
+      href={config.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-br from-clad-accent to-clad-accent-mid px-6 py-4 text-sm font-semibold text-white shadow-[0_8px_24px_var(--clad-accent-glow)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_var(--clad-accent-glow)]"
+    >
+      <PlatformIcon platform={config.platform} className="h-4 w-4 opacity-90" />
+      {config.title}
+    </a>
+  );
+}
+
+const STRUCTURAL_LINK_VARIANTS: BlockVariant[] = [
+  "menu-line",
+  "terminal-row",
+  "exhibit",
+  "ledger-line",
+  "set-row",
+  "lesson-line",
+  "spec-line",
+  "folio-line",
+  "portfolio-index",
+];
+
+function StructuralLinkRow({
+  config,
+  variant,
+  index,
+}: {
+  config: LinkBlockConfig;
+  variant: BlockVariant;
+  index: number;
+}) {
+  switch (variant) {
+    case "menu-line":
+      return <MenuLineLink config={config} />;
+    case "terminal-row":
+      return <TerminalRowLink config={config} />;
+    case "exhibit":
+      return <ExhibitLink config={config} />;
+    case "ledger-line":
+      return <LedgerLineLink config={config} />;
+    case "set-row":
+      return <SetRowLink config={config} setNumber={index + 1} />;
+    case "lesson-line":
+      return <LessonLineLink config={config} lessonNumber={index + 1} />;
+    case "spec-line":
+      return <SpecLineLink config={config} />;
+    case "folio-line":
+      return <FolioLineLink config={config} />;
+    case "portfolio-index":
+      return <PortfolioIndexLink config={config} />;
+    default:
+      return <LinkButton config={config} />;
+  }
+}
 
 function LinkButton({ config }: { config: LinkBlockConfig }) {
   return (
@@ -29,7 +279,23 @@ function LinkButton({ config }: { config: LinkBlockConfig }) {
   );
 }
 
-export function LinkBlock({ config }: { config: LinkBlockConfig }) {
+export function LinkBlock({
+  config,
+  variant = "default",
+  blockIndex = 0,
+}: {
+  config: LinkBlockConfig;
+  variant?: BlockVariant;
+  blockIndex?: number;
+}) {
+  if (variant === "pill-cta") {
+    return <PillCtaLink config={config} />;
+  }
+
+  if (STRUCTURAL_LINK_VARIANTS.includes(variant)) {
+    return <StructuralLinkRow config={config} variant={variant} index={blockIndex} />;
+  }
+
   return <LinkButton config={config} />;
 }
 
@@ -55,7 +321,72 @@ function LinkGroupRow({ config }: { config: LinkBlockConfig }) {
   );
 }
 
-export function LinkGroupBlock({ config }: { config: LinkGroupBlockConfig }) {
+export function LinkGroupBlock({
+  config,
+  variant = "default",
+}: {
+  config: LinkGroupBlockConfig;
+  variant?: BlockVariant;
+}) {
+  if (variant === "terminal-row") {
+    return (
+      <div className="overflow-hidden rounded-md border border-clad-border bg-black/25 font-mono text-sm">
+        {config.title ? (
+          <p className="border-b border-clad-border px-3 py-2 text-xs text-clad-ink-muted">
+            drwxr-xr-x {config.title}
+          </p>
+        ) : null}
+        <div className="divide-y divide-clad-border/60">
+          {config.items.map((item, index) => (
+            <TerminalRowLink key={index} config={item} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (STRUCTURAL_LINK_VARIANTS.includes(variant)) {
+    const headerClass =
+      variant === "menu-line" || variant === "folio-line" || variant === "exhibit"
+        ? "text-center font-mono text-[10px] uppercase tracking-[0.35em] text-clad-ink-muted"
+        : variant === "spec-line"
+          ? "font-mono text-[10px] uppercase tracking-[0.25em] text-clad-ink-muted"
+          : variant === "set-row"
+            ? "font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-clad-accent"
+            : variant === "portfolio-index"
+              ? "font-[family-name:var(--font-inter)] text-[11px] font-medium uppercase tracking-[0.22em] text-clad-ink-muted"
+              : "font-mono text-[10px] uppercase tracking-[0.3em] text-clad-ink-muted";
+
+    return (
+      <div
+        className={cn(
+          variant === "menu-line" && "skin-link-group-menu",
+          variant === "spec-line" && "skin-link-group-spec",
+          variant === "set-row" && "skin-link-group-sets",
+        )}
+      >
+        {config.title ? (
+          <p className={cn("mb-2 font-semibold text-clad-ink", headerClass)}>{config.title}</p>
+        ) : null}
+        {config.description ? (
+          <p className="mb-3 text-xs leading-relaxed text-clad-ink-muted">{config.description}</p>
+        ) : null}
+        <div
+          className={cn(
+            variant === "exhibit" && "divide-y divide-clad-border",
+            variant === "set-row" && "space-y-2",
+            variant === "lesson-line" && "space-y-0.5",
+            variant === "portfolio-index" && "divide-y divide-clad-border",
+          )}
+        >
+          {config.items.map((item, index) => (
+            <StructuralLinkRow key={index} config={item} variant={variant} index={index} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   const hasHeader = Boolean(config.title || config.description);
 
   return (
@@ -139,26 +470,54 @@ function CtaButton({
   );
 }
 
-export function ButtonBlock({ config }: { config: ButtonBlockConfig }) {
+export function ButtonBlock({
+  config,
+  variant: skinVariant = "default",
+}: {
+  config: ButtonBlockConfig;
+  variant?: BlockVariant;
+}) {
+  const forcePill = skinVariant === "pill-cta";
   return (
     <CtaButton
       label={config.label}
       url={config.url}
-      variant={config.variant}
+      variant={forcePill ? "fill" : config.variant}
       size={config.size}
+      grouped={skinVariant === "terminal-row"}
     />
   );
 }
 
 /* ── Buttons group (card + segmented actions) ── */
 
-export function ButtonGroupBlock({ config }: { config: ButtonGroupBlockConfig }) {
+export function ButtonGroupBlock({
+  config,
+  variant = "default",
+}: {
+  config: ButtonGroupBlockConfig;
+  variant?: BlockVariant;
+}) {
   const isGrid = config.layout === "grid";
+  const forcePill = variant === "pill-cta";
+  const groupedTerminal = variant === "terminal-row";
+  const isStackGroup = variant === "stack-group";
 
   return (
-    <div className="clad-button-group overflow-hidden rounded-clad-lg border border-clad-border-strong bg-clad-surface-2 shadow-[0_2px_0_var(--clad-shadow-layer)]">
+    <div
+      className={cn(
+        "clad-button-group overflow-hidden",
+        !forcePill &&
+          "rounded-clad-lg border border-clad-border-strong bg-clad-surface-2 shadow-[0_2px_0_var(--clad-shadow-layer)]",
+      )}
+    >
       {config.title ? (
-        <div className="border-b border-clad-border bg-clad-surface px-4 py-3.5 text-center">
+        <div
+          className={cn(
+            "px-4 py-3.5 text-center",
+            !forcePill && "border-b border-clad-border bg-clad-surface",
+          )}
+        >
           <p className="font-display text-sm font-bold tracking-tight text-clad-ink">
             {config.title}
           </p>
@@ -167,9 +526,11 @@ export function ButtonGroupBlock({ config }: { config: ButtonGroupBlockConfig })
 
       <div
         className={cn(
-          isGrid
-            ? "grid grid-cols-2 gap-px bg-clad-border p-px"
-            : "divide-y divide-clad-border",
+          forcePill && "flex flex-col gap-2",
+          !forcePill &&
+            (isGrid
+              ? "grid grid-cols-2 gap-px bg-clad-border p-px"
+              : "divide-y divide-clad-border"),
         )}
       >
         {config.items.map((item, index) => (
@@ -177,9 +538,9 @@ export function ButtonGroupBlock({ config }: { config: ButtonGroupBlockConfig })
             key={index}
             label={item.label}
             url={item.url}
-            variant={config.variant}
+            variant={forcePill ? "fill" : config.variant}
             size={config.size}
-            grouped
+            grouped={groupedTerminal || isStackGroup || (isGrid && !forcePill)}
           />
         ))}
       </div>
@@ -189,9 +550,45 @@ export function ButtonGroupBlock({ config }: { config: ButtonGroupBlockConfig })
 
 /* ── Social icon row ── */
 
-export function SocialBlock({ config }: { config: SocialBlockConfig }) {
+export function SocialBlock({
+  config,
+  variant = "default",
+}: {
+  config: SocialBlockConfig;
+  variant?: BlockVariant;
+}) {
+  if (variant === "terminal-row") {
+    return (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm">
+        {config.items.map((item, index) => (
+          <a
+            key={index}
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-clad-ink transition-colors hover:text-clad-accent"
+          >
+            <span className="text-clad-accent" aria-hidden>
+              [
+            </span>
+            <PlatformIcon platform={item.platform} className="h-3.5 w-3.5" />
+            <span>{getPlatform(item.platform).name}</span>
+            <span className="text-clad-accent" aria-hidden>
+              ]
+            </span>
+          </a>
+        ))}
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2.5">
+    <div
+      className={cn(
+        "flex flex-wrap items-center gap-2.5",
+        variant === "glass-inset" ? "justify-center" : "justify-center",
+      )}
+    >
       {config.items.map((item, index) => (
         <a
           key={index}
@@ -200,7 +597,12 @@ export function SocialBlock({ config }: { config: SocialBlockConfig }) {
           rel="noopener noreferrer"
           aria-label={getPlatform(item.platform).name}
           title={getPlatform(item.platform).name}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-clad-border-strong bg-clad-surface text-clad-ink shadow-[0_2px_0_var(--clad-shadow-layer)] transition-all duration-200 hover:-translate-y-0.5 hover:border-clad-accent/40 hover:text-clad-accent"
+          className={cn(
+            "flex items-center justify-center text-clad-ink transition-all duration-200 hover:text-clad-accent",
+            variant === "glass-inset"
+              ? "h-10 w-10 rounded-full border border-white/14 bg-white/6 backdrop-blur-sm hover:-translate-y-0.5"
+              : "h-11 w-11 rounded-full border border-clad-border-strong bg-clad-surface shadow-[0_2px_0_var(--clad-shadow-layer)] hover:-translate-y-0.5 hover:border-clad-accent/40",
+          )}
         >
           <PlatformIcon platform={item.platform} className="h-4.5 w-4.5" />
         </a>
@@ -211,7 +613,30 @@ export function SocialBlock({ config }: { config: SocialBlockConfig }) {
 
 /* ── Product card ── */
 
-export function ProductBlock({ config }: { config: ProductBlockConfig }) {
+export function ProductBlock({
+  config,
+  variant = "default",
+}: {
+  config: ProductBlockConfig;
+  variant?: BlockVariant;
+}) {
+  if (variant === "ledger-line") {
+    return (
+      <a
+        href={config.buyUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group flex w-full items-center gap-3 py-1 font-mono text-sm transition-colors hover:text-clad-accent"
+      >
+        <span className="min-w-0 flex-1 truncate font-semibold">{config.title}</span>
+        <span className="shrink-0 tabular-nums text-clad-ink-muted group-hover:text-clad-accent">
+          {config.currency} {config.price}
+        </span>
+        <span className="shrink-0 text-clad-ink-muted group-hover:text-clad-accent">↗</span>
+      </a>
+    );
+  }
+
   return (
     <a
       href={config.buyUrl}
@@ -249,7 +674,29 @@ export function ProductBlock({ config }: { config: ProductBlockConfig }) {
 
 /* ── Download card ── */
 
-export function DownloadBlock({ config }: { config: DownloadBlockConfig }) {
+export function DownloadBlock({
+  config,
+  variant = "default",
+}: {
+  config: DownloadBlockConfig;
+  variant?: BlockVariant;
+}) {
+  if (variant === "ledger-line") {
+    return (
+      <a
+        href={config.fileUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        download
+        className="group flex w-full items-center gap-3 py-1 font-mono text-sm transition-colors hover:text-clad-accent"
+      >
+        <DownloadSimple className="h-4 w-4 shrink-0 opacity-70" weight="duotone" />
+        <span className="min-w-0 flex-1 truncate font-semibold">{config.title}</span>
+        <span className="shrink-0 text-clad-ink-muted group-hover:text-clad-accent">DL↗</span>
+      </a>
+    );
+  }
+
   return (
     <a
       href={config.fileUrl}

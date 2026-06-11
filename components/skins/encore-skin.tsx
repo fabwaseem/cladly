@@ -37,9 +37,9 @@ export function EncoreSkin({ profile }: SkinProps) {
 
       <main className="relative w-full max-w-lg">
         <div className="flex flex-col items-center text-center">
-          {/* gradient ring avatar */}
+          {/* gradient ring avatar + radial spotlight */}
           <div
-            className="rounded-full p-[3px]"
+            className="skin-shell-encore-spotlight rounded-full p-[3px]"
             style={{
               background:
                 "linear-gradient(135deg, var(--esk-accent), rgba(255,73,148,0.9), rgba(56,89,255,0.9))",

@@ -1,12 +1,16 @@
 import { BlockRenderer } from "@/components/bio/blocks/block-renderer";
+import { SkinBlockIndex } from "@/components/skins/shared/skin-block-index";
 import { getBlockSpan, spanToClass } from "@/lib/skins/block-spans";
 import { skinBlockTokenStyle } from "@/lib/skins/block-tokens";
+import { skinGridShellClass } from "@/lib/skins/grid-shells";
 import {
   getSkinLayout,
   layoutGapClass,
   layoutGridClass,
 } from "@/lib/skins/layouts";
+import { getRhythmClasses } from "@/lib/skins/rhythm";
 import type { BioProfile } from "@/lib/skins/types";
+import { getBlockZone, zoneClass } from "@/lib/skins/zones";
 import { cn } from "@/lib/utils";
 
 export type SkinBlocksProps = {
@@ -16,6 +20,8 @@ export type SkinBlocksProps = {
   empty?: React.ReactNode;
   /** Optional label rendered above the grid (skin-specific section titles). */
   sectionLabel?: React.ReactNode;
+  /** Omit blocks already rendered in the skin shell (e.g. lens hero image). */
+  excludeBlockIds?: string[];
 };
 
 export function SkinBlocks({
@@ -23,13 +29,17 @@ export function SkinBlocks({
   className,
   empty,
   sectionLabel,
+  excludeBlockIds = [],
 }: SkinBlocksProps) {
   const layout = getSkinLayout(profile.skinId);
-  const blocks = profile.blocks;
+  const exclude = new Set(excludeBlockIds);
+  const blocks = profile.blocks.filter((block) => !exclude.has(block.id));
 
   if (blocks.length === 0) {
     return empty ? <>{empty}</> : null;
   }
+
+  const gridShell = skinGridShellClass(profile.skinId);
 
   return (
     <div
@@ -46,44 +56,41 @@ export function SkinBlocks({
         className={cn(
           layoutGridClass(layout.mode),
           layoutGapClass(layout.gap),
+          gridShell,
         )}
       >
         {blocks.map((block, index) => {
-          const span = getBlockSpan(block.type, layout.mode, index);
-          const cellClass = spanToClass(span, layout.mode, index);
+          const span = getBlockSpan(block.type, layout.mode, index, profile.skinId);
+          const cellClass = spanToClass(span, layout.mode, index, profile.skinId);
+          const zone = getBlockZone(profile.skinId, index);
+          const rhythm = getRhythmClasses(profile.skinId, index, block.type);
+          const isFirstButton =
+            profile.skinId === "skin.stage" &&
+            block.type === "button" &&
+            blocks.findIndex((b) => b.type === "button") === index;
 
           return (
             <div
               key={block.id}
-              className={cn("skin-block-cell", cellClass)}
+              className={cn(
+                "skin-block-cell",
+                cellClass,
+                zoneClass(zone),
+                rhythm,
+                isFirstButton && "skin-stage-first-button",
+              )}
               data-block-type={block.type}
               data-block-index={index}
+              data-zone={zone}
             >
-              {profile.skinId === "skin.terminal" ? (
-                <span className="skin-block-index" aria-hidden>
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-              ) : null}
-              {profile.skinId === "skin.blueprint" ? (
-                <span className="skin-block-index font-mono" aria-hidden>
-                  D-{String(index + 1).padStart(2, "0")}
-                </span>
-              ) : null}
-              {profile.skinId === "skin.atelier" ? (
-                <span className="skin-block-index font-mono" aria-hidden>
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-              ) : null}
-              {profile.skinId === "skin.verse" ? (
-                <span className="skin-block-index font-serif" aria-hidden>
-                  {index + 1}.
-                </span>
-              ) : null}
-              <div className="skin-block-content min-w-0">
+              <SkinBlockIndex skinId={profile.skinId} index={index} />
+              <div className="skin-block-content min-w-0 flex-1">
                 <BlockRenderer
                   block={block}
                   username={profile.username}
                   preview={profile.preview}
+                  skinId={profile.skinId}
+                  blockIndex={index}
                 />
               </div>
             </div>

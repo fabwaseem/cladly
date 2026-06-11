@@ -1,22 +1,23 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { Avatar } from "@/components/ui/avatar";
+import { baseSkinShellStyle } from "@/lib/skins/block-tokens";
 import type { SkinProps } from "@/lib/skins/types";
 
 /**
  * skin.base — the Cladly house skin. Server component; no client JS shipped.
+ * Palette is self-contained so it ignores the app theme entirely.
  */
 export function BaseSkin({ profile }: SkinProps) {
-  const accent = profile.accentColor ?? undefined;
-
   return (
     <div
-      className="relative flex min-h-dvh flex-col items-center px-5 py-14"
-      style={
-        accent
-          ? ({ "--clad-accent": accent } as React.CSSProperties)
-          : undefined
-      }
+      className="relative flex min-h-dvh flex-col items-center bg-clad-canvas px-5 py-14 text-clad-ink"
+      style={{
+        ...baseSkinShellStyle(profile.accentColor),
+        backgroundImage:
+          "linear-gradient(var(--clad-grid) 1px, transparent 1px), linear-gradient(90deg, var(--clad-grid) 1px, transparent 1px)",
+        backgroundSize: "48px 48px",
+      }}
     >
       <div
         className="pointer-events-none absolute inset-0 clad-hero-glow"
@@ -34,6 +35,9 @@ export function BaseSkin({ profile }: SkinProps) {
           <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-clad-ink">
             {profile.displayName}
           </h1>
+          <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-clad-ink-muted">
+            @{profile.username}
+          </p>
 
           {profile.bio ? (
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-clad-ink-muted">
@@ -42,15 +46,19 @@ export function BaseSkin({ profile }: SkinProps) {
           ) : null}
         </div>
 
-        <SkinBlocks
-          profile={profile}
-          className="mt-8"
-          empty={
-            <p className="text-center text-sm text-clad-ink-muted">
-              Nothing here yet.
-            </p>
-          }
-        />
+        <div className="skin-shell-base-panel mt-8">
+          <p className="skin-shell-base-panel-label mb-3 text-center font-mono text-[10px] uppercase tracking-[0.35em] text-clad-ink-muted">
+            Your links
+          </p>
+          <SkinBlocks
+            profile={profile}
+            empty={
+              <p className="text-center text-sm text-clad-ink-muted">
+                Nothing here yet.
+              </p>
+            }
+          />
+        </div>
       </main>
 
       <footer className="relative mt-auto pt-12">

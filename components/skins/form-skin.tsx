@@ -86,6 +86,15 @@ export function FormSkin({ profile }: SkinProps) {
             </p>
           </div>
 
+          <div className="skin-form-progress mt-3" aria-hidden>
+            <div
+              className="skin-form-progress-bar"
+              style={{
+                width: `${Math.min(100, Math.max(12, (profile.blocks.length / 8) * 100))}%`,
+              }}
+            />
+          </div>
+
           <SkinBlocks
             profile={profile}
             className="mt-3"

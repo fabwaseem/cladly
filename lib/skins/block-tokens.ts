@@ -79,18 +79,18 @@ const SKIN_BLOCK_TOKENS: Record<string, SkinBlockTokens> = {
 
   "skin.atelier": {
     ...LIGHT,
-    surface: "rgba(255, 255, 255, 0.65)",
-    surface2: "#f5f0e8",
-    ink: "#1c1916",
-    inkMuted: "#8a8276",
-    border: "#e8e2d8",
-    borderStrong: "#d8d2c8",
-    shadow: "rgba(28, 25, 22, 0.06)",
+    surface: "#ffffff",
+    surface2: "#f5f5f4",
+    ink: "#1c1917",
+    inkMuted: "#78716c",
+    border: "#e7e5e4",
+    borderStrong: "#d6d3d1",
+    shadow: "rgba(28, 25, 22, 0.08)",
     radiusSm: "2px",
     radiusMd: "4px",
-    radiusLg: "6px",
-    fontDisplay: "var(--font-syne)",
-    fontBody: "var(--font-dm-sans)",
+    radiusLg: "8px",
+    fontDisplay: "var(--font-playfair)",
+    fontBody: "var(--font-inter)",
   },
 
   "skin.encore": {
@@ -272,6 +272,32 @@ const SKIN_BLOCK_TOKENS: Record<string, SkinBlockTokens> = {
 
 export function getSkinBlockTokens(skinId: string): SkinBlockTokens {
   return SKIN_BLOCK_TOKENS[skinId] ?? SKIN_BLOCK_TOKENS[DEFAULT_SKIN_ID];
+}
+
+/** Light shell tokens for skin.base — self-contained so app dark mode does not apply. */
+export function baseSkinShellStyle(accentColor?: string | null): CSSProperties {
+  const accent = accentColor ?? "#5b4fe8";
+
+  return {
+    "--clad-ink": LIGHT.ink,
+    "--clad-ink-muted": LIGHT.inkMuted,
+    "--clad-surface": LIGHT.surface,
+    "--clad-surface-2": LIGHT.surface2,
+    "--clad-canvas": "#e8e2d8",
+    "--clad-border": LIGHT.border,
+    "--clad-border-strong": LIGHT.borderStrong,
+    "--clad-shadow-layer": LIGHT.shadow,
+    "--clad-accent-subtle": `color-mix(in srgb, ${accent} 9%, transparent)`,
+    "--clad-accent": accent,
+    "--clad-accent-mid": `color-mix(in srgb, ${accent} 82%, white)`,
+    "--clad-accent-hover": `color-mix(in srgb, ${accent} 90%, black)`,
+    "--clad-accent-glow": `color-mix(in srgb, ${accent} 35%, transparent)`,
+    "--clad-copper": "#c4864a",
+    "--clad-copper-mid": "#d4a574",
+    "--clad-copper-glow": "rgba(196, 134, 74, 0.25)",
+    "--clad-grid": "rgba(18, 16, 14, 0.04)",
+    colorScheme: "light",
+  } as CSSProperties;
 }
 
 /** Full CSS custom-property map for .skin-blocks-root */

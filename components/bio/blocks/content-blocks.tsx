@@ -10,6 +10,7 @@ import type {
   StatsBlockConfig,
   TextBlockConfig,
 } from "@/lib/blocks/types";
+import type { BlockVariant } from "@/lib/skins/block-variants";
 import { cn } from "@/lib/utils";
 
 /* ── Text ── */
@@ -74,22 +75,70 @@ const IMAGE_RADIUS = {
   xl: "rounded-clad-lg",
 } as const;
 
-export function ImageBlock({ config }: { config: ImageBlockConfig }) {
-  const image = (
+export function ImageBlock({
+  config,
+  variant = "default",
+}: {
+  config: ImageBlockConfig;
+  variant?: BlockVariant;
+}) {
+  const edgeBleed = variant === "edge-bleed";
+  const thumbnailInline = variant === "thumbnail-inline";
+
+  if (thumbnailInline) {
+    const thumb = (
+      // eslint-disable-next-line @next/next/no-img-element -- user-supplied remote URLs
+      <img
+        src={config.url}
+        alt={config.alt}
+        loading="lazy"
+        className="h-12 w-12 shrink-0 rounded border border-clad-border object-cover"
+      />
+    );
+
+    const body = (
+      <>
+        {thumb}
+        <span className="min-w-0 truncate font-mono text-sm text-clad-ink">{config.alt || config.caption || "image"}</span>
+      </>
+    );
+
+    if (config.linkUrl) {
+      return (
+        <a
+          href={config.linkUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-3 py-1 font-mono text-sm transition-colors hover:text-clad-accent"
+        >
+          {body}
+        </a>
+      );
+    }
+
+    return <div className="flex items-center gap-3 py-1 font-mono text-sm">{body}</div>;
+  }
+
+  const radiusClass = edgeBleed ? "rounded-sm" : IMAGE_RADIUS[config.radius];
+
+  const imageEl = (
     // eslint-disable-next-line @next/next/no-img-element -- user-supplied remote URLs
     <img
       src={config.url}
       alt={config.alt}
       loading="lazy"
-      className={cn(
-        "w-full object-cover shadow-[0_2px_12px_var(--clad-shadow-layer)]",
-        IMAGE_RADIUS[config.radius],
-      )}
+      className={cn("block w-full object-cover", edgeBleed && "max-h-72 sm:max-h-96")}
     />
   );
 
+  const frameClass = cn(
+    "clad-image-frame relative m-0 overflow-hidden",
+    radiusClass,
+    edgeBleed ? "shadow-none" : "shadow-[0_2px_12px_var(--clad-shadow-layer)]",
+  );
+
   return (
-    <figure>
+    <figure className={frameClass} data-image-radius={config.radius}>
       {config.linkUrl ? (
         <a
           href={config.linkUrl}
@@ -97,13 +146,13 @@ export function ImageBlock({ config }: { config: ImageBlockConfig }) {
           rel="noopener noreferrer"
           className="block transition-transform duration-200 hover:-translate-y-0.5"
         >
-          {image}
+          {imageEl}
         </a>
       ) : (
-        image
+        imageEl
       )}
       {config.caption ? (
-        <figcaption className="mt-2 text-center text-xs text-clad-ink-muted">
+        <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-4 pb-3 pt-10 text-left text-xs font-medium leading-snug text-white">
           {config.caption}
         </figcaption>
       ) : null}
@@ -113,7 +162,62 @@ export function ImageBlock({ config }: { config: ImageBlockConfig }) {
 
 /* ── Gallery / portfolio ── */
 
-export function GalleryBlock({ config }: { config: GalleryBlockConfig }) {
+export function GalleryBlock({
+  config,
+  variant = "default",
+}: {
+  config: GalleryBlockConfig;
+  variant?: BlockVariant;
+}) {
+  const edgeBleed = variant === "edge-bleed";
+  const thumbnailInline = variant === "thumbnail-inline";
+
+  if (thumbnailInline) {
+    return (
+      <div className="space-y-1 font-mono text-sm">
+        {config.title ? (
+          <p className="mb-2 text-xs text-clad-ink-muted">./{config.title}</p>
+        ) : null}
+        {config.items.map((item, index) => {
+          const row = (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element -- user-supplied remote URLs */}
+              <img
+                src={item.imageUrl}
+                alt={item.title ?? ""}
+                loading="lazy"
+                className="h-10 w-10 shrink-0 rounded object-cover"
+              />
+              <span className="truncate text-clad-ink">{item.title ?? `frame-${index + 1}`}</span>
+            </>
+          );
+
+          return item.linkUrl ? (
+            <a
+              key={index}
+              href={item.linkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 py-0.5 transition-colors hover:text-clad-accent"
+            >
+              <span className="text-clad-accent" aria-hidden>
+                &gt;
+              </span>
+              {row}
+            </a>
+          ) : (
+            <div key={index} className="flex items-center gap-2 py-0.5">
+              <span className="text-clad-accent" aria-hidden>
+                &gt;
+              </span>
+              {row}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
     <div>
       {config.title ? (
@@ -121,10 +225,23 @@ export function GalleryBlock({ config }: { config: GalleryBlockConfig }) {
           {config.title}
         </h2>
       ) : null}
-      <div className={cn("grid gap-2.5", config.columns === 3 ? "grid-cols-3" : "grid-cols-2")}>
+      <div
+        className={cn(
+          "grid gap-2.5",
+          edgeBleed ? "grid-cols-2 gap-1 sm:grid-cols-3" : config.columns === 3 ? "grid-cols-3" : "grid-cols-2",
+        )}
+        data-gallery-columns={config.columns}
+      >
         {config.items.map((item, index) => {
           const tile = (
-            <div className="group relative overflow-hidden rounded-clad-md border border-clad-border bg-clad-surface shadow-[0_1px_3px_var(--clad-shadow-layer)]">
+            <div
+              className={cn(
+                "group relative overflow-hidden",
+                edgeBleed
+                  ? "rounded-sm"
+                  : "rounded-clad-md border border-clad-border bg-clad-surface shadow-[0_1px_3px_var(--clad-shadow-layer)]",
+              )}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element -- user-supplied remote URLs */}
               <img
                 src={item.imageUrl}
@@ -280,7 +397,37 @@ export function QuoteBlock({ config }: { config: QuoteBlockConfig }) {
 
 /* ── Stats row ── */
 
-export function StatsBlock({ config }: { config: StatsBlockConfig }) {
+export function StatsBlock({
+  config,
+  variant = "default",
+}: {
+  config: StatsBlockConfig;
+  variant?: BlockVariant;
+}) {
+  if (variant === "printf") {
+    return (
+      <div className="overflow-hidden font-mono text-sm">
+        {config.title ? (
+          <p className="mb-2 border-b border-clad-border pb-2 text-xs uppercase tracking-wider text-clad-ink-muted">
+            {config.title}
+          </p>
+        ) : null}
+        <table className="w-full border-collapse">
+          <tbody>
+            {config.items.map((item, index) => (
+              <tr key={index} className="border-b border-clad-border/60">
+                <td className="py-1.5 pr-4 text-clad-ink-muted">{item.label}</td>
+                <td className="py-1.5 text-right font-semibold tabular-nums text-clad-accent">
+                  {item.value}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-clad-lg border border-clad-border-strong bg-clad-surface p-5 shadow-[0_2px_0_var(--clad-shadow-layer)]">
       {config.title ? (

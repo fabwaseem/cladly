@@ -1,14 +1,29 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { getInitials } from "@/components/ui/avatar";
-import type { SkinProps } from "@/lib/skins/types";
+import type { BannerBlockConfig } from "@/lib/blocks/types";
+import type { BioBlock, SkinProps } from "@/lib/skins/types";
+
+function findFirstBanner(
+  blocks: BioBlock[],
+): { block: BioBlock & { type: "banner"; config: BannerBlockConfig }; id: string } | null {
+  const block = blocks.find((b) => b.type === "banner");
+  if (!block || block.type !== "banner") return null;
+  return { block: block as BioBlock & { type: "banner"; config: BannerBlockConfig }, id: block.id };
+}
 
 /**
- * skin.stage — streamer neon for creators. Animated conic-gradient borders,
- * a LIVE badge, a perspective grid floor, and oversized glowing buttons.
+ * skin.stage — streamer neon deck. Single-column CTAs, glowing pills,
+ * marquee ticker, and a perspective grid floor.
  */
 export function StageSkin({ profile }: SkinProps) {
   const accent = profile.accentColor ?? "#e879f9";
+  const tickerBanner = findFirstBanner(profile.blocks);
+  const tickerText = tickerBanner
+    ? [tickerBanner.block.config.title, tickerBanner.block.config.message]
+        .filter(Boolean)
+        .join(" · ")
+    : `${profile.displayName} is live — follow for more`;
 
   return (
     <div
@@ -92,9 +107,19 @@ export function StageSkin({ profile }: SkinProps) {
           ) : null}
         </div>
 
+        <div className="skin-stage-marquee mt-9" aria-hidden>
+          <div className="skin-stage-marquee-track">
+            <span>{tickerText}</span>
+            <span>{tickerText}</span>
+            <span>{tickerText}</span>
+            <span>{tickerText}</span>
+          </div>
+        </div>
+
         <SkinBlocks
           profile={profile}
-          className="mt-9"
+          className="mt-6"
+          excludeBlockIds={tickerBanner ? [tickerBanner.id] : []}
           empty={
             <p className="text-center text-sm text-[#b4aac6]">
               Stream starting soon — no blocks yet.

@@ -3,99 +3,89 @@ import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
 /**
- * skin.plate — a restaurant menu for chefs. Serif headings, dotted leader
- * lines, and links plated as numbered courses.
+ * skin.plate — bistro tasting menu. Dark dining room, pinned parchment card,
+ * and dotted-leader menu lines.
  */
 export function PlateSkin({ profile }: SkinProps) {
-  const accent = profile.accentColor ?? "#b4530a";
+  const accent = profile.accentColor ?? "#c45c26";
+  const serviceDate = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
 
   return (
     <div
-      className="relative flex min-h-dvh flex-col items-center bg-[#f7f1e5] px-5 py-12 text-[#2b2118] sm:py-14"
+      className="skin-plate-root relative flex min-h-dvh flex-col bg-[#1a1208] px-4 py-10 text-[#2b2118] sm:px-6 sm:py-14"
       style={{ "--psk-accent": accent } as React.CSSProperties}
     >
-      {/* linen texture */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-60"
-        aria-hidden
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(45deg, rgba(43,33,24,0.022) 0 2px, transparent 2px 6px)",
-        }}
-      />
+      <div className="skin-plate-glow pointer-events-none absolute inset-0" aria-hidden />
 
-      <main className="relative w-full max-w-md">
-        <div className="border-[3px] border-double border-[#2b2118]/35 bg-[#fdfaf3] px-6 py-9 shadow-[0_20px_50px_rgba(43,33,24,0.12)] sm:px-9">
-          {/* menu header */}
-          <header className="text-center">
+      <main className="relative mx-auto w-full max-w-md flex-1">
+        <div className="skin-plate-board overflow-hidden rounded-sm border border-[#faf3e8]/15 bg-[#faf3e8] shadow-[0_32px_80px_rgba(0,0,0,0.55)]">
+          <div className="skin-plate-rail flex items-center justify-center gap-12 border-b border-[#2b2118]/10 bg-[#ede0cc] py-2.5">
+            <span className="h-2 w-2 rounded-full bg-[#6d5d4b]/35 shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)]" />
+            <span className="h-2 w-2 rounded-full bg-[#6d5d4b]/35 shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)]" />
+          </div>
+
+          <header className="border-b border-[#2b2118]/12 px-6 py-9 text-center sm:px-8">
             <p
-              className="font-mono text-[10px] uppercase tracking-[0.35em]"
+              className="font-mono text-[10px] uppercase tracking-[0.4em]"
               style={{ color: "var(--psk-accent)" }}
             >
-              ✦ Établissement ✦
+              Chef&apos;s table
             </p>
-            <h1 className="mt-4 font-serif text-4xl font-bold tracking-tight">
+            <h1 className="mt-3 font-serif text-[clamp(2rem,7vw,2.75rem)] font-bold leading-none tracking-tight">
               {profile.displayName}
             </h1>
-            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.3em] text-[#8d7b66]">
+            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.28em] text-[#8d7b66]">
               @{profile.username}
             </p>
+            <p className="mt-4 font-serif text-xs italic text-[#6d5d4b]">{serviceDate}</p>
 
             {profile.bio ? (
-              <p className="mx-auto mt-4 max-w-xs font-serif text-sm italic leading-relaxed text-[#6d5d4b]">
-                “{profile.bio}”
+              <p className="mx-auto mt-5 max-w-xs font-serif text-sm italic leading-relaxed text-[#6d5d4b]">
+                &ldquo;{profile.bio}&rdquo;
               </p>
             ) : null}
-
-            {/* wavy divider */}
-            <svg
-              className="mx-auto mt-6"
-              width="120"
-              height="10"
-              viewBox="0 0 120 10"
-              fill="none"
-              aria-hidden
-            >
-              <path
-                d="M0 5 Q 7.5 0, 15 5 T 30 5 T 45 5 T 60 5 T 75 5 T 90 5 T 105 5 T 120 5"
-                stroke="var(--psk-accent)"
-                strokeWidth="1.5"
-                opacity="0.6"
-              />
-            </svg>
           </header>
 
-          {/* courses */}
-          <div className="mt-8">
-            <p className="text-center font-mono text-[10px] uppercase tracking-[0.35em] text-[#8d7b66]">
-              La carte du jour
-            </p>
+          <section className="px-6 py-8 sm:px-8">
+            <div className="mb-6 flex items-center gap-3">
+              <span
+                className="font-mono text-[10px] uppercase tracking-[0.32em]"
+                style={{ color: "var(--psk-accent)" }}
+              >
+                La carte
+              </span>
+              <span className="h-px flex-1 border-b border-dotted border-[#8d7b66]/45" />
+            </div>
 
             <SkinBlocks
               profile={profile}
-              className="mt-6"
               empty={
-                <p className="mt-6 text-center font-serif text-sm italic text-[#8d7b66]">
-                  The kitchen is preparing. Check back soon.
+                <p className="py-8 text-center font-serif text-sm italic text-[#8d7b66]">
+                  The kitchen is preparing tonight&apos;s service.
                 </p>
               }
             />
-          </div>
+          </section>
 
-          {/* menu footer */}
-          <p className="mt-9 text-center font-mono text-[9px] uppercase tracking-[0.3em] text-[#8d7b66]">
-            ✦ Bon appétit ✦
-          </p>
+          <footer className="border-t border-[#2b2118]/10 bg-[#f0e6d4]/60 px-6 py-4 text-center">
+            <p className="font-mono text-[9px] uppercase tracking-[0.35em] text-[#8d7b66]">
+              Bon appétit
+            </p>
+          </footer>
         </div>
       </main>
 
-      <footer className="relative mt-auto pt-10">
+      <div className="relative mt-8 pb-2 pt-4">
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
-          className="font-mono text-xs text-[#8d7b66] transition-colors hover:text-[#2b2118]"
+          className="mx-auto block w-fit font-mono text-[10px] uppercase tracking-[0.25em] text-[#faf3e8]/45 transition-colors hover:text-[#faf3e8]/80"
           accentStyle={{ color: "var(--psk-accent)" }}
         />
-      </footer>
+      </div>
     </div>
   );
 }

@@ -63,10 +63,9 @@ export function LedgerSkin({ profile }: SkinProps) {
           </header>
 
           {/* the ledger table */}
-          <div className="px-6 py-5 sm:px-8">
-            <div className="flex items-baseline justify-between border-b border-[#1f2a24]/25 pb-2 font-mono text-[10px] uppercase tracking-[0.25em] text-[#74806f]">
-              <span>Acct №</span>
-              <span>Description</span>
+          <div className="px-6 py-6 sm:px-8">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-[#1f2a24]/25 pb-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#74806f]">
+              <span>Entry</span>
               <span>Ref</span>
             </div>
 

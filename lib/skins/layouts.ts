@@ -1,6 +1,6 @@
 import { DEFAULT_SKIN_ID } from "@/lib/skins/registry";
 
-/** How blocks are arranged on the page. */
+/** How blocks are arranged on the page (desktop; mobile always stacks). */
 export type SkinLayoutMode =
   | "stack"
   | "grid-2"
@@ -17,22 +17,22 @@ export type SkinLayoutConfig = {
   gap: "sm" | "md" | "lg";
 };
 
-/** Every skin stacks blocks one-per-row in editor order. */
+/** Per-skin desktop layout — one editor block per cell; cells may span columns. */
 export const SKIN_LAYOUTS: Record<string, SkinLayoutConfig> = {
-  [DEFAULT_SKIN_ID]: { mode: "stack", gap: "md" },
+  [DEFAULT_SKIN_ID]: { mode: "bento", gap: "md" },
   "skin.terminal": { mode: "stack", gap: "sm" },
-  "skin.atelier": { mode: "stack", gap: "md" },
-  "skin.encore": { mode: "stack", gap: "md" },
+  "skin.atelier": { mode: "stack", gap: "lg" },
+  "skin.encore": { mode: "bento", gap: "md" },
   "skin.rounds": { mode: "stack", gap: "md" },
   "skin.lens": { mode: "stack", gap: "md" },
-  "skin.plate": { mode: "stack", gap: "sm" },
+  "skin.plate": { mode: "stack", gap: "md" },
   "skin.brief": { mode: "stack", gap: "md" },
-  "skin.form": { mode: "stack", gap: "sm" },
+  "skin.form": { mode: "grid-2", gap: "sm" },
   "skin.chalk": { mode: "stack", gap: "md" },
   "skin.stage": { mode: "stack", gap: "md" },
   "skin.ledger": { mode: "stack", gap: "sm" },
-  "skin.blueprint": { mode: "stack", gap: "sm" },
-  "skin.verse": { mode: "stack", gap: "md" },
+  "skin.blueprint": { mode: "stack", gap: "md" },
+  "skin.verse": { mode: "split", gap: "md" },
 };
 
 /** Maps each skin's accent custom property to block `--clad-accent` tokens. */

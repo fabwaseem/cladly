@@ -7,11 +7,20 @@ import type {
   MusicBlockConfig,
   VideoBlockConfig,
 } from "@/lib/blocks/types";
+import type { BlockVariant } from "@/lib/skins/block-variants";
+import { cn } from "@/lib/utils";
 
 /* ── Video (YouTube / Vimeo) ── */
 
-export function VideoBlock({ config }: { config: VideoBlockConfig }) {
+export function VideoBlock({
+  config,
+  variant = "default",
+}: {
+  config: VideoBlockConfig;
+  variant?: BlockVariant;
+}) {
   const src = videoEmbedUrl(config.url);
+  const edgeBleed = variant === "edge-bleed";
 
   if (!src) {
     return (
@@ -33,7 +42,14 @@ export function VideoBlock({ config }: { config: VideoBlockConfig }) {
           {config.title}
         </h2>
       ) : null}
-      <div className="overflow-hidden rounded-clad-lg border border-clad-border bg-black shadow-[0_2px_12px_var(--clad-shadow-layer)]">
+      <div
+        className={cn(
+          "overflow-hidden bg-black",
+          edgeBleed
+            ? "rounded-sm"
+            : "rounded-clad-lg border border-clad-border shadow-[0_2px_12px_var(--clad-shadow-layer)]",
+        )}
+      >
         <iframe
           src={src}
           title={config.title ?? "Video"}

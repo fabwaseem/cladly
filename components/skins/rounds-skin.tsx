@@ -5,7 +5,7 @@ import type { SkinProps } from "@/lib/skins/types";
 
 /**
  * skin.rounds — clinical calm for doctors and clinics. Soft blues, a pulsing
- * "accepting patients" status, and featured-first block layout.
+ * "accepting patients" status, and a single-column care options stack.
  */
 export function RoundsSkin({ profile }: SkinProps) {
   const accent = profile.accentColor ?? "#2563eb";
@@ -69,9 +69,13 @@ export function RoundsSkin({ profile }: SkinProps) {
               </p>
             ) : null}
 
+            <p className="mt-6 font-mono text-[10px] font-semibold uppercase tracking-[0.28em] text-[#8da1bb]">
+              Care options
+            </p>
+
             <SkinBlocks
               profile={profile}
-              className="mt-6"
+              className="mt-3"
               empty={
                 <p className="text-center text-sm text-[#5a6b84]">
                   No blocks on file yet.

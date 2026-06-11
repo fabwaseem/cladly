@@ -1,111 +1,115 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
-import { getInitials } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
 
 /**
- * skin.brief — letterhead restraint for lawyers and consultants. Engraved
- * serifs, hairline double rules, an embossed monogram seal, and links filed
- * as lettered exhibits.
+ * skin.brief — legal matter file on a desk. Cool paper, left counsel stripe,
+ * and asymmetric letterhead — not a centered menu card.
  */
 export function BriefSkin({ profile }: SkinProps) {
   const accent = profile.accentColor ?? "#1e3a5f";
+  const filed = new Date().toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
   return (
     <div
-      className="relative flex min-h-dvh flex-col items-center bg-[#f2efe9] px-5 py-12 text-[#22272e] sm:py-16"
+      className="skin-brief-root relative flex min-h-dvh flex-col bg-[#c8ccd4] px-4 py-8 text-[#22272e] sm:px-6 sm:py-12"
       style={{ "--bsk-accent": accent } as React.CSSProperties}
     >
-      <main className="relative w-full max-w-md">
-        <div className="bg-[#fbfaf7] px-7 py-10 shadow-[0_2px_4px_rgba(34,39,46,0.06),0_24px_60px_rgba(34,39,46,0.12)] sm:px-10">
-          {/* letterhead */}
-          <header className="text-center">
-            {/* embossed seal */}
-            <span
-              className="inline-flex h-16 w-16 items-center justify-center rounded-full border font-serif text-lg font-bold tracking-widest"
-              style={{
-                borderColor: "color-mix(in srgb, var(--bsk-accent) 35%, transparent)",
-                color: "var(--bsk-accent)",
-                boxShadow:
-                  "inset 0 1px 2px rgba(255,255,255,0.9), inset 0 -1px 2px rgba(34,39,46,0.12), 0 0 0 4px #fbfaf7, 0 0 0 5px color-mix(in srgb, var(--bsk-accent) 22%, transparent)",
-              }}
-            >
-              {getInitials(profile.displayName)}
-            </span>
+      <div className="skin-brief-desk pointer-events-none absolute inset-0" aria-hidden />
 
-            <h1 className="mt-6 font-serif text-3xl font-bold tracking-tight">
-              {profile.displayName}
-            </h1>
-            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.35em] text-[#7b8494]">
-              @{profile.username}
-            </p>
+      <main className="relative mx-auto w-full max-w-lg flex-1">
+        <div
+          className="skin-brief-document relative overflow-hidden bg-[#fbfaf7] shadow-[0_2px_0_rgba(34,39,46,0.06),0_28px_70px_rgba(34,39,46,0.18)]"
+          style={{ borderLeft: `4px solid ${accent}` }}
+        >
+          <div className="skin-brief-tab absolute -top-px left-8 border border-b-0 border-[#22272e]/12 bg-[#e8e2d6] px-4 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.28em] text-[#4d5564]">
+            Matter file
+          </div>
 
-            {/* double hairline rule */}
-            <div className="mx-auto mt-6 w-44 border-t border-[#22272e]/50" aria-hidden />
-            <div className="mx-auto mt-[3px] w-44 border-t border-[#22272e]/20" aria-hidden />
+          <header className="border-b-2 border-[#22272e]/85 px-6 pb-7 pt-12 sm:px-9 sm:pb-8">
+            <div className="flex items-start justify-between gap-6">
+              <div className="min-w-0">
+                <p className="font-mono text-[9px] uppercase tracking-[0.32em] text-[#7b8494]">
+                  Counsel at law
+                </p>
+                <h1 className="mt-2 font-serif text-[clamp(1.5rem,5vw,2rem)] font-bold leading-tight tracking-tight">
+                  {profile.displayName}
+                </h1>
+                <p className="mt-1.5 font-serif text-sm text-[#4d5564]">
+                  Correspondence · intake · referrals
+                </p>
+              </div>
+
+              <div className="shrink-0 text-right font-mono text-[10px] leading-relaxed text-[#7b8494]">
+                <p>Ref. @{profile.username}</p>
+                <p className="mt-1">{filed}</p>
+              </div>
+            </div>
 
             {profile.bio ? (
-              <p className="mx-auto mt-6 max-w-xs font-serif text-[15px] leading-relaxed text-[#4d5564]">
+              <p className="mt-6 max-w-prose border-l-2 border-[#22272e]/15 pl-4 font-serif text-[15px] leading-relaxed text-[#4d5564]">
                 {profile.bio}
               </p>
             ) : null}
           </header>
 
-          {/* exhibits */}
-          <div className="mt-9">
-            <p className="text-center font-mono text-[10px] uppercase tracking-[0.35em] text-[#7b8494]">
-              Index of exhibits
-            </p>
+          <section className="px-6 py-8 sm:px-9">
+            <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-[#22272e]/12 pb-3">
+              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#7b8494]">
+                Schedule of exhibits
+              </p>
+              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#9aa3b2]">
+                Index
+              </p>
+            </div>
 
             <SkinBlocks
               profile={profile}
-              className="mt-5"
               empty={
-                <p className="mt-6 text-center font-serif text-sm italic text-[#7b8494]">
+                <p className="py-8 font-serif text-sm italic text-[#7b8494]">
                   No exhibits have been filed.
                 </p>
               }
             />
-          </div>
+          </section>
 
-          {/* signature line */}
-          <div className="mt-10 flex items-end justify-between gap-6">
-            <div className="min-w-0 flex-1">
-              <p
-                className="truncate font-serif text-xl italic"
-                style={{ color: "var(--bsk-accent)" }}
-              >
-                {profile.displayName}
-              </p>
-              <div className="mt-1 border-t border-[#22272e]/30" />
-              <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.25em] text-[#7b8494]">
-                Signature
-              </p>
+          <footer className="border-t border-[#22272e]/12 bg-[#f3f1ec]/50 px-6 py-7 sm:px-9">
+            <div className="flex items-end justify-between gap-8">
+              <div className="min-w-0 flex-1">
+                <p
+                  className="truncate font-serif text-lg italic"
+                  style={{ color: "var(--bsk-accent)" }}
+                >
+                  {profile.displayName}
+                </p>
+                <div className="mt-1 border-t border-[#22272e]/35" />
+                <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.22em] text-[#7b8494]">
+                  Authorized signature
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="font-mono text-[10px] text-[#4d5564]">{filed}</p>
+                <div className="mt-1 border-t border-[#22272e]/35" />
+                <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.22em] text-[#7b8494]">
+                  Date stamped
+                </p>
+              </div>
             </div>
-            <div className="shrink-0 text-right">
-              <p className="font-serif text-sm text-[#4d5564]">
-                {new Date().toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </p>
-              <div className="mt-1 border-t border-[#22272e]/30" />
-              <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.25em] text-[#7b8494]">
-                Dated
-              </p>
-            </div>
-          </div>
+          </footer>
         </div>
       </main>
 
-      <footer className="relative mt-auto pt-10">
+      <div className="relative mt-8 pb-2 pt-2">
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
-          className="font-mono text-xs text-[#7b8494] transition-colors hover:text-[#22272e]"
+          className="mx-auto block w-fit font-mono text-[10px] uppercase tracking-[0.22em] text-[#5c6573] transition-colors hover:text-[#22272e]"
           accentStyle={{ color: "var(--bsk-accent)" }}
         />
-      </footer>
+      </div>
     </div>
   );
 }
