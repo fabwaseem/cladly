@@ -18,7 +18,6 @@ export function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [formError, setFormError] = useState<string | null>(null);
-  const [isResending, setIsResending] = useState(false);
 
   const defaultEmail = searchParams.get("email") ?? "";
 
@@ -54,23 +53,20 @@ export function ResetPasswordForm() {
     router.push("/login?reset=success");
   }
 
-  async function handleResend() {
+  function handleResend() {
     const email = getValues("email");
     if (!email) {
       setFormError("Enter your email before requesting a new code.");
       return;
     }
 
-    setIsResending(true);
     setFormError(null);
 
-    const result = await authClient.emailOtp.requestPasswordReset({ email });
-
-    setIsResending(false);
-
-    if (result.error) {
-      setFormError(result.error.message ?? "Unable to resend code.");
-    }
+    void authClient.emailOtp.requestPasswordReset({ email }).then((result) => {
+      if (result.error) {
+        setFormError(result.error.message ?? "Unable to resend code.");
+      }
+    });
   }
 
   return (
@@ -123,14 +119,8 @@ export function ResetPasswordForm() {
         {isSubmitting ? "Updating password..." : "Reset password"}
       </Button>
 
-      <Button
-        type="button"
-        variant="ghost"
-        className="w-full"
-        disabled={isResending}
-        onClick={handleResend}
-      >
-        {isResending ? "Sending..." : "Resend reset code"}
+      <Button type="button" variant="ghost" className="w-full" onClick={handleResend}>
+        Resend reset code
       </Button>
     </form>
   );

@@ -16,7 +16,6 @@ export function VerifyEmailForm() {
   const searchParams = useSearchParams();
   const [formError, setFormError] = useState<string | null>(null);
   const [resent, setResent] = useState(false);
-  const [isResending, setIsResending] = useState(false);
 
   const defaultEmail = searchParams.get("email") ?? "";
 
@@ -50,29 +49,27 @@ export function VerifyEmailForm() {
     router.refresh();
   }
 
-  async function handleResend() {
+  function handleResend() {
     const email = getValues("email");
     if (!email) {
       setFormError("Enter your email before requesting a new code.");
       return;
     }
 
-    setIsResending(true);
     setFormError(null);
-
-    const result = await authClient.emailOtp.sendVerificationOtp({
-      email,
-      type: "email-verification",
-    });
-
-    setIsResending(false);
-
-    if (result.error) {
-      setFormError(result.error.message ?? "Unable to resend code.");
-      return;
-    }
-
     setResent(true);
+
+    void authClient.emailOtp
+      .sendVerificationOtp({
+        email,
+        type: "email-verification",
+      })
+      .then((result) => {
+        if (result.error) {
+          setResent(false);
+          setFormError(result.error.message ?? "Unable to resend code.");
+        }
+      });
   }
 
   return (
@@ -83,6 +80,7 @@ export function VerifyEmailForm() {
           autoComplete="email"
           placeholder="you@studio.com"
           {...register("email")}
+          disabled={true}
         />
       </FormField>
 
@@ -113,14 +111,8 @@ export function VerifyEmailForm() {
         {isSubmitting ? "Verifying..." : "Verify email"}
       </Button>
 
-      <Button
-        type="button"
-        variant="ghost"
-        className="w-full"
-        disabled={isResending}
-        onClick={handleResend}
-      >
-        {isResending ? "Sending..." : "Resend code"}
+      <Button type="button" variant="ghost" className="w-full" onClick={handleResend}>
+        Resend code
       </Button>
     </form>
   );

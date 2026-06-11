@@ -11,6 +11,7 @@ import { GoogleButton } from "@/components/auth/google-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "@/lib/toast";
 import { signupSchema, type SignupInput } from "@/lib/validations/auth";
 
 export function SignupForm() {
@@ -27,6 +28,30 @@ export function SignupForm() {
 
   async function onSubmit(values: SignupInput) {
     setFormError(null);
+
+    const checkResponse = await fetch("/api/auth/check-signup-email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: values.email }),
+    });
+
+    if (checkResponse.ok) {
+      const check = (await checkResponse.json()) as {
+        available: boolean;
+        reason?: "google" | "email";
+      };
+
+      if (!check.available) {
+        if (check.reason === "google") {
+          toast.error(
+            "This email is already registered using Google. Sign in with Google instead.",
+          );
+        } else {
+          toast.error("This email is already registered. Sign in instead.");
+        }
+        return;
+      }
+    }
 
     const result = await authClient.signUp.email({
       name: values.name,

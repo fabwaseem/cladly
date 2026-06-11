@@ -45,7 +45,10 @@ export function LoginForm() {
         return;
       }
 
-      setFormError(result.error.message ?? "Unable to sign in. Check your details.");
+      setFormError(
+        result.error.message ??
+          "Unable to sign in. If you originally used Google, sign in with Google or use Forgot password to set a password.",
+      );
       return;
     }
 

@@ -1,4 +1,14 @@
-import { getEmailTransporter, getFromAddress } from "@/lib/email/client";
+import {
+  getEmailTransporter,
+  getFromAddress,
+  isSmtpConfigured,
+} from "@/lib/email/client";
+import {
+  logEmailAttempt,
+  logEmailDevFallback,
+  logEmailFailure,
+  logEmailSuccess,
+} from "@/lib/email/logger";
 import { renderPasswordChangedEmail } from "@/lib/email/templates/password-changed";
 import { renderPasswordResetOtpEmail } from "@/lib/email/templates/password-reset-otp";
 import { renderVerificationOtpEmail } from "@/lib/email/templates/verification-otp";
@@ -9,23 +19,34 @@ type SendEmailInput = {
   subject: string;
   html: string;
   text: string;
+  kind: string;
 };
 
-async function deliverEmail({ to, subject, html, text }: SendEmailInput) {
+async function deliverEmail({ to, subject, html, text, kind }: SendEmailInput) {
   const transporter = getEmailTransporter();
 
   if (!transporter) {
-    console.info("[email:dev]", { to, subject, text });
-    return;
+    logEmailDevFallback({ to, subject, text, kind });
+    return { delivered: false as const, mode: "dev" as const };
   }
 
-  await transporter.sendMail({
-    from: getFromAddress(),
-    to,
-    subject,
-    html,
-    text,
-  });
+  logEmailAttempt({ to, subject, kind, mode: "smtp" });
+
+  try {
+    const result = await transporter.sendMail({
+      from: getFromAddress(),
+      to,
+      subject,
+      html,
+      text,
+    });
+
+    logEmailSuccess({ to, kind, messageId: result.messageId });
+    return { delivered: true as const, mode: "smtp" as const, messageId: result.messageId };
+  } catch (error) {
+    logEmailFailure({ to, kind, error });
+    throw error;
+  }
 }
 
 export async function sendVerificationOtpEmail({
@@ -40,11 +61,12 @@ export async function sendVerificationOtpEmail({
   const html = renderVerificationOtpEmail({ otp, name });
   const text = `Your Cladly verification code is ${otp}. It expires in 5 minutes.`;
 
-  await deliverEmail({
+  return deliverEmail({
     to: email,
     subject: "Verify your Cladly email",
     html,
     text,
+    kind: "verification-otp",
   });
 }
 
@@ -60,11 +82,12 @@ export async function sendPasswordResetOtpEmail({
   const html = renderPasswordResetOtpEmail({ otp, name });
   const text = `Your Cladly password reset code is ${otp}. It expires in 5 minutes.`;
 
-  await deliverEmail({
+  return deliverEmail({
     to: email,
     subject: "Reset your Cladly password",
     html,
     text,
+    kind: "password-reset-otp",
   });
 }
 
@@ -78,11 +101,12 @@ export async function sendWelcomeEmail({
   const html = renderWelcomeEmail({ name });
   const text = `Welcome to Cladly, ${name}. Pick your profession and wear your link.`;
 
-  await deliverEmail({
+  return deliverEmail({
     to: email,
     subject: "Welcome to Cladly",
     html,
     text,
+    kind: "welcome",
   });
 }
 
@@ -96,10 +120,38 @@ export async function sendPasswordChangedEmail({
   const html = renderPasswordChangedEmail({ name });
   const text = `Hi ${name}, your Cladly password was changed successfully.`;
 
-  await deliverEmail({
+  return deliverEmail({
     to: email,
     subject: "Your Cladly password was changed",
     html,
     text,
+    kind: "password-changed",
   });
+}
+
+export async function verifySmtpConnection() {
+  if (!isSmtpConfigured()) {
+    console.warn("[email] SMTP_HOST is not configured — emails will not be delivered");
+    return false;
+  }
+
+  const transporter = getEmailTransporter();
+  if (!transporter) return false;
+
+  try {
+    await transporter.verify();
+    console.info("[email] SMTP connection verified", {
+      host: process.env.SMTP_HOST,
+      port: process.env.SMTP_PORT ?? 587,
+      user: process.env.SMTP_USER,
+      from: getFromAddress(),
+    });
+    return true;
+  } catch (error) {
+    console.error("[email] SMTP connection failed", {
+      host: process.env.SMTP_HOST,
+      error: error instanceof Error ? error.message : error,
+    });
+    return false;
+  }
 }

@@ -1,12 +1,14 @@
 import { betterAuth } from "better-auth";
-import { prismaAdapter } from "better-auth/adapters/prisma";
+import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { emailOTP } from "better-auth/plugins/email-otp";
 
 import {
+  runEmailInBackground,
   sendPasswordChangedEmail,
   sendPasswordResetOtpEmail,
   sendVerificationOtpEmail,
   sendWelcomeEmail,
+  verifySmtpConnection,
 } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { updateUserLastLoginIp } from "@/lib/services/user-ip";
@@ -16,6 +18,12 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google"],
+    },
+  },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
@@ -23,20 +31,24 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     revokeSessionsOnPasswordReset: true,
     onPasswordReset: async ({ user }) => {
-      void sendPasswordChangedEmail({
-        email: user.email,
-        name: user.name,
-      });
+      runEmailInBackground("password-changed", () =>
+        sendPasswordChangedEmail({
+          email: user.email,
+          name: user.name,
+        }),
+      );
     },
   },
   emailVerification: {
     sendOnSignIn: true,
     autoSignInAfterVerification: true,
     afterEmailVerification: async (user) => {
-      void sendWelcomeEmail({
-        email: user.email,
-        name: user.name,
-      });
+      runEmailInBackground("welcome", () =>
+        sendWelcomeEmail({
+          email: user.email,
+          name: user.name,
+        }),
+      );
     },
   },
   socialProviders: {
@@ -53,13 +65,19 @@ export const auth = betterAuth({
       expiresIn: 300,
       allowedAttempts: 5,
       async sendVerificationOTP({ email, otp, type }) {
+        console.info("[auth] sendVerificationOTP queued", { email, type });
+
         if (type === "email-verification") {
-          void sendVerificationOtpEmail({ email, otp });
+          runEmailInBackground("verification-otp", () =>
+            sendVerificationOtpEmail({ email, otp }),
+          );
           return;
         }
 
         if (type === "forget-password") {
-          void sendPasswordResetOtpEmail({ email, otp });
+          runEmailInBackground("password-reset-otp", () =>
+            sendPasswordResetOtpEmail({ email, otp }),
+          );
         }
       },
     }),
@@ -68,12 +86,14 @@ export const auth = betterAuth({
     user: {
       create: {
         after: async (user) => {
-          if (user.emailVerified) {
-            void sendWelcomeEmail({
+          if (!user.emailVerified) return;
+
+          runEmailInBackground("welcome", () =>
+            sendWelcomeEmail({
               email: user.email,
               name: user.name,
-            });
-          }
+            }),
+          );
         },
       },
     },
@@ -90,3 +110,7 @@ export const auth = betterAuth({
 });
 
 export type Session = typeof auth.$Infer.Session;
+
+if (process.env.NODE_ENV === "development") {
+  void verifySmtpConnection();
+}

@@ -27,20 +27,21 @@ export function ForgotPasswordForm() {
     resolver: zodResolver(forgotPasswordSchema),
   });
 
-  async function onSubmit(values: ForgotPasswordInput) {
+  function onSubmit(values: ForgotPasswordInput) {
     setFormError(null);
-
-    const result = await authClient.emailOtp.requestPasswordReset({
-      email: values.email,
-    });
-
-    if (result.error) {
-      setFormError(result.error.message ?? "Unable to send reset code.");
-      return;
-    }
-
     setSent(true);
     router.push(`/reset-password?email=${encodeURIComponent(values.email)}`);
+
+    void authClient.emailOtp
+      .requestPasswordReset({
+        email: values.email,
+      })
+      .then((result) => {
+        if (result.error) {
+          setSent(false);
+          setFormError(result.error.message ?? "Unable to send reset code.");
+        }
+      });
   }
 
   return (
@@ -67,7 +68,7 @@ export function ForgotPasswordForm() {
       ) : null}
 
       <Button type="submit" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? "Sending code..." : "Send reset code"}
+        Send reset code
       </Button>
     </form>
   );
