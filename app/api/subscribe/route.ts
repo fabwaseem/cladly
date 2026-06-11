@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
+import { isAllowedTrackingOrigin } from "@/lib/analytics/guard";
+import { rateLimitByIp } from "@/lib/rate-limit";
 import { buildRequestContext } from "@/lib/request";
 import { addSubscriber } from "@/lib/services/views";
 
@@ -12,6 +14,14 @@ const subscribeSchema = z.object({
 
 /** Public endpoint — bio page subscribe form. */
 export async function POST(request: NextRequest) {
+  if (!isAllowedTrackingOrigin(request.headers)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  if (!rateLimitByIp(request.headers, "subscribe", 5, 60_000)) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  }
+
   const parsed = subscribeSchema.safeParse(
     await request.json().catch(() => null),
   );

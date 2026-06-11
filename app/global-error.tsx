@@ -21,7 +21,12 @@ export default function GlobalError({
             Something went wrong
           </h1>
           <p className="mx-auto mt-3 max-w-md text-clad-ink-muted">
-            {error.message || "A critical error occurred. Please try again."}
+            A critical error occurred. Please try again.
+            {error.digest ? (
+              <span className="mt-1 block font-mono text-xs">
+                Error code: {error.digest}
+              </span>
+            ) : null}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <button

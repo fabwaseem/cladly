@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
+import { serializeProfile } from "@/lib/api/serialize-profile";
 import { prisma } from "@/lib/prisma";
 import { getProfileForUser, isUsernameTaken } from "@/lib/services/profile";
 import { isValidSkinId } from "@/lib/skins/registry";
@@ -15,7 +16,9 @@ export async function GET(request: NextRequest) {
 
   const profile = await getProfileForUser(session.user.id);
 
-  return NextResponse.json({ profile });
+  return NextResponse.json({
+    profile: profile ? serializeProfile(profile) : null,
+  });
 }
 
 export async function POST(request: NextRequest) {
@@ -65,7 +68,10 @@ export async function POST(request: NextRequest) {
     include: { links: { orderBy: { position: "asc" } } },
   });
 
-  return NextResponse.json({ profile }, { status: 201 });
+  return NextResponse.json(
+    { profile: serializeProfile(profile) },
+    { status: 201 },
+  );
 }
 
 export async function PATCH(request: NextRequest) {
@@ -113,5 +119,5 @@ export async function PATCH(request: NextRequest) {
     include: { links: { orderBy: { position: "asc" } } },
   });
 
-  return NextResponse.json({ profile: updated });
+  return NextResponse.json({ profile: serializeProfile(updated) });
 }

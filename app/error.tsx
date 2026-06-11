@@ -17,7 +17,12 @@ export default function Error({
         Something went wrong
       </h1>
       <p className="mx-auto mt-3 max-w-md text-clad-ink-muted">
-        {error.message || "An unexpected error occurred. Try again or head back home."}
+        An unexpected error occurred. Try again or head back home.
+        {error.digest ? (
+          <span className="mt-1 block font-mono text-xs">
+            Error code: {error.digest}
+          </span>
+        ) : null}
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Button onClick={reset}>Try again</Button>

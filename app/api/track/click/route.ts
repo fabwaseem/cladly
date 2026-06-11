@@ -6,6 +6,7 @@ import {
   isAllowedTrackingOrigin,
   verifyTrackingToken,
 } from "@/lib/analytics/guard";
+import { rateLimitByIp } from "@/lib/rate-limit";
 import { buildRequestContext } from "@/lib/request";
 import { recordLinkClick } from "@/lib/services/views";
 
@@ -19,6 +20,10 @@ const clickSchema = z.object({
 export async function POST(request: NextRequest) {
   if (!isAllowedTrackingOrigin(request.headers)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  if (!rateLimitByIp(request.headers, "track-click", 60, 60_000)) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 
   const parsed = clickSchema.safeParse(await request.json().catch(() => null));
