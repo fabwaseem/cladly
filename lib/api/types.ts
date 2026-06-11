@@ -16,6 +16,8 @@ export type ProfileDto = {
   username: string;
   displayName: string | null;
   bio: string | null;
+  profession: string | null;
+  professionOther: string | null;
   skinId: string;
   accentColor: string | null;
   fontId: string;

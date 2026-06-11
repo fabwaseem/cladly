@@ -1,22 +1,26 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, CircleNotch } from "@phosphor-icons/react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CircleNotch,
+} from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Logo } from "@/components/common/logo";
+import { ProfessionField } from "@/components/dashboard/profession-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { checkUsername } from "@/lib/api/profile-client";
 import { useCreateProfile } from "@/lib/hooks/use-profile";
+import { type ProfessionId } from "@/lib/professions";
 import { toast } from "@/lib/toast";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import {
-  createProfileSchema,
-  usernameSchema,
-} from "@/lib/validations/profile";
+import { createProfileSchema, usernameSchema } from "@/lib/validations/profile";
 
 type Step = 0 | 1 | 2;
 
@@ -30,6 +34,8 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState(defaultName);
   const [bio, setBio] = useState("");
+  const [profession, setProfession] = useState<ProfessionId | "">("");
+  const [professionOther, setProfessionOther] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
 
@@ -65,6 +71,8 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
       username,
       displayName,
       bio: bio || undefined,
+      profession,
+      professionOther: professionOther || undefined,
     });
 
     if (!parsed.success) {
@@ -86,7 +94,10 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
 
   return (
     <div className="relative flex min-h-dvh flex-col items-center px-6 py-12">
-      <div className="pointer-events-none absolute inset-0 clad-hero-glow" aria-hidden />
+      <div
+        className="pointer-events-none absolute inset-0 clad-hero-glow"
+        aria-hidden
+      />
 
       <div className="relative w-full max-w-md">
         <div className="mb-10 flex justify-center">
@@ -106,7 +117,11 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                       : "border border-clad-border bg-clad-surface text-clad-ink-muted",
                 )}
               >
-                {index < step ? <Check className="h-3.5 w-3.5" weight="bold" /> : index + 1}
+                {index < step ? (
+                  <Check className="h-3.5 w-3.5" weight="bold" />
+                ) : (
+                  index + 1
+                )}
               </div>
               {index < steps.length - 1 ? (
                 <div
@@ -134,7 +149,8 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                   Claim your link
                 </h1>
                 <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
-                  This is the address you&apos;ll share everywhere. You can change it later.
+                  This is the address you&apos;ll share everywhere. You can
+                  change it later.
                 </p>
 
                 <div className="mt-6 flex overflow-hidden rounded-clad-md border border-clad-border-strong bg-clad-surface focus-within:border-clad-accent">
@@ -189,7 +205,9 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                 </h1>
                 <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
                   Shown at the top of{" "}
-                  <span className="font-mono text-clad-accent">cladly.bio/{username}</span>
+                  <span className="font-mono text-clad-accent">
+                    cladly.bio/{username}
+                  </span>
                 </p>
 
                 <div className="mt-6 space-y-4">
@@ -206,7 +224,8 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-clad-ink">
-                      Bio <span className="text-clad-ink-muted">(optional)</span>
+                      Bio{" "}
+                      <span className="text-clad-ink-muted">(optional)</span>
                     </label>
                     <textarea
                       value={bio}
@@ -219,6 +238,13 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                       {bio.length}/180
                     </p>
                   </div>
+                  <ProfessionField
+                    profession={profession}
+                    professionOther={professionOther}
+                    onProfessionChange={setProfession}
+                    onProfessionOtherChange={setProfessionOther}
+                    disabled={createProfile.isPending}
+                  />
                 </div>
 
                 {error ? (
@@ -239,7 +265,11 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                   <Button
                     className="flex-1"
                     onClick={handleCreate}
-                    disabled={createProfile.isPending || displayName.trim().length < 2}
+                    disabled={
+                      createProfile.isPending ||
+                      displayName.trim().length < 2 ||
+                      !profession
+                    }
                   >
                     {createProfile.isPending ? (
                       <CircleNotch className="h-4 w-4 animate-spin" />
@@ -285,7 +315,7 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                     router.refresh();
                   }}
                 >
-                  Add your links
+                  Customize your page
                   <ArrowRight className="h-4 w-4" weight="bold" />
                 </Button>
               </motion.div>

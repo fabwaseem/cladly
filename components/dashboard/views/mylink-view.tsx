@@ -38,6 +38,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { PhonePreview } from "@/components/dashboard/phone-preview";
+import { ProfessionField } from "@/components/dashboard/profession-field";
 import {
   computeSeoPreview,
   SeoPreview,
@@ -92,6 +93,10 @@ import {
   useUpdateLink,
   useUpdateProfile,
 } from "@/lib/hooks/use-profile";
+import {
+  isValidProfessionId,
+  type ProfessionId,
+} from "@/lib/professions";
 import { toast } from "@/lib/toast";
 import {
   getPlatform,
@@ -182,6 +187,14 @@ function ProfileEditModal({
   const [displayName, setDisplayName] = useState(profile.displayName ?? "");
   const [bio, setBio] = useState(profile.bio ?? "");
   const [username, setUsername] = useState(profile.username);
+  const [profession, setProfession] = useState<ProfessionId | "">(
+    profile.profession && isValidProfessionId(profile.profession)
+      ? profile.profession
+      : "",
+  );
+  const [professionOther, setProfessionOther] = useState(
+    profile.professionOther ?? "",
+  );
   const [error, setError] = useState<string | null>(null);
   const origin = useOrigin();
 
@@ -190,6 +203,12 @@ function ProfileEditModal({
       setDisplayName(profile.displayName ?? "");
       setBio(profile.bio ?? "");
       setUsername(profile.username);
+      setProfession(
+        profile.profession && isValidProfessionId(profile.profession)
+          ? profile.profession
+          : "",
+      );
+      setProfessionOther(profile.professionOther ?? "");
       setError(null);
     }
   }, [open, profile]);
@@ -200,6 +219,13 @@ function ProfileEditModal({
       displayName,
       bio,
       username,
+      ...(profession
+        ? {
+            profession,
+            professionOther:
+              profession === "other" ? professionOther : null,
+          }
+        : {}),
     });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check your details");
@@ -245,6 +271,15 @@ function ProfileEditModal({
               className="flex min-h-24 w-full rounded-clad-md border border-clad-border-strong bg-clad-surface px-4 py-3 text-sm text-clad-ink transition-colors placeholder:text-clad-ink-muted focus-visible:border-clad-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clad-accent/15"
             />
           </div>
+          <ProfessionField
+            profession={profession}
+            professionOther={professionOther}
+            onProfessionChange={setProfession}
+            onProfessionOtherChange={setProfessionOther}
+            disabled={updateProfile.isPending}
+            professionId="edit-profession"
+            otherId="edit-profession-other"
+          />
           <div className="space-y-2">
             <label className="text-sm font-medium text-clad-ink">
               Public URL

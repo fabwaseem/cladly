@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { username, displayName, bio } = parsed.data;
+  const { username, displayName, bio, profession, professionOther } = parsed.data;
 
   if (await isUsernameTaken(username)) {
     return NextResponse.json(
@@ -58,6 +58,8 @@ export async function POST(request: NextRequest) {
       username,
       displayName,
       bio: bio || null,
+      profession,
+      professionOther,
       published: true,
     },
     include: { links: { orderBy: { position: "asc" } } },

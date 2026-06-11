@@ -8,6 +8,10 @@ import {
 } from "@/lib/links/platforms";
 import { isValidProfileFontId } from "@/lib/fonts/profile-fonts";
 import { isValidPublicUrl, normalizeUrl } from "@/lib/links/url";
+import {
+  isValidProfessionId,
+  OTHER_PROFESSION_ID,
+} from "@/lib/professions";
 
 export const RESERVED_USERNAMES = new Set([
   "admin",
@@ -186,11 +190,63 @@ export const updateLinkSchema = z
     return result;
   });
 
-export const createProfileSchema = z.object({
-  username: usernameSchema,
-  displayName: z.string().trim().min(2, "Name is too short").max(50, "Name is too long"),
-  bio: z.string().trim().max(180, "Bio must be 180 characters or fewer").optional(),
-});
+const professionIdSchema = z
+  .string()
+  .trim()
+  .refine(isValidProfessionId, "Choose a profession from the list");
+
+const professionOtherSchema = z
+  .string()
+  .trim()
+  .max(50, "Profession must be 50 characters or fewer");
+
+const optionalProfessionOtherSchema = z
+  .union([professionOtherSchema, z.null()])
+  .optional()
+  .transform((value) => {
+    if (value === undefined) return undefined;
+    if (value === null) return null;
+    const trimmed = value.trim();
+    return trimmed || null;
+  });
+
+function refineProfessionFields<
+  T extends { profession?: string; professionOther?: string | null },
+>(data: T, ctx: z.RefinementCtx) {
+  if (!data.profession) return;
+
+  if (data.profession === OTHER_PROFESSION_ID) {
+    const other = data.professionOther?.trim();
+    if (!other || other.length < 2) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Tell us your profession",
+        path: ["professionOther"],
+      });
+    }
+  }
+}
+
+export const createProfileSchema = z
+  .object({
+    username: usernameSchema,
+    displayName: z
+      .string()
+      .trim()
+      .min(2, "Name is too short")
+      .max(50, "Name is too long"),
+    bio: z.string().trim().max(180, "Bio must be 180 characters or fewer").optional(),
+    profession: professionIdSchema,
+    professionOther: optionalProfessionOtherSchema,
+  })
+  .superRefine(refineProfessionFields)
+  .transform((data) => ({
+    ...data,
+    professionOther:
+      data.profession === OTHER_PROFESSION_ID
+        ? data.professionOther?.trim() ?? null
+        : null,
+  }));
 
 const optionalSeoUrlSchema = z
   .union([z.string(), z.null()])
@@ -230,6 +286,8 @@ export const updateProfileSchema = z.object({
     .max(50, "Name is too long")
     .optional(),
   bio: z.string().trim().max(180, "Bio must be 180 characters or fewer").optional(),
+  profession: professionIdSchema.optional(),
+  professionOther: optionalProfessionOtherSchema,
   skinId: z.string().trim().min(1).optional(),
   accentColor: z
     .string()
@@ -306,7 +364,18 @@ export const updateProfileSchema = z.object({
 
   hideBranding: z.boolean().optional(),
   collectEmails: z.boolean().optional(),
-});
+})
+  .superRefine(refineProfessionFields)
+  .transform((data) => {
+    if (data.profession === undefined) return data;
+    return {
+      ...data,
+      professionOther:
+        data.profession === OTHER_PROFESSION_ID
+          ? data.professionOther ?? null
+          : null,
+    };
+  });
 
 export const reorderLinksSchema = z.object({
   ids: z.array(z.string().min(1)).min(1),
