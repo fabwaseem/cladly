@@ -19,6 +19,7 @@ type SkinCustomizationRecord = {
   typography: Prisma.JsonValue;
   layout: Prisma.JsonValue;
   background: Prisma.JsonValue;
+  custom: Prisma.JsonValue;
   source: string;
   previewAccent: string | null;
 };
@@ -40,6 +41,7 @@ function toCustomizationDto(
     layout: (record.layout as UserSkinCustomization["layout"]) ?? undefined,
     background:
       (record.background as UserSkinCustomization["background"]) ?? undefined,
+    custom: (record.custom as UserSkinCustomization["custom"]) ?? undefined,
   };
 }
 
@@ -134,6 +136,7 @@ export async function createCustomSkin(
       typography: input.customization.typography ?? undefined,
       layout: input.customization.layout ?? undefined,
       background: input.customization.background ?? undefined,
+      custom: input.customization.custom ?? undefined,
       source: input.source ?? "user",
       previewAccent,
     },
@@ -181,6 +184,7 @@ export async function updateCustomSkin(
             typography: input.customization.typography ?? undefined,
             layout: input.customization.layout ?? undefined,
             background: input.customization.background ?? undefined,
+            custom: input.customization.custom ?? undefined,
           }
         : {}),
       source: input.source ?? existing.source,

@@ -138,6 +138,7 @@ model SkinCustomization {
   typography    Json?
   layout        Json?
   background    Json?
+  custom        Json?
   source        String   @default("user")
   previewAccent String?
   createdAt     DateTime @default(now())

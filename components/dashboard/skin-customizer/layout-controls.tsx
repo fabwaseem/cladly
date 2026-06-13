@@ -5,7 +5,6 @@ import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import {
   getLayoutFieldGroupsForSkin,
-  isLayoutBooleanField,
   isLayoutOptionField,
   isLayoutRoundnessField,
   isLayoutSpacingField,
@@ -19,6 +18,8 @@ import {
   BLOCK_ROUNDNESS_MIN,
   BLOCK_SPACING_MAX,
   BLOCK_SPACING_MIN,
+  BLOCKS_PANEL_PADDING_MAX,
+  BLOCKS_PANEL_PADDING_MIN,
 } from "@/lib/skins/tokens";
 import type { SkinLayoutTokens } from "@/lib/skins/tokens";
 
@@ -88,35 +89,6 @@ function OptionGrid<T extends string>({
   );
 }
 
-function BooleanField({
-  label,
-  description,
-  value,
-  onChange,
-  disabled,
-}: {
-  label: string;
-  description: string;
-  value: boolean;
-  onChange: (value: boolean) => void;
-  disabled?: boolean;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-4 rounded-clad-md border border-clad-border bg-clad-surface-2 px-4 py-3">
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-clad-ink">{label}</p>
-        <p className="mt-0.5 text-[11px] text-clad-ink-muted">{description}</p>
-      </div>
-      <Switch
-        checked={value}
-        onCheckedChange={onChange}
-        disabled={disabled}
-        aria-label={label}
-      />
-    </div>
-  );
-}
-
 function LayoutSliderField({
   label,
   value,
@@ -125,7 +97,6 @@ function LayoutSliderField({
   max,
   disabled,
   ariaLabel,
-  preview,
 }: {
   label: string;
   value: number;
@@ -134,7 +105,6 @@ function LayoutSliderField({
   max: number;
   disabled?: boolean;
   ariaLabel: string;
-  preview?: React.ReactNode;
 }) {
   return (
     <div className="rounded-clad-md border border-clad-border bg-clad-surface-2 px-4 py-4">
@@ -153,7 +123,6 @@ function LayoutSliderField({
         disabled={disabled}
         aria-label={ariaLabel}
       />
-      {preview}
     </div>
   );
 }
@@ -176,15 +145,6 @@ function BlockRoundnessField({
       max={BLOCK_ROUNDNESS_MAX}
       disabled={disabled}
       ariaLabel="Block corner radius"
-      preview={
-        <div className="mt-3 flex justify-center lg:hidden">
-          <div
-            className="h-10 w-28 border-2 border-clad-accent/40 bg-clad-surface"
-            style={{ borderRadius: `${value}px` }}
-            aria-hidden
-          />
-        </div>
-      }
     />
   );
 }
@@ -211,6 +171,60 @@ function BlockSpacingField({
   );
 }
 
+function BlocksPanelField({
+  values,
+  onChange,
+  disabled,
+}: {
+  values: SkinLayoutTokens;
+  onChange: LayoutControlsProps["onChange"];
+  disabled?: boolean;
+}) {
+  return (
+    <div className="grid gap-3 rounded-clad-md border border-clad-border bg-clad-surface-2 px-4 py-3">
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-clad-ink">
+            {LAYOUT_FIELD_LABELS.blocksPanel}
+          </p>
+          <p className="mt-0.5 text-[11px] text-clad-ink-muted">
+            {LAYOUT_BOOLEAN_DESCRIPTIONS.blocksPanel}
+          </p>
+        </div>
+        <Switch
+          checked={values.blocksPanel}
+          onCheckedChange={(value) => onChange("blocksPanel", value)}
+          disabled={disabled}
+          aria-label={LAYOUT_FIELD_LABELS.blocksPanel}
+        />
+      </div>
+
+      {values.blocksPanel ? (
+        <div className="grid gap-3 border-t border-clad-border pt-3">
+          <LayoutSliderField
+            label={LAYOUT_FIELD_LABELS.blocksPanelRoundness}
+            value={values.blocksPanelRoundness}
+            onChange={(value) => onChange("blocksPanelRoundness", value)}
+            min={BLOCK_ROUNDNESS_MIN}
+            max={BLOCK_ROUNDNESS_MAX}
+            disabled={disabled}
+            ariaLabel="Blocks panel corner radius"
+          />
+          <LayoutSliderField
+            label={LAYOUT_FIELD_LABELS.blocksPanelPadding}
+            value={values.blocksPanelPadding}
+            onChange={(value) => onChange("blocksPanelPadding", value)}
+            min={BLOCKS_PANEL_PADDING_MIN}
+            max={BLOCKS_PANEL_PADDING_MAX}
+            disabled={disabled}
+            ariaLabel="Blocks panel inner padding"
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function LayoutControls({
   skinId,
   values,
@@ -220,7 +234,7 @@ export function LayoutControls({
   const fieldGroups = getLayoutFieldGroupsForSkin(skinId);
 
   return (
-    <div className="mt-4 grid gap-8">
+    <div className="grid gap-8">
       {fieldGroups.map((group) => (
         <section key={group.title} className="grid gap-5">
           <h4 className="text-xs font-semibold uppercase tracking-wide text-clad-ink-muted">
@@ -249,14 +263,12 @@ export function LayoutControls({
               );
             }
 
-            if (isLayoutBooleanField(key)) {
+            if (key === "blocksPanel") {
               return (
-                <BooleanField
+                <BlocksPanelField
                   key={key}
-                  label={LAYOUT_FIELD_LABELS[key]}
-                  description={LAYOUT_BOOLEAN_DESCRIPTIONS[key]}
-                  value={values[key]}
-                  onChange={(value) => onChange(key, value)}
+                  values={values}
+                  onChange={onChange}
                   disabled={disabled}
                 />
               );

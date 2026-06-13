@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowCounterClockwise } from "@phosphor-icons/react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
@@ -32,6 +32,122 @@ function colorsMatch(a: string, b: string): boolean {
   const hexB = normalizeHexColor(b);
   if (hexA && hexB) return hexA === hexB;
   return a.trim().toLowerCase() === b.trim().toLowerCase();
+}
+
+export function colorOverrideValuesEqual(
+  current: string | null,
+  next: string | null,
+): boolean {
+  if (current === next) return true;
+  if (current === null || next === null) return false;
+  return colorsMatch(current, next);
+}
+
+const NATIVE_COLOR_PICK_DEBOUNCE_MS = 200;
+
+function NativeColorInput({
+  remountKey,
+  displayValue,
+  fallback,
+  disabled,
+  ariaLabel,
+  swatchClassName,
+  onPick,
+  onPreviewChange,
+}: {
+  remountKey: string;
+  displayValue: string;
+  fallback: string;
+  disabled?: boolean;
+  ariaLabel: string;
+  swatchClassName: string;
+  onPick: (value: string) => void;
+  onPreviewChange?: (value: string) => void;
+}) {
+  const pickerValue = hexForNativeInput(displayValue, fallback);
+  const [previewColor, setPreviewColor] = useState(displayValue);
+  const pendingPickRef = useRef<string | null>(null);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onPickRef = useRef(onPick);
+  const onPreviewChangeRef = useRef(onPreviewChange);
+  const committedValueRef = useRef(displayValue);
+
+  onPickRef.current = onPick;
+  onPreviewChangeRef.current = onPreviewChange;
+
+  useEffect(() => {
+    committedValueRef.current = displayValue;
+    setPreviewColor(displayValue);
+  }, [displayValue]);
+
+  const flushPick = useCallback(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+
+    const pending = pendingPickRef.current;
+    if (!pending) return;
+    pendingPickRef.current = null;
+
+    if (colorsMatch(pending, committedValueRef.current)) return;
+
+    committedValueRef.current = pending;
+    onPickRef.current(pending);
+  }, []);
+
+  const queuePick = useCallback(
+    (nextRaw: string) => {
+      const next = nextRaw.toUpperCase();
+      pendingPickRef.current = next;
+      setPreviewColor(next);
+      onPreviewChangeRef.current?.(next);
+
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+      debounceTimerRef.current = setTimeout(
+        flushPick,
+        NATIVE_COLOR_PICK_DEBOUNCE_MS,
+      );
+    },
+    [flushPick],
+  );
+
+  useEffect(
+    () => () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+      const pending = pendingPickRef.current;
+      if (!pending) return;
+      pendingPickRef.current = null;
+      if (!colorsMatch(pending, committedValueRef.current)) {
+        committedValueRef.current = pending;
+        onPickRef.current(pending);
+      }
+    },
+    [],
+  );
+
+  return (
+    <label className="relative shrink-0 cursor-pointer">
+      <span
+        className={swatchClassName}
+        style={{ backgroundColor: previewColor }}
+      />
+      <input
+        key={remountKey}
+        type="color"
+        defaultValue={pickerValue}
+        disabled={disabled}
+        onChange={(event) => queuePick(event.target.value)}
+        onBlur={flushPick}
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+        aria-label={ariaLabel}
+      />
+    </label>
+  );
 }
 
 type ColorPickerVariant = "default" | "compact";
@@ -219,17 +335,21 @@ function GradientColorStop({
 }) {
   const displayValue = value ?? fallback;
   const [hexDraft, setHexDraft] = useState(displayValue);
+  const [nativeSyncKey, setNativeSyncKey] = useState(0);
 
   useEffect(() => {
     setHexDraft(displayValue);
   }, [displayValue]);
 
-  const pickerValue = hexForNativeInput(displayValue, fallback);
+  function bumpNativeInput() {
+    setNativeSyncKey((key) => key + 1);
+  }
 
   function commitHexDraft() {
     const normalized = normalizeHexColor(hexDraft);
     if (normalized) {
       onChange(normalized);
+      bumpNativeInput();
       return;
     }
 
@@ -237,9 +357,11 @@ function GradientColorStop({
     if (
       trimmed.startsWith("rgba(") ||
       trimmed.startsWith("rgb(") ||
-      trimmed.startsWith("hsl(")
+      trimmed.startsWith("hsl(") ||
+      trimmed.startsWith("color-mix(")
     ) {
       onChange(trimmed);
+      bumpNativeInput();
       return;
     }
 
@@ -250,20 +372,16 @@ function GradientColorStop({
     <div className="grid gap-2">
       <p className="text-xs font-medium text-clad-ink">{label}</p>
       <div className="flex items-center gap-2">
-        <label className="relative shrink-0 cursor-pointer">
-          <span
-            className="block h-8 w-8 overflow-hidden rounded-clad-sm border border-clad-border-strong shadow-inner"
-            style={{ backgroundColor: displayValue }}
-          />
-          <input
-            type="color"
-            value={pickerValue}
-            disabled={disabled}
-            onChange={(event) => onChange(event.target.value.toUpperCase())}
-            className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-            aria-label={`Pick ${label} color`}
-          />
-        </label>
+        <NativeColorInput
+          remountKey={`${label}-${nativeSyncKey}`}
+          displayValue={displayValue}
+          fallback={fallback}
+          disabled={disabled}
+          ariaLabel={`Pick ${label} color`}
+          swatchClassName="block h-8 w-8 overflow-hidden rounded-clad-sm border border-clad-border-strong shadow-inner"
+          onPick={onChange}
+          onPreviewChange={setHexDraft}
+        />
         <Input
           value={hexDraft}
           disabled={disabled}
@@ -280,6 +398,112 @@ function GradientColorStop({
           spellCheck={false}
           aria-label={`${label} hex value`}
         />
+      </div>
+    </div>
+  );
+}
+
+export function ColorTokenRow({
+  label,
+  value,
+  fallback,
+  onChange,
+  disabled = false,
+  resetLabel = "Skin default",
+}: {
+  label: string;
+  value: string | null;
+  fallback: string;
+  onChange: (value: string | null) => void;
+  disabled?: boolean;
+  resetLabel?: string;
+}) {
+  const displayValue = value ?? fallback;
+  const [hexDraft, setHexDraft] = useState(displayValue);
+  const modified = value !== null;
+  const [nativeSyncKey, setNativeSyncKey] = useState(0);
+
+  useEffect(() => {
+    setHexDraft(displayValue);
+  }, [displayValue]);
+
+  function bumpNativeInput() {
+    setNativeSyncKey((key) => key + 1);
+  }
+
+  function commitHexDraft() {
+    if (!hexDraft.trim()) {
+      onChange(null);
+      bumpNativeInput();
+      return;
+    }
+
+    const normalized = normalizeHexColor(hexDraft);
+    if (normalized) {
+      onChange(normalized);
+      bumpNativeInput();
+      return;
+    }
+
+    const trimmed = hexDraft.trim();
+    if (
+      trimmed.startsWith("rgba(") ||
+      trimmed.startsWith("rgb(") ||
+      trimmed.startsWith("hsl(") ||
+      trimmed.startsWith("color-mix(")
+    ) {
+      onChange(trimmed);
+      bumpNativeInput();
+      return;
+    }
+
+    setHexDraft(displayValue);
+  }
+
+  return (
+    <div className="flex items-center gap-3 py-2">
+      <span className="w-24 shrink-0 text-sm text-clad-ink">{label}</span>
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <NativeColorInput
+          remountKey={`${label}-${nativeSyncKey}`}
+          displayValue={displayValue}
+          fallback={fallback}
+          disabled={disabled}
+          ariaLabel={`Pick ${label}`}
+          swatchClassName="block h-8 w-8 overflow-hidden rounded-clad-sm border border-clad-border-strong shadow-inner"
+          onPick={onChange}
+          onPreviewChange={setHexDraft}
+        />
+        <Input
+          value={hexDraft}
+          disabled={disabled}
+          onChange={(event) => setHexDraft(event.target.value)}
+          onBlur={commitHexDraft}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              commitHexDraft();
+            }
+          }}
+          placeholder={normalizeHexColor(fallback) ?? fallback}
+          className="h-8 min-w-0 flex-1 font-mono text-xs uppercase"
+          spellCheck={false}
+          aria-label={`${label} value`}
+        />
+        {modified ? (
+          <SkinDefaultButton
+            active={false}
+            disabled={disabled}
+            onClick={() => {
+              onChange(null);
+              bumpNativeInput();
+            }}
+            variant="compact"
+            resetLabel={resetLabel}
+          />
+        ) : (
+          <span className="h-7 w-7 shrink-0" aria-hidden />
+        )}
       </div>
     </div>
   );
@@ -554,23 +778,31 @@ export function ColorPicker(props: ColorPickerProps) {
   const styles = COLOR_PICKER_VARIANT_STYLES[variant];
   const displayValue = value ?? fallback;
   const [hexDraft, setHexDraft] = useState(displayValue);
+  const [nativeSyncKey, setNativeSyncKey] = useState(0);
 
   useEffect(() => {
     setHexDraft(displayValue);
   }, [displayValue]);
 
-  const pickerValue = hexForNativeInput(displayValue, fallback);
   const resetActive = allowReset && value === null;
+
+  function bumpNativeInput() {
+    setNativeSyncKey((key) => key + 1);
+  }
 
   function commitHexDraft() {
     if (!hexDraft.trim()) {
-      if (allowReset) onChange(null);
+      if (allowReset) {
+        onChange(null);
+        bumpNativeInput();
+      }
       return;
     }
 
     const normalized = normalizeHexColor(hexDraft);
     if (normalized) {
       onChange(normalized);
+      bumpNativeInput();
       return;
     }
 
@@ -578,9 +810,11 @@ export function ColorPicker(props: ColorPickerProps) {
     if (
       trimmed.startsWith("rgba(") ||
       trimmed.startsWith("rgb(") ||
-      trimmed.startsWith("hsl(")
+      trimmed.startsWith("hsl(") ||
+      trimmed.startsWith("color-mix(")
     ) {
       onChange(trimmed);
+      bumpNativeInput();
       return;
     }
 
@@ -599,10 +833,16 @@ export function ColorPicker(props: ColorPickerProps) {
       <ColorPresetRow
         presets={presets}
         value={value}
-        onSelect={onChange}
+        onSelect={(next) => {
+          onChange(next);
+          bumpNativeInput();
+        }}
         variant={variant}
         allowReset={allowReset}
-        onReset={() => onChange(null)}
+        onReset={() => {
+          onChange(null);
+          bumpNativeInput();
+        }}
         resetActive={resetActive}
         resetLabel={resetLabel}
         disabled={disabled}
@@ -610,23 +850,19 @@ export function ColorPicker(props: ColorPickerProps) {
       />
 
       <div className="flex items-center gap-2">
-        <label className="relative shrink-0 cursor-pointer">
-          <span
-            className={cn(
-              "block overflow-hidden border border-clad-border-strong shadow-inner",
-              styles.preview,
-            )}
-            style={{ backgroundColor: displayValue }}
-          />
-          <input
-            type="color"
-            value={pickerValue}
-            disabled={disabled}
-            onChange={(event) => onChange(event.target.value.toUpperCase())}
-            className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-            aria-label={`Pick ${label}`}
-          />
-        </label>
+        <NativeColorInput
+          remountKey={`${label}-${nativeSyncKey}`}
+          displayValue={displayValue}
+          fallback={fallback}
+          disabled={disabled}
+          ariaLabel={`Pick ${label}`}
+          swatchClassName={cn(
+            "block overflow-hidden border border-clad-border-strong shadow-inner",
+            styles.preview,
+          )}
+          onPick={onChange}
+          onPreviewChange={setHexDraft}
+        />
         <Input
           value={hexDraft}
           disabled={disabled}

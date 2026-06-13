@@ -13,9 +13,7 @@ export type LayoutOption<T extends string> = {
   description?: string;
 };
 
-export const LAYOUT_BOOLEAN_FIELDS = [
-  "blocksPanel",
-] as const satisfies readonly (keyof SkinLayoutTokens)[];
+export const LAYOUT_BOOLEAN_FIELDS = [] as const satisfies readonly (keyof SkinLayoutTokens)[];
 
 export type LayoutBooleanField = (typeof LAYOUT_BOOLEAN_FIELDS)[number];
 
@@ -37,6 +35,8 @@ export const LAYOUT_FIELD_LABELS: Record<keyof SkinLayoutTokens, string> = {
   blockRoundness: "Block roundness",
   blockSpacing: "Block spacing",
   blocksPanel: "Blocks panel",
+  blocksPanelRoundness: "Panel roundness",
+  blocksPanelPadding: "Panel padding",
   avatarShape: "Avatar shape",
   avatarSize: "Avatar size",
   headerLayout: "Header layout",
@@ -44,9 +44,9 @@ export const LAYOUT_FIELD_LABELS: Record<keyof SkinLayoutTokens, string> = {
   motionLevel: "Motion",
 };
 
-export const LAYOUT_BOOLEAN_DESCRIPTIONS: Record<LayoutBooleanField, string> = {
+export const LAYOUT_BOOLEAN_DESCRIPTIONS = {
   blocksPanel: "Wrap all blocks in a shared card container",
-};
+} as const;
 
 export const LAYOUT_FIELD_GROUPS: {
   title: string;
@@ -176,6 +176,8 @@ export function layoutDataAttributes(
     "data-block-roundness": String(layout.blockRoundness),
     "data-block-spacing": String(layout.blockSpacing),
     "data-blocks-panel": layout.blocksPanel ? "true" : "false",
+    "data-blocks-panel-roundness": String(layout.blocksPanelRoundness),
+    "data-blocks-panel-padding": String(layout.blocksPanelPadding),
     "data-avatar-shape": layout.avatarShape,
     "data-avatar-size": layout.avatarSize,
     "data-header-layout": layout.headerLayout,

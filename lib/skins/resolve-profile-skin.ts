@@ -46,8 +46,9 @@ export function draftCustomizationFromProfile(
   },
 ): UserSkinCustomization {
   if (profile.skinCustomization) {
-    const { colors, typography, layout, background } = profile.skinCustomization;
-    return { colors, typography, layout, background };
+    const { colors, typography, layout, background, custom } =
+      profile.skinCustomization;
+    return { colors, typography, layout, background, custom };
   }
 
   return {};

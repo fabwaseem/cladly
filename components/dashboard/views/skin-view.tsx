@@ -1,8 +1,9 @@
 "use client";
 
-import { CheckCircle, CircleNotch, GearSix, Trash } from "@phosphor-icons/react";
+import { CheckCircle, CircleNotch, GearSix, Sparkle, Trash } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,8 +17,11 @@ import {
   ModalTitle,
 } from "@/components/ui/modal";
 import type { ProfileDto } from "@/lib/api/types";
+import { dashboardRoutes } from "@/lib/dashboard/nav";
+import { customizeTabHref } from "@/lib/dashboard/mylink-tabs";
 import { PROFILE_QUERY_KEY } from "@/lib/hooks/use-profile";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
+import { canEditToken, getUserPlanTier, type PlanTier } from "@/lib/skins/access";
 import { toCustomSkinId } from "@/lib/skins/custom-skin-id";
 import { SKINS, getSkinMeta } from "@/lib/skins/registry";
 import { toast } from "@/lib/toast";
@@ -26,6 +30,84 @@ import { cn } from "@/lib/utils";
 type SkinViewProps = {
   profile: ProfileDto;
 };
+
+function AiGenerateSkinCta({ userId }: { userId: string }) {
+  const [tier, setTier] = useState<PlanTier>("free");
+  const [tierLoading, setTierLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    setTierLoading(true);
+    void getUserPlanTier(userId).then((nextTier) => {
+      if (!cancelled) {
+        setTier(nextTier);
+        setTierLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  const canUseAi = canEditToken(tier, "aiGeneration");
+
+  return (
+    <Card className="overflow-hidden p-0 ring-1 ring-clad-accent/25">
+      <div
+        className={cn(
+          "flex flex-col gap-4 bg-gradient-to-br from-violet-500/20 via-fuchsia-500/10 to-amber-400/15 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6",
+          !canUseAi && !tierLoading && "opacity-95",
+        )}
+      >
+        <div className="flex min-w-0 items-start gap-4 sm:items-center">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-clad-accent/15 text-clad-accent">
+            <Sparkle className="h-6 w-6" weight="duotone" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-display text-lg font-bold text-clad-ink sm:text-xl">
+                Generate with AI
+              </h3>
+              <Badge variant="pro" className="text-[10px]">
+                Pro
+              </Badge>
+            </div>
+            <p className="mt-1 max-w-xl text-sm text-clad-ink-muted">
+              {canUseAi
+                ? "Describe your vibe — colors, fonts, layout, and background generated in seconds."
+                : "Upgrade to Pro to generate full looks from a short description."}
+            </p>
+          </div>
+        </div>
+
+        {tierLoading ? (
+          <Button size="sm" disabled className="w-full shrink-0 sm:w-auto">
+            <CircleNotch className="h-4 w-4 animate-spin" />
+            Loading…
+          </Button>
+        ) : canUseAi ? (
+          <Button size="sm" className="w-full shrink-0 sm:w-auto" asChild>
+            <Link href={customizeTabHref("ai")} scroll={false} replace>
+              <Sparkle className="h-4 w-4" weight="fill" />
+              Generate with AI
+            </Link>
+          </Button>
+        ) : (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-full shrink-0 sm:w-auto"
+            asChild
+          >
+            <Link href={dashboardRoutes.billing}>
+              Upgrade to Pro
+            </Link>
+          </Button>
+        )}
+      </div>
+    </Card>
+  );
+}
 
 function CustomSkinCard({
   profile,
@@ -244,6 +326,8 @@ export function SkinPicker({ profile }: SkinViewProps) {
 
   return (
     <div className="space-y-8">
+      <AiGenerateSkinCta userId={profile.userId} />
+
       {profile.customSkins.length > 0 ? (
         <div className="space-y-4">
           <div>

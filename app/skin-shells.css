@@ -113,10 +113,10 @@
 /* ── Blocks panel (optional layout wrapper) ── */
 
 [data-skin-shell][data-blocks-panel="true"] .skin-blocks-panel {
-  border-radius: 1.25rem;
+  border-radius: var(--skin-blocks-panel-radius, 1.25rem);
   border: 1px solid var(--clad-border-strong);
   background: color-mix(in srgb, var(--clad-surface) 88%, transparent);
-  padding: 1rem 1rem 1.25rem;
+  padding: var(--skin-blocks-panel-padding, 1rem);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.6) inset,
     0 20px 50px var(--clad-shadow-layer);

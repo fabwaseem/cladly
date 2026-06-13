@@ -49,7 +49,13 @@ export function ChalkSkin({ profile }: SkinProps) {
 
       <main className="relative mx-auto w-full max-w-md">
         {/* wooden frame */}
-        <div className="rounded-xl border-[10px] border-[#8a6240] bg-[#243730] p-6 shadow-[inset_0_2px_18px_rgba(0,0,0,0.45),0_24px_60px_rgba(0,0,0,0.4)] sm:p-8">
+        <div
+          className="rounded-xl border-[10px] p-6 shadow-[inset_0_2px_18px_rgba(0,0,0,0.45),0_24px_60px_rgba(0,0,0,0.4)] sm:p-8"
+          style={{
+            borderColor: "var(--skin-frame-border, #8a6240)",
+            backgroundColor: "var(--skin-frame-surface, #243730)",
+          }}
+        >
           <header className="text-center">
             <p className="font-mono text-[10px] uppercase tracking-[0.35em] text-[#9fb0a4]">
               Today&apos;s class

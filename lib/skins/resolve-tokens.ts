@@ -6,10 +6,12 @@ import {
   resolvedPatternSize,
 } from "@/lib/skins/background-config";
 import { normalizeLayoutTokens } from "@/lib/skins/layout-normalize";
+import { skinCustomCssVars, resolveSkinCustomTokens } from "@/lib/skins/skin-custom-config";
 import {
   BLOCK_PADDING_DEFAULT,
   clampBlockRoundness,
   clampBlockSpacing,
+  clampBlocksPanelPadding,
   type SkinColorTokens,
   type SkinLayoutTokens,
   type SkinTokens,
@@ -114,12 +116,16 @@ export function resolveTokens(
       skinDefaults.background,
       userCustomization?.background,
     ),
-    custom: skinDefaults.custom,
+    custom: resolveSkinCustomTokens(
+      skinDefaults.id,
+      skinDefaults.custom,
+      userCustomization?.custom,
+    ),
   };
 }
 
 export function tokensToCssVars(tokens: SkinTokens): Record<string, string> {
-  const { colors: c, typography: t, layout: l, background: bg } = tokens;
+  const { colors: c, typography: t, layout: l, background: bg, custom } = tokens;
 
   return {
     "--skin-canvas": c.canvas,
@@ -148,6 +154,8 @@ export function tokensToCssVars(tokens: SkinTokens): Record<string, string> {
     "--skin-block-radius": blockRoundnessToRadius(l.blockRoundness),
     "--skin-block-gap": blockSpacingToGap(l.blockSpacing),
     "--skin-block-padding": BLOCK_PADDING_DEFAULT,
+    "--skin-blocks-panel-radius": blockRoundnessToRadius(l.blocksPanelRoundness),
+    "--skin-blocks-panel-padding": `${clampBlocksPanelPadding(l.blocksPanelPadding)}px`,
     "--skin-content-width": contentWidthToValue(l.contentWidth),
     "--skin-avatar-radius": avatarShapeToRadius(l.avatarShape),
     "--skin-avatar-size": avatarSizeToValue(l.avatarSize),
@@ -155,6 +163,7 @@ export function tokensToCssVars(tokens: SkinTokens): Record<string, string> {
       ? { "--skin-grid-size": `${bg.gridSize ?? 48}px` }
       : {}),
     ...(bg.gradient ? { "--skin-gradient": bg.gradient } : {}),
+    ...skinCustomCssVars(custom, tokens.id),
   };
 }
 
@@ -182,17 +191,6 @@ export function tokensToCladBridge(tokens: SkinTokens): Record<string, string> {
     "--clad-accent-mid": `color-mix(in srgb, ${accent} 82%, white)`,
     "--clad-accent-hover": `color-mix(in srgb, ${accent} 90%, black)`,
     "--clad-accent-glow": c.glow,
-    ...(tokens.custom?.copper
-      ? {
-          "--clad-copper": tokens.custom.copper,
-          "--clad-copper-mid":
-            tokens.custom.copperMid ??
-            `color-mix(in srgb, ${tokens.custom.copper} 82%, white)`,
-          "--clad-copper-glow":
-            tokens.custom.copperGlow ??
-            `color-mix(in srgb, ${tokens.custom.copper} 25%, transparent)`,
-        }
-      : {}),
     "--clad-success": isLight ? "#1a8f5b" : "#4ade80",
     "--clad-error": isLight ? "#c93434" : "#f87171",
     "--radius-clad-sm": blockRoundnessToRadius(Math.max(0, l.blockRoundness - 4)),

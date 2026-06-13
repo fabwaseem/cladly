@@ -24,8 +24,11 @@ export function BriefSkin({ profile }: SkinProps) {
 
       <main className="relative mx-auto w-full max-w-lg flex-1">
         <div
-          className="skin-brief-document relative overflow-hidden bg-[#fbfaf7] shadow-[0_2px_0_rgba(34,39,46,0.06),0_28px_70px_rgba(34,39,46,0.18)]"
-          style={{ borderLeft: `4px solid var(--skin-accent)` }}
+          className="skin-brief-document relative overflow-hidden shadow-[0_2px_0_rgba(34,39,46,0.06),0_28px_70px_rgba(34,39,46,0.18)]"
+          style={{
+            backgroundColor: "var(--skin-document-surface, #fbfaf7)",
+            borderLeft: "4px solid var(--skin-accent)",
+          }}
         >
           <div className="skin-brief-tab absolute -top-px left-8 border border-b-0 border-[#22272e]/12 bg-[#e8e2d6] px-4 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.28em] text-[#4d5564]">
             Matter file

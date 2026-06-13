@@ -47,6 +47,18 @@ export const BLOCK_SPACING_DEFAULT = 12;
 /** Internal padding for link/button blocks — not controlled by block spacing. */
 export const BLOCK_PADDING_DEFAULT = "14px 20px";
 
+export const BLOCKS_PANEL_PADDING_MIN = 0;
+export const BLOCKS_PANEL_PADDING_MAX = 40;
+export const BLOCKS_PANEL_PADDING_DEFAULT = 16;
+export const BLOCKS_PANEL_ROUNDNESS_DEFAULT = 20;
+
+export function clampBlocksPanelPadding(px: number): number {
+  return Math.max(
+    BLOCKS_PANEL_PADDING_MIN,
+    Math.min(BLOCKS_PANEL_PADDING_MAX, Math.round(px)),
+  );
+}
+
 export function clampBlockSpacing(px: number): number {
   return Math.max(
     BLOCK_SPACING_MIN,
@@ -67,6 +79,10 @@ export interface SkinLayoutTokens {
   blockSpacing: number;
   /** When true, blocks are wrapped in a shared panel container. */
   blocksPanel: boolean;
+  /** Shared panel corner radius in px (0–32). */
+  blocksPanelRoundness: number;
+  /** Shared panel inner padding in px (0–40). */
+  blocksPanelPadding: number;
   contentWidth: ContentWidth;
   headerLayout: HeaderLayout;
   motionLevel: MotionLevel;
@@ -113,6 +129,7 @@ export type UserSkinCustomization = {
   typography?: Partial<SkinTypographyTokens>;
   layout?: Partial<SkinLayoutTokens>;
   background?: Partial<SkinBackgroundTokens>;
+  custom?: Record<string, string>;
 };
 
 export type SkinCustomizationDto = UserSkinCustomization & {

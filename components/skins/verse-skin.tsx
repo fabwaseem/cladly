@@ -29,7 +29,10 @@ export function VerseSkin({ profile }: SkinProps) {
 
       <main className="relative mx-auto w-full max-w-md">
         {/* the page */}
-        <div className="skin-shell-verse-page relative bg-[#faf5ea] px-7 py-10 shadow-[0_2px_3px_rgba(46,36,24,0.08),0_22px_55px_rgba(46,36,24,0.16)] sm:px-10 sm:py-12">
+        <div
+          className="skin-shell-verse-page relative px-7 py-10 shadow-[0_2px_3px_rgba(46,36,24,0.08),0_22px_55px_rgba(46,36,24,0.16)] sm:px-10 sm:py-12"
+          style={{ backgroundColor: "var(--skin-page-surface, #faf5ea)" }}
+        >
           {/* deckled spine edge */}
           <span
             aria-hidden

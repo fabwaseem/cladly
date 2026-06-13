@@ -31,6 +31,7 @@ import {
 import { PageSeoPanel } from "@/components/dashboard/views/page-seo-panel";
 import { PageSettingsPanel } from "@/components/dashboard/views/page-settings-panel";
 import { CustomizeView } from "@/components/dashboard/views/customize-view";
+import { MylinkPageTabs } from "@/components/dashboard/mylink-page-tabs";
 import { SkinPicker } from "@/components/dashboard/views/skin-view";
 import { PlatformIcon } from "@/components/icons/platform-icon";
 import { Avatar } from "@/components/ui/avatar";
@@ -46,7 +47,6 @@ import {
 import type { BlockDto, ProfileDto } from "@/lib/api/types";
 import type { BlockType } from "@/lib/blocks/types";
 import {
-  MYLINK_PAGE_TABS,
   mylinkTabFromSlug,
   mylinkTabHref,
 } from "@/lib/dashboard/mylink-tabs";
@@ -507,25 +507,7 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
           </div>
         </div>
 
-        {/* page tabs */}
-        <div className="flex items-center rounded-full border border-clad-border bg-clad-surface-2/80 p-1">
-          {MYLINK_PAGE_TABS.map((tab) => (
-            <Link
-              key={tab}
-              href={mylinkTabHref(tab)}
-              scroll={false}
-              replace
-              className={cn(
-                "flex-1 rounded-full px-3 py-2 text-center text-sm font-medium transition-all",
-                activePage === tab
-                  ? "bg-clad-surface text-clad-ink shadow-[0_2px_8px_var(--clad-shadow-layer)]"
-                  : "text-clad-ink-muted hover:text-clad-ink",
-              )}
-            >
-              {tab}
-            </Link>
-          ))}
-        </div>
+        <MylinkPageTabs activePage={activePage} />
 
         {activePage === "Blocks" ? (
           <>

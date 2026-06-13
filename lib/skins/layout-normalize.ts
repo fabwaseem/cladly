@@ -1,8 +1,11 @@
 import {
   BLOCK_ROUNDNESS_DEFAULT,
   BLOCK_SPACING_DEFAULT,
+  BLOCKS_PANEL_PADDING_DEFAULT,
+  BLOCKS_PANEL_ROUNDNESS_DEFAULT,
   clampBlockRoundness,
   clampBlockSpacing,
+  clampBlocksPanelPadding,
   type SkinLayoutTokens,
 } from "@/lib/skins/tokens";
 
@@ -12,6 +15,8 @@ const DEFAULT_LAYOUT: SkinLayoutTokens = {
   blockRoundness: BLOCK_ROUNDNESS_DEFAULT,
   blockSpacing: BLOCK_SPACING_DEFAULT,
   blocksPanel: false,
+  blocksPanelRoundness: BLOCKS_PANEL_ROUNDNESS_DEFAULT,
+  blocksPanelPadding: BLOCKS_PANEL_PADDING_DEFAULT,
   contentWidth: "md",
   headerLayout: "centered",
   motionLevel: "subtle",
@@ -99,6 +104,12 @@ export function normalizeLayoutTokens(raw?: LegacyLayout | null): SkinLayoutToke
     blockRoundness: legacyRoundnessToPx(merged),
     blockSpacing: legacySpacingToPx(merged),
     blocksPanel: merged.blocksPanel ?? false,
+    blocksPanelRoundness: clampBlockRoundness(
+      merged.blocksPanelRoundness ?? BLOCKS_PANEL_ROUNDNESS_DEFAULT,
+    ),
+    blocksPanelPadding: clampBlocksPanelPadding(
+      merged.blocksPanelPadding ?? BLOCKS_PANEL_PADDING_DEFAULT,
+    ),
     contentWidth: merged.contentWidth ?? "md",
     headerLayout: merged.headerLayout ?? "centered",
     motionLevel: merged.motionLevel ?? "subtle",

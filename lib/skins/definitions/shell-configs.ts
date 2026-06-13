@@ -16,6 +16,8 @@ export const SKIN_SHELL_CONFIGS: Record<string, SkinShellConfig> = {
     layout: {
       blockRoundness: BLOCK_ROUNDNESS_DEFAULT,
       blocksPanel: true,
+      blocksPanelRoundness: 20,
+      blocksPanelPadding: 16,
       contentWidth: "lg",
       headerLayout: "centered",
     },

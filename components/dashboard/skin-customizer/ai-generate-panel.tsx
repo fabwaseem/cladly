@@ -1,9 +1,14 @@
 "use client";
 
-import { CircleNotch, Sparkle } from "@phosphor-icons/react";
+import { ArrowsClockwise, CircleNotch, Sparkle } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import {
+  AI_STYLE_PRESET_SAMPLE_SIZE,
+  pickRandomStylePresets,
+  type AiStylePreset,
+} from "@/lib/skins/ai-style-presets";
 import {
   aiGenerateErrorMessage,
   AiGenerateClientError,
@@ -11,15 +16,6 @@ import {
 } from "@/lib/skins/ai-generate";
 import type { UserSkinCustomization } from "@/lib/skins/tokens";
 import { cn } from "@/lib/utils";
-
-const PROMPT_SUGGESTIONS = [
-  "Dark cyberpunk musician, neon purple and cyan",
-  "Warm editorial portfolio, cream paper and serif headings",
-  "Minimal SaaS founder, clean white and indigo accent",
-  "Moody film photographer, grain noise and muted teal",
-  "Luxury gold on midnight black, expressive motion",
-  "Retro terminal hacker, green phosphor on black grid",
-] as const;
 
 type AiGeneratePanelProps = {
   skinId: string;
@@ -35,6 +31,9 @@ export function AiGeneratePanel({
   const [prompt, setPrompt] = useState("");
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [visiblePresets, setVisiblePresets] = useState(() =>
+    pickRandomStylePresets(AI_STYLE_PRESET_SAMPLE_SIZE),
+  );
 
   async function handleGenerate() {
     const text = prompt.trim();
@@ -55,8 +54,15 @@ export function AiGeneratePanel({
     }
   }
 
+  function applyStylePreset(preset: AiStylePreset) {
+    setPrompt(preset.prompt);
+    if (error) setError(null);
+  }
+
+  const trimmedPrompt = prompt.trim();
+
   return (
-    <div className="mt-4 grid gap-4">
+    <div className="grid gap-4">
       <div>
         <p className="text-sm font-medium text-clad-ink">Describe your vibe</p>
         <p className="mt-0.5 text-xs text-clad-ink-muted">
@@ -88,25 +94,48 @@ export function AiGeneratePanel({
         <span className="hidden sm:inline">⌘/Ctrl + Enter to generate</span>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {PROMPT_SUGGESTIONS.map((suggestion) => (
+      <div>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs font-medium text-clad-ink-muted">Style presets</p>
           <button
-            key={suggestion}
             type="button"
             disabled={disabled || generating}
-            onClick={() => {
-              setPrompt(suggestion);
-              if (error) setError(null);
-            }}
+            onClick={() =>
+              setVisiblePresets(pickRandomStylePresets(AI_STYLE_PRESET_SAMPLE_SIZE))
+            }
+            aria-label="Show different style presets"
             className={cn(
-              "rounded-full border border-clad-border bg-clad-surface-2 px-3 py-1 text-left text-xs text-clad-ink-muted transition-colors",
+              "inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-clad-border bg-clad-surface-2 text-clad-ink-muted transition-colors",
               "hover:border-clad-accent/30 hover:text-clad-ink",
               "disabled:cursor-not-allowed disabled:opacity-60",
             )}
           >
-            {suggestion}
+            <ArrowsClockwise className="h-3.5 w-3.5" />
           </button>
-        ))}
+        </div>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {visiblePresets.map((preset) => {
+            const selected = trimmedPrompt === preset.prompt;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                disabled={disabled || generating}
+                onClick={() => applyStylePreset(preset)}
+                aria-pressed={selected}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-xs transition-colors",
+                  "disabled:cursor-not-allowed disabled:opacity-60",
+                  selected
+                    ? "border-clad-accent bg-clad-accent-subtle text-clad-accent"
+                    : "border-clad-border bg-clad-surface-2 text-clad-ink-muted hover:border-clad-accent/30 hover:text-clad-ink",
+                )}
+              >
+                {preset.name}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {error ? (

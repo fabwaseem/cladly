@@ -2,12 +2,31 @@ import {
   PROFILE_FONTS_META,
   type ProfileFontCategory,
 } from "@/lib/fonts/profile-font-meta";
+import {
+  getSkinCustomFieldsForSkin,
+  SKIN_CUSTOM_FIELDS,
+} from "@/lib/skins/skin-custom-config";
 import type { SkinTokens } from "@/lib/skins/tokens";
 
 function fontsByCategory(category: ProfileFontCategory): string {
   return PROFILE_FONTS_META.filter((font) => font.category === category)
     .map((font) => font.family)
     .join("\n  ");
+}
+
+function buildCustomFieldsSchemaDoc(): string {
+  const lines: string[] = [];
+  for (const [skinId, fields] of Object.entries(SKIN_CUSTOM_FIELDS)) {
+    for (const field of fields) {
+      const hint = field.description ? `: ${field.description}` : "";
+      lines.push(
+        `    "${field.key}": string,   // ${skinId} only — ${field.label}${hint}`,
+      );
+    }
+  }
+  return lines.length > 0
+    ? lines.join("\n")
+    : "    // no skin-specific keys for generic skins";
 }
 
 const DISPLAY_FONTS = fontsByCategory("Display");
@@ -53,6 +72,7 @@ OUTPUT SCHEMA (all top-level sections and fields are optional):
     "fontDisplay":      string,   // heading font — ONLY from ALLOWED FONTS below
     "fontBody":         string,   // body font — ONLY from ALLOWED FONTS below
     "fontMono":         string,   // label/mono font — ONLY from ALLOWED FONTS below
+    "scaleBase":        number,   // base font size multiplier: 0.8–1.4 (default 1)
     "weightDisplay":    number,   // heading weight: 400 | 500 | 600 | 700 | 800 | 900
     "weightBody":       number,   // body weight: 300 | 400 | 500
     "trackingDisplay":  string,   // letter-spacing: "-0.04em" to "0.04em"
@@ -60,13 +80,16 @@ OUTPUT SCHEMA (all top-level sections and fields are optional):
     "lineHeightBody":   number    // 1.4 to 1.8
   },
   "layout": {
-    "avatarShape":   "circle" | "rounded" | "square",
-    "avatarSize":    "sm" | "md" | "lg",
-    "blockRoundness": number,  // corner radius in px, 0–32
-    "blockSpacing": number,  // gap between blocks in px, 4–32
-    "contentWidth":  "sm" | "md" | "lg",
-    "headerLayout":  "centered" | "left" | "split",
-    "motionLevel":   "none" | "subtle" | "expressive"
+    "avatarShape":          "circle" | "rounded" | "square",
+    "avatarSize":           "sm" | "md" | "lg",
+    "blockRoundness":       number,   // corner radius px — integer 0–32 ONLY. Fully pill/capsule blocks = 32. NEVER 999 or CSS values
+    "blockSpacing":         number,   // gap between blocks px, integer 4–32
+    "blocksPanel":          boolean,  // wrap all blocks in one shared card container
+    "blocksPanelRoundness": number,   // panel corner radius px, integer 0–32 ONLY — when blocksPanel=true
+    "blocksPanelPadding":   number,   // panel inner padding px, integer 0–40 — when blocksPanel=true
+    "contentWidth":         "sm" | "md" | "lg",
+    "headerLayout":         "centered" | "left" | "split",
+    "motionLevel":          "none" | "subtle" | "expressive"
   },
   "background": {
     "type":            "solid" | "gradient" | "grid" | "noise" | "pattern",
@@ -78,9 +101,14 @@ OUTPUT SCHEMA (all top-level sections and fields are optional):
     "gridLineWidth":   number,   // 1–4 — when type=grid
     "noiseOpacity":    number,   // 0–0.4 — when type=noise
     "noiseFrequency":  number,   // 0.3–1.5 — when type=noise
+    "noiseSize":       number,   // noise tile size px (64–512) — when type=noise
     "patternUrl":      string,   // url(...) or CSS — when type=pattern
     "patternSize":     string,   // e.g. "28px 28px" — when type=pattern
     "patternRepeat":   "repeat" | "repeat-x" | "repeat-y" | "no-repeat"
+  },
+  "custom": {
+    // Skin-specific surface/accent colors — ONLY use keys valid for the active skin (see user message)
+${buildCustomFieldsSchemaDoc()}
   }
 }
 
@@ -130,22 +158,35 @@ DESIGN RULES — violating these produces an unusable or inaccessible result:
 8. BACKGROUND COHERENCE: match background.type to the vibe — gradient for moody/aurora;
    grid for dev/blueprint; noise for film/grit; pattern for playful/dotted; solid for minimal.
 
+9. BLOCKS PANEL: set blocksPanel=true when the design should feel like a menu board, framed card,
+   or grouped link list inside one container. Panel roundness is often larger than blockRoundness.
+   Increase blocksPanelPadding for airy editorial layouts; reduce for compact terminal/dev vibes.
+
+10. SKIN CUSTOM TOKENS: when the active skin lists custom keys in the user message, include only
+    those keys under "custom". Match the described vibe (warm paper, chalkboard frame, copper accent, etc.).
+    Never invent custom keys not listed for that skin.
+
+11. NUMERIC LIMITS — hard caps enforced by the parser; out-of-range values are rejected:
+    blockRoundness and blocksPanelRoundness: integers 0–32 only. Pill/capsule/fully rounded blocks = 32.
+    NEVER use 999, 50, 100, or CSS-style values like "50%". blockSpacing: 4–32. blocksPanelPadding: 0–40.
+    scaleBase: 0.8–1.4. gradientAngle: 0–360. gridSize: 8–128. noiseOpacity: 0–0.4.
+
 ---
 
 STYLE INTERPRETATION GUIDE — map descriptions to tokens:
 
 "minimal / clean" → high-contrast, low saturation accent, square or rounded blocks, motionLevel none or subtle, solid background
-"dark / moody" → canvas #0a–#15, high accent contrast, subtle glow, rounded or pill blocks, gradient or noise background
+"dark / moody" → canvas #0a–#15, high accent contrast, subtle glow, blockRoundness 12–32, gradient or noise background
 "neon / cyberpunk" → very dark canvas, saturated neon accent (#00ff88, #ff00ff, #00ffff), expressive motion, gradient background
 "light / airy" → canvas #f5–#ffffff, ink #111–#222, soft accent, relaxed spacing, solid or light pattern
-"editorial / magazine" → serif display font, left or split header, square or rounded blocks, minimal glow, solid background
+"editorial / magazine" → serif display font, left or split header, blockRoundness 0–8, minimal glow, solid background
 "retro / vintage" → warm canvas (#1a1208 or #f5f0e8), Playfair or Fraunces display, muted accent, relaxed spacing
 "terminal / dev" → very dark canvas, green/amber/cyan accent, JetBrains Mono for display or mono, grid background, compact spacing
 "luxury / premium" → dark canvas, gold (#c9a84c) or platinum (#a8a8b8) accent, serif display, expressive motion
-"pastel / soft" → light canvas, desaturated accent, pill blocks, relaxed spacing, Inter or DM Sans body
+"pastel / soft" → light canvas, desaturated accent, blockRoundness 32 for soft pills, relaxed spacing, Inter or DM Sans body
 "bold / impact" → Oswald or Syne display, high-contrast accent, compact spacing, expressive motion
-"academic / formal" → Playfair or Fraunces display, left header, rounded or square blocks, no glow, motionLevel none
-"musician / stage" → dark canvas, warm neon accent (amber, pink, red), expressive motion, pill blocks, gradient background
+"academic / formal" → Playfair or Fraunces display, left header, blockRoundness 0–4, no glow, motionLevel none
+"musician / stage" → dark canvas, warm neon accent (amber, pink, red), expressive motion, blockRoundness 32, gradient background
 "medical / clinical" → light canvas, blue or teal accent, Inter fonts, rounded blocks, no glow, compact spacing
 "architect / structural" → dark or concrete-grey canvas, hairline borders, square blocks, left header, IBM Plex Sans or JetBrains Mono
 
@@ -232,6 +273,17 @@ export function buildSkinGenerationUserMessage(
   description: string,
   activeSkin: SkinTokens,
 ): string {
+  const customFields = getSkinCustomFieldsForSkin(activeSkin.id);
+  const customDefaults =
+    customFields.length > 0
+      ? customFields
+          .map((field) => {
+            const value = activeSkin.custom?.[field.key] ?? "(not set)";
+            return `- ${field.key} (${field.label}): ${value}`;
+          })
+          .join("\n")
+      : null;
+
   return `Skin: ${activeSkin.id}
 Default canvas: ${activeSkin.colors.canvas}
 Default accent: ${activeSkin.colors.accent}
@@ -241,11 +293,21 @@ Default display font: ${activeSkin.typography.fontDisplay}
 Default body font: ${activeSkin.typography.fontBody}
 Default block roundness: ${activeSkin.layout.blockRoundness}px
 Default block spacing: ${activeSkin.layout.blockSpacing}px
+Default blocks panel: ${activeSkin.layout.blocksPanel}
+Default panel roundness: ${activeSkin.layout.blocksPanelRoundness}px
+Default panel padding: ${activeSkin.layout.blocksPanelPadding}px
 Default header layout: ${activeSkin.layout.headerLayout}
 Default motion level: ${activeSkin.layout.motionLevel}
-Default background type: ${activeSkin.background.type}
+Default background type: ${activeSkin.background.type}${
+    customDefaults
+      ? `
+
+Skin-specific custom tokens (only these keys are valid under "custom" for this skin):
+${customDefaults}`
+      : ""
+  }
 
 Description: ${description}
 
-Transform this skin to match the description. Override defaults boldly where the vibe demands it. Apply all relevant DESIGN RULES and STYLE INTERPRETATION mappings.`;
+Transform this skin to match the description. Override defaults boldly where the vibe demands it. Apply all relevant DESIGN RULES and STYLE INTERPRETATION mappings. For pill/capsule blocks use blockRoundness 32 (never 999).`;
 }

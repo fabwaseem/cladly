@@ -67,7 +67,14 @@ export default async function BioPage({ params, searchParams }: BioPageProps) {
     profile.id,
     profile.skinId,
   );
-  const skinCustomization = draftCustomization ?? savedCustomization;
+  const skinCustomization = draftCustomization
+    ? {
+        ...draftCustomization,
+        id: "draft",
+        baseSkinId: resolveBaseSkinId(profile.skinId, savedCustomization),
+        name: "Draft",
+      }
+    : savedCustomization;
   const resolvedSkin = resolveProfileSkin(
     profile.skinId,
     skinCustomization,

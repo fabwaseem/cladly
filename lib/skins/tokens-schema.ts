@@ -45,6 +45,8 @@ export const SkinLayoutTokensSchema = z
     blockRoundness: z.number().min(0).max(32).optional(),
     blockSpacing: z.number().min(4).max(32).optional(),
     blocksPanel: z.boolean().optional(),
+    blocksPanelRoundness: z.number().min(0).max(32).optional(),
+    blocksPanelPadding: z.number().min(0).max(40).optional(),
     contentWidth: z.enum(["sm", "md", "lg"]).optional(),
     headerLayout: z.enum(["centered", "left", "split"]).optional(),
     motionLevel: z.enum(["none", "subtle", "expressive"]).optional(),
@@ -73,11 +75,14 @@ export const SkinBackgroundSchema = z
   })
   .partial();
 
+export const SkinCustomSchema = z.record(z.string(), z.string()).optional();
+
 export const SkinTokensPartialSchema = z.object({
   colors: SkinColorTokensSchema.optional(),
   typography: SkinTypographyTokensSchema.optional(),
   layout: SkinLayoutTokensSchema.optional(),
   background: SkinBackgroundSchema.optional(),
+  custom: SkinCustomSchema,
 });
 
 export const SkinCustomizationSaveSchema = SkinTokensPartialSchema.extend({

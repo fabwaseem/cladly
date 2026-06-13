@@ -23,7 +23,14 @@ export function PlateSkin({ profile }: SkinProps) {
       <div className="skin-plate-glow pointer-events-none absolute inset-0" aria-hidden />
 
       <main className="relative mx-auto w-full max-w-md flex-1">
-        <div className="skin-plate-board overflow-hidden rounded-sm border border-[#faf3e8]/15 bg-[#faf3e8] shadow-[0_32px_80px_rgba(0,0,0,0.55)]">
+        <div
+          className="skin-plate-board overflow-hidden rounded-sm border shadow-[0_32px_80px_rgba(0,0,0,0.55)]"
+          style={{
+            backgroundColor: "var(--skin-board-surface, #faf3e8)",
+            borderColor:
+              "color-mix(in srgb, var(--skin-board-surface, #faf3e8) 15%, transparent)",
+          }}
+        >
           <div className="skin-plate-rail flex items-center justify-center gap-12 border-b border-[#2b2118]/10 bg-[#ede0cc] py-2.5">
             <span className="h-2 w-2 rounded-full bg-[#6d5d4b]/35 shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)]" />
             <span className="h-2 w-2 rounded-full bg-[#6d5d4b]/35 shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)]" />

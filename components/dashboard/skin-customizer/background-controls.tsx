@@ -172,7 +172,7 @@ export function BackgroundControls({
   }
 
   return (
-    <div className="mt-4 grid gap-8">
+    <div className="grid gap-8">
       <div className="grid gap-3">
         <p
           id="background-type-label"

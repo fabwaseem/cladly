@@ -20,6 +20,33 @@ export const EDITABLE_COLOR_KEYS = [
   "glow",
 ] as const satisfies readonly (keyof SkinColorTokens)[];
 
+export const COLOR_GROUPS: {
+  id: string;
+  label: string;
+  keys: readonly (typeof EDITABLE_COLOR_KEYS)[number][];
+}[] = [
+  {
+    id: "surfaces",
+    label: "Surfaces",
+    keys: ["surface", "surfaceAlt", "overlay"],
+  },
+  {
+    id: "text",
+    label: "Text",
+    keys: ["ink", "inkMuted", "inkSubtle"],
+  },
+  {
+    id: "accent",
+    label: "Accent",
+    keys: ["accent", "accentFg", "accentMuted"],
+  },
+  {
+    id: "effects",
+    label: "Borders & effects",
+    keys: ["border", "borderFocus", "grid", "shadow", "glow"],
+  },
+];
+
 export const COLOR_LABELS: Record<keyof SkinColorTokens, string> = {
   canvas: "Canvas",
   surface: "Surface",

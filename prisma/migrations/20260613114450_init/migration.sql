@@ -67,8 +67,6 @@ CREATE TABLE "profile" (
     "profession" VARCHAR(32),
     "professionOther" VARCHAR(50),
     "skinId" TEXT NOT NULL DEFAULT 'skin.base',
-    "accentColor" TEXT,
-    "fontId" TEXT NOT NULL DEFAULT 'syne',
     "published" BOOLEAN NOT NULL DEFAULT false,
     "views" INTEGER NOT NULL DEFAULT 0,
     "seoTitle" VARCHAR(70),
@@ -94,6 +92,25 @@ CREATE TABLE "profile" (
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "profile_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "skin_customization" (
+    "id" TEXT NOT NULL,
+    "profileId" TEXT NOT NULL,
+    "baseSkinId" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "colors" JSONB,
+    "typography" JSONB,
+    "layout" JSONB,
+    "background" JSONB,
+    "custom" JSONB,
+    "source" TEXT NOT NULL DEFAULT 'user',
+    "previewAccent" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "skin_customization_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -187,13 +204,19 @@ CREATE INDEX "account_userId_idx" ON "account"("userId");
 CREATE INDEX "verification_identifier_idx" ON "verification"("identifier");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "profile_userId_key" ON "profile"("userId");
-
--- CreateIndex
 CREATE UNIQUE INDEX "profile_username_key" ON "profile"("username");
 
 -- CreateIndex
 CREATE INDEX "profile_username_idx" ON "profile"("username");
+
+-- CreateIndex
+CREATE INDEX "profile_userId_idx" ON "profile"("userId");
+
+-- CreateIndex
+CREATE INDEX "skin_customization_profileId_idx" ON "skin_customization"("profileId");
+
+-- CreateIndex
+CREATE INDEX "skin_customization_profileId_baseSkinId_idx" ON "skin_customization"("profileId", "baseSkinId");
 
 -- CreateIndex
 CREATE INDEX "profile_view_profileId_idx" ON "profile_view"("profileId");
@@ -230,6 +253,9 @@ ALTER TABLE "account" ADD CONSTRAINT "account_userId_fkey" FOREIGN KEY ("userId"
 
 -- AddForeignKey
 ALTER TABLE "profile" ADD CONSTRAINT "profile_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "skin_customization" ADD CONSTRAINT "skin_customization_profileId_fkey" FOREIGN KEY ("profileId") REFERENCES "profile"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "profile_view" ADD CONSTRAINT "profile_view_profileId_fkey" FOREIGN KEY ("profileId") REFERENCES "profile"("id") ON DELETE CASCADE ON UPDATE CASCADE;
