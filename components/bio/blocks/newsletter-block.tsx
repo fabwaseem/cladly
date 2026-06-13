@@ -62,12 +62,12 @@ export function NewsletterBlock({
   }
 
   return (
-    <div className="rounded-clad-lg border border-clad-border-strong bg-clad-surface p-5 shadow-[0_2px_0_var(--clad-shadow-layer)]">
-      <p className="font-display text-base font-bold tracking-tight text-clad-ink">
+    <div className="clad-newsletter rounded-clad-lg border border-clad-border-strong bg-clad-surface p-5 text-left shadow-[0_2px_0_var(--clad-shadow-layer)]">
+      <p className="text-left font-display text-base font-bold tracking-tight text-clad-ink">
         {config.title}
       </p>
       {config.description ? (
-        <p className="mt-1 text-sm leading-relaxed text-clad-ink-muted">
+        <p className="mt-1 text-left text-sm leading-relaxed text-clad-ink-muted">
           {config.description}
         </p>
       ) : null}

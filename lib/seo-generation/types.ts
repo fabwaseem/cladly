@@ -1,0 +1,20 @@
+export type SeoGenerationSuggestion = {
+  seoTitle: string | null;
+  seoDescription: string | null;
+  seoKeywords: string | null;
+  seoCanonicalUrl: string | null;
+  seoRobotsNoIndex: boolean;
+  seoRobotsNoFollow: boolean;
+  ogTitle: string | null;
+  ogDescription: string | null;
+  ogImageUrl: string | null;
+  ogType: "website" | "profile" | "article";
+  ogLocale: string | null;
+  twitterCard: "summary" | "summary_large_image";
+  twitterTitle: string | null;
+  twitterDescription: string | null;
+  twitterImageUrl: string | null;
+  twitterSite: string | null;
+  faviconUrl: string | null;
+  themeColor: string | null;
+};

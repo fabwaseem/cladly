@@ -50,3 +50,11 @@ export function isValidPublicUrl(value: string): boolean {
       /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/i.test(label),
   );
 }
+
+export function sanitizePublicUrl(value: string | null | undefined): string | null {
+  if (value == null) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const normalized = normalizeUrl(trimmed);
+  return isValidPublicUrl(normalized) ? normalized : null;
+}

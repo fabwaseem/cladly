@@ -281,7 +281,8 @@
   }
 
   .skin-block-content .clad-link-group,
-  .skin-block-content .clad-link-group-row {
+  .skin-block-content .clad-link-group-row,
+  .skin-block-content .clad-newsletter {
     text-align: left;
   }
 

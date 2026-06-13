@@ -17,7 +17,7 @@ const aiBlockDraftSchema = z.object({
 });
 
 export const pageEnhancementAiResponseSchema = z.object({
-  bio: z.string().trim().max(180).nullable(),
+  bio: z.string().trim().max(180).nullish().transform((value) => value ?? null),
   blocks: z.array(aiBlockDraftSchema).min(1).max(MAX_BLOCKS),
 });
 

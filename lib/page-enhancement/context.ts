@@ -16,6 +16,7 @@ export function buildPageEnhancementContext(profile: ProfileDto) {
     profession,
     professionId: profile.profession,
     professionOther: profile.professionOther,
+    profileId: profile.id,
     skinId: profile.skinId,
     baseSkinId: profile.baseSkinId,
     activeSkinName: getSkinMeta(profile.baseSkinId).name,

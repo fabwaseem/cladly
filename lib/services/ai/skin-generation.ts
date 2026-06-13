@@ -11,9 +11,9 @@ import {
   SKIN_GENERATION_SYSTEM_PROMPT,
 } from "./skin-generation-prompt";
 import {
-  writeAiSkinGenerationDebugLog,
-  type AiSkinGenerationLogStage,
-} from "./skin-generation-debug-log";
+  writeAiGenerationDebugLog,
+  type AiGenerationLogStage,
+} from "./ai-generation-debug-log";
 import {
   AiGenerationError,
   AiNotConfiguredError,
@@ -31,7 +31,7 @@ type GenerationContext = {
 };
 
 async function logGenerationFailure(
-  stage: AiSkinGenerationLogStage,
+  stage: AiGenerationLogStage,
   context: GenerationContext,
   details: {
     parseError?: string;
@@ -39,13 +39,16 @@ async function logGenerationFailure(
     upstreamError?: string;
   } = {},
 ): Promise<void> {
-  await writeAiSkinGenerationDebugLog({
+  await writeAiGenerationDebugLog({
     timestamp: new Date().toISOString(),
+    feature: "skin",
     stage,
-    skinId: context.skinId,
-    description: context.description,
     model: context.model,
     rawContent: context.rawContent,
+    context: {
+      skinId: context.skinId,
+      description: context.description,
+    },
     ...details,
   });
 }
