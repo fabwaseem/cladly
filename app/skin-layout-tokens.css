@@ -30,69 +30,61 @@
     border-radius: var(--skin-avatar-radius);
   }
 
+  [data-skin-shell] .skin-blocks-root .skin-blocks-grid {
+    gap: var(--skin-block-gap) !important;
+  }
+
+  [data-skin-shell] .skin-blocks-root .skin-blocks-grid--masonry {
+    column-gap: var(--skin-block-gap) !important;
+  }
+
+  [data-skin-shell] .skin-blocks-root .skin-blocks-grid--masonry .skin-block-cell {
+    margin-bottom: var(--skin-block-gap) !important;
+  }
+
   [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="link"] > a,
   [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="button"] > a,
   [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="calendar"] > a,
   [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="download"] > a,
   [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="product"] > a,
-  [data-skin-shell] .skin-blocks-root .clad-link-group {
+  [data-skin-shell] .skin-blocks-root .clad-link-group,
+  [data-skin-shell] .skin-blocks-root .clad-button-group {
     border-radius: var(--skin-block-radius) !important;
   }
 
-  [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="link"] > a,
-  [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="button"] > a,
-  [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="calendar"] > a,
-  [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="download"] > a,
-  [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="product"] > a {
+  [data-skin-shell]
+    .skin-blocks-root
+    .bio-block[data-block-variant="default"]:not([data-block-appearance="underline"])[data-block-type="link"]
+    > a,
+  [data-skin-shell]
+    .skin-blocks-root
+    .bio-block[data-block-variant="default"]:not([data-block-appearance="underline"])[data-block-type="button"]
+    > a,
+  [data-skin-shell]
+    .skin-blocks-root
+    .bio-block[data-block-variant="default"]:not([data-block-appearance="underline"])[data-block-type="calendar"]
+    > a,
+  [data-skin-shell]
+    .skin-blocks-root
+    .bio-block[data-block-variant="default"]:not([data-block-appearance="underline"])[data-block-type="download"]
+    > a,
+  [data-skin-shell]
+    .skin-blocks-root
+    .bio-block[data-block-variant="default"]:not([data-block-appearance="underline"])[data-block-type="product"]
+    > a {
     padding: var(--skin-block-padding) !important;
   }
 
-  [data-skin-shell][data-block-shape="ghost"]
-    .skin-blocks-root
-    .bio-block[data-block-type="link"]
-    > a,
-  [data-skin-shell][data-block-shape="ghost"]
-    .skin-blocks-root
-    .bio-block[data-block-type="button"]
-    > a,
-  [data-skin-shell][data-block-shape="ghost"]
-    .skin-blocks-root
-    .bio-block[data-block-type="calendar"]
-    > a,
-  [data-skin-shell][data-block-shape="ghost"]
-    .skin-blocks-root
-    .bio-block[data-block-type="download"]
-    > a,
-  [data-skin-shell][data-block-shape="ghost"]
-    .skin-blocks-root
-    .bio-block[data-block-type="product"]
-    > a {
+  .skin-blocks-root .bio-block[data-block-appearance="ghost"] > a,
+  .skin-blocks-root .bio-block[data-block-appearance="ghost"] > .clad-link-group,
+  .skin-blocks-root .bio-block[data-block-appearance="ghost"] > .clad-button-group {
     background: transparent !important;
     border-color: color-mix(in srgb, var(--clad-border) 70%, transparent) !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
   }
 
-  [data-skin-shell][data-block-shape="underline"]
-    .skin-blocks-root
-    .bio-block[data-block-type="link"]
-    > a,
-  [data-skin-shell][data-block-shape="underline"]
-    .skin-blocks-root
-    .bio-block[data-block-type="button"]
-    > a,
-  [data-skin-shell][data-block-shape="underline"]
-    .skin-blocks-root
-    .bio-block[data-block-type="calendar"]
-    > a,
-  [data-skin-shell][data-block-shape="underline"]
-    .skin-blocks-root
-    .bio-block[data-block-type="download"]
-    > a,
-  [data-skin-shell][data-block-shape="underline"]
-    .skin-blocks-root
-    .bio-block[data-block-type="product"]
-    > a {
+  .skin-blocks-root .bio-block[data-block-appearance="underline"] > a {
     border-radius: 0 !important;
     border: none !important;
     border-bottom: 1px solid var(--clad-border) !important;
@@ -103,15 +95,32 @@
     padding-right: 0 !important;
   }
 
-  [data-skin-shell][data-block-shape="square"]
-    .skin-blocks-root
-    .bio-block[data-block-type="link"]
-    > a,
-  [data-skin-shell][data-block-shape="square"]
-    .skin-blocks-root
-    .bio-block[data-block-type="button"]
-    > a {
+  .skin-blocks-root
+    .bio-block[data-block-appearance="underline"]
+    > .clad-link-group,
+  .skin-blocks-root
+    .bio-block[data-block-appearance="underline"]
+    > .clad-button-group {
     border-radius: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-appearance="underline"]
+    .clad-link-group-row,
+  .skin-blocks-root
+    .bio-block[data-block-appearance="underline"]
+    .clad-button-group-item {
+    border-radius: 0 !important;
+    border: none !important;
+    border-bottom: 1px solid var(--clad-border) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
 
   [data-skin-shell][data-motion-level="none"] .skin-blocks-root a,

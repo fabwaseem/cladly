@@ -7,6 +7,7 @@ import {
   TextAreaField,
   TextField,
 } from "@/components/dashboard/blocks/editors/fields";
+import { AppearanceField } from "@/components/dashboard/blocks/editors/appearance-field";
 import {
   LinkEditor,
   linkToDraft,
@@ -20,6 +21,7 @@ import type {
   LinkBlockConfig,
   LinkGroupBlockConfig,
 } from "@/lib/blocks/types";
+import type { ActionBlockAppearance } from "@/lib/blocks/appearance";
 import { linkConfigSchema } from "@/lib/validations/blocks";
 
 type EditorProps<T> = {
@@ -49,6 +51,7 @@ function AddItemButton({
 export type LinkGroupDraft = {
   title?: string;
   description?: string;
+  appearance?: ActionBlockAppearance;
   items: LinkDraft[];
 };
 
@@ -59,6 +62,7 @@ export function linkGroupToDraft(config?: LinkGroupBlockConfig): LinkGroupDraft 
   return {
     title: config.title ?? "",
     description: config.description ?? "",
+    appearance: config.appearance,
     items: config.items.map((item) => linkToDraft(item)),
   };
 }
@@ -72,6 +76,9 @@ export function linkGroupToInput(draft: LinkGroupDraft): unknown {
   return {
     title: draft.title?.trim() || undefined,
     description: draft.description?.trim() || undefined,
+    ...(draft.appearance && draft.appearance !== "default"
+      ? { appearance: draft.appearance }
+      : {}),
     items,
   };
 }
@@ -131,6 +138,10 @@ export function LinkGroupEditor({ value, onChange }: EditorProps<LinkGroupDraft>
         placeholder="Find me on these platforms"
         maxLength={200}
         rows={2}
+      />
+      <AppearanceField
+        value={value.appearance}
+        onChange={(appearance) => onChange({ ...value, appearance })}
       />
 
       <div className="space-y-2.5">
@@ -210,6 +221,10 @@ export function ButtonGroupEditor({
           { value: "grid", label: "Side by side" },
         ]}
         onChange={(layout) => onChange({ ...value, layout })}
+      />
+      <AppearanceField
+        value={value.appearance}
+        onChange={(appearance) => onChange({ ...value, appearance })}
       />
 
       <div className="space-y-2.5">

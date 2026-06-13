@@ -1,14 +1,16 @@
-import type {
-  BlockShape,
-  BlockSpacing,
-  ContentWidth,
-  HeaderLayout,
-  MotionLevel,
-  SkinBackgroundTokens,
-  SkinColorTokens,
-  SkinLayoutTokens,
-  SkinTokens,
-  SkinTypographyTokens,
+import { normalizeLayoutTokens } from "@/lib/skins/layout-normalize";
+import {
+  BLOCK_ROUNDNESS_DEFAULT,
+  BLOCK_ROUNDNESS_MAX,
+  BLOCK_SPACING_DEFAULT,
+  type ContentWidth,
+  type HeaderLayout,
+  type MotionLevel,
+  type SkinBackgroundTokens,
+  type SkinColorTokens,
+  type SkinLayoutTokens,
+  type SkinTokens,
+  type SkinTypographyTokens,
 } from "@/lib/skins/tokens";
 
 export type BlockTokenSource = {
@@ -44,8 +46,9 @@ export type SkinShellConfig = {
 const DEFAULT_LAYOUT: SkinLayoutTokens = {
   avatarShape: "circle",
   avatarSize: "lg",
-  blockShape: "rounded",
-  blockSpacing: "normal",
+  blockRoundness: BLOCK_ROUNDNESS_DEFAULT,
+  blockSpacing: BLOCK_SPACING_DEFAULT,
+  blocksPanel: false,
   contentWidth: "md",
   headerLayout: "centered",
   motionLevel: "subtle",
@@ -106,10 +109,10 @@ export function buildSkinTokens(
     ...shell.typography,
   };
 
-  const layout: SkinLayoutTokens = {
+  const layout: SkinLayoutTokens = normalizeLayoutTokens({
     ...DEFAULT_LAYOUT,
     ...shell.layout,
-  };
+  });
 
   return {
     id,
@@ -129,25 +132,29 @@ export function buildSkinTokens(
   };
 }
 
-export function blockShapeFromVariant(variant: string | undefined): BlockShape {
+export function blockRoundnessPxFromVariant(variant: string | undefined): number {
   switch (variant) {
     case "pill-cta":
     case "glass-inset":
-      return "pill";
+      return BLOCK_ROUNDNESS_MAX;
     case "terminal-row":
     case "ledger-line":
     case "menu-line":
     case "spec-line":
     case "folio-line":
     case "lesson-line":
-      return "underline";
     case "exhibit":
     case "edge-bleed":
-      return "ghost";
+      return 0;
     default:
-      return "rounded";
+      return BLOCK_ROUNDNESS_DEFAULT;
   }
 }
+
+/** @deprecated Use blockRoundnessPxFromVariant */
+export const blockRoundnessFromVariant = blockRoundnessPxFromVariant;
+/** @deprecated Use blockRoundnessPxFromVariant */
+export const blockShapeFromVariant = blockRoundnessPxFromVariant;
 
 export function contentWidthFromShell(maxWidth: ContentWidth): ContentWidth {
   return maxWidth;
@@ -161,13 +168,16 @@ export function headerFromSkin(layout: HeaderLayout): HeaderLayout {
   return layout;
 }
 
-export function blockSpacingFromGap(gap: "sm" | "md" | "lg"): BlockSpacing {
+export function blockSpacingPxFromGap(gap: "sm" | "md" | "lg"): number {
   switch (gap) {
     case "sm":
-      return "compact";
+      return 8;
     case "lg":
-      return "relaxed";
+      return 16;
     default:
-      return "normal";
+      return BLOCK_SPACING_DEFAULT;
   }
 }
+
+/** @deprecated Use blockSpacingPxFromGap */
+export const blockSpacingFromGap = blockSpacingPxFromGap;

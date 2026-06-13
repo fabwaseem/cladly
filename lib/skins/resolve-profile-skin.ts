@@ -1,5 +1,5 @@
 import type { SkinTokens, UserSkinCustomization } from "@/lib/skins/tokens";
-import { resolveBaseSkinId } from "@/lib/skins/custom-skin-id";
+import { resolveApplicableCustomization, resolveBaseSkinId } from "@/lib/skins/custom-skin-id";
 import { getSkinTokens } from "@/lib/skins/definitions";
 import { resolveTokens } from "@/lib/skins/resolve-tokens";
 import type { SkinCustomizationDto } from "@/lib/skins/tokens";
@@ -25,7 +25,11 @@ export function resolveProfileSkin(
     fallbackBaseSkinId ??
     resolveBaseSkinId(skinId, dto);
   const defaults = getSkinTokens(baseSkinId);
-  const tokens = resolveTokens(defaults, customization ?? undefined);
+  const activeCustomization = resolveApplicableCustomization(
+    skinId,
+    customization,
+  );
+  const tokens = resolveTokens(defaults, activeCustomization ?? undefined);
 
   return {
     skinId,

@@ -1,13 +1,13 @@
 import type { CSSProperties } from "react";
 
 import { getSkinTokens } from "@/lib/skins/definitions";
-import { resolveBaseSkinId } from "@/lib/skins/custom-skin-id";
+import { resolveApplicableCustomization, resolveBaseSkinId } from "@/lib/skins/custom-skin-id";
 import {
-  blockShapeToRadius,
+  blockRoundnessToRadius,
   resolveTokens,
   tokensToCladBridge,
 } from "@/lib/skins/resolve-tokens";
-import type { BlockShape, SkinTokens } from "@/lib/skins/tokens";
+import { clampBlockRoundness, type SkinTokens } from "@/lib/skins/tokens";
 import type { BioProfile } from "@/lib/skins/types";
 import { DEFAULT_SKIN_ID } from "@/lib/skins/registry";
 
@@ -30,24 +30,23 @@ export type SkinBlockTokens = {
   fontBody: string;
 };
 
-function radiiFromBlockShape(shape: BlockShape): {
+function radiiFromBlockRoundness(px: number): {
   sm: string;
   md: string;
   lg: string;
 } {
-  if (shape === "pill") {
-    return { sm: "9999px", md: "9999px", lg: "9999px" };
-  }
-  if (shape === "square" || shape === "ghost" || shape === "underline") {
-    return { sm: "0px", md: "0px", lg: "0px" };
-  }
-  return { sm: "8px", md: "12px", lg: "16px" };
+  const rounded = clampBlockRoundness(px);
+  return {
+    sm: blockRoundnessToRadius(Math.max(0, rounded - 4)),
+    md: blockRoundnessToRadius(rounded),
+    lg: blockRoundnessToRadius(Math.min(32, rounded + 4)),
+  };
 }
 
 export function skinTokensToBlockTokens(tokens: SkinTokens): SkinBlockTokens {
   const light = tokens.custom?.colorScheme === "light";
   const accentSubtle = tokens.colors.accentMuted;
-  const radii = radiiFromBlockShape(tokens.layout.blockShape);
+  const radii = radiiFromBlockRoundness(tokens.layout.blockRoundness);
 
   return {
     surface: tokens.colors.surface,
@@ -77,9 +76,13 @@ export function resolveSkinBlockTokens(profile: BioProfile): SkinBlockTokens {
     profile.skinId,
     profile.skinCustomization,
   );
+  const activeCustomization = resolveApplicableCustomization(
+    profile.skinId,
+    profile.skinCustomization,
+  );
   const tokens = resolveTokens(
     getSkinTokens(baseSkinId),
-    profile.skinCustomization ?? undefined,
+    activeCustomization ?? undefined,
   );
   return skinTokensToBlockTokens(tokens);
 }
@@ -98,9 +101,12 @@ export function skinBlockTokenStyle(
   const baseSkinId = profile
     ? resolveBaseSkinId(profile.skinId, profile.skinCustomization)
     : skinId;
+  const activeCustomization = profile
+    ? resolveApplicableCustomization(profile.skinId, profile.skinCustomization)
+    : null;
   const tokens = resolveTokens(
     getSkinTokens(baseSkinId),
-    profile?.skinCustomization ?? undefined,
+    activeCustomization ?? undefined,
   );
 
   const blockTokens = skinTokensToBlockTokens(tokens);
@@ -108,7 +114,7 @@ export function skinBlockTokenStyle(
 
   return {
     ...bridge,
-    "--skin-block-radius": blockShapeToRadius(tokens.layout.blockShape),
+    "--skin-block-radius": blockRoundnessToRadius(tokens.layout.blockRoundness),
     "--radius-clad-sm": blockTokens.radiusSm,
     "--radius-clad-md": blockTokens.radiusMd,
     "--radius-clad-lg": blockTokens.radiusLg,

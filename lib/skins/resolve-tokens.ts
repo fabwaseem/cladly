@@ -5,12 +5,16 @@ import {
   buildNoiseDataUri,
   resolvedPatternSize,
 } from "@/lib/skins/background-config";
-import type {
-  SkinColorTokens,
-  SkinLayoutTokens,
-  SkinTokens,
-  SkinTypographyTokens,
-  UserSkinCustomization,
+import { normalizeLayoutTokens } from "@/lib/skins/layout-normalize";
+import {
+  BLOCK_PADDING_DEFAULT,
+  clampBlockRoundness,
+  clampBlockSpacing,
+  type SkinColorTokens,
+  type SkinLayoutTokens,
+  type SkinTokens,
+  type SkinTypographyTokens,
+  type UserSkinCustomization,
 } from "@/lib/skins/tokens";
 
 export type SkinShellBackgroundStyle = Pick<
@@ -22,15 +26,13 @@ export type SkinShellBackgroundStyle = Pick<
   | "backgroundPosition"
 >;
 
-export function blockShapeToRadius(shape: SkinLayoutTokens["blockShape"]): string {
-  const map: Record<SkinLayoutTokens["blockShape"], string> = {
-    pill: "9999px",
-    rounded: "12px",
-    square: "0px",
-    ghost: "0px",
-    underline: "0px",
-  };
-  return map[shape] ?? "12px";
+export function blockRoundnessToRadius(px: number): string {
+  return `${clampBlockRoundness(px)}px`;
+}
+
+/** @deprecated Use blockRoundnessToRadius */
+export function blockShapeToRadius(px: number): string {
+  return blockRoundnessToRadius(px);
 }
 
 export function avatarShapeToRadius(
@@ -53,26 +55,21 @@ export function avatarSizeToValue(size: SkinLayoutTokens["avatarSize"]): string 
   return map[size] ?? "5rem";
 }
 
-export function blockSpacingToGapClass(
-  spacing: SkinLayoutTokens["blockSpacing"],
-): string {
-  const map: Record<SkinLayoutTokens["blockSpacing"], string> = {
-    compact: "gap-2",
-    normal: "gap-2.5 sm:gap-3",
-    relaxed: "gap-4",
-  };
-  return map[spacing] ?? "gap-2.5 sm:gap-3";
+export function blockSpacingToGap(px: number): string {
+  return `${clampBlockSpacing(px)}px`;
 }
 
-export function blockSpacingToPadding(
-  spacing: SkinLayoutTokens["blockSpacing"],
-): string {
-  const map: Record<SkinLayoutTokens["blockSpacing"], string> = {
-    compact: "10px 14px",
-    normal: "14px 20px",
-    relaxed: "18px 24px",
-  };
-  return map[spacing] ?? "14px 20px";
+/** @deprecated Use blockSpacingToGap — spacing controls gap only, not block padding. */
+export function blockSpacingToGapClass(spacing: number): string {
+  const gap = clampBlockSpacing(spacing);
+  if (gap <= 8) return "gap-2";
+  if (gap >= 16) return "gap-4";
+  return "gap-2.5 sm:gap-3";
+}
+
+/** @deprecated Block padding is fixed; spacing no longer affects block height. */
+export function blockSpacingToPadding(_spacing?: number): string {
+  return BLOCK_PADDING_DEFAULT;
 }
 
 export function contentWidthToValue(
@@ -110,7 +107,9 @@ export function resolveTokens(
       skinDefaults.typography,
       userCustomization?.typography,
     ),
-    layout: mergeSection(skinDefaults.layout, userCustomization?.layout),
+    layout: normalizeLayoutTokens(
+      mergeSection(skinDefaults.layout, userCustomization?.layout),
+    ),
     background: mergeSection(
       skinDefaults.background,
       userCustomization?.background,
@@ -146,8 +145,9 @@ export function tokensToCssVars(tokens: SkinTokens): Record<string, string> {
     "--skin-tracking-display": t.trackingDisplay,
     "--skin-tracking-label": t.trackingLabel,
     "--skin-line-height-body": String(t.lineHeightBody),
-    "--skin-block-radius": blockShapeToRadius(l.blockShape),
-    "--skin-block-padding": blockSpacingToPadding(l.blockSpacing),
+    "--skin-block-radius": blockRoundnessToRadius(l.blockRoundness),
+    "--skin-block-gap": blockSpacingToGap(l.blockSpacing),
+    "--skin-block-padding": BLOCK_PADDING_DEFAULT,
     "--skin-content-width": contentWidthToValue(l.contentWidth),
     "--skin-avatar-radius": avatarShapeToRadius(l.avatarShape),
     "--skin-avatar-size": avatarSizeToValue(l.avatarSize),
@@ -182,21 +182,24 @@ export function tokensToCladBridge(tokens: SkinTokens): Record<string, string> {
     "--clad-accent-mid": `color-mix(in srgb, ${accent} 82%, white)`,
     "--clad-accent-hover": `color-mix(in srgb, ${accent} 90%, black)`,
     "--clad-accent-glow": c.glow,
+    ...(tokens.custom?.copper
+      ? {
+          "--clad-copper": tokens.custom.copper,
+          "--clad-copper-mid":
+            tokens.custom.copperMid ??
+            `color-mix(in srgb, ${tokens.custom.copper} 82%, white)`,
+          "--clad-copper-glow":
+            tokens.custom.copperGlow ??
+            `color-mix(in srgb, ${tokens.custom.copper} 25%, transparent)`,
+        }
+      : {}),
     "--clad-success": isLight ? "#1a8f5b" : "#4ade80",
     "--clad-error": isLight ? "#c93434" : "#f87171",
-    "--radius-clad-sm": blockShapeToRadius(l.blockShape),
-    "--radius-clad-md":
-      l.blockShape === "pill"
-        ? "9999px"
-        : l.blockShape === "square"
-          ? "0px"
-          : "12px",
-    "--radius-clad-lg":
-      l.blockShape === "pill"
-        ? "9999px"
-        : l.blockShape === "square"
-          ? "0px"
-          : "16px",
+    "--radius-clad-sm": blockRoundnessToRadius(Math.max(0, l.blockRoundness - 4)),
+    "--radius-clad-md": blockRoundnessToRadius(l.blockRoundness),
+    "--radius-clad-lg": blockRoundnessToRadius(
+      Math.min(32, l.blockRoundness + 4),
+    ),
     "--clad-block-font-display": t.fontDisplay,
     "--clad-block-font-body": t.fontBody,
     "--clad-grid": c.grid,

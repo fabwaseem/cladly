@@ -25,7 +25,7 @@ export function RoundsSkin({ profile }: SkinProps) {
         }}
       />
 
-      <main className="relative w-full max-w-md">
+      <main className="relative mx-auto w-full max-w-md">
         <div className="overflow-hidden rounded-3xl border border-[#dce6f3] bg-white shadow-[0_24px_60px_rgba(22,36,58,0.08)]">
           <div
             className="h-20"

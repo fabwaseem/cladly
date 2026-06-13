@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 
 import { layoutDataAttributes } from "@/lib/skins/layout-config";
+import { blockSpacingToGap } from "@/lib/skins/resolve-tokens";
 import type { SkinLayoutTokens } from "@/lib/skins/tokens";
 import type { SkinShellBackgroundStyle } from "@/lib/skins/resolve-tokens";
 
@@ -82,6 +83,18 @@ export function useSkinTokenPreview(enabled = true) {
 
       if (event.data.layout) {
         applyLayoutAttributes(shell, event.data.layout);
+        const gap = blockSpacingToGap(event.data.layout.blockSpacing);
+        shell.querySelectorAll<HTMLElement>(".skin-blocks-grid").forEach((grid) => {
+          grid.style.gap = gap;
+        });
+        shell
+          .querySelectorAll<HTMLElement>(".skin-blocks-grid--masonry .skin-block-cell")
+          .forEach((cell) => {
+            cell.style.marginBottom = gap;
+          });
+        shell.querySelectorAll<HTMLElement>(".skin-blocks-grid--masonry").forEach((grid) => {
+          grid.style.columnGap = gap;
+        });
       }
 
       if (event.data.shellBackground) {

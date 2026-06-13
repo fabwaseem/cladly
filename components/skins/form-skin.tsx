@@ -25,7 +25,7 @@ export function FormSkin({ profile }: SkinProps) {
         }}
       />
 
-      <main className="relative w-full max-w-md">
+      <main className="relative mx-auto w-full max-w-md">
         {/* hazard stripe top bar */}
         <div
           className="h-3 rounded-t-xl"

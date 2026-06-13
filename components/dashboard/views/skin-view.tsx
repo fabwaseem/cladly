@@ -1,15 +1,24 @@
 "use client";
 
-import { CheckCircle, CircleNotch, Trash } from "@phosphor-icons/react";
+import { CheckCircle, CircleNotch, GearSix, Trash } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Modal,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from "@/components/ui/modal";
 import type { ProfileDto } from "@/lib/api/types";
 import { PROFILE_QUERY_KEY } from "@/lib/hooks/use-profile";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
-import { isCustomSkinId, toCustomSkinId } from "@/lib/skins/custom-skin-id";
+import { toCustomSkinId } from "@/lib/skins/custom-skin-id";
 import { SKINS, getSkinMeta } from "@/lib/skins/registry";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -31,6 +40,54 @@ function CustomSkinCard({
   const queryClient = useQueryClient();
   const skinId = toCustomSkinId(custom.id);
   const baseMeta = getSkinMeta(custom.baseSkinId);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [renameName, setRenameName] = useState(custom.name);
+  const [renaming, setRenaming] = useState(false);
+
+  function openRenameModal() {
+    setRenameName(custom.name);
+    setRenameOpen(true);
+  }
+
+  async function handleRename() {
+    const trimmed = renameName.trim();
+    if (!trimmed) {
+      toast.error("Name is required");
+      return;
+    }
+    if (trimmed === custom.name) {
+      setRenameOpen(false);
+      return;
+    }
+
+    setRenaming(true);
+    try {
+      const response = await fetch("/api/skins/customize", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          profileId: profile.id,
+          customizationId: custom.id,
+          name: trimmed,
+        }),
+      });
+      if (!response.ok) throw new Error("Rename failed");
+
+      const data = (await response.json()) as { profile?: ProfileDto };
+      if (data.profile) {
+        queryClient.setQueryData(PROFILE_QUERY_KEY, { profile: data.profile });
+      } else {
+        await queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
+      }
+
+      toast.success("Skin renamed");
+      setRenameOpen(false);
+    } catch {
+      toast.error("Could not rename custom skin");
+    } finally {
+      setRenaming(false);
+    }
+  }
 
   async function handleDelete() {
     try {
@@ -117,6 +174,16 @@ function CustomSkinCard({
             size="icon"
             className="h-9 w-9 shrink-0"
             disabled={updateProfile.isPending}
+            onClick={openRenameModal}
+            aria-label={`Rename ${custom.name}`}
+          >
+            <GearSix className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="secondary"
+            size="icon"
+            className="h-9 w-9 shrink-0"
+            disabled={updateProfile.isPending}
             onClick={() => void handleDelete()}
             aria-label={`Delete ${custom.name}`}
           >
@@ -124,6 +191,37 @@ function CustomSkinCard({
           </Button>
         </div>
       </div>
+
+      <Modal open={renameOpen} onOpenChange={setRenameOpen}>
+        <ModalContent>
+          <ModalHeader>
+            <ModalTitle>Rename custom skin</ModalTitle>
+          </ModalHeader>
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-clad-ink" htmlFor={`rename-${custom.id}`}>
+              Skin name
+            </label>
+            <Input
+              id={`rename-${custom.id}`}
+              value={renameName}
+              onChange={(event) => setRenameName(event.target.value)}
+              placeholder="e.g. Midnight Terminal"
+              maxLength={60}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") void handleRename();
+              }}
+            />
+          </div>
+          <ModalFooter>
+            <Button variant="ghost" size="sm" onClick={() => setRenameOpen(false)}>
+              Cancel
+            </Button>
+            <Button size="sm" onClick={() => void handleRename()} disabled={renaming}>
+              {renaming ? <CircleNotch className="h-4 w-4 animate-spin" /> : "Save"}
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
     </Card>
   );
 }

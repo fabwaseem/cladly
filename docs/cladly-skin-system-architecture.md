@@ -108,8 +108,8 @@ export interface SkinLayoutTokens {
   avatarShape: "circle" | "rounded" | "square";
   avatarSize: "sm" | "md" | "lg";
   
-  blockShape: "pill" | "rounded" | "square" | "ghost" | "underline";
-  blockSpacing: "compact" | "normal" | "relaxed";
+  blockRoundness: number; // corner radius in px, 0–32
+  blockSpacing: number; // gap between blocks in px, 4–32
   
   contentWidth: "sm" | "md" | "lg";  // max-w of the page column
   
@@ -184,8 +184,8 @@ export const baseSkinTokens: SkinTokens = {
   layout: {
     avatarShape: "circle",
     avatarSize: "lg",
-    blockShape: "rounded",
-    blockSpacing: "normal",
+    blockRoundness: 12,
+    blockSpacing: 12,
     contentWidth: "md",
     headerLayout: "centered",
     motionLevel: "subtle",
@@ -264,8 +264,9 @@ export function tokensToCssVars(tokens: SkinTokens): Record<string, string> {
     "--skin-line-height-body": String(t.lineHeightBody),
     
     // Layout (exposed as CSS vars for container queries / responsive)
-    "--skin-block-radius": blockShapeToRadius(l.blockShape),
-    "--skin-block-padding": blockSpacingToPadding(l.blockSpacing),
+    "--skin-block-radius": blockRoundnessToRadius(l.blockRoundness),
+    "--skin-block-gap": blockSpacingToGap(l.blockSpacing),
+    "--skin-block-padding": "14px 20px",
     "--skin-content-width": contentWidthToValue(l.contentWidth),
     
     // Background
@@ -274,11 +275,11 @@ export function tokensToCssVars(tokens: SkinTokens): Record<string, string> {
   };
 }
 
-function blockShapeToRadius(shape: string): string {
-  return { pill: "9999px", rounded: "12px", square: "0px", ghost: "0px", underline: "0px" }[shape] ?? "12px";
+function blockRoundnessToRadius(px: number): string {
+  return `${Math.max(0, Math.min(32, Math.round(px)))}px`;
 }
-function blockSpacingToPadding(spacing: string): string {
-  return { compact: "10px 14px", normal: "14px 20px", relaxed: "18px 24px" }[spacing] ?? "14px 20px";
+function blockSpacingToGap(px: number): string {
+  return `${Math.max(4, Math.min(32, Math.round(px)))}px`;
 }
 function contentWidthToValue(width: string): string {
   return { sm: "480px", md: "512px", lg: "600px" }[width] ?? "512px";
@@ -535,7 +536,7 @@ export const baseCustomizerConfig: SkinCustomizerConfig = {
       ],
     },
   ],
-  editableLayout: ["avatarShape", "blockShape", "blockSpacing"],
+  editableLayout: ["avatarShape", "blockRoundness", "blockSpacing"],
   editableBackground: true,
   presets: [
     {
@@ -649,7 +650,7 @@ interface SkinTokensPartial {
     trackingDisplay?: string; // e.g. "-0.02em"
   };
   layout?: {
-    blockShape?: "pill" | "rounded" | "square" | "ghost";
+    blockRoundness?: number;
     avatarShape?: "circle" | "rounded" | "square";
     motionLevel?: "none" | "subtle" | "expressive";
   };
@@ -758,8 +759,8 @@ export const SkinTypographyTokensSchema = z.object({
 export const SkinLayoutTokensSchema = z.object({
   avatarShape: z.enum(["circle", "rounded", "square"]).optional(),
   avatarSize: z.enum(["sm", "md", "lg"]).optional(),
-  blockShape: z.enum(["pill", "rounded", "square", "ghost", "underline"]).optional(),
-  blockSpacing: z.enum(["compact", "normal", "relaxed"]).optional(),
+  blockRoundness: z.number().min(0).max(32).optional(),
+  blockSpacing: z.number().min(4).max(32).optional(),
   contentWidth: z.enum(["sm", "md", "lg"]).optional(),
   headerLayout: z.enum(["centered", "left", "split"]).optional(),
   motionLevel: z.enum(["none", "subtle", "expressive"]).optional(),

@@ -36,7 +36,7 @@ export function EncoreSkin({ profile }: SkinProps) {
       />
 
       <main
-        className="relative w-full"
+        className="relative mx-auto w-full"
         style={{ maxWidth: "var(--skin-content-width)" }}
       >
         <div className="skin-profile-header flex flex-col items-center text-center">
@@ -84,7 +84,7 @@ export function EncoreSkin({ profile }: SkinProps) {
         />
       </main>
 
-      <footer className="relative mt-auto pt-12">
+      <footer className="relative mt-auto w-full pt-12 text-center">
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
           className="font-mono text-xs text-white/35 transition-colors hover:text-white/80"

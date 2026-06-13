@@ -68,22 +68,27 @@ const presetUsernameSchema = z
   .min(1, "Username is required")
   .max(100, "Username is too long");
 
+const actionAppearanceSchema = z.enum(["default", "ghost", "underline"]).optional();
+
 export const linkConfigSchema = z.discriminatedUnion("platform", [
   z
     .object({
       platform: z.literal("custom"),
       title: requiredText(80, "Title"),
       url: urlSchema,
+      appearance: actionAppearanceSchema,
     })
     .transform((data) => ({
       platform: "custom" as const,
       title: data.title,
       url: data.url,
+      appearance: data.appearance,
     })),
   z
     .object({
       platform: presetPlatformSchema,
       username: presetUsernameSchema,
+      appearance: actionAppearanceSchema,
     })
     .superRefine((data, ctx) => {
       const preset = getPlatform(data.platform);
@@ -101,6 +106,7 @@ export const linkConfigSchema = z.discriminatedUnion("platform", [
         platform: data.platform as string,
         title: preset.name,
         url: preset.buildUrl(data.username),
+        appearance: data.appearance,
       };
     }),
 ]);
@@ -112,17 +118,20 @@ export const buttonConfigSchema = z.object({
   url: urlSchema,
   variant: z.enum(["fill", "outline", "soft"]),
   size: z.enum(["md", "lg"]),
+  appearance: actionAppearanceSchema,
 });
 
 const storedLinkItemSchema = z.object({
   platform: z.string().trim().min(1),
   title: requiredText(80, "Title"),
   url: urlSchema,
+  appearance: actionAppearanceSchema,
 });
 
 export const linkGroupConfigSchema = z.object({
   title: optionalText(80, "Title"),
   description: optionalText(200, "Description"),
+  appearance: actionAppearanceSchema,
   items: z
     .array(storedLinkItemSchema)
     .min(1, "Add at least one link")
@@ -134,6 +143,7 @@ export const buttonGroupConfigSchema = z.object({
   variant: z.enum(["fill", "outline", "soft"]),
   size: z.enum(["md", "lg"]),
   layout: z.enum(["stack", "grid"]),
+  appearance: actionAppearanceSchema,
   items: z
     .array(
       z.object({
@@ -213,12 +223,14 @@ export const productConfigSchema = z.object({
     .regex(/^[A-Z]{3}$/, "Use a 3-letter currency code (e.g. USD)"),
   buyUrl: urlSchema,
   buttonLabel: optionalText(30, "Button label"),
+  appearance: actionAppearanceSchema,
 });
 
 export const calendarConfigSchema = z.object({
   url: urlSchema,
   title: optionalText(80, "Title"),
   mode: z.enum(["embed", "link"]),
+  appearance: actionAppearanceSchema,
 });
 
 export const socialConfigSchema = z.object({
@@ -318,6 +330,7 @@ export const downloadConfigSchema = z.object({
   description: optionalText(200, "Description"),
   fileUrl: urlSchema,
   buttonLabel: requiredText(40, "Button label"),
+  appearance: actionAppearanceSchema,
 });
 
 /* ── Block CRUD schemas ── */

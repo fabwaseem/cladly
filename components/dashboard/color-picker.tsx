@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { ArrowCounterClockwise } from "@phosphor-icons/react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { Input } from "@/components/ui/input";
+import { Slider } from "@/components/ui/slider";
 import { PROFILE_ACCENT_PRESETS } from "@/lib/fonts/profile-font-meta";
-import { buildGradientCss } from "@/lib/skins/background-config";
 import { cn } from "@/lib/utils";
 
 export function normalizeHexColor(value: string): string | null {
@@ -33,37 +34,189 @@ function colorsMatch(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
-export type GradientPickerValue = {
-  from: string | null;
-  to: string | null;
-  angle: number;
-  customGradient?: string | null;
+type ColorPickerVariant = "default" | "compact";
+
+const COLOR_PICKER_VARIANT_STYLES: Record<
+  ColorPickerVariant,
+  {
+    swatch: string;
+    swatchPx: number;
+    gapPx: number;
+    defaultButton: string;
+    defaultIcon: string;
+    preview: string;
+    hexInput: string;
+    presetGap: string;
+    sectionGap: string;
+    label: string;
+  }
+> = {
+  default: {
+    swatch: "h-9 w-9",
+    swatchPx: 36,
+    gapPx: 8,
+    defaultButton: "h-9 w-9",
+    defaultIcon: "h-4 w-4",
+    preview: "h-12 w-12 rounded-clad-md",
+    hexInput: "font-mono uppercase",
+    presetGap: "gap-2",
+    sectionGap: "space-y-3",
+    label: "text-sm font-medium capitalize text-clad-ink",
+  },
+  compact: {
+    swatch: "h-7 w-7",
+    swatchPx: 28,
+    gapPx: 6,
+    defaultButton: "h-7 w-7",
+    defaultIcon: "h-3.5 w-3.5",
+    preview: "h-8 w-8 rounded-clad-sm",
+    hexInput: "h-8 font-mono text-xs uppercase",
+    presetGap: "gap-1.5",
+    sectionGap: "space-y-2",
+    label: "text-xs font-medium text-clad-ink",
+  },
 };
 
-export type GradientPickerFallbacks = {
-  from: string;
-  to: string;
-  angle: number;
-  canvas?: string;
-};
+function useInlineItemCapacity(
+  containerRef: React.RefObject<HTMLElement | null>,
+  {
+    itemSize,
+    gap,
+    leadingSize = 0,
+    total,
+  }: {
+    itemSize: number;
+    gap: number;
+    leadingSize?: number;
+    total: number;
+  },
+) {
+  const [visible, setVisible] = useState(total);
 
-type ColorStopEditorProps = {
-  label: string;
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const recalculate = () => {
+      const width = el.getBoundingClientRect().width;
+      if (width <= 0) return;
+
+      const available = width - leadingSize;
+      const step = itemSize + gap;
+      const fit =
+        available < itemSize ? 0 : Math.floor((available + gap) / step);
+
+      setVisible(Math.min(Math.max(0, fit), total));
+    };
+
+    recalculate();
+    const observer = new ResizeObserver(recalculate);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [containerRef, gap, itemSize, leadingSize, total]);
+
+  return visible;
+}
+
+function prioritizeSelectedPreset(
+  presets: readonly string[],
+  visibleCount: number,
+  selected: string | null,
+): readonly string[] {
+  if (visibleCount <= 0) return [];
+
+  const sliced = presets.slice(0, visibleCount);
+  if (!selected) return sliced;
+
+  const selectedIndex = presets.findIndex((color) => colorsMatch(color, selected));
+  if (selectedIndex === -1 || selectedIndex < visibleCount) {
+    return sliced;
+  }
+
+  return [...sliced.slice(0, visibleCount - 1), presets[selectedIndex]!];
+}
+
+function ColorPresetRow({
+  presets,
+  value,
+  onSelect,
+  variant,
+  allowReset = false,
+  onReset,
+  resetActive = false,
+  resetLabel = "Skin default",
+  disabled,
+  label,
+}: {
+  presets: readonly string[];
   value: string | null;
-  fallback: string;
-  onChange: (value: string) => void;
-  presets?: readonly string[];
+  onSelect: (color: string) => void;
+  variant: ColorPickerVariant;
+  allowReset?: boolean;
+  onReset?: () => void;
+  resetActive?: boolean;
+  resetLabel?: string;
   disabled?: boolean;
-};
+  label: string;
+}) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const styles = COLOR_PICKER_VARIANT_STYLES[variant];
+  const leadingSize = allowReset ? styles.swatchPx : 0;
+  const visibleCount = useInlineItemCapacity(rowRef, {
+    itemSize: styles.swatchPx,
+    gap: styles.gapPx,
+    leadingSize: allowReset ? leadingSize + styles.gapPx : 0,
+    total: presets.length,
+  });
 
-function ColorStopEditor({
+  const visiblePresets = useMemo(
+    () => prioritizeSelectedPreset(presets, visibleCount, value),
+    [presets, value, visibleCount],
+  );
+
+  return (
+    <div
+      ref={rowRef}
+      className={cn("flex flex-nowrap items-center py-1", styles.presetGap)}
+    >
+      {allowReset && onReset ? (
+        <SkinDefaultButton
+          active={resetActive}
+          disabled={disabled}
+          onClick={onReset}
+          variant={variant}
+          resetLabel={resetLabel}
+        />
+      ) : null}
+
+      {visiblePresets.map((color) => (
+        <PresetSwatch
+          key={color}
+          color={color}
+          selected={value !== null && colorsMatch(value, color)}
+          disabled={disabled}
+          onClick={() => onSelect(color)}
+          variant={variant}
+          label={label}
+        />
+      ))}
+    </div>
+  );
+}
+
+function GradientColorStop({
   label,
   value,
   fallback,
   onChange,
-  presets = PROFILE_ACCENT_PRESETS,
   disabled = false,
-}: ColorStopEditorProps) {
+}: {
+  label: string;
+  value: string | null;
+  fallback: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+}) {
   const displayValue = value ?? fallback;
   const [hexDraft, setHexDraft] = useState(displayValue);
 
@@ -94,37 +247,12 @@ function ColorStopEditor({
   }
 
   return (
-    <div className="rounded-clad-md border border-clad-border bg-clad-surface-2/60 p-3">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-clad-ink-muted">
-        {label}
-      </p>
-      <div className="mb-2 flex flex-wrap gap-1.5">
-        {presets.slice(0, 8).map((color) => {
-          const selected = colorsMatch(displayValue, color);
-          return (
-            <button
-              key={color}
-              type="button"
-              disabled={disabled}
-              onClick={() => onChange(color)}
-              className={cn(
-                "h-6 w-6 cursor-pointer rounded-full border transition-all",
-                "disabled:cursor-not-allowed disabled:opacity-60",
-                selected
-                  ? "border-clad-ink scale-110 shadow-[0_0_0_2px_var(--clad-surface),0_0_0_3px_var(--clad-accent)]"
-                  : "border-transparent hover:scale-105",
-              )}
-              style={{ backgroundColor: color }}
-              aria-label={`${label} ${color}`}
-              aria-pressed={selected}
-            />
-          );
-        })}
-      </div>
+    <div className="grid gap-2">
+      <p className="text-xs font-medium text-clad-ink">{label}</p>
       <div className="flex items-center gap-2">
         <label className="relative shrink-0 cursor-pointer">
           <span
-            className="block h-9 w-9 overflow-hidden rounded-clad-sm border border-clad-border-strong shadow-inner"
+            className="block h-8 w-8 overflow-hidden rounded-clad-sm border border-clad-border-strong shadow-inner"
             style={{ backgroundColor: displayValue }}
           />
           <input
@@ -133,7 +261,7 @@ function ColorStopEditor({
             disabled={disabled}
             onChange={(event) => onChange(event.target.value.toUpperCase())}
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-            aria-label={`Pick ${label}`}
+            aria-label={`Pick ${label} color`}
           />
         </label>
         <Input
@@ -148,39 +276,102 @@ function ColorStopEditor({
             }
           }}
           placeholder={normalizeHexColor(fallback) ?? fallback}
-          className="h-9 font-mono text-xs uppercase"
+          className="h-8 font-mono text-xs uppercase"
           spellCheck={false}
-          aria-label={`${label} value`}
+          aria-label={`${label} hex value`}
         />
       </div>
     </div>
   );
 }
 
-const GRADIENT_ANGLE_PRESETS = [
-  { angle: 0, label: "↑" },
-  { angle: 45, label: "↗" },
-  { angle: 90, label: "→" },
-  { angle: 135, label: "↘" },
-  { angle: 180, label: "↓" },
-  { angle: 225, label: "↙" },
-  { angle: 270, label: "←" },
-  { angle: 315, label: "↖" },
-] as const;
+function SkinDefaultButton({
+  active,
+  disabled,
+  onClick,
+  variant,
+  resetLabel,
+}: {
+  active: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+  variant: ColorPickerVariant;
+  resetLabel: string;
+}) {
+  const styles = COLOR_PICKER_VARIANT_STYLES[variant];
 
-const GRADIENT_STYLE_PRESETS: {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        "flex shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all",
+        styles.defaultButton,
+        "disabled:cursor-not-allowed disabled:opacity-60",
+        active
+          ? "border-clad-accent bg-clad-accent-subtle text-clad-accent shadow-[0_0_0_1px_var(--clad-accent)]"
+          : "border-clad-border bg-clad-surface-2 text-clad-ink-muted hover:border-clad-accent/30 hover:text-clad-ink",
+      )}
+      aria-label={resetLabel}
+      aria-pressed={active}
+      title={resetLabel}
+    >
+      <ArrowCounterClockwise className={styles.defaultIcon} weight={active ? "bold" : "regular"} />
+    </button>
+  );
+}
+
+function PresetSwatch({
+  color,
+  selected,
+  disabled,
+  onClick,
+  variant,
+  label,
+}: {
+  color: string;
+  selected: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+  variant: ColorPickerVariant;
   label: string;
+}) {
+  const styles = COLOR_PICKER_VARIANT_STYLES[variant];
+
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        "shrink-0 cursor-pointer rounded-full border-2 transition-all",
+        styles.swatch,
+        "disabled:cursor-not-allowed disabled:opacity-60",
+        selected
+          ? "border-clad-ink scale-110 shadow-[0_0_0_2px_var(--clad-surface),0_0_0_4px_var(--clad-accent)]"
+          : "border-transparent hover:scale-105",
+      )}
+      style={{ backgroundColor: color }}
+      aria-label={`${label} ${color}`}
+      aria-pressed={selected}
+    />
+  );
+}
+
+export type GradientPickerValue = {
+  from: string | null;
+  to: string | null;
+  angle: number;
+  customGradient?: string | null;
+};
+
+export type GradientPickerFallbacks = {
   from: string;
   to: string;
   angle: number;
-}[] = [
-  { label: "Sunset", from: "#F59E0B", to: "#EC4899", angle: 135 },
-  { label: "Ocean", from: "#0EA5E9", to: "#6366F1", angle: 160 },
-  { label: "Forest", from: "#059669", to: "#0F766E", angle: 145 },
-  { label: "Midnight", from: "#0A0A0F", to: "#1E1B4B", angle: 180 },
-  { label: "Aurora", from: "#22D3EE", to: "#A855F7", angle: 120 },
-  { label: "Ember", from: "#DC2626", to: "#F97316", angle: 90 },
-];
+  canvas?: string;
+};
 
 type GradientPickerProps = {
   label?: string;
@@ -201,178 +392,27 @@ export function GradientPicker({
   disabled = false,
   className,
 }: GradientPickerProps) {
-  const [mode, setMode] = useState<"visual" | "css">(
-    value.customGradient?.trim() ? "css" : "visual",
-  );
+  const [cssMode, setCssMode] = useState(Boolean(value.customGradient?.trim()));
 
-  const from = value.from ?? fallbacks.from;
-  const to = value.to ?? fallbacks.to;
   const angle = value.angle ?? fallbacks.angle;
-
-  const previewCss = useMemo(() => {
-    if (mode === "css" && value.customGradient?.trim()) {
-      return value.customGradient.trim();
-    }
-    return buildGradientCss(
-      {
-        type: "gradient",
-        gradientFrom: from,
-        gradientTo: to,
-        gradientAngle: angle,
-      },
-      fallbacks.canvas ?? fallbacks.from,
-    );
-  }, [mode, value.customGradient, from, to, angle, fallbacks.canvas, fallbacks.from]);
 
   function patchVisual(next: Partial<GradientPickerValue>) {
     onChange({ ...next, customGradient: null });
+    setCssMode(false);
   }
 
-  return (
-    <div className={cn("space-y-4", className)}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+  if (cssMode) {
+    return (
+      <div className={cn("space-y-3", className)}>
         <div>
           <p className="text-sm font-medium text-clad-ink">{label}</p>
           {description ? (
             <p className="mt-0.5 text-xs text-clad-ink-muted">{description}</p>
           ) : null}
         </div>
-        <div className="flex rounded-clad-md border border-clad-border bg-clad-surface-2 p-0.5">
-          {(["visual", "css"] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              disabled={disabled}
-              onClick={() => setMode(tab)}
-              className={cn(
-                "rounded-clad-sm px-2.5 py-1 text-xs font-medium capitalize transition-colors",
-                "disabled:cursor-not-allowed disabled:opacity-60",
-                mode === tab
-                  ? "bg-clad-accent text-white"
-                  : "text-clad-ink-muted hover:text-clad-ink",
-              )}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-      </div>
 
-      <div
-        className="relative h-24 overflow-hidden rounded-clad-lg border border-clad-border shadow-inner"
-        style={{ background: previewCss }}
-        aria-hidden
-      />
-
-      {mode === "visual" ? (
-        <>
-          <div className="flex flex-wrap gap-2">
-            {GRADIENT_STYLE_PRESETS.map((preset) => {
-              const active =
-                colorsMatch(from, preset.from) &&
-                colorsMatch(to, preset.to) &&
-                angle === preset.angle;
-              return (
-                <button
-                  key={preset.label}
-                  type="button"
-                  disabled={disabled}
-                  onClick={() =>
-                    patchVisual({
-                      from: preset.from,
-                      to: preset.to,
-                      angle: preset.angle,
-                    })
-                  }
-                  className={cn(
-                    "overflow-hidden rounded-full border px-0.5 py-0.5 pr-2.5 transition-all",
-                    "disabled:cursor-not-allowed disabled:opacity-60",
-                    active
-                      ? "border-clad-accent shadow-[0_0_0_1px_var(--clad-accent)]"
-                      : "border-clad-border hover:border-clad-accent/40",
-                  )}
-                >
-                  <span className="flex items-center gap-2">
-                    <span
-                      className="block h-6 w-10 rounded-full"
-                      style={{
-                        background: `linear-gradient(${preset.angle}deg, ${preset.from}, ${preset.to})`,
-                      }}
-                    />
-                    <span className="text-xs font-medium text-clad-ink">
-                      {preset.label}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="rounded-clad-md border border-clad-border bg-clad-surface-2/40 p-4">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-clad-ink-muted">
-                Direction
-              </span>
-              <span className="font-mono text-xs text-clad-ink">{angle}°</span>
-            </div>
-            <div className="mb-3 flex flex-wrap gap-1.5">
-              {GRADIENT_ANGLE_PRESETS.map((preset) => (
-                <button
-                  key={preset.angle}
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => patchVisual({ angle: preset.angle })}
-                  className={cn(
-                    "flex h-8 w-8 items-center justify-center rounded-clad-sm border text-sm transition-all",
-                    "disabled:cursor-not-allowed disabled:opacity-60",
-                    angle === preset.angle
-                      ? "border-clad-accent bg-clad-accent-subtle text-clad-accent"
-                      : "border-clad-border bg-clad-surface text-clad-ink-muted hover:border-clad-accent/30 hover:text-clad-ink",
-                  )}
-                  aria-label={`${preset.angle} degrees`}
-                  aria-pressed={angle === preset.angle}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={360}
-              step={1}
-              value={angle}
-              disabled={disabled}
-              onChange={(event) =>
-                patchVisual({ angle: Number(event.target.value) })
-              }
-              className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-clad-border accent-clad-accent disabled:cursor-not-allowed disabled:opacity-60 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-clad-accent"
-              aria-label="Gradient angle"
-            />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <ColorStopEditor
-              label="Start"
-              value={value.from}
-              fallback={fallbacks.from}
-              disabled={disabled}
-              onChange={(next) => patchVisual({ from: next })}
-            />
-            <ColorStopEditor
-              label="End"
-              value={value.to}
-              fallback={fallbacks.to}
-              disabled={disabled}
-              onChange={(next) => patchVisual({ to: next })}
-            />
-          </div>
-        </>
-      ) : (
         <label className="grid gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-clad-ink-muted">
-            Custom CSS
-          </span>
+          <span className="text-xs font-medium text-clad-ink">Custom CSS</span>
           <Input
             value={value.customGradient ?? ""}
             disabled={disabled}
@@ -383,11 +423,73 @@ export function GradientPicker({
             className="font-mono text-xs"
             spellCheck={false}
           />
-          <p className="text-[11px] text-clad-ink-muted">
-            Supports any valid CSS background-image value.
-          </p>
         </label>
-      )}
+
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => {
+            setCssMode(false);
+            onChange({ customGradient: null });
+          }}
+          className="text-xs font-medium text-clad-accent hover:underline disabled:opacity-60"
+        >
+          Back to visual editor
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn("space-y-4", className)}>
+      <div>
+        <p className="text-sm font-medium text-clad-ink">{label}</p>
+        {description ? (
+          <p className="mt-0.5 text-xs text-clad-ink-muted">{description}</p>
+        ) : null}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <GradientColorStop
+          label="Start"
+          value={value.from}
+          fallback={fallbacks.from}
+          disabled={disabled}
+          onChange={(next) => patchVisual({ from: next })}
+        />
+        <GradientColorStop
+          label="End"
+          value={value.to}
+          fallback={fallbacks.to}
+          disabled={disabled}
+          onChange={(next) => patchVisual({ to: next })}
+        />
+      </div>
+
+      <div className="grid gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-medium text-clad-ink">Angle</span>
+          <span className="font-mono text-xs text-clad-ink-muted">{angle}°</span>
+        </div>
+        <Slider
+          value={angle}
+          onValueChange={(next) => patchVisual({ angle: next })}
+          min={0}
+          max={360}
+          step={1}
+          disabled={disabled}
+          aria-label="Gradient angle"
+        />
+      </div>
+
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setCssMode(true)}
+        className="text-xs font-medium text-clad-ink-muted transition-colors hover:text-clad-accent disabled:opacity-60"
+      >
+        Use custom CSS
+      </button>
     </div>
   );
 }
@@ -404,6 +506,7 @@ type SolidColorPickerProps = {
   allowReset?: boolean;
   disabled?: boolean;
   className?: string;
+  variant?: ColorPickerVariant;
 };
 
 type GradientColorPickerProps = {
@@ -445,8 +548,10 @@ export function ColorPicker(props: ColorPickerProps) {
     allowReset = true,
     disabled = false,
     className,
+    variant = "default",
   } = props;
 
+  const styles = COLOR_PICKER_VARIANT_STYLES[variant];
   const displayValue = value ?? fallback;
   const [hexDraft, setHexDraft] = useState(displayValue);
 
@@ -483,59 +588,34 @@ export function ColorPicker(props: ColorPickerProps) {
   }
 
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn(styles.sectionGap, className)}>
       <div>
-        <p className="text-sm font-medium capitalize text-clad-ink">{label}</p>
+        <p className={styles.label}>{label}</p>
         {description ? (
           <p className="mt-0.5 text-xs text-clad-ink-muted">{description}</p>
         ) : null}
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {allowReset ? (
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => onChange(null)}
-            className={cn(
-              "flex h-9 cursor-pointer items-center rounded-full border px-3 text-xs font-medium transition-all",
-              "disabled:cursor-not-allowed disabled:opacity-60",
-              resetActive
-                ? "border-clad-accent bg-clad-accent-subtle text-clad-accent"
-                : "border-clad-border bg-clad-surface-2 text-clad-ink-muted hover:border-clad-accent/30",
-            )}
-          >
-            {resetLabel}
-          </button>
-        ) : null}
-
-        {presets.map((color) => {
-          const selected = value !== null && colorsMatch(value, color);
-          return (
-            <button
-              key={color}
-              type="button"
-              disabled={disabled}
-              onClick={() => onChange(color)}
-              className={cn(
-                "h-9 w-9 cursor-pointer rounded-full border-2 transition-all",
-                "disabled:cursor-not-allowed disabled:opacity-60",
-                selected
-                  ? "border-clad-ink scale-110 shadow-[0_0_0_2px_var(--clad-surface),0_0_0_4px_var(--clad-accent)]"
-                  : "border-transparent hover:scale-105",
-              )}
-              style={{ backgroundColor: color }}
-              aria-label={`${label} ${color}`}
-              aria-pressed={selected}
-            />
-          );
-        })}
-      </div>
+      <ColorPresetRow
+        presets={presets}
+        value={value}
+        onSelect={onChange}
+        variant={variant}
+        allowReset={allowReset}
+        onReset={() => onChange(null)}
+        resetActive={resetActive}
+        resetLabel={resetLabel}
+        disabled={disabled}
+        label={label}
+      />
 
       <div className="flex items-center gap-2">
         <label className="relative shrink-0 cursor-pointer">
           <span
-            className="block h-12 w-12 overflow-hidden rounded-clad-md border border-clad-border-strong shadow-inner"
+            className={cn(
+              "block overflow-hidden border border-clad-border-strong shadow-inner",
+              styles.preview,
+            )}
             style={{ backgroundColor: displayValue }}
           />
           <input
@@ -559,7 +639,7 @@ export function ColorPicker(props: ColorPickerProps) {
             }
           }}
           placeholder={normalizeHexColor(fallback) ?? fallback}
-          className="font-mono uppercase"
+          className={styles.hexInput}
           spellCheck={false}
           aria-label={`${label} value`}
         />

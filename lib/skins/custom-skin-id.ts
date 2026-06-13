@@ -33,3 +33,15 @@ export function resolveBaseSkinId(
   if (isCustomSkinId(skinId)) return DEFAULT_SKIN_ID;
   return isValidSkinId(skinId) ? skinId : DEFAULT_SKIN_ID;
 }
+
+/** Only merge saved custom tokens for custom skins, or live editor drafts. */
+export function resolveApplicableCustomization<
+  T extends SkinCustomizationDto | UserSkinCustomization,
+>(skinId: string, customization?: T | null): T | null {
+  if (!customization) return null;
+  if (isCustomSkinId(skinId)) return customization;
+  if ("id" in customization && customization.id === "draft") {
+    return customization;
+  }
+  return null;
+}

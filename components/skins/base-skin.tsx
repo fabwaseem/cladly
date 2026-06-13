@@ -63,25 +63,18 @@ export function BaseSkin({ profile }: SkinProps) {
           ) : null}
         </div>
 
-        <div className="skin-shell-base-panel mt-8">
-          <p
-            className="skin-shell-base-panel-label mb-3 text-center font-mono text-[10px] uppercase tracking-[0.35em]"
-            style={{ color: "var(--skin-ink-muted)" }}
-          >
-            Your links
-          </p>
-          <SkinBlocks
-            profile={profile}
-            empty={
-              <p
-                className="text-center text-sm"
-                style={{ color: "var(--skin-ink-muted)" }}
-              >
-                Nothing here yet.
-              </p>
-            }
-          />
-        </div>
+        <SkinBlocks
+          className="mt-8 w-full"
+          profile={profile}
+          empty={
+            <p
+              className="text-center text-sm"
+              style={{ color: "var(--skin-ink-muted)" }}
+            >
+              Nothing here yet.
+            </p>
+          }
+        />
       </main>
 
       <footer className="relative mt-auto w-full pt-12 text-center">

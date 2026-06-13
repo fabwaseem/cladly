@@ -103,11 +103,16 @@ export async function isOwnedCustomSkinId(
   return Boolean(record);
 }
 
+export async function nextCustomSkinName(profileId: string): Promise<string> {
+  const count = await prisma.skinCustomization.count({ where: { profileId } });
+  return `custom-${count + 1}`;
+}
+
 export async function createCustomSkin(
   profileId: string,
   input: {
     baseSkinId: string;
-    name: string;
+    name?: string;
     customization: UserSkinCustomization;
     source?: string;
   },
@@ -117,11 +122,14 @@ export async function createCustomSkin(
     input.customization,
   );
 
+  const name =
+    input.name?.trim() || (await nextCustomSkinName(profileId));
+
   const record = await prisma.skinCustomization.create({
     data: {
       profileId,
       baseSkinId: input.baseSkinId,
-      name: input.name.trim(),
+      name,
       colors: input.customization.colors ?? undefined,
       typography: input.customization.typography ?? undefined,
       layout: input.customization.layout ?? undefined,
@@ -149,7 +157,7 @@ export async function updateCustomSkin(
   customizationId: string,
   input: {
     name?: string;
-    customization: UserSkinCustomization;
+    customization?: UserSkinCustomization;
     source?: string;
   },
 ) {
@@ -159,22 +167,44 @@ export async function updateCustomSkin(
 
   if (!existing) return null;
 
-  const previewAccent = previewAccentFromTokens(
-    existing.baseSkinId,
-    input.customization,
-  );
+  const previewAccent = input.customization
+    ? previewAccentFromTokens(existing.baseSkinId, input.customization)
+    : existing.previewAccent;
 
   const record = await prisma.skinCustomization.update({
     where: { id: customizationId },
     data: {
       ...(input.name ? { name: input.name.trim() } : {}),
-      colors: input.customization.colors ?? undefined,
-      typography: input.customization.typography ?? undefined,
-      layout: input.customization.layout ?? undefined,
-      background: input.customization.background ?? undefined,
+      ...(input.customization
+        ? {
+            colors: input.customization.colors ?? undefined,
+            typography: input.customization.typography ?? undefined,
+            layout: input.customization.layout ?? undefined,
+            background: input.customization.background ?? undefined,
+          }
+        : {}),
       source: input.source ?? existing.source,
       previewAccent,
     },
+  });
+
+  return toCustomizationDto(record);
+}
+
+export async function renameCustomSkin(
+  profileId: string,
+  customizationId: string,
+  name: string,
+) {
+  const existing = await prisma.skinCustomization.findFirst({
+    where: { id: customizationId, profileId },
+  });
+
+  if (!existing) return null;
+
+  const record = await prisma.skinCustomization.update({
+    where: { id: customizationId },
+    data: { name: name.trim() },
   });
 
   return toCustomizationDto(record);

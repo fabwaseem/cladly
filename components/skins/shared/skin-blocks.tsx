@@ -2,7 +2,7 @@ import { BlockRenderer } from "@/components/bio/blocks/block-renderer";
 import { SkinBlockIndex } from "@/components/skins/shared/skin-block-index";
 import { getBlockSpan, spanToClass } from "@/lib/skins/block-spans";
 import { skinBlockTokenStyle } from "@/lib/skins/block-tokens";
-import { resolveBaseSkinId } from "@/lib/skins/custom-skin-id";
+import { resolveApplicableCustomization, resolveBaseSkinId } from "@/lib/skins/custom-skin-id";
 import { getSkinTokens } from "@/lib/skins/definitions";
 import { skinGridShellClass } from "@/lib/skins/grid-shells";
 import {
@@ -10,10 +10,7 @@ import {
   layoutGridClass,
 } from "@/lib/skins/layouts";
 import { getRhythmClasses } from "@/lib/skins/rhythm";
-import {
-  blockSpacingToGapClass,
-  resolveTokens,
-} from "@/lib/skins/resolve-tokens";
+import { blockSpacingToGap, resolveTokens } from "@/lib/skins/resolve-tokens";
 import type { BioProfile } from "@/lib/skins/types";
 import { getBlockZone, zoneClass } from "@/lib/skins/zones";
 import { cn } from "@/lib/utils";
@@ -37,12 +34,16 @@ export function SkinBlocks({
   excludeBlockIds = [],
 }: SkinBlocksProps) {
   const baseSkinId = resolveBaseSkinId(profile.skinId, profile.skinCustomization);
-  const layoutConfig = getSkinLayout(baseSkinId);
+  const activeCustomization = resolveApplicableCustomization(
+    profile.skinId,
+    profile.skinCustomization,
+  );
   const tokens = resolveTokens(
     getSkinTokens(baseSkinId),
-    profile.skinCustomization ?? undefined,
+    activeCustomization ?? undefined,
   );
-  const gapClass = blockSpacingToGapClass(tokens.layout.blockSpacing);
+  const blockGap = blockSpacingToGap(tokens.layout.blockSpacing);
+  const layoutConfig = getSkinLayout(baseSkinId);
   const exclude = new Set(excludeBlockIds);
   const blocks = profile.blocks.filter((block) => !exclude.has(block.id));
 
@@ -51,6 +52,54 @@ export function SkinBlocks({
   }
 
   const gridShell = skinGridShellClass(baseSkinId);
+
+  const blocksGrid = (
+    <div
+      className={cn(
+        layoutGridClass(layoutConfig.mode),
+        gridShell,
+      )}
+      style={{ gap: blockGap }}
+    >
+      {blocks.map((block, index) => {
+        const span = getBlockSpan(block.type, layoutConfig.mode, index, baseSkinId);
+        const cellClass = spanToClass(span, layoutConfig.mode, index, baseSkinId);
+        const zone = getBlockZone(baseSkinId, index);
+        const rhythm = getRhythmClasses(baseSkinId, index, block.type);
+        const isFirstButton =
+          baseSkinId === "skin.stage" &&
+          block.type === "button" &&
+          blocks.findIndex((b) => b.type === "button") === index;
+
+        return (
+          <div
+            key={block.id}
+            className={cn(
+              "skin-block-cell",
+              cellClass,
+              zoneClass(zone),
+              rhythm,
+              isFirstButton && "skin-stage-first-button",
+            )}
+            data-block-type={block.type}
+            data-block-index={index}
+            data-zone={zone}
+          >
+            <SkinBlockIndex skinId={baseSkinId} index={index} />
+            <div className="skin-block-content min-w-0 flex-1">
+              <BlockRenderer
+                block={block}
+                username={profile.username}
+                preview={profile.preview}
+                skinId={profile.skinId}
+                blockIndex={index}
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div
@@ -63,51 +112,7 @@ export function SkinBlocks({
         <div className="skin-blocks-section-label mb-3">{sectionLabel}</div>
       ) : null}
 
-      <div
-        className={cn(
-          layoutGridClass(layoutConfig.mode),
-          gapClass,
-          gridShell,
-        )}
-      >
-        {blocks.map((block, index) => {
-          const span = getBlockSpan(block.type, layoutConfig.mode, index, baseSkinId);
-          const cellClass = spanToClass(span, layoutConfig.mode, index, baseSkinId);
-          const zone = getBlockZone(baseSkinId, index);
-          const rhythm = getRhythmClasses(baseSkinId, index, block.type);
-          const isFirstButton =
-            baseSkinId === "skin.stage" &&
-            block.type === "button" &&
-            blocks.findIndex((b) => b.type === "button") === index;
-
-          return (
-            <div
-              key={block.id}
-              className={cn(
-                "skin-block-cell",
-                cellClass,
-                zoneClass(zone),
-                rhythm,
-                isFirstButton && "skin-stage-first-button",
-              )}
-              data-block-type={block.type}
-              data-block-index={index}
-              data-zone={zone}
-            >
-              <SkinBlockIndex skinId={baseSkinId} index={index} />
-              <div className="skin-block-content min-w-0 flex-1">
-                <BlockRenderer
-                  block={block}
-                  username={profile.username}
-                  preview={profile.preview}
-                  skinId={profile.skinId}
-                  blockIndex={index}
-                />
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      <div className="skin-blocks-panel w-full">{blocksGrid}</div>
     </div>
   );
 }

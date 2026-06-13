@@ -4,7 +4,6 @@ import type {
 } from "@/lib/skins/tokens";
 
 export const EDITABLE_COLOR_KEYS = [
-  "canvas",
   "surface",
   "surfaceAlt",
   "overlay",

@@ -30,8 +30,30 @@ export interface SkinTypographyTokens {
 
 export type AvatarShape = "circle" | "rounded" | "square";
 export type AvatarSize = "sm" | "md" | "lg";
-export type BlockShape = "pill" | "rounded" | "square" | "ghost" | "underline";
-export type BlockSpacing = "compact" | "normal" | "relaxed";
+export const BLOCK_ROUNDNESS_MIN = 0;
+export const BLOCK_ROUNDNESS_MAX = 32;
+export const BLOCK_ROUNDNESS_DEFAULT = 12;
+
+export function clampBlockRoundness(px: number): number {
+  return Math.max(
+    BLOCK_ROUNDNESS_MIN,
+    Math.min(BLOCK_ROUNDNESS_MAX, Math.round(px)),
+  );
+}
+
+export const BLOCK_SPACING_MIN = 4;
+export const BLOCK_SPACING_MAX = 32;
+export const BLOCK_SPACING_DEFAULT = 12;
+/** Internal padding for link/button blocks — not controlled by block spacing. */
+export const BLOCK_PADDING_DEFAULT = "14px 20px";
+
+export function clampBlockSpacing(px: number): number {
+  return Math.max(
+    BLOCK_SPACING_MIN,
+    Math.min(BLOCK_SPACING_MAX, Math.round(px)),
+  );
+}
+
 export type ContentWidth = "sm" | "md" | "lg";
 export type HeaderLayout = "centered" | "left" | "split";
 export type MotionLevel = "none" | "subtle" | "expressive";
@@ -39,8 +61,12 @@ export type MotionLevel = "none" | "subtle" | "expressive";
 export interface SkinLayoutTokens {
   avatarShape: AvatarShape;
   avatarSize: AvatarSize;
-  blockShape: BlockShape;
-  blockSpacing: BlockSpacing;
+  /** Block corner radius in px (0–32). */
+  blockRoundness: number;
+  /** Gap between blocks in px (4–32). */
+  blockSpacing: number;
+  /** When true, blocks are wrapped in a shared panel container. */
+  blocksPanel: boolean;
   contentWidth: ContentWidth;
   headerLayout: HeaderLayout;
   motionLevel: MotionLevel;

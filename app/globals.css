@@ -301,7 +301,7 @@
 
   .skin-blocks-grid--masonry {
     columns: 1;
-    column-gap: 0.75rem;
+    column-gap: var(--skin-block-gap, 0.75rem);
   }
 
   @media (min-width: 640px) {
@@ -312,7 +312,7 @@
 
   .skin-blocks-grid--masonry .skin-block-cell {
     break-inside: avoid;
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--skin-block-gap, 0.75rem);
   }
 
   .skin-block-cell {
@@ -377,66 +377,17 @@
 
   /* Atelier — handled in skin-shells.css (editorial cards + index) */
 
-  /* Encore — glassy bento tiles */
-  [data-skin="skin.encore"] .skin-block-cell {
-    border-radius: 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.04);
-    padding: 0.75rem;
-    backdrop-filter: blur(8px);
-    transition:
-      transform 200ms,
-      border-color 200ms,
-      box-shadow 200ms;
-  }
-
-  [data-skin="skin.encore"] .skin-block-cell:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--esk-accent) 55%, transparent);
-    box-shadow: 0 8px 40px
-      color-mix(in srgb, var(--esk-accent) 22%, transparent);
-  }
+  /* Encore / chalk / form / stage — cell chrome stripped via skin-block-themes.css for self-contained blocks */
 
   /* Stage — stream deck layout in skin-shells.css */
 
   /* Lens — contact sheet uses skin-shells.css frame rows */
 
-  /* Chalk — dashed board cells */
-  [data-skin="skin.chalk"] .skin-block-cell {
-    border-radius: 0.5rem;
-    border: 1px dashed rgba(255, 255, 255, 0.22);
-    padding: 0.75rem;
-    transition:
-      border-color 200ms,
-      background 200ms;
-  }
-
-  [data-skin="skin.chalk"] .skin-block-cell:hover {
-    border-style: solid;
-    border-color: color-mix(in srgb, var(--csk-accent) 55%, transparent);
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  /* Form — athletic grid cards */
-  [data-skin="skin.form"] .skin-block-cell {
-    border-radius: 0.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.04);
-    padding: 0.75rem;
-    overflow: hidden;
-    transition:
-      transform 200ms,
-      border-color 200ms;
-  }
-
-  [data-skin="skin.form"] .skin-block-cell:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--fsk-accent) 55%, transparent);
-  }
+  /* Chalk / form — cell chrome stripped for self-contained blocks in skin-block-themes.css */
 
   /* Ledger — balance sheet rows in skin-shells.css */
 
-  /* Verse — chapter rows in split grid */
+  /* Verse — chapter rows (stacked contents list) */
   [data-skin="skin.verse"] .skin-block-cell {
     border-bottom: 1px solid rgba(153, 138, 114, 0.25);
     padding-bottom: 0.75rem;

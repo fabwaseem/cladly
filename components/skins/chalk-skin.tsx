@@ -47,7 +47,7 @@ export function ChalkSkin({ profile }: SkinProps) {
         }}
       />
 
-      <main className="relative w-full max-w-md">
+      <main className="relative mx-auto w-full max-w-md">
         {/* wooden frame */}
         <div className="rounded-xl border-[10px] border-[#8a6240] bg-[#243730] p-6 shadow-[inset_0_2px_18px_rgba(0,0,0,0.45),0_24px_60px_rgba(0,0,0,0.4)] sm:p-8">
           <header className="text-center">

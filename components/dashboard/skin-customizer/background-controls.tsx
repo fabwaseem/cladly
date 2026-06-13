@@ -2,11 +2,13 @@
 
 import { ColorPicker } from "@/components/dashboard/color-picker";
 import { Input } from "@/components/ui/input";
+import { Slider } from "@/components/ui/slider";
 import {
   BACKGROUND_TYPE_OPTIONS,
   PATTERN_REPEAT_OPTIONS,
   parseGradientDefaults,
 } from "@/lib/skins/background-config";
+import { COLOR_LABELS } from "@/lib/skins/customizer-config";
 import type {
   PatternRepeat,
   SkinBackgroundTokens,
@@ -71,6 +73,49 @@ function SliderField({
   );
 }
 
+function BackgroundSliderField({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  unit = "px",
+  onChange,
+  disabled,
+  ariaLabel,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  unit?: string;
+  onChange: (value: number) => void;
+  disabled?: boolean;
+  ariaLabel: string;
+}) {
+  return (
+    <div className="rounded-clad-md border border-clad-border bg-clad-surface-2 px-4 py-4">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <p className="text-sm font-medium text-clad-ink">{label}</p>
+        <span className="rounded-full bg-clad-accent-subtle px-2.5 py-0.5 font-mono text-xs font-semibold text-clad-accent">
+          {value}
+          {unit}
+        </span>
+      </div>
+      <Slider
+        value={value}
+        onValueChange={onChange}
+        min={min}
+        max={max}
+        step={step}
+        disabled={disabled}
+        aria-label={ariaLabel}
+      />
+    </div>
+  );
+}
+
 function NumberField({
   label,
   value,
@@ -128,11 +173,18 @@ export function BackgroundControls({
 
   return (
     <div className="mt-4 grid gap-8">
-      <fieldset className="grid gap-2">
-        <legend className="text-sm font-medium text-clad-ink">
+      <div className="grid gap-3">
+        <p
+          id="background-type-label"
+          className="text-sm font-medium text-clad-ink"
+        >
           Background type
-        </legend>
-        <div className="flex flex-wrap gap-2">
+        </p>
+        <div
+          role="group"
+          aria-labelledby="background-type-label"
+          className="flex flex-wrap gap-2"
+        >
           {BACKGROUND_TYPE_OPTIONS.map((option) => {
             const selected = background.type === option.value;
             return (
@@ -160,13 +212,22 @@ export function BackgroundControls({
             );
           })}
         </div>
-      </fieldset>
+      </div>
+
+      {background.type === "solid" ? (
+        <ColorPicker
+          label={COLOR_LABELS.canvas}
+          value={colorOverrides?.canvas ?? null}
+          fallback={defaultColors.canvas}
+          onChange={(value) => onColorChange("canvas", value)}
+          disabled={disabled}
+        />
+      ) : null}
 
       {background.type === "gradient" ? (
         <ColorPicker
           isGradient
           label="Gradient"
-          description="Blend two colors across the page background"
           gradientValue={{
             from: background.gradientFrom ?? null,
             to: background.gradientTo ?? null,
@@ -204,9 +265,18 @@ export function BackgroundControls({
       ) : null}
 
       {background.type === "grid" ? (
-        <section className="grid gap-5 sm:grid-cols-2">
-          <div className="sm:col-span-2">
+        <section className="grid gap-5">
+          <div className="grid gap-4 sm:grid-cols-2">
             <ColorPicker
+              variant="compact"
+              label="Background color"
+              value={colorOverrides?.canvas ?? null}
+              fallback={defaultColors.canvas}
+              onChange={(value) => onColorChange("canvas", value)}
+              disabled={disabled}
+            />
+            <ColorPicker
+              variant="compact"
               label="Grid line color"
               value={colorOverrides?.grid ?? null}
               fallback={defaultColors.grid}
@@ -214,22 +284,26 @@ export function BackgroundControls({
               disabled={disabled}
             />
           </div>
-          <NumberField
-            label="Cell size (px)"
-            value={background.gridSize ?? 48}
-            min={8}
-            max={128}
-            disabled={disabled}
-            onChange={(value) => onBackgroundChange("gridSize", value)}
-          />
-          <NumberField
-            label="Line width (px)"
-            value={background.gridLineWidth ?? 1}
-            min={1}
-            max={4}
-            disabled={disabled}
-            onChange={(value) => onBackgroundChange("gridLineWidth", value)}
-          />
+          <div className="grid gap-5 sm:grid-cols-2">
+            <BackgroundSliderField
+              label="Cell size"
+              value={background.gridSize ?? 48}
+              min={8}
+              max={128}
+              disabled={disabled}
+              ariaLabel="Grid cell size"
+              onChange={(value) => onBackgroundChange("gridSize", value)}
+            />
+            <BackgroundSliderField
+              label="Line width"
+              value={background.gridLineWidth ?? 1}
+              min={1}
+              max={4}
+              disabled={disabled}
+              ariaLabel="Grid line width"
+              onChange={(value) => onBackgroundChange("gridLineWidth", value)}
+            />
+          </div>
         </section>
       ) : null}
 

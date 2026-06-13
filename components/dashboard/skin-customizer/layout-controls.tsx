@@ -1,15 +1,29 @@
 "use client";
 
+import { Switch } from "@/components/ui/switch";
+import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import {
-  LAYOUT_FIELD_GROUPS,
+  getLayoutFieldGroupsForSkin,
+  isLayoutBooleanField,
+  isLayoutOptionField,
+  isLayoutRoundnessField,
+  isLayoutSpacingField,
+  LAYOUT_BOOLEAN_DESCRIPTIONS,
   LAYOUT_FIELD_LABELS,
   LAYOUT_OPTIONS_BY_FIELD,
   type LayoutOption,
 } from "@/lib/skins/layout-config";
+import {
+  BLOCK_ROUNDNESS_MAX,
+  BLOCK_ROUNDNESS_MIN,
+  BLOCK_SPACING_MAX,
+  BLOCK_SPACING_MIN,
+} from "@/lib/skins/tokens";
 import type { SkinLayoutTokens } from "@/lib/skins/tokens";
 
 type LayoutControlsProps = {
+  skinId: string;
   values: SkinLayoutTokens;
   onChange: <K extends keyof SkinLayoutTokens>(
     key: K,
@@ -31,10 +45,18 @@ function OptionGrid<T extends string>({
   onChange: (value: T) => void;
   disabled?: boolean;
 }) {
+  const groupId = `layout-option-${label.replace(/\s+/g, "-").toLowerCase()}`;
+
   return (
-    <fieldset className="grid gap-2">
-      <legend className="text-sm font-medium text-clad-ink">{label}</legend>
-      <div className="flex flex-wrap gap-2">
+    <div className="grid gap-3">
+      <p id={groupId} className="text-sm font-medium text-clad-ink">
+        {label}
+      </p>
+      <div
+        role="group"
+        aria-labelledby={groupId}
+        className="flex flex-wrap gap-2"
+      >
         {options.map((option) => {
           const selected = option.value === value;
           return (
@@ -62,32 +84,199 @@ function OptionGrid<T extends string>({
           );
         })}
       </div>
-    </fieldset>
+    </div>
+  );
+}
+
+function BooleanField({
+  label,
+  description,
+  value,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  description: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-clad-md border border-clad-border bg-clad-surface-2 px-4 py-3">
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-clad-ink">{label}</p>
+        <p className="mt-0.5 text-[11px] text-clad-ink-muted">{description}</p>
+      </div>
+      <Switch
+        checked={value}
+        onCheckedChange={onChange}
+        disabled={disabled}
+        aria-label={label}
+      />
+    </div>
+  );
+}
+
+function LayoutSliderField({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  disabled,
+  ariaLabel,
+  preview,
+}: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  min: number;
+  max: number;
+  disabled?: boolean;
+  ariaLabel: string;
+  preview?: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-clad-md border border-clad-border bg-clad-surface-2 px-4 py-4">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <p className="text-sm font-medium text-clad-ink">{label}</p>
+        <span className="rounded-full bg-clad-accent-subtle px-2.5 py-0.5 font-mono text-xs font-semibold text-clad-accent">
+          {value}px
+        </span>
+      </div>
+      <Slider
+        value={value}
+        onValueChange={onChange}
+        min={min}
+        max={max}
+        step={1}
+        disabled={disabled}
+        aria-label={ariaLabel}
+      />
+      {preview}
+    </div>
+  );
+}
+
+function BlockRoundnessField({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: number;
+  onChange: (value: number) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <LayoutSliderField
+      label={LAYOUT_FIELD_LABELS.blockRoundness}
+      value={value}
+      onChange={onChange}
+      min={BLOCK_ROUNDNESS_MIN}
+      max={BLOCK_ROUNDNESS_MAX}
+      disabled={disabled}
+      ariaLabel="Block corner radius"
+      preview={
+        <div className="mt-3 flex justify-center lg:hidden">
+          <div
+            className="h-10 w-28 border-2 border-clad-accent/40 bg-clad-surface"
+            style={{ borderRadius: `${value}px` }}
+            aria-hidden
+          />
+        </div>
+      }
+    />
+  );
+}
+
+function BlockSpacingField({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: number;
+  onChange: (value: number) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <LayoutSliderField
+      label={LAYOUT_FIELD_LABELS.blockSpacing}
+      value={value}
+      onChange={onChange}
+      min={BLOCK_SPACING_MIN}
+      max={BLOCK_SPACING_MAX}
+      disabled={disabled}
+      ariaLabel="Gap between blocks"
+    />
   );
 }
 
 export function LayoutControls({
+  skinId,
   values,
   onChange,
   disabled = false,
 }: LayoutControlsProps) {
+  const fieldGroups = getLayoutFieldGroupsForSkin(skinId);
+
   return (
     <div className="mt-4 grid gap-8">
-      {LAYOUT_FIELD_GROUPS.map((group) => (
+      {fieldGroups.map((group) => (
         <section key={group.title} className="grid gap-5">
           <h4 className="text-xs font-semibold uppercase tracking-wide text-clad-ink-muted">
             {group.title}
           </h4>
-          {group.fields.map((key) => (
-            <OptionGrid
-              key={key}
-              label={LAYOUT_FIELD_LABELS[key]}
-              options={LAYOUT_OPTIONS_BY_FIELD[key]}
-              value={values[key]}
-              onChange={(value) => onChange(key, value)}
-              disabled={disabled}
-            />
-          ))}
+          {group.fields.map((key) => {
+            if (isLayoutRoundnessField(key)) {
+              return (
+                <BlockRoundnessField
+                  key={key}
+                  value={values.blockRoundness}
+                  onChange={(value) => onChange("blockRoundness", value)}
+                  disabled={disabled}
+                />
+              );
+            }
+
+            if (isLayoutSpacingField(key)) {
+              return (
+                <BlockSpacingField
+                  key={key}
+                  value={values.blockSpacing}
+                  onChange={(value) => onChange("blockSpacing", value)}
+                  disabled={disabled}
+                />
+              );
+            }
+
+            if (isLayoutBooleanField(key)) {
+              return (
+                <BooleanField
+                  key={key}
+                  label={LAYOUT_FIELD_LABELS[key]}
+                  description={LAYOUT_BOOLEAN_DESCRIPTIONS[key]}
+                  value={values[key]}
+                  onChange={(value) => onChange(key, value)}
+                  disabled={disabled}
+                />
+              );
+            }
+
+            if (!isLayoutOptionField(key)) {
+              return null;
+            }
+
+            return (
+              <OptionGrid
+                key={key}
+                label={LAYOUT_FIELD_LABELS[key]}
+                options={LAYOUT_OPTIONS_BY_FIELD[key]}
+                value={values[key]}
+                onChange={(value) => onChange(key, value)}
+                disabled={disabled}
+              />
+            );
+          })}
         </section>
       ))}
     </div>

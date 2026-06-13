@@ -110,9 +110,9 @@
   border-color: color-mix(in srgb, var(--fsk-accent) 45%, transparent);
 }
 
-/* ── Base bento panel ── */
+/* ── Blocks panel (optional layout wrapper) ── */
 
-.skin-shell-base-panel {
+[data-skin-shell][data-blocks-panel="true"] .skin-blocks-panel {
   border-radius: 1.25rem;
   border: 1px solid var(--clad-border-strong);
   background: color-mix(in srgb, var(--clad-surface) 88%, transparent);
@@ -123,27 +123,15 @@
   backdrop-filter: blur(8px);
 }
 
-[data-skin="skin.base"] .skin-block-cell {
-  border-radius: 0.875rem;
-  border: 1px solid var(--clad-border);
-  background: var(--clad-surface);
-  padding: 0.75rem;
-  transition:
-    transform 200ms,
-    border-color 200ms,
-    box-shadow 200ms;
-}
-
-[data-skin="skin.base"] .skin-block-cell:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--clad-accent) 35%, transparent);
-  box-shadow: 0 8px 24px var(--clad-shadow-layer);
-}
-
-[data-skin="skin.base"] .skin-block-hero {
-  border-width: 2px;
-  border-color: color-mix(in srgb, var(--clad-accent) 30%, transparent);
-  background: color-mix(in srgb, var(--clad-accent) 4%, var(--clad-surface));
+[data-skin-shell][data-blocks-panel="true"]
+  .skin-blocks-root[data-skin="skin.encore"]
+  .skin-blocks-panel {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
 }
 
 /* ── Form program ── */
@@ -215,10 +203,6 @@
   border: 1px dashed rgba(219, 234, 254, 0.28);
   padding: 0.625rem 0.75rem;
   background: rgba(219, 234, 254, 0.03);
-}
-
-[data-skin="skin.blueprint"] .bio-block[data-block-type="link"] > a.group {
-  padding: 0.125rem 0;
 }
 
 [data-skin="skin.blueprint"] .bio-block .clad-button-group {
@@ -861,14 +845,7 @@
 }
 
 .skin-blocks-glass-tray {
-  border-radius: 1.25rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  padding: 0.875rem;
-  backdrop-filter: blur(14px);
-  box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  /* layout hook only — panel chrome lives on .skin-blocks-panel when enabled */
 }
 
 [data-skin="skin.encore"] .bio-block-variant-glass-inset > a,
@@ -887,21 +864,6 @@
 
 .skin-blocks-stage-deck .skin-block-cell {
   width: 100%;
-}
-
-[data-skin="skin.stage"] .skin-block-cell {
-  border-radius: 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
-  padding: 0.875rem 1rem;
-  transition:
-    border-color 200ms,
-    box-shadow 200ms;
-}
-
-[data-skin="skin.stage"] .skin-block-cell:hover {
-  border-color: color-mix(in srgb, var(--ssk-accent) 40%, transparent);
-  box-shadow: 0 0 20px color-mix(in srgb, var(--ssk-accent) 14%, transparent);
 }
 
 [data-skin="skin.stage"] .skin-block-hero {

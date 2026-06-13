@@ -30,7 +30,7 @@ export function BlueprintSkin({ profile }: SkinProps) {
         }}
       />
 
-      <main className="relative w-full max-w-lg">
+      <main className="relative mx-auto w-full max-w-lg">
         <div className="skin-shell-blueprint-sheet relative border-2 border-[#dbeafe]/60 bg-[#0e3161]/60 shadow-[0_24px_64px_rgba(4,18,42,0.55)]">
           <span
             className="skin-shell-blueprint-rev pointer-events-none absolute right-4 top-4 -rotate-12 rounded border-2 border-[#dbeafe]/50 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#dbeafe]/80"

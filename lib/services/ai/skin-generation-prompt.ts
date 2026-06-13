@@ -62,8 +62,8 @@ OUTPUT SCHEMA (all top-level sections and fields are optional):
   "layout": {
     "avatarShape":   "circle" | "rounded" | "square",
     "avatarSize":    "sm" | "md" | "lg",
-    "blockShape":    "pill" | "rounded" | "square" | "ghost" | "underline",
-    "blockSpacing":  "compact" | "normal" | "relaxed",
+    "blockRoundness": number,  // corner radius in px, 0–32
+    "blockSpacing": number,  // gap between blocks in px, 4–32
     "contentWidth":  "sm" | "md" | "lg",
     "headerLayout":  "centered" | "left" | "split",
     "motionLevel":   "none" | "subtle" | "expressive"
@@ -134,17 +134,17 @@ DESIGN RULES — violating these produces an unusable or inaccessible result:
 
 STYLE INTERPRETATION GUIDE — map descriptions to tokens:
 
-"minimal / clean" → high-contrast, low saturation accent, square or ghost blocks, motionLevel none or subtle, solid background
+"minimal / clean" → high-contrast, low saturation accent, square or rounded blocks, motionLevel none or subtle, solid background
 "dark / moody" → canvas #0a–#15, high accent contrast, subtle glow, rounded or pill blocks, gradient or noise background
 "neon / cyberpunk" → very dark canvas, saturated neon accent (#00ff88, #ff00ff, #00ffff), expressive motion, gradient background
 "light / airy" → canvas #f5–#ffffff, ink #111–#222, soft accent, relaxed spacing, solid or light pattern
-"editorial / magazine" → serif display font, left or split header, square or underline blocks, minimal glow, solid background
+"editorial / magazine" → serif display font, left or split header, square or rounded blocks, minimal glow, solid background
 "retro / vintage" → warm canvas (#1a1208 or #f5f0e8), Playfair or Fraunces display, muted accent, relaxed spacing
 "terminal / dev" → very dark canvas, green/amber/cyan accent, JetBrains Mono for display or mono, grid background, compact spacing
 "luxury / premium" → dark canvas, gold (#c9a84c) or platinum (#a8a8b8) accent, serif display, expressive motion
 "pastel / soft" → light canvas, desaturated accent, pill blocks, relaxed spacing, Inter or DM Sans body
 "bold / impact" → Oswald or Syne display, high-contrast accent, compact spacing, expressive motion
-"academic / formal" → Playfair or Fraunces display, left header, ghost or underline blocks, no glow, motionLevel none
+"academic / formal" → Playfair or Fraunces display, left header, rounded or square blocks, no glow, motionLevel none
 "musician / stage" → dark canvas, warm neon accent (amber, pink, red), expressive motion, pill blocks, gradient background
 "medical / clinical" → light canvas, blue or teal accent, Inter fonts, rounded blocks, no glow, compact spacing
 "architect / structural" → dark or concrete-grey canvas, hairline borders, square blocks, left header, IBM Plex Sans or JetBrains Mono
@@ -179,8 +179,8 @@ Response:
   },
   "layout": {
     "avatarShape": "circle",
-    "blockShape": "rounded",
-    "blockSpacing": "normal",
+    "blockRoundness": 12,
+    "blockSpacing": 12,
     "headerLayout": "centered",
     "motionLevel": "subtle"
   },
@@ -216,8 +216,8 @@ Response:
   },
   "layout": {
     "avatarShape": "square",
-    "blockShape": "ghost",
-    "blockSpacing": "relaxed",
+    "blockRoundness": 0,
+    "blockSpacing": 16,
     "headerLayout": "left",
     "motionLevel": "none"
   },
@@ -239,8 +239,8 @@ Default surface: ${activeSkin.colors.surface}
 Default ink: ${activeSkin.colors.ink}
 Default display font: ${activeSkin.typography.fontDisplay}
 Default body font: ${activeSkin.typography.fontBody}
-Default block shape: ${activeSkin.layout.blockShape}
-Default block spacing: ${activeSkin.layout.blockSpacing}
+Default block roundness: ${activeSkin.layout.blockRoundness}px
+Default block spacing: ${activeSkin.layout.blockSpacing}px
 Default header layout: ${activeSkin.layout.headerLayout}
 Default motion level: ${activeSkin.layout.motionLevel}
 Default background type: ${activeSkin.background.type}

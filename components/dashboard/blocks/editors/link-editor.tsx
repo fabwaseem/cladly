@@ -3,6 +3,7 @@
 import { CaretDown } from "@phosphor-icons/react";
 
 import { TextField } from "@/components/dashboard/blocks/editors/fields";
+import { AppearanceField } from "@/components/dashboard/blocks/editors/appearance-field";
 import { PlatformIcon } from "@/components/icons/platform-icon";
 import {
   Dropdown,
@@ -12,6 +13,7 @@ import {
   DropdownTrigger,
 } from "@/components/ui/dropdown";
 import type { LinkBlockConfig } from "@/lib/blocks/types";
+import type { ActionBlockAppearance } from "@/lib/blocks/appearance";
 import {
   getPlatform,
   isPresetPlatform,
@@ -26,6 +28,7 @@ export type LinkDraft = {
   username: string;
   title: string;
   url: string;
+  appearance?: ActionBlockAppearance;
 };
 
 export function linkToDraft(config?: LinkBlockConfig): LinkDraft {
@@ -40,6 +43,7 @@ export function linkToDraft(config?: LinkBlockConfig): LinkDraft {
       username: preset.parseUsername(config.url) ?? "",
       title: "",
       url: "",
+      appearance: config.appearance,
     };
   }
 
@@ -48,13 +52,19 @@ export function linkToDraft(config?: LinkBlockConfig): LinkDraft {
     username: "",
     title: config.title,
     url: config.url,
+    appearance: config.appearance,
   };
 }
 
 export function linkToInput(draft: LinkDraft): unknown {
-  return draft.platform === "custom"
-    ? { platform: "custom", title: draft.title, url: draft.url }
-    : { platform: draft.platform, username: draft.username };
+  const base =
+    draft.platform === "custom"
+      ? { platform: "custom", title: draft.title, url: draft.url }
+      : { platform: draft.platform, username: draft.username };
+
+  return draft.appearance && draft.appearance !== "default"
+    ? { ...base, appearance: draft.appearance }
+    : base;
 }
 
 function PlatformSelect({
@@ -163,6 +173,10 @@ export function LinkEditor({
           maxLength={100}
         />
       )}
+      <AppearanceField
+        value={value.appearance}
+        onChange={(appearance) => onChange({ ...value, appearance })}
+      />
     </div>
   );
 }

@@ -168,6 +168,7 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
                 className="min-h-full flex flex-1 flex-col"
               >
                 <PhonePreviewSkin
+                  key={`${profile.skinId}-${profile.skinCustomization?.id ?? "none"}`}
                   skinId={profile.skinId}
                   baseSkinId={previewSkin.baseSkinId}
                   profile={bioProfile}

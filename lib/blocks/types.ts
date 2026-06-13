@@ -27,15 +27,19 @@ export type BlockType =
   | "stats"
   | "download";
 
+import type { ActionBlockAppearance } from "@/lib/blocks/appearance";
+
 export type LinkBlockConfig = {
   platform: string;
   title: string;
   url: string;
+  appearance?: ActionBlockAppearance;
 };
 
 export type LinkGroupBlockConfig = {
   title?: string;
   description?: string;
+  appearance?: ActionBlockAppearance;
   items: LinkBlockConfig[];
 };
 
@@ -44,6 +48,7 @@ export type ButtonBlockConfig = {
   url: string;
   variant: "fill" | "outline" | "soft";
   size: "md" | "lg";
+  appearance?: ActionBlockAppearance;
 };
 
 export type ButtonGroupItem = {
@@ -56,6 +61,7 @@ export type ButtonGroupBlockConfig = {
   variant: "fill" | "outline" | "soft";
   size: "md" | "lg";
   layout: "stack" | "grid";
+  appearance?: ActionBlockAppearance;
   items: ButtonGroupItem[];
 };
 
@@ -115,6 +121,7 @@ export type ProductBlockConfig = {
   currency: string;
   buyUrl: string;
   buttonLabel?: string;
+  appearance?: ActionBlockAppearance;
 };
 
 export type CalendarBlockConfig = {
@@ -122,6 +129,7 @@ export type CalendarBlockConfig = {
   url: string;
   title?: string;
   mode: "embed" | "link";
+  appearance?: ActionBlockAppearance;
 };
 
 export type SocialBlockItem = {
@@ -194,6 +202,7 @@ export type DownloadBlockConfig = {
   description?: string;
   fileUrl: string;
   buttonLabel: string;
+  appearance?: ActionBlockAppearance;
 };
 
 export type BlockConfigMap = {

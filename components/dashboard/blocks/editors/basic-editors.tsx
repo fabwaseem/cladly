@@ -6,6 +6,7 @@ import {
   TextAreaField,
   TextField,
 } from "@/components/dashboard/blocks/editors/fields";
+import { AppearanceField } from "@/components/dashboard/blocks/editors/appearance-field";
 import { Button } from "@/components/ui/button";
 import type {
   BannerBlockConfig,
@@ -103,6 +104,10 @@ export function ButtonEditor({ value, onChange }: EditorProps<ButtonBlockConfig>
           { value: "lg", label: "Large" },
         ]}
         onChange={(size) => onChange({ ...value, size })}
+      />
+      <AppearanceField
+        value={value.appearance}
+        onChange={(appearance) => onChange({ ...value, appearance })}
       />
     </div>
   );
@@ -304,6 +309,10 @@ export function ProductEditor({ value, onChange }: EditorProps<ProductBlockConfi
         placeholder="Defaults to the price"
         maxLength={30}
       />
+      <AppearanceField
+        value={value.appearance}
+        onChange={(appearance) => onChange({ ...value, appearance })}
+      />
     </div>
   );
 }
@@ -335,6 +344,10 @@ export function CalendarEditor({ value, onChange }: EditorProps<CalendarBlockCon
           { value: "embed", label: "Embedded" },
         ]}
         onChange={(mode) => onChange({ ...value, mode })}
+      />
+      <AppearanceField
+        value={value.appearance}
+        onChange={(appearance) => onChange({ ...value, appearance })}
       />
     </div>
   );
@@ -629,6 +642,10 @@ export function DownloadEditor({ value, onChange }: EditorProps<DownloadBlockCon
         value={value.buttonLabel}
         onChange={(buttonLabel) => onChange({ ...value, buttonLabel })}
         maxLength={40}
+      />
+      <AppearanceField
+        value={value.appearance}
+        onChange={(appearance) => onChange({ ...value, appearance })}
       />
     </div>
   );

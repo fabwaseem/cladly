@@ -59,7 +59,7 @@ export function StageSkin({ profile }: SkinProps) {
         }}
       />
 
-      <main className="relative w-full max-w-lg">
+      <main className="relative mx-auto w-full max-w-lg">
         <div className="flex flex-col items-center text-center">
           {/* spinning conic border avatar */}
           <div className="relative h-24 w-24">

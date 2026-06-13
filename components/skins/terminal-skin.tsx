@@ -12,7 +12,7 @@ export function TerminalSkin({ profile }: SkinProps) {
     <SkinTokenShell
       skinId={profile.skinId}
       profile={profile}
-      className="items-center px-5 py-14 font-mono"
+      className="flex min-h-dvh flex-col items-center px-5 py-14 font-mono"
       decor={
         <div
           className="pointer-events-none absolute inset-0"
@@ -25,7 +25,7 @@ export function TerminalSkin({ profile }: SkinProps) {
       }
     >
       <main
-        className="relative w-full"
+        className="relative mx-auto w-full"
         style={{ maxWidth: "var(--skin-content-width)" }}
       >
         <div className="overflow-hidden rounded-lg border shadow-[0_24px_64px_var(--skin-shadow)]" style={{ borderColor: "var(--skin-border)", backgroundColor: "var(--skin-surface-alt)" }}>
@@ -105,7 +105,7 @@ export function TerminalSkin({ profile }: SkinProps) {
         </div>
       </main>
 
-      <footer className="relative mt-auto pt-12">
+      <footer className="relative mt-auto w-full pt-12 text-center">
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
           className="text-xs transition-colors"

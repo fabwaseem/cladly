@@ -8,10 +8,12 @@ import {
   deleteCustomSkin,
   getCustomSkinById,
   listCustomSkinsForProfile,
+  renameCustomSkin,
   updateCustomSkin,
 } from "@/lib/services/skin-customization";
 import {
   CreateCustomSkinSchema,
+  RenameCustomSkinSchema,
   UpdateCustomSkinSchema,
 } from "@/lib/skins/custom-skin-schema";
 import { isValidSkinId } from "@/lib/skins/registry";
@@ -120,6 +122,45 @@ export async function PUT(request: NextRequest) {
     source,
   });
 
+  if (!saved) {
+    return NextResponse.json({ error: "Custom skin not found" }, { status: 404 });
+  }
+
+  const updatedProfile = await prisma.profile.findUnique({
+    where: { id: profileId },
+    include: profileWithBlocksInclude,
+  });
+
+  return NextResponse.json({
+    customization: saved,
+    profile: updatedProfile
+      ? await serializeProfile(updatedProfile)
+      : undefined,
+  });
+}
+
+export async function PATCH(request: NextRequest) {
+  const { session, response } = await requireApiSession(request);
+  if (!session) return response;
+
+  const body = await request.json();
+  const parsed = RenameCustomSkinSchema.safeParse(body);
+
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? "Invalid input" },
+      { status: 400 },
+    );
+  }
+
+  const { profileId, customizationId, name } = parsed.data;
+
+  const profile = await getProfileByIdForUser(profileId, session.user.id);
+  if (!profile) {
+    return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+  }
+
+  const saved = await renameCustomSkin(profileId, customizationId, name);
   if (!saved) {
     return NextResponse.json({ error: "Custom skin not found" }, { status: 404 });
   }

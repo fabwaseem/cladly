@@ -1,9 +1,10 @@
 import {
-  blockShapeFromVariant,
-  blockSpacingFromGap,
+  blockRoundnessPxFromVariant,
+  blockSpacingPxFromGap,
   type SkinShellConfig,
 } from "@/lib/skins/definitions/build-tokens";
 import { DEFAULT_SKIN_ID } from "@/lib/skins/registry";
+import { BLOCK_ROUNDNESS_DEFAULT } from "@/lib/skins/tokens";
 
 export const SKIN_SHELL_CONFIGS: Record<string, SkinShellConfig> = {
   [DEFAULT_SKIN_ID]: {
@@ -13,7 +14,8 @@ export const SKIN_SHELL_CONFIGS: Record<string, SkinShellConfig> = {
     background: { type: "grid", gridSize: 48 },
     colorScheme: "light",
     layout: {
-      blockShape: "pill",
+      blockRoundness: BLOCK_ROUNDNESS_DEFAULT,
+      blocksPanel: true,
       contentWidth: "lg",
       headerLayout: "centered",
     },
@@ -35,8 +37,8 @@ export const SKIN_SHELL_CONFIGS: Record<string, SkinShellConfig> = {
       fontMono: "var(--font-jetbrains-mono)",
     },
     layout: {
-      blockShape: blockShapeFromVariant("terminal-row"),
-      blockSpacing: blockSpacingFromGap("sm"),
+      blockRoundness: blockRoundnessPxFromVariant("terminal-row"),
+      blockSpacing: blockSpacingPxFromGap("sm"),
       contentWidth: "md",
       motionLevel: "subtle",
     },
@@ -53,8 +55,8 @@ export const SKIN_SHELL_CONFIGS: Record<string, SkinShellConfig> = {
     },
     layout: {
       headerLayout: "left",
-      blockShape: "rounded",
-      blockSpacing: blockSpacingFromGap("lg"),
+      blockRoundness: BLOCK_ROUNDNESS_DEFAULT,
+      blockSpacing: blockSpacingPxFromGap("lg"),
       contentWidth: "lg",
     },
   },
@@ -66,7 +68,7 @@ export const SKIN_SHELL_CONFIGS: Record<string, SkinShellConfig> = {
     background: { type: "solid" },
     colorScheme: "dark",
     layout: {
-      blockShape: blockShapeFromVariant("glass-inset"),
+      blockRoundness: blockRoundnessPxFromVariant("glass-inset"),
       avatarShape: "circle",
       motionLevel: "expressive",
       contentWidth: "md",
@@ -83,7 +85,7 @@ export const SKIN_SHELL_CONFIGS: Record<string, SkinShellConfig> = {
     },
     colorScheme: "light",
     layout: {
-      blockShape: blockShapeFromVariant("pill-cta"),
+      blockRoundness: blockRoundnessPxFromVariant("pill-cta"),
       avatarShape: "rounded",
       contentWidth: "md",
     },
@@ -96,7 +98,7 @@ export const SKIN_SHELL_CONFIGS: Record<string, SkinShellConfig> = {
     background: { type: "solid" },
     colorScheme: "dark",
     layout: {
-      blockShape: blockShapeFromVariant("edge-bleed"),
+      blockRoundness: blockRoundnessPxFromVariant("edge-bleed"),
       headerLayout: "centered",
       contentWidth: "md",
     },
@@ -108,7 +110,7 @@ export const SKIN_SHELL_CONFIGS: Record<string, SkinShellConfig> = {
     background: { type: "solid" },
     colorScheme: "light",
     layout: {
-      blockShape: blockShapeFromVariant("menu-line"),
+      blockRoundness: blockRoundnessPxFromVariant("menu-line"),
       contentWidth: "md",
     },
     custom: { boardSurface: "#faf3e8" },
@@ -120,7 +122,7 @@ export const SKIN_SHELL_CONFIGS: Record<string, SkinShellConfig> = {
     background: { type: "solid" },
     colorScheme: "light",
     layout: {
-      blockShape: blockShapeFromVariant("exhibit"),
+      blockRoundness: blockRoundnessPxFromVariant("exhibit"),
       contentWidth: "md",
     },
     custom: { documentSurface: "#fbfaf7" },
@@ -132,7 +134,7 @@ export const SKIN_SHELL_CONFIGS: Record<string, SkinShellConfig> = {
     background: { type: "solid" },
     colorScheme: "dark",
     layout: {
-      blockSpacing: blockSpacingFromGap("sm"),
+      blockSpacing: blockSpacingPxFromGap("sm"),
       contentWidth: "md",
     },
   },
@@ -168,8 +170,8 @@ export const SKIN_SHELL_CONFIGS: Record<string, SkinShellConfig> = {
       fontMono: "var(--font-jetbrains-mono)",
     },
     layout: {
-      blockShape: blockShapeFromVariant("ledger-line"),
-      blockSpacing: blockSpacingFromGap("sm"),
+      blockRoundness: blockRoundnessPxFromVariant("ledger-line"),
+      blockSpacing: blockSpacingPxFromGap("sm"),
       contentWidth: "md",
     },
   },
@@ -186,7 +188,7 @@ export const SKIN_SHELL_CONFIGS: Record<string, SkinShellConfig> = {
       fontMono: "var(--font-jetbrains-mono)",
     },
     layout: {
-      blockShape: "square",
+      blockRoundness: 0,
       contentWidth: "md",
     },
   },

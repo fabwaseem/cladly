@@ -92,7 +92,8 @@ const SKIN_CHOREOGRAPHY: Record<string, Partial<Record<BlockType, BlockSpan>>> =
     download: { col: 2, row: 1 },
   },
   "skin.verse": {
-    link: { col: 1, row: 1 },
+    link: { col: 2, row: 1 },
+    button: { col: 2, row: 1 },
     text: { col: 2, row: 1 },
     quote: { col: 2, row: 1 },
     image: { col: 2, row: 1 },

@@ -1,8 +1,6 @@
 import type {
   AvatarShape,
   AvatarSize,
-  BlockShape,
-  BlockSpacing,
   ContentWidth,
   HeaderLayout,
   MotionLevel,
@@ -15,9 +13,19 @@ export type LayoutOption<T extends string> = {
   description?: string;
 };
 
+export const LAYOUT_BOOLEAN_FIELDS = [
+  "blocksPanel",
+] as const satisfies readonly (keyof SkinLayoutTokens)[];
+
+export type LayoutBooleanField = (typeof LAYOUT_BOOLEAN_FIELDS)[number];
+
+export const LAYOUT_ROUNDNESS_FIELD = "blockRoundness" as const;
+export const LAYOUT_SPACING_FIELD = "blockSpacing" as const;
+
 export const LAYOUT_FIELD_ORDER = [
-  "blockShape",
+  "blockRoundness",
   "blockSpacing",
+  "blocksPanel",
   "avatarShape",
   "avatarSize",
   "headerLayout",
@@ -26,13 +34,18 @@ export const LAYOUT_FIELD_ORDER = [
 ] as const satisfies readonly (keyof SkinLayoutTokens)[];
 
 export const LAYOUT_FIELD_LABELS: Record<keyof SkinLayoutTokens, string> = {
-  blockShape: "Block shape",
+  blockRoundness: "Block roundness",
   blockSpacing: "Block spacing",
+  blocksPanel: "Blocks panel",
   avatarShape: "Avatar shape",
   avatarSize: "Avatar size",
   headerLayout: "Header layout",
   contentWidth: "Content width",
   motionLevel: "Motion",
+};
+
+export const LAYOUT_BOOLEAN_DESCRIPTIONS: Record<LayoutBooleanField, string> = {
+  blocksPanel: "Wrap all blocks in a shared card container",
 };
 
 export const LAYOUT_FIELD_GROUPS: {
@@ -41,7 +54,7 @@ export const LAYOUT_FIELD_GROUPS: {
 }[] = [
   {
     title: "Blocks & links",
-    fields: ["blockShape", "blockSpacing"],
+    fields: ["blockRoundness", "blockSpacing", "blocksPanel"],
   },
   {
     title: "Profile header",
@@ -53,19 +66,44 @@ export const LAYOUT_FIELD_GROUPS: {
   },
 ];
 
-export const BLOCK_SHAPE_OPTIONS: LayoutOption<BlockShape>[] = [
-  { value: "pill", label: "Pill", description: "Fully rounded caps" },
-  { value: "rounded", label: "Rounded", description: "Soft corners" },
-  { value: "square", label: "Square", description: "Sharp edges" },
-  { value: "ghost", label: "Ghost", description: "Borderless, minimal" },
-  { value: "underline", label: "Underline", description: "Text-link rows" },
-];
+/** Skins whose header uses `.skin-profile-avatar` (avatar shape/size tokens apply). */
+export const SKINS_WITH_PROFILE_AVATAR = new Set([
+  "skin.base",
+  "skin.encore",
+]);
 
-export const BLOCK_SPACING_OPTIONS: LayoutOption<BlockSpacing>[] = [
-  { value: "compact", label: "Compact", description: "Tighter stack" },
-  { value: "normal", label: "Normal", description: "Balanced rhythm" },
-  { value: "relaxed", label: "Relaxed", description: "Airy spacing" },
-];
+/** Skins whose header uses `.skin-profile-header` (header layout tokens apply). */
+export const SKINS_WITH_PROFILE_HEADER = SKINS_WITH_PROFILE_AVATAR;
+
+export function skinHasProfileAvatar(skinId: string): boolean {
+  return SKINS_WITH_PROFILE_AVATAR.has(skinId);
+}
+
+export function skinHasProfileHeaderLayout(skinId: string): boolean {
+  return SKINS_WITH_PROFILE_HEADER.has(skinId);
+}
+
+function isLayoutFieldVisibleForSkin(
+  field: keyof SkinLayoutTokens,
+  skinId: string,
+): boolean {
+  if (field === "avatarShape" || field === "avatarSize") {
+    return skinHasProfileAvatar(skinId);
+  }
+  if (field === "headerLayout") {
+    return skinHasProfileHeaderLayout(skinId);
+  }
+  return true;
+}
+
+export function getLayoutFieldGroupsForSkin(skinId: string) {
+  return LAYOUT_FIELD_GROUPS.map((group) => ({
+    ...group,
+    fields: group.fields.filter((field) =>
+      isLayoutFieldVisibleForSkin(field, skinId),
+    ),
+  })).filter((group) => group.fields.length > 0);
+}
 
 export const AVATAR_SHAPE_OPTIONS: LayoutOption<AvatarShape>[] = [
   { value: "circle", label: "Circle" },
@@ -98,8 +136,6 @@ export const MOTION_LEVEL_OPTIONS: LayoutOption<MotionLevel>[] = [
 ];
 
 export const LAYOUT_OPTIONS_BY_FIELD = {
-  blockShape: BLOCK_SHAPE_OPTIONS,
-  blockSpacing: BLOCK_SPACING_OPTIONS,
   avatarShape: AVATAR_SHAPE_OPTIONS,
   avatarSize: AVATAR_SIZE_OPTIONS,
   headerLayout: HEADER_LAYOUT_OPTIONS,
@@ -107,12 +143,39 @@ export const LAYOUT_OPTIONS_BY_FIELD = {
   motionLevel: MOTION_LEVEL_OPTIONS,
 } as const;
 
+export function isLayoutBooleanField(
+  field: keyof SkinLayoutTokens,
+): field is LayoutBooleanField {
+  return (LAYOUT_BOOLEAN_FIELDS as readonly string[]).includes(field);
+}
+
+export function isLayoutRoundnessField(
+  field: keyof SkinLayoutTokens,
+): field is typeof LAYOUT_ROUNDNESS_FIELD {
+  return field === LAYOUT_ROUNDNESS_FIELD;
+}
+
+export function isLayoutSpacingField(
+  field: keyof SkinLayoutTokens,
+): field is typeof LAYOUT_SPACING_FIELD {
+  return field === LAYOUT_SPACING_FIELD;
+}
+
+export type LayoutOptionField = keyof typeof LAYOUT_OPTIONS_BY_FIELD;
+
+export function isLayoutOptionField(
+  field: keyof SkinLayoutTokens,
+): field is LayoutOptionField {
+  return field in LAYOUT_OPTIONS_BY_FIELD;
+}
+
 export function layoutDataAttributes(
   layout: SkinLayoutTokens,
 ): Record<string, string> {
   return {
-    "data-block-shape": layout.blockShape,
-    "data-block-spacing": layout.blockSpacing,
+    "data-block-roundness": String(layout.blockRoundness),
+    "data-block-spacing": String(layout.blockSpacing),
+    "data-blocks-panel": layout.blocksPanel ? "true" : "false",
     "data-avatar-shape": layout.avatarShape,
     "data-avatar-size": layout.avatarSize,
     "data-header-layout": layout.headerLayout,

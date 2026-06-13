@@ -26,6 +26,7 @@ import {
   VideoBlock,
 } from "@/components/bio/blocks/embed-blocks";
 import { NewsletterBlock } from "@/components/bio/blocks/newsletter-block";
+import { blockAppearanceAttr, type ActionBlockAppearance } from "@/lib/blocks/appearance";
 import { DEFAULT_SKIN_ID } from "@/lib/skins/registry";
 import { blockVariantClass, getBlockVariant } from "@/lib/skins/block-variants";
 import type { BioBlock } from "@/lib/skins/types";
@@ -43,19 +44,23 @@ export type BlockRendererProps = {
 function BioBlockShell({
   type,
   skinId,
+  appearance,
   children,
 }: {
   type: BioBlock["type"];
   skinId: string;
+  appearance?: ActionBlockAppearance;
   children: React.ReactNode;
 }) {
   const variant = getBlockVariant(skinId, type);
+  const appearanceAttr = blockAppearanceAttr(appearance);
 
   return (
     <div
       className={cn("bio-block min-w-0", blockVariantClass(variant))}
       data-block-type={type}
       data-block-variant={variant}
+      {...(appearanceAttr ? { "data-block-appearance": appearanceAttr } : {})}
     >
       {children}
     </div>
@@ -74,25 +79,25 @@ export function BlockRenderer({
   switch (block.type) {
     case "link":
       return (
-        <BioBlockShell type="link" skinId={skinId}>
+        <BioBlockShell type="link" skinId={skinId} appearance={block.config.appearance}>
           <LinkBlock config={block.config} variant={variant} blockIndex={blockIndex} />
         </BioBlockShell>
       );
     case "linkGroup":
       return (
-        <BioBlockShell type="linkGroup" skinId={skinId}>
+        <BioBlockShell type="linkGroup" skinId={skinId} appearance={block.config.appearance}>
           <LinkGroupBlock config={block.config} variant={variant} />
         </BioBlockShell>
       );
     case "button":
       return (
-        <BioBlockShell type="button" skinId={skinId}>
+        <BioBlockShell type="button" skinId={skinId} appearance={block.config.appearance}>
           <ButtonBlock config={block.config} variant={variant} />
         </BioBlockShell>
       );
     case "buttonGroup":
       return (
-        <BioBlockShell type="buttonGroup" skinId={skinId}>
+        <BioBlockShell type="buttonGroup" skinId={skinId} appearance={block.config.appearance}>
           <ButtonGroupBlock config={block.config} variant={variant} />
         </BioBlockShell>
       );
@@ -140,13 +145,13 @@ export function BlockRenderer({
       );
     case "product":
       return (
-        <BioBlockShell type="product" skinId={skinId}>
+        <BioBlockShell type="product" skinId={skinId} appearance={block.config.appearance}>
           <ProductBlock config={block.config} variant={variant} />
         </BioBlockShell>
       );
     case "calendar":
       return (
-        <BioBlockShell type="calendar" skinId={skinId}>
+        <BioBlockShell type="calendar" skinId={skinId} appearance={block.config.appearance}>
           <CalendarBlock config={block.config} />
         </BioBlockShell>
       );
@@ -209,7 +214,7 @@ export function BlockRenderer({
       );
     case "download":
       return (
-        <BioBlockShell type="download" skinId={skinId}>
+        <BioBlockShell type="download" skinId={skinId} appearance={block.config.appearance}>
           <DownloadBlock config={block.config} variant={variant} />
         </BioBlockShell>
       );

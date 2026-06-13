@@ -27,7 +27,7 @@ export function LedgerSkin({ profile }: SkinProps) {
         }}
       />
 
-      <main className="relative w-full max-w-md">
+      <main className="relative mx-auto w-full max-w-md">
         <div className="border border-[#1f2a24]/20 bg-[#fbfcf8] shadow-[0_18px_48px_rgba(31,42,36,0.12)]">
           {/* document header */}
           <header className="border-b-2 border-[#1f2a24] px-6 py-6 sm:px-8">

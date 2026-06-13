@@ -42,10 +42,9 @@ export const SkinLayoutTokensSchema = z
   .object({
     avatarShape: z.enum(["circle", "rounded", "square"]).optional(),
     avatarSize: z.enum(["sm", "md", "lg"]).optional(),
-    blockShape: z
-      .enum(["pill", "rounded", "square", "ghost", "underline"])
-      .optional(),
-    blockSpacing: z.enum(["compact", "normal", "relaxed"]).optional(),
+    blockRoundness: z.number().min(0).max(32).optional(),
+    blockSpacing: z.number().min(4).max(32).optional(),
+    blocksPanel: z.boolean().optional(),
     contentWidth: z.enum(["sm", "md", "lg"]).optional(),
     headerLayout: z.enum(["centered", "left", "split"]).optional(),
     motionLevel: z.enum(["none", "subtle", "expressive"]).optional(),

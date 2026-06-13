@@ -32,7 +32,7 @@ export const SKIN_LAYOUTS: Record<string, SkinLayoutConfig> = {
   "skin.stage": { mode: "stack", gap: "md" },
   "skin.ledger": { mode: "stack", gap: "sm" },
   "skin.blueprint": { mode: "stack", gap: "md" },
-  "skin.verse": { mode: "split", gap: "md" },
+  "skin.verse": { mode: "stack", gap: "md" },
 };
 
 /** Maps each skin's accent custom property to block `--clad-accent` tokens. */

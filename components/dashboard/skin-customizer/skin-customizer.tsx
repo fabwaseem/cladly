@@ -10,7 +10,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { BackgroundControls } from "@/components/dashboard/skin-customizer/background-controls";
 import { ColorPicker } from "@/components/dashboard/color-picker";
 import { LayoutControls } from "@/components/dashboard/skin-customizer/layout-controls";
@@ -33,7 +32,7 @@ import { buildDraftPreviewUrl } from "@/lib/skins/draft-url";
 import { loadGoogleFont } from "@/lib/skins/font-loader";
 import { postSkinTokenPreview } from "@/lib/skins/hooks/use-skin-token-preview";
 import { draftCustomizationFromProfile } from "@/lib/skins/resolve-profile-skin";
-import { resolveTokens, skinShellBackgroundStyle, tokensToCssVars } from "@/lib/skins/resolve-tokens";
+import { resolveTokens, skinShellBackgroundStyle, tokensToCladBridge } from "@/lib/skins/resolve-tokens";
 import type { SkinBackgroundTokens, SkinColorTokens, SkinCustomizationDto, SkinLayoutTokens, UserSkinCustomization } from "@/lib/skins/tokens";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -62,9 +61,6 @@ export function SkinCustomizer({
   const [draft, setDraft] = useState<UserSkinCustomization>(() =>
     draftCustomizationFromProfile(profile),
   );
-  const [skinName, setSkinName] = useState(
-    profile.skinCustomization?.name ?? "",
-  );
   const [tier, setTier] = useState<"free" | "pro" | "business">("free");
   const [saving, setSaving] = useState(false);
 
@@ -74,7 +70,6 @@ export function SkinCustomizer({
 
   useEffect(() => {
     setDraft(draftCustomizationFromProfile(profile));
-    setSkinName(profile.skinCustomization?.name ?? "");
   }, [profile.skinCustomization, profile.skinId, profile.baseSkinId]);
 
   const merged = useMemo(
@@ -87,7 +82,7 @@ export function SkinCustomizer({
       const resolved = resolveTokens(defaults, nextDraft);
       postSkinTokenPreview(
         window,
-        tokensToCssVars(resolved),
+        tokensToCladBridge(resolved),
         resolved.layout,
         skinShellBackgroundStyle(resolved),
       );
@@ -176,21 +171,15 @@ export function SkinCustomizer({
     onCustomizationChange?.({
       id: profile.skinCustomization?.id ?? "draft",
       baseSkinId,
-      name: skinName || "Draft",
+      name: profile.skinCustomization?.name ?? "Draft",
       colors: draft.colors,
       typography: draft.typography,
       layout: draft.layout,
       background: draft.background,
     });
-  }, [draft, pushPreview, onCustomizationChange, baseSkinId, skinName, profile.skinCustomization?.id]);
+  }, [draft, pushPreview, onCustomizationChange, baseSkinId, profile.skinCustomization?.id, profile.skinCustomization?.name]);
 
   async function persistCustomSkin(mode: "create" | "update") {
-    const trimmedName = skinName.trim();
-    if (!trimmedName) {
-      toast.error("Give your custom skin a name");
-      return;
-    }
-
     setSaving(true);
     try {
       const response = await fetch("/api/skins/customize", {
@@ -201,13 +190,11 @@ export function SkinCustomizer({
             ? {
                 profileId: profile.id,
                 customizationId: profile.skinCustomization.id,
-                name: trimmedName,
                 customization: draft,
               }
             : {
                 profileId: profile.id,
                 baseSkinId,
-                name: trimmedName,
                 customization: draft,
               },
         ),
@@ -215,7 +202,10 @@ export function SkinCustomizer({
 
       if (!response.ok) throw new Error("Save failed");
 
-      const data = (await response.json()) as { profile?: ProfileDto };
+      const data = (await response.json()) as {
+        profile?: ProfileDto;
+        customization?: { name: string };
+      };
       if (data.profile) {
         queryClient.setQueryData(PROFILE_QUERY_KEY, { profile: data.profile });
       } else {
@@ -223,7 +213,9 @@ export function SkinCustomizer({
       }
 
       toast.success(
-        mode === "update" ? "Custom skin updated" : "Custom skin saved",
+        mode === "update"
+          ? "Custom skin updated"
+          : `Saved as ${data.customization?.name ?? "custom skin"}`,
       );
     } catch {
       toast.error("Could not save custom skin");
@@ -246,19 +238,11 @@ export function SkinCustomizer({
 
   function handleResetDraft() {
     setDraft(draftCustomizationFromProfile(profile));
-    setSkinName(profile.skinCustomization?.name ?? "");
     toast.success("Draft reset");
   }
 
-  function handleAiGenerated(tokens: UserSkinCustomization, prompt: string) {
+  function handleAiGenerated(tokens: UserSkinCustomization, _prompt: string) {
     updateDraft(tokens);
-    if (!skinName.trim()) {
-      const suggested = prompt
-        .split(/[,.\n]/)[0]
-        ?.trim()
-        .slice(0, 40);
-      if (suggested) setSkinName(suggested);
-    }
     toast.success("AI look generated — preview updated");
   }
 
@@ -285,19 +269,9 @@ export function SkinCustomizer({
           Customize look
         </h3>
         <p className="text-sm text-clad-ink-muted">
-          Live preview updates as you edit. Save to store a named custom skin.
+          Live preview updates as you edit. Save to add a custom skin (named automatically).
         </p>
       </div>
-
-      <label className="mt-4 grid gap-1.5 text-sm">
-        <span className="font-medium text-clad-ink">Custom skin name</span>
-        <Input
-          value={skinName}
-          onChange={(event) => setSkinName(event.target.value)}
-          placeholder="e.g. Midnight Terminal"
-          maxLength={60}
-        />
-      </label>
 
       <div className="mt-4 flex flex-wrap gap-2">
         {(
@@ -330,6 +304,7 @@ export function SkinCustomizer({
           {EDITABLE_COLOR_KEYS.map((key) => (
             <ColorPicker
               key={key}
+              variant="compact"
               label={COLOR_LABELS[key]}
               value={draft.colors?.[key] ?? null}
               fallback={defaults.colors[key]}
@@ -368,6 +343,7 @@ export function SkinCustomizer({
       {tab === "layout" ? (
         <>
           <LayoutControls
+            skinId={baseSkinId}
             values={merged.layout}
             onChange={setLayoutValue}
             disabled={!canEditLayout}
