@@ -12,7 +12,8 @@
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "db:seed-demo-blocks": "npx tsx scripts/seed-demo-blocks.ts"
+    "db:seed-demo-blocks": "npx tsx scripts/seed-demo-blocks.ts",
+    "db:seed-skin-demos": "npx tsx scripts/seed-skin-demos.ts"
   },
   "dependencies": {
     "@better-auth/prisma-adapter": "^1.6.16",

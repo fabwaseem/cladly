@@ -9,6 +9,14 @@ import { usePlanGate } from "@/components/dashboard/plan-provider";
 import { ProfileTypeField } from "@/components/dashboard/profile-type-field";
 import { Button } from "@/components/ui/button";
 import {
+  Dropdown,
+  DropdownContent,
+  DropdownGroup,
+  DropdownItem,
+  DropdownSeparator,
+  DropdownTrigger,
+} from "@/components/ui/dropdown";
+import {
   Modal,
   ModalContent,
   ModalFooter,
@@ -40,7 +48,6 @@ export function ProfileSwitcher({ activeProfile }: ProfileSwitcherProps) {
   const { limits, canUse } = usePlan();
   const { requireFeature } = usePlanGate();
   const [open, setOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
   const [profileType, setProfileType] = useState<ProfileType>("personal");
@@ -53,8 +60,7 @@ export function ProfileSwitcher({ activeProfile }: ProfileSwitcherProps) {
 
   const profiles = data?.profiles ?? [];
   const canAddPage =
-    canUse("additionalPages") &&
-    profiles.length < (limits?.maxPages ?? 1);
+    canUse("additionalPages") && profiles.length < (limits?.maxPages ?? 1);
 
   function resetForm() {
     setDisplayName("");
@@ -63,13 +69,9 @@ export function ProfileSwitcher({ activeProfile }: ProfileSwitcherProps) {
   }
 
   async function switchProfile(profileId: string) {
-    if (profileId === activeProfile.id) {
-      setMenuOpen(false);
-      return;
-    }
+    if (profileId === activeProfile.id) return;
 
     setActiveProfileId(profileId);
-    setMenuOpen(false);
     await queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
     router.refresh();
   }
@@ -118,61 +120,76 @@ export function ProfileSwitcher({ activeProfile }: ProfileSwitcherProps) {
 
   return (
     <>
-      <div className="relative">
-        <button
-          type="button"
-          onClick={() => setMenuOpen((value) => !value)}
-          className="flex items-center gap-2 rounded-full border border-clad-border bg-clad-surface px-3 py-1.5 text-sm font-medium text-clad-ink"
+      <Dropdown id="profile-switcher-dropdown">
+        <DropdownTrigger
+          hasPopup="menu"
+          className={cn(
+            "group flex items-center gap-2 rounded-full border border-clad-border bg-clad-surface px-3 py-1.5 text-sm font-medium text-clad-ink transition-colors",
+            "hover:border-clad-accent/25 hover:bg-clad-surface-2 aria-expanded:border-clad-accent/30 aria-expanded:bg-clad-surface-2",
+          )}
         >
           <span className="max-w-[140px] truncate">
             {activeProfile.displayName ?? activeProfile.username}
           </span>
-          <CaretDown className="h-4 w-4 text-clad-ink-muted" weight="bold" />
-        </button>
+          <CaretDown
+            className="h-4 w-4 text-clad-ink-muted transition-transform group-aria-expanded:rotate-180"
+            weight="bold"
+          />
+        </DropdownTrigger>
 
-        {menuOpen ? (
-          <div className="absolute right-0 z-20 mt-2 min-w-[240px] rounded-clad-md border border-clad-border bg-clad-surface p-1 shadow-[0_12px_40px_var(--clad-shadow-layer)]">
-            {profiles.map((profile) => (
-              <button
-                key={profile.id}
-                type="button"
-                onClick={() => void switchProfile(profile.id)}
-                className={cn(
-                  "flex w-full flex-col rounded-clad-sm px-3 py-2 text-left transition-colors hover:bg-clad-surface-2",
-                  profile.id === activeProfile.id && "bg-clad-accent/10",
-                )}
-              >
-                <span
+        <DropdownContent
+          align="end"
+          portal="body"
+          className="w-64 max-h-[min(24rem,calc(100vh-6rem))] overflow-y-auto overscroll-y-contain scrollbar-none p-0"
+        >
+          <DropdownGroup>
+            {profiles.map((profile) => {
+              const isActive = profile.id === activeProfile.id;
+              return (
+                <DropdownItem
+                  key={profile.id}
+                  active={isActive}
+                  onClick={() => void switchProfile(profile.id)}
                   className={cn(
-                    "text-sm",
-                    profile.id === activeProfile.id
-                      ? "font-semibold text-clad-accent"
-                      : "font-medium text-clad-ink",
+                    "flex flex-col items-start gap-0 py-2",
+                    isActive && "bg-clad-accent/10",
                   )}
                 >
-                  {profile.displayName ?? profile.username}
-                </span>
-                <span className="font-mono text-xs text-clad-ink-muted">
-                  @{profile.username} · {PROFILE_TYPE_LABELS[profile.profileType]}
-                </span>
-              </button>
-            ))}
-            {canAddPage ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  setOpen(true);
-                }}
-                className="mt-1 flex w-full items-center gap-2 rounded-clad-sm px-3 py-2 text-left text-sm text-clad-accent hover:bg-clad-surface-2"
-              >
-                <Plus className="h-4 w-4" weight="bold" />
-                Add page
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
+                  <span
+                    className={cn(
+                      "text-sm leading-tight",
+                      isActive
+                        ? "font-semibold text-clad-accent"
+                        : "font-medium text-clad-ink",
+                    )}
+                  >
+                    {profile.displayName ?? profile.username}
+                  </span>
+                  <span className="font-mono text-xs text-clad-ink-muted">
+                    @{profile.username} ·{" "}
+                    {PROFILE_TYPE_LABELS[profile.profileType]}
+                  </span>
+                </DropdownItem>
+              );
+            })}
+          </DropdownGroup>
+
+          {canAddPage ? (
+            <>
+              <DropdownSeparator />
+              <DropdownGroup>
+                <DropdownItem
+                  onClick={() => setOpen(true)}
+                  className="text-clad-accent hover:text-clad-accent"
+                >
+                  <Plus className="h-4 w-4" weight="bold" />
+                  Add page
+                </DropdownItem>
+              </DropdownGroup>
+            </>
+          ) : null}
+        </DropdownContent>
+      </Dropdown>
 
       <Modal
         open={open}
@@ -187,7 +204,10 @@ export function ProfileSwitcher({ activeProfile }: ProfileSwitcherProps) {
           </ModalHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-clad-ink" htmlFor="new-page-name">
+              <label
+                className="text-sm font-medium text-clad-ink"
+                htmlFor="new-page-name"
+              >
                 Name
               </label>
               <Input
@@ -199,7 +219,10 @@ export function ProfileSwitcher({ activeProfile }: ProfileSwitcherProps) {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-clad-ink" htmlFor="new-page-username">
+              <label
+                className="text-sm font-medium text-clad-ink"
+                htmlFor="new-page-username"
+              >
                 Username
               </label>
               <div className="flex overflow-hidden rounded-clad-md border border-clad-border-strong bg-clad-surface focus-within:border-clad-accent">
@@ -224,7 +247,11 @@ export function ProfileSwitcher({ activeProfile }: ProfileSwitcherProps) {
             />
           </div>
           <ModalFooter>
-            <Button variant="secondary" size="sm" onClick={() => setOpen(false)}>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setOpen(false)}
+            >
               Cancel
             </Button>
             <Button

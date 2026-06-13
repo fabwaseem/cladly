@@ -1,5 +1,7 @@
 import type { BlockConfigMap, BlockType } from "../../lib/blocks/types";
-import { DEFAULT_SKIN_ID, SKINS } from "../../lib/skins/registry";
+import type { ProfileType } from "../../lib/profile/types";
+import { DEFAULT_SKIN_ID, getSkinMeta, SKINS } from "../../lib/skins/registry";
+import { BUSINESS_BRAND } from "./business-brand";
 import { PHOTOS, u } from "./images";
 
 export type DemoBlockSpec = {
@@ -9,14 +11,18 @@ export type DemoBlockSpec = {
 export type DemoProfileSpec = {
   username: string;
   skinId: string;
+  profileType: ProfileType;
   displayName: string;
   bio: string;
-  profession: string;
+  profession: string | null;
   accentColor: string;
   fontId: string;
   seoTitle: string;
   seoDescription: string;
+  seoKeywords: string;
   themeColor: string;
+  /** When false, seed skips replacing blocks (default true for demos). */
+  replaceBlocksOnSeed?: boolean;
   blocks: DemoBlockSpec[];
 };
 
@@ -33,7 +39,10 @@ function b<T extends BlockType>(
   return { type, config } as Extract<DemoBlockSpec, { type: T }>;
 }
 
-const CLADLY: DemoProfileSpec = {
+const CLADLY_RAW: Omit<DemoProfileSpec, "profileType" | "seoKeywords"> & {
+  profileType?: ProfileType;
+  seoKeywords?: string;
+} = {
   username: "cladly",
   skinId: DEFAULT_SKIN_ID,
   displayName: "Cladly",
@@ -86,10 +95,10 @@ const CLADLY: DemoProfileSpec = {
       title: "Explore demos",
       description: "One profile per skin — tap through to see layout and typography.",
       items: [
-        { platform: "custom", title: "Terminal — Developers", url: "https://cladly.bio/skin-terminal" },
-        { platform: "custom", title: "Atelier — Designers", url: "https://cladly.bio/skin-atelier" },
-        { platform: "custom", title: "Rounds — Doctors", url: "https://cladly.bio/skin-rounds" },
-        { platform: "custom", title: "Blueprint — Architects", url: "https://cladly.bio/skin-blueprint" },
+        { platform: "custom", title: "Terminal — Developers", url: "https://cladly.bio/terminal" },
+        { platform: "custom", title: "Atelier — Designers", url: "https://cladly.bio/atelier" },
+        { platform: "custom", title: "Rounds — Doctors", url: "https://cladly.bio/rounds" },
+        { platform: "custom", title: "Blueprint — Architects", url: "https://cladly.bio/blueprint" },
       ],
     }),
     b("gallery", {
@@ -122,7 +131,7 @@ const CLADLY: DemoProfileSpec = {
         },
         {
           question: "Are these demo pages real?",
-          answer: "Each /@skin-* URL is a live published profile showcasing that skin with realistic sample content.",
+          answer: "Each /@* URL is a live published profile showcasing that skin with realistic sample content.",
         },
       ],
     }),
@@ -142,9 +151,14 @@ const CLADLY: DemoProfileSpec = {
   ],
 };
 
-const SKIN_DEMOS: DemoProfileSpec[] = [
+const SKIN_DEMO_CONTENT: Array<
+  Omit<DemoProfileSpec, "profileType" | "seoKeywords"> & {
+    profileType?: ProfileType;
+    seoKeywords?: string;
+  }
+> = [
   {
-    username: "skin-terminal",
+    username: "terminal",
     skinId: "skin.terminal",
     displayName: "Jordan Keane",
     bio: "Staff engineer · open source · TypeScript, Rust, and terminal aesthetics. Building dev tools by day, side projects by night.",
@@ -211,7 +225,7 @@ const SKIN_DEMOS: DemoProfileSpec[] = [
     ],
   },
   {
-    username: "skin-atelier",
+    username: "atelier",
     skinId: "skin.atelier",
     displayName: "Elena Voss",
     bio: "Brand & editorial designer — identity systems, art direction, and quiet typography for culture and fashion clients.",
@@ -277,7 +291,7 @@ const SKIN_DEMOS: DemoProfileSpec[] = [
     ],
   },
   {
-    username: "skin-encore",
+    username: "encore",
     skinId: "skin.encore",
     displayName: "Nova Reyes",
     bio: "Indie-electronic artist · live loops · new single OUT NOW. Stream, tickets, and behind-the-scenes.",
@@ -344,7 +358,7 @@ const SKIN_DEMOS: DemoProfileSpec[] = [
     ],
   },
   {
-    username: "skin-rounds",
+    username: "rounds",
     skinId: "skin.rounds",
     displayName: "Dr. Amara Okonkwo",
     bio: "Board-certified family medicine · same-week appointments · telehealth across California.",
@@ -411,7 +425,7 @@ const SKIN_DEMOS: DemoProfileSpec[] = [
     ],
   },
   {
-    username: "skin-lens",
+    username: "lens",
     skinId: "skin.lens",
     displayName: "Marcus Hale",
     bio: "Documentary & portrait photographer — available for editorial, weddings, and annual reports worldwide.",
@@ -466,7 +480,7 @@ const SKIN_DEMOS: DemoProfileSpec[] = [
     ],
   },
   {
-    username: "skin-plate",
+    username: "plate",
     skinId: "skin.plate",
     displayName: "Chef Lina Moreau",
     bio: "Executive chef · seasonal tasting menus · Le Cerise, Paris & pop-ups across Europe.",
@@ -530,7 +544,7 @@ const SKIN_DEMOS: DemoProfileSpec[] = [
     ],
   },
   {
-    username: "skin-brief",
+    username: "brief",
     skinId: "skin.brief",
     displayName: "Whitfield & Associates",
     bio: "Business litigation · employment law · trusted counsel for growth-stage companies in Texas and New York.",
@@ -599,7 +613,7 @@ const SKIN_DEMOS: DemoProfileSpec[] = [
     ],
   },
   {
-    username: "skin-form",
+    username: "form",
     skinId: "skin.form",
     displayName: "Coach Riley Park",
     bio: "Strength & conditioning coach · online programs · in-person sessions in Austin, TX.",
@@ -673,7 +687,7 @@ const SKIN_DEMOS: DemoProfileSpec[] = [
     ],
   },
   {
-    username: "skin-chalk",
+    username: "chalk",
     skinId: "skin.chalk",
     displayName: "Prof. Daniel Wu",
     bio: "Associate professor of computer science · MIT · courses, papers, and office hours.",
@@ -736,7 +750,7 @@ const SKIN_DEMOS: DemoProfileSpec[] = [
     ],
   },
   {
-    username: "skin-stage",
+    username: "stage",
     skinId: "skin.stage",
     displayName: "ZAYN // LIVE",
     bio: "Creator · streams Tue/Fri · brand deals · latest drop linked below.",
@@ -802,7 +816,7 @@ const SKIN_DEMOS: DemoProfileSpec[] = [
     ],
   },
   {
-    username: "skin-ledger",
+    username: "ledger",
     skinId: "skin.ledger",
     displayName: "Harper Capital Advisors",
     bio: "Fee-only financial planning · CFP® professionals · remote-first, serving clients nationwide.",
@@ -871,7 +885,7 @@ const SKIN_DEMOS: DemoProfileSpec[] = [
     ],
   },
   {
-    username: "skin-blueprint",
+    username: "blueprint",
     skinId: "skin.blueprint",
     displayName: "Studio Calder",
     bio: "Architecture & interior design · residential and civic work · licensed in CA, NY, and WA.",
@@ -932,7 +946,7 @@ const SKIN_DEMOS: DemoProfileSpec[] = [
     ],
   },
   {
-    username: "skin-verse",
+    username: "verse",
     skinId: "skin.verse",
     displayName: "Isabel Thorn",
     bio: "Essayist & novelist · newsletter · essays on memory, place, and slow living.",
@@ -995,10 +1009,100 @@ const SKIN_DEMOS: DemoProfileSpec[] = [
   },
 ];
 
-export const DEMO_PROFILE_SPECS: DemoProfileSpec[] = [
-  CLADLY,
-  ...SKIN_DEMOS,
-];
+function demoBannerForSkin(skinId: string): DemoBlockSpec {
+  const skin = getSkinMeta(skinId);
+  return b("banner", {
+    title: `${skin.name} skin · live demo`,
+    message: `${skin.tagline} Explore this sample business page on Cladly.`,
+    url: "https://cladly.com/signup",
+    buttonLabel: "Create your page",
+    style: "neutral",
+  });
+}
+
+function demoDisplayName(username: string, skinId: string): string {
+  if (username === "cladly" || skinId === DEFAULT_SKIN_ID) {
+    return "Cladly";
+  }
+  return `${getSkinMeta(skinId).name} Skin`;
+}
+
+function cladlyExploreLinks(
+  skinDemos: Array<{ username: string; skinId: string }>,
+): DemoBlockSpec {
+  return b("linkGroup", {
+    title: "Explore all skin demos",
+    description: "One published business page per Cladly skin — tap to compare layout and typography.",
+    items: skinDemos.map((demo) => ({
+      platform: "custom" as const,
+      title: demoDisplayName(demo.username, demo.skinId),
+      url: `https://cladly.bio/${demo.username}`,
+    })),
+  });
+}
+
+function enrichDemoSpec(
+  spec: Omit<DemoProfileSpec, "profileType" | "seoKeywords"> & {
+    profileType?: ProfileType;
+    seoKeywords?: string;
+  },
+  options?: { skipBanner?: boolean },
+): DemoProfileSpec {
+  const brand = BUSINESS_BRAND[spec.username];
+  const skin = getSkinMeta(spec.skinId);
+
+  const displayName = demoDisplayName(spec.username, spec.skinId);
+  const bio = brand?.bio ?? spec.bio;
+  const seoTitle = brand?.seoTitle ?? spec.seoTitle;
+  const seoDescription = brand?.seoDescription ?? spec.seoDescription;
+  const seoKeywords =
+    brand?.seoKeywords ??
+    spec.seoKeywords ??
+    `${skin.name.toLowerCase()} skin, cladly demo, link in bio, ${spec.username}`;
+
+  const blocks =
+    options?.skipBanner || spec.blocks[0]?.type === "banner"
+      ? spec.blocks
+      : [demoBannerForSkin(spec.skinId), ...spec.blocks];
+
+  return {
+    ...spec,
+    profileType: "business",
+    displayName,
+    bio,
+    profession: null,
+    seoTitle,
+    seoDescription,
+    seoKeywords,
+    blocks,
+  };
+}
+
+function buildCladlySpec(
+  skinDemos: Array<{ username: string; skinId: string; blocks: DemoBlockSpec[] }>,
+): DemoProfileSpec {
+  const exploreIndex = CLADLY_RAW.blocks.findIndex(
+    (block) => block.type === "linkGroup" && block.config.title === "Explore demos",
+  );
+
+  const blocks = [...CLADLY_RAW.blocks];
+  if (exploreIndex >= 0) {
+    blocks[exploreIndex] = cladlyExploreLinks(skinDemos);
+  }
+
+  return enrichDemoSpec(
+    {
+      ...CLADLY_RAW,
+      blocks,
+    },
+    { skipBanner: true },
+  );
+}
+
+const SKIN_DEMOS = SKIN_DEMO_CONTENT.map((spec) => enrichDemoSpec(spec));
+export const CLADLY = buildCladlySpec(SKIN_DEMOS);
+
+export const DEMO_PROFILE_SPECS: DemoProfileSpec[] = [CLADLY, ...SKIN_DEMOS];
 
 export const DEMO_USERNAMES = DEMO_PROFILE_SPECS.map((spec) => spec.username);
 
