@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
+import { isBillingEnabled } from "@/lib/billing/config";
+import { getTrialPeriodDays, isStripeConfigured } from "@/lib/billing/stripe";
 import { requireUser } from "@/lib/auth-utils";
 import { getProfileForUser } from "@/lib/services/profile";
 
@@ -20,5 +22,11 @@ export default async function OnboardingPage() {
     redirect("/dashboard");
   }
 
-  return <OnboardingFlow defaultName={session.user.name ?? ""} />;
+  return (
+    <OnboardingFlow
+      defaultName={session.user.name ?? ""}
+      showPricingStep={isBillingEnabled() && isStripeConfigured()}
+      trialDays={getTrialPeriodDays() ?? 0}
+    />
+  );
 }

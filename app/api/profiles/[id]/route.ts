@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
+import { upgradeRequiredResponse } from "@/lib/billing/api-response";
+import { validateProfileUpdateForTier } from "@/lib/billing/validate-profile-update";
 import { serializeProfile } from "@/lib/api/serialize-profile";
 import { prisma } from "@/lib/prisma";
 import {
@@ -46,6 +48,14 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
       { error: parsed.error.issues[0]?.message ?? "Invalid input" },
       { status: 400 },
     );
+  }
+
+  const tierDenied = await validateProfileUpdateForTier(
+    session.user.id,
+    parsed.data,
+  );
+  if (tierDenied) {
+    return upgradeRequiredResponse(tierDenied);
   }
 
   const { username, skinId, ...rest } = parsed.data;

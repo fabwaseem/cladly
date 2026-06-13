@@ -5,6 +5,7 @@ import { useEffect } from "react";
 
 import { DashboardMobileNav } from "@/components/dashboard/dashboard-mobile-nav";
 import { DashboardProfileProvider } from "@/components/dashboard/dashboard-profile-context";
+import { PlanProvider } from "@/components/dashboard/plan-provider";
 import { DashboardTabSkeleton } from "@/components/dashboard/dashboard-tab-skeleton";
 import { DashboardTopnav } from "@/components/dashboard/dashboard-topnav";
 import type { ProfileDto } from "@/lib/api/types";
@@ -37,7 +38,7 @@ export function DashboardShell({ children, initialProfile }: DashboardShellProps
         <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 md:py-8 lg:px-8">
           {activeProfile ? (
             <DashboardProfileProvider profile={activeProfile}>
-              {children}
+              <PlanProvider>{children}</PlanProvider>
             </DashboardProfileProvider>
           ) : (
             <DashboardTabSkeleton tab={activeTab} />

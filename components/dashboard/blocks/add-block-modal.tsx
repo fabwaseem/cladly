@@ -10,7 +10,10 @@ import {
 import { BLOCK_CATEGORIES, BLOCK_METAS } from "@/lib/blocks/registry";
 import type { BlockDto } from "@/lib/api/types";
 import type { BlockType } from "@/lib/blocks/types";
+import { usePlanGate } from "@/components/dashboard/plan-provider";
 import { cn } from "@/lib/utils";
+
+const PRO_BLOCK_TYPES = new Set<BlockType>(["newsletter", "contact"]);
 
 type AddBlockModalProps = {
   open: boolean;
@@ -25,6 +28,7 @@ export function AddBlockModal({
   blocks,
   onPick,
 }: AddBlockModalProps) {
+  const { requireFeature } = usePlanGate();
   const countByType = blocks.reduce<Record<string, number>>((acc, block) => {
     acc[block.type] = (acc[block.type] ?? 0) + 1;
     return acc;
@@ -60,7 +64,25 @@ export function AddBlockModal({
                         key={meta.type}
                         type="button"
                         disabled={atCap}
-                        onClick={() => onPick(meta.type)}
+                        onClick={() => {
+                          if (PRO_BLOCK_TYPES.has(meta.type)) {
+                            const feature =
+                              meta.type === "newsletter"
+                                ? "newsletterBlock"
+                                : "contactBlock";
+                            if (
+                              !requireFeature(feature, {
+                                title: "Email capture is a Pro feature",
+                                description:
+                                  "Upgrade to Pro to add newsletter and contact form blocks.",
+                              })
+                            ) {
+                              return;
+                            }
+                          }
+                          onPick(meta.type);
+                          onOpenChange(false);
+                        }}
                         title={atCap ? "Already on your page" : meta.description}
                         className={cn(
                           "flex flex-col items-start gap-2.5 rounded-clad-lg border border-clad-border bg-clad-surface p-3.5 text-left shadow-[0_1px_3px_var(--clad-shadow-layer)] transition-all",

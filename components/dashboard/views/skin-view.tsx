@@ -4,9 +4,8 @@ import { CheckCircle, CircleNotch, GearSix, Sparkle, Trash } from "@phosphor-ico
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
@@ -17,11 +16,12 @@ import {
   ModalTitle,
 } from "@/components/ui/modal";
 import type { ProfileDto } from "@/lib/api/types";
-import { dashboardRoutes } from "@/lib/dashboard/nav";
+import { usePlanGate } from "@/components/dashboard/plan-provider";
 import { customizeTabHref } from "@/lib/dashboard/mylink-tabs";
 import { PROFILE_QUERY_KEY } from "@/lib/hooks/use-profile";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
-import { canEditToken, getUserPlanTier, type PlanTier } from "@/lib/skins/access";
+import { usePlan } from "@/lib/hooks/use-plan";
+import { canEditToken } from "@/lib/skins/access";
 import { toCustomSkinId } from "@/lib/skins/custom-skin-id";
 import { SKINS, getSkinMeta } from "@/lib/skins/registry";
 import { toast } from "@/lib/toast";
@@ -31,24 +31,9 @@ type SkinViewProps = {
   profile: ProfileDto;
 };
 
-function AiGenerateSkinCta({ userId }: { userId: string }) {
-  const [tier, setTier] = useState<PlanTier>("free");
-  const [tierLoading, setTierLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    setTierLoading(true);
-    void getUserPlanTier(userId).then((nextTier) => {
-      if (!cancelled) {
-        setTier(nextTier);
-        setTierLoading(false);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [userId]);
-
+function AiGenerateSkinCta() {
+  const { tier, isPending: tierLoading } = usePlan();
+  const { openUpgrade } = usePlanGate();
   const canUseAi = canEditToken(tier, "aiGeneration");
 
   return (
@@ -97,11 +82,9 @@ function AiGenerateSkinCta({ userId }: { userId: string }) {
             variant="secondary"
             size="sm"
             className="w-full shrink-0 sm:w-auto"
-            asChild
+            onClick={() => openUpgrade({ feature: "aiSkin" })}
           >
-            <Link href={dashboardRoutes.billing}>
-              Upgrade to Pro
-            </Link>
+            Upgrade to Pro
           </Button>
         )}
       </div>
@@ -310,9 +293,15 @@ function CustomSkinCard({
 
 export function SkinPicker({ profile }: SkinViewProps) {
   const updateProfile = useUpdateProfile();
+  const { canUseSkin } = usePlan();
+  const { openUpgrade } = usePlanGate();
 
   function handleSelectBuiltin(skinId: string) {
     if (skinId === profile.skinId) return;
+    if (!canUseSkin(skinId)) {
+      openUpgrade({ feature: "allSkins" });
+      return;
+    }
     const skin = SKINS.find((item) => item.id === skinId);
     updateProfile.mutate(
       { skinId },
@@ -326,7 +315,7 @@ export function SkinPicker({ profile }: SkinViewProps) {
 
   return (
     <div className="space-y-8">
-      <AiGenerateSkinCta userId={profile.userId} />
+      <AiGenerateSkinCta />
 
       {profile.customSkins.length > 0 ? (
         <div className="space-y-4">
@@ -363,6 +352,7 @@ export function SkinPicker({ profile }: SkinViewProps) {
         <div className="grid gap-4 sm:grid-cols-2">
           {SKINS.map((skin) => {
             const isActiveBuiltin = profile.skinId === skin.id;
+            const locked = !canUseSkin(skin.id) && !isActiveBuiltin;
 
             return (
               <Card
@@ -408,7 +398,10 @@ export function SkinPicker({ profile }: SkinViewProps) {
                     size="sm"
                     className="mt-4 w-full"
                     disabled={
-                      isActiveBuiltin || skin.comingSoon || updateProfile.isPending
+                      isActiveBuiltin ||
+                      skin.comingSoon ||
+                      locked ||
+                      updateProfile.isPending
                     }
                     onClick={() => handleSelectBuiltin(skin.id)}
                   >
@@ -418,6 +411,8 @@ export function SkinPicker({ profile }: SkinViewProps) {
                       "Current skin"
                     ) : skin.comingSoon ? (
                       "Coming soon"
+                    ) : locked ? (
+                      "Pro"
                     ) : (
                       `Wear ${skin.name}`
                     )}

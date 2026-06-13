@@ -1,66 +1,16 @@
 "use client";
 
-import { CheckCircle } from "@phosphor-icons/react";
+import { CheckCircle, Sparkle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import Link from "next/link";
 
 import { FadeIn, Stagger, StaggerItem } from "@/components/common/motion";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
+import { MARKETING_PLANS } from "@/lib/billing/plans";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-
-const plans = [
-  {
-    id: "free",
-    name: "Free",
-    price: "$0",
-    period: "forever",
-    description: "Everything you need to launch your page.",
-    cta: "Create your page",
-    features: [
-      "1 link-in-bio page",
-      "Unlimited links",
-      "All starter skins",
-      "Basic analytics",
-      "Cladly badge on page",
-    ],
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    price: "$6",
-    period: "per month",
-    description: "For creators growing an audience.",
-    cta: "Start Pro",
-    highlighted: true,
-    features: [
-      "Everything in Free",
-      "All skins + custom accents",
-      "Advanced analytics",
-      "Email collection",
-      "Remove Cladly badge",
-      "Priority support",
-    ],
-  },
-  {
-    id: "business",
-    name: "Business",
-    price: "$18",
-    period: "per month",
-    description: "For teams, agencies, and power users.",
-    cta: "Get Business",
-    features: [
-      "Everything in Pro",
-      "5 pages",
-      "Team members",
-      "Custom domain",
-      "API access",
-    ],
-  },
-];
 
 export function Pricing() {
   return (
@@ -79,7 +29,7 @@ export function Pricing() {
         </FadeIn>
 
         <Stagger className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
-          {plans.map((plan) => (
+          {MARKETING_PLANS.map((plan) => (
             <StaggerItem key={plan.id} className="h-full">
               <motion.div
                 whileHover={{ y: -4 }}
@@ -88,21 +38,20 @@ export function Pricing() {
               >
                 <Card
                   className={cn(
-                    "relative flex h-full flex-col overflow-hidden p-8",
+                    "relative flex h-full flex-col overflow-hidden p-0",
                     plan.highlighted && "border-clad-accent/30 ring-2 ring-clad-accent/25",
                   )}
                 >
                   {plan.highlighted ? (
-                    <div
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-br from-clad-accent/10 to-transparent"
-                      aria-hidden
-                    />
+                    <div className="flex items-center justify-center gap-1.5 border-b border-clad-accent/20 bg-clad-accent py-2.5 text-xs font-semibold tracking-wide text-white">
+                      <Sparkle className="h-3.5 w-3.5" weight="fill" />
+                      Most popular
+                    </div>
                   ) : null}
 
-                  <div className="relative flex h-full flex-col">
+                  <div className="relative flex h-full flex-col p-8">
                     <div className="flex items-center justify-between gap-2">
                       <CardTitle>{plan.name}</CardTitle>
-                      {plan.highlighted ? <Badge variant="pro">Popular</Badge> : null}
                     </div>
                     <CardDescription>{plan.description}</CardDescription>
 
@@ -136,7 +85,7 @@ export function Pricing() {
                       variant={plan.highlighted ? "primary" : "secondary"}
                       asChild
                     >
-                      <Link href="/signup">{plan.cta}</Link>
+                      <Link href="/signup">{plan.cta ?? `Get ${plan.name}`}</Link>
                     </Button>
                   </div>
                 </Card>

@@ -110,6 +110,20 @@ export const createProfileSchema = z
         : null,
   }));
 
+/** Quick create from dashboard — username only; server fills other fields. */
+export const createAdditionalProfileSchema = z.object({
+  username: usernameSchema,
+  published: z.boolean().optional(),
+});
+
+export function defaultDisplayNameFromUsername(username: string): string {
+  const name = username
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+  return name.length >= 2 ? name : username;
+}
+
 const optionalSeoUrlSchema = z
   .union([z.string(), z.null()])
   .optional()
@@ -228,5 +242,8 @@ export const updateProfileSchema = z.object({
   });
 
 export type CreateProfileInput = z.infer<typeof createProfileSchema>;
+export type CreateAdditionalProfileInput = z.infer<
+  typeof createAdditionalProfileSchema
+>;
 export type UpdateProfileInput = z.input<typeof updateProfileSchema>;
 export type ResolvedUpdateProfile = z.infer<typeof updateProfileSchema>;

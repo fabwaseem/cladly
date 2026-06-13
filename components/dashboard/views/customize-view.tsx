@@ -8,7 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { usePlanGate } from "@/components/dashboard/plan-provider";
 import type { ProfileDto } from "@/lib/api/types";
+import { usePlan } from "@/lib/hooks/use-plan";
 import { mylinkTabHref } from "@/lib/dashboard/mylink-tabs";
 import { isCustomSkinId } from "@/lib/skins/custom-skin-id";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
@@ -26,11 +28,17 @@ export function CustomizeView({
   onCustomizationChange,
 }: CustomizeViewProps) {
   const updateProfile = useUpdateProfile();
+  const { canUse } = usePlan();
+  const { requireFeature } = usePlanGate();
   const activeLabel = isCustomSkinId(profile.skinId)
     ? (profile.skinCustomization?.name ?? "Custom skin")
     : getSkinMeta(profile.baseSkinId).name;
 
   function handleHideBrandingChange(hideBranding: boolean) {
+    if (hideBranding && !canUse("hideBranding")) {
+      requireFeature("hideBranding");
+      return;
+    }
     updateProfile.mutate(
       { hideBranding },
       {

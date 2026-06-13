@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { SeoGenerateModal } from "@/components/dashboard/seo/seo-generate-modal";
+import { usePlanGate } from "@/components/dashboard/plan-provider";
+import { usePlan } from "@/lib/hooks/use-plan";
 import {
   computeSeoPreview,
   type SeoPreviewData,
@@ -182,6 +184,9 @@ const textareaClassName =
 
 export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
   const updateProfile = useUpdateProfile();
+  const { canUse } = usePlan();
+  const { requireFeature } = usePlanGate();
+  const canEditSeo = canUse("manualSeo");
   const [form, setForm] = useState<SeoFormState>(() => toFormState(profile));
   const [error, setError] = useState<string | null>(null);
   const [generateOpen, setGenerateOpen] = useState(false);
@@ -217,6 +222,7 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
   }
 
   async function handleSave() {
+    if (!requireFeature("manualSeo")) return;
     setError(null);
 
     const payload = {
@@ -278,7 +284,9 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
           <Button
             size="sm"
             className="shrink-0"
-            onClick={() => setGenerateOpen(true)}
+            onClick={() => {
+              if (requireFeature("aiSeo")) setGenerateOpen(true);
+            }}
           >
             <Sparkle className="h-4 w-4" weight="duotone" />
             Generate with AI
@@ -294,8 +302,12 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
 
       <p className="text-sm text-clad-ink-muted">
         Control how search engines and social platforms describe your page.
-        Leave fields blank to fall back to your profile name and bio.
+        {canEditSeo
+          ? " Leave fields blank to fall back to your profile name and bio."
+          : " Upgrade to Pro to customize SEO and social metadata."}
       </p>
+
+      <div className={cn(!canEditSeo && "pointer-events-none opacity-60")}>
 
       <SectionCard
         icon={<MagnifyingGlass className="h-5 w-5" weight="duotone" />}
@@ -581,6 +593,7 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
           </div>
         </div>
       </SectionCard>
+      </div>
 
       {error ? <p className="text-sm text-clad-error">{error}</p> : null}
 

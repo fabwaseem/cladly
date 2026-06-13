@@ -1,9 +1,11 @@
 import type { BlockDto, ProfileDto, ProfileSummaryDto } from "@/lib/api/types";
+import { ACTIVE_PROFILE_STORAGE_KEY } from "@/lib/profile/active-profile";
 import type {
   CreateBlockInput,
   UpdateBlockInput,
 } from "@/lib/validations/blocks";
 import type {
+  CreateAdditionalProfileInput,
   CreateProfileInput,
   UpdateProfileInput,
 } from "@/lib/validations/profile";
@@ -42,17 +44,31 @@ export function fetchProfileById(profileId: string) {
   return request<{ profile: ProfileDto }>(`/api/profiles/${profileId}`);
 }
 
-/** Active profile = oldest profile on the account (until profile switching UI exists). */
+/** Active profile — persisted selection or oldest profile on the account. */
 export async function fetchProfile() {
   const { profiles } = await fetchProfiles();
   if (profiles.length === 0) {
     return { profile: null };
   }
 
-  return fetchProfileById(profiles[0].id);
+  const stored =
+    typeof window !== "undefined"
+      ? window.localStorage.getItem(ACTIVE_PROFILE_STORAGE_KEY)
+      : null;
+  const active =
+    profiles.find((profile) => profile.id === stored) ?? profiles[0];
+
+  return fetchProfileById(active.id);
 }
 
-export function createProfile(input: CreateProfileInput) {
+export function setActiveProfileId(profileId: string) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, profileId);
+}
+
+export function createProfile(
+  input: CreateProfileInput | CreateAdditionalProfileInput,
+) {
   return request<{ profile: ProfileDto }>("/api/profiles", {
     method: "POST",
     body: JSON.stringify(input),

@@ -2,9 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
 import { requireOwnedProfileId } from "@/lib/api/profile-access";
+import { upgradeRequiredResponse } from "@/lib/billing/api-response";
+import { getBillingLimits, requireFeature } from "@/lib/billing/access";
 import { getInsights } from "@/lib/services/analytics";
-
-const ALLOWED_DAYS = [7, 30, 90];
 
 export async function GET(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
@@ -13,8 +13,17 @@ export async function GET(request: NextRequest) {
   const owned = await requireOwnedProfileId(request, session.user.id);
   if (owned.response) return owned.response;
 
-  const daysParam = Number(request.nextUrl.searchParams.get("days") ?? 30);
-  const days = ALLOWED_DAYS.includes(daysParam) ? daysParam : 30;
+  const limits = await getBillingLimits(session.user.id);
+  const daysParam = Number(
+    request.nextUrl.searchParams.get("days") ?? limits.maxAnalyticsDays,
+  );
+  let days = [7, 30, 90].includes(daysParam) ? daysParam : limits.maxAnalyticsDays;
+  days = Math.min(days, limits.maxAnalyticsDays);
+
+  if (days > 7) {
+    const denied = await requireFeature(session.user.id, "analyticsAdvanced");
+    if (denied) return upgradeRequiredResponse(denied);
+  }
 
   const insights = await getInsights(owned.profileId, days);
 

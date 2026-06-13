@@ -26,7 +26,8 @@ import type { ProfileDto } from "@/lib/api/types";
 import { PROFILE_QUERY_KEY } from "@/lib/hooks/use-profile";
 import type { ProfileFontId } from "@/lib/fonts/profile-font-meta";
 import { AiGeneratePanel } from "@/components/dashboard/skin-customizer/ai-generate-panel";
-import { canEditToken, getUserPlanTier } from "@/lib/skins/access";
+import { canEditToken } from "@/lib/skins/access";
+import { usePlan } from "@/lib/hooks/use-plan";
 import { resolveCustomizerTab } from "@/lib/dashboard/mylink-tabs";
 import {
   fontIdFromTypographyStack,
@@ -88,12 +89,8 @@ export function SkinCustomizer({
   const [draft, setDraft] = useState<UserSkinCustomization>(() =>
     draftCustomizationFromProfile(profile),
   );
-  const [tier, setTier] = useState<"free" | "pro" | "business">("free");
+  const { tier } = usePlan();
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    getUserPlanTier(profile.userId).then(setTier);
-  }, [profile.userId]);
 
   useEffect(() => {
     if (customizerTabParam === tab) return;

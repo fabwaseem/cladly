@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { usePlanGate } from "@/components/dashboard/plan-provider";
+import { usePlan } from "@/lib/hooks/use-plan";
 import type { ProfileDto } from "@/lib/api/types";
 import { mylinkTabHref } from "@/lib/dashboard/mylink-tabs";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
@@ -68,8 +70,14 @@ function SectionHeader({
 
 export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
   const updateProfile = useUpdateProfile();
+  const { canUse } = usePlan();
+  const { requireFeature } = usePlanGate();
 
   function handleHideBrandingChange(hideBranding: boolean) {
+    if (hideBranding && !canUse("hideBranding")) {
+      requireFeature("hideBranding");
+      return;
+    }
     updateProfile.mutate(
       { hideBranding },
       {

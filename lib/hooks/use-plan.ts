@@ -1,0 +1,50 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+
+import type { BillingStatusDto } from "@/lib/api/billing-client";
+import { fetchBillingStatus } from "@/lib/api/billing-client";
+import type { FeatureKey } from "@/lib/billing/plans";
+import { hasFeature, isSkinAllowedForTier } from "@/lib/billing/plans";
+import type { PlanTier } from "@/lib/billing/tiers";
+
+export const PLAN_QUERY_KEY = ["billing", "status"] as const;
+
+export function usePlan() {
+  const query = useQuery({
+    queryKey: PLAN_QUERY_KEY,
+    queryFn: fetchBillingStatus,
+    staleTime: 60_000,
+  });
+
+  const status = query.data;
+  const tier: PlanTier = status?.tier ?? "free";
+  const billingEnabled = status?.billingEnabled ?? false;
+
+  function canUse(feature: FeatureKey): boolean {
+    if (!billingEnabled) return true;
+    return hasFeature(tier, feature);
+  }
+
+  function canUseSkin(skinId: string): boolean {
+    if (!billingEnabled) return true;
+    return isSkinAllowedForTier(skinId, tier);
+  }
+
+  return {
+    ...query,
+    status,
+    tier,
+    billingEnabled,
+    canUse,
+    canUseSkin,
+    limits: status?.limits,
+    usage: status?.usage,
+  };
+}
+
+export type PlanContextValue = ReturnType<typeof usePlan>;
+
+export function planFromStatus(status: BillingStatusDto | undefined): PlanTier {
+  return status?.tier ?? "free";
+}

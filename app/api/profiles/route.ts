@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
+import { getUserPlanTier } from "@/lib/billing/access";
+import { maxPagesForTier } from "@/lib/billing/plans";
+import { meetsTier } from "@/lib/billing/tiers";
 import {
   serializeProfile,
   serializeProfileSummary,
@@ -12,7 +15,11 @@ import {
   profileWithBlocksInclude,
 } from "@/lib/services/profile";
 import { isValidSkinId } from "@/lib/skins/registry";
-import { createProfileSchema } from "@/lib/validations/profile";
+import {
+  createAdditionalProfileSchema,
+  createProfileSchema,
+  defaultDisplayNameFromUsername,
+} from "@/lib/validations/profile";
 
 export async function GET(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
@@ -33,7 +40,16 @@ export async function POST(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
   if (!session) return response;
 
-  const parsed = createProfileSchema.safeParse(await request.json());
+  const body = await request.json();
+  const pageCount = await prisma.profile.count({
+    where: { userId: session.user.id },
+  });
+
+  const isFirstPage = pageCount === 0;
+
+  const parsed = isFirstPage
+    ? createProfileSchema.safeParse(body)
+    : createAdditionalProfileSchema.safeParse(body);
 
   if (!parsed.success) {
     return NextResponse.json(
@@ -42,15 +58,55 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const {
-    username,
-    displayName,
-    bio,
-    profession,
-    professionOther,
-    skinId,
-    published,
-  } = parsed.data;
+  const tier = await getUserPlanTier(session.user.id);
+
+  if (pageCount >= maxPagesForTier(tier)) {
+    if (!meetsTier(tier, "business")) {
+      return NextResponse.json(
+        {
+          code: "upgrade_required",
+          feature: "additionalPages",
+          minimumTier: "business",
+          error: "Additional pages require the Business plan.",
+        },
+        { status: 403 },
+      );
+    }
+  }
+
+  let username: string;
+  let displayName: string | undefined;
+  let bio: string | undefined;
+  let profession: string | null | undefined;
+  let professionOther: string | null | undefined;
+  let skinId: string | undefined;
+  let published: boolean | undefined;
+
+  if (isFirstPage) {
+    const data = createProfileSchema.parse(parsed.data);
+    username = data.username;
+    displayName = data.displayName;
+    bio = data.bio;
+    profession = data.profession;
+    professionOther = data.professionOther;
+    skinId = data.skinId;
+    published = data.published;
+  } else {
+    const data = createAdditionalProfileSchema.parse(parsed.data);
+    const primary = await prisma.profile.findFirst({
+      where: { userId: session.user.id },
+      orderBy: { createdAt: "asc" },
+      select: { profession: true, professionOther: true },
+    });
+
+    username = data.username;
+    displayName = defaultDisplayNameFromUsername(data.username);
+    bio = undefined;
+    profession = primary?.profession ?? null;
+    professionOther = primary?.professionOther ?? null;
+    skinId = undefined;
+    published = data.published ?? false;
+  }
 
   if (skinId && !isValidSkinId(skinId)) {
     return NextResponse.json({ error: "Unknown skin" }, { status: 400 });

@@ -1,3 +1,9 @@
+-- CreateEnum
+CREATE TYPE "PlanTier" AS ENUM ('free', 'pro', 'business');
+
+-- CreateEnum
+CREATE TYPE "SubscriptionStatus" AS ENUM ('active', 'trialing', 'past_due', 'canceled', 'incomplete');
+
 -- CreateTable
 CREATE TABLE "user" (
     "id" TEXT NOT NULL,
@@ -6,6 +12,8 @@ CREATE TABLE "user" (
     "emailVerified" BOOLEAN NOT NULL DEFAULT false,
     "image" TEXT,
     "lastLoginIp" TEXT,
+    "plan" "PlanTier" NOT NULL DEFAULT 'free',
+    "stripeCustomerId" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -188,6 +196,26 @@ CREATE TABLE "contact_submission" (
     CONSTRAINT "contact_submission_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "subscription" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "stripeSubscriptionId" TEXT NOT NULL,
+    "stripePriceId" TEXT NOT NULL,
+    "plan" "PlanTier" NOT NULL,
+    "status" "SubscriptionStatus" NOT NULL,
+    "currentPeriodStart" TIMESTAMP(3) NOT NULL,
+    "currentPeriodEnd" TIMESTAMP(3) NOT NULL,
+    "cancelAtPeriodEnd" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "subscription_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "user_stripeCustomerId_key" ON "user"("stripeCustomerId");
+
 -- CreateIndex
 CREATE UNIQUE INDEX "user_email_key" ON "user"("email");
 
@@ -245,6 +273,15 @@ CREATE INDEX "block_profileId_position_idx" ON "block"("profileId", "position");
 -- CreateIndex
 CREATE INDEX "contact_submission_profileId_createdAt_idx" ON "contact_submission"("profileId", "createdAt");
 
+-- CreateIndex
+CREATE UNIQUE INDEX "subscription_stripeSubscriptionId_key" ON "subscription"("stripeSubscriptionId");
+
+-- CreateIndex
+CREATE INDEX "subscription_userId_idx" ON "subscription"("userId");
+
+-- CreateIndex
+CREATE INDEX "subscription_userId_status_idx" ON "subscription"("userId", "status");
+
 -- AddForeignKey
 ALTER TABLE "session" ADD CONSTRAINT "session_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
@@ -274,3 +311,6 @@ ALTER TABLE "block" ADD CONSTRAINT "block_profileId_fkey" FOREIGN KEY ("profileI
 
 -- AddForeignKey
 ALTER TABLE "contact_submission" ADD CONSTRAINT "contact_submission_profileId_fkey" FOREIGN KEY ("profileId") REFERENCES "profile"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "subscription" ADD CONSTRAINT "subscription_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;

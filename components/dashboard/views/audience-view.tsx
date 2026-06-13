@@ -23,11 +23,13 @@ import { useState } from "react";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { usePlanGate } from "@/components/dashboard/plan-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import type { MonthlyPoint } from "@/lib/analytics/types";
 import { countryFlag, countryName } from "@/lib/analytics/track";
 import { useAudience } from "@/lib/hooks/use-analytics";
+import { usePlan } from "@/lib/hooks/use-plan";
 import { useProfile } from "@/lib/hooks/use-profile";
 import { cn } from "@/lib/utils";
 
@@ -118,7 +120,34 @@ function GrowthChart({ monthly }: { monthly: MonthlyPoint[] }) {
 
 export function AudienceView() {
   const { data: profile } = useProfile();
+  const { canUse } = usePlan();
+  const { openUpgrade } = usePlanGate();
   const { data: audience, isPending, isError } = useAudience();
+
+  if (!canUse("audienceDashboard")) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-clad-ink sm:text-4xl">
+            Audience
+          </h1>
+          <p className="mt-1 text-sm text-clad-ink-muted">
+            Subscriber growth, contact messages, and export tools.
+          </p>
+        </div>
+        <Card className="p-8 text-center">
+          <CardTitle>Upgrade to Pro</CardTitle>
+          <CardDescription className="mt-2">
+            Email collection, contact inbox, and CSV export are available on Pro
+            and Business plans.
+          </CardDescription>
+          <Button className="mt-6" size="sm" onClick={() => openUpgrade({ feature: "audienceDashboard" })}>
+            View plans
+          </Button>
+        </Card>
+      </div>
+    );
+  }
 
   function handleExport() {
     if (!profile?.id) return;

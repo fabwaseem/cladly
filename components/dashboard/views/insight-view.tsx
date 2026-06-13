@@ -22,7 +22,9 @@ import { PlatformIcon } from "@/components/icons/platform-icon";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import type { DailyPoint } from "@/lib/analytics/types";
 import { countryName } from "@/lib/analytics/track";
+import { usePlanGate } from "@/components/dashboard/plan-provider";
 import { useInsights } from "@/lib/hooks/use-analytics";
+import { usePlan } from "@/lib/hooks/use-plan";
 import { cn } from "@/lib/utils";
 
 const RANGES = [
@@ -187,8 +189,14 @@ function peakWindowLabel(hourly: number[]): string | null {
 /* ── Insight view ── */
 
 export function InsightView() {
-  const [days, setDays] = useState<7 | 30 | 90>(30);
+  const { limits, canUse } = usePlan();
+  const { requireFeature } = usePlanGate();
+  const maxDays = limits?.maxAnalyticsDays ?? 7;
+  const [days, setDays] = useState<7 | 30 | 90>(
+    maxDays >= 30 ? 30 : 7,
+  );
   const { data: insights, isPending, isError } = useInsights(days);
+  const showAdvanced = canUse("analyticsAdvanced");
 
   const peakWindow = insights ? peakWindowLabel(insights.hourly) : null;
   const hasTraffic = insights
@@ -208,21 +216,31 @@ export function InsightView() {
         </div>
 
         <div className="flex items-center rounded-full border border-clad-border bg-clad-surface-2/80 p-1">
-          {RANGES.map((range) => (
+          {RANGES.map((range) => {
+            const locked = range.days > maxDays;
+            return (
             <button
               key={range.label}
               type="button"
-              onClick={() => setDays(range.days)}
+              onClick={() => {
+                if (locked) {
+                  requireFeature("analyticsAdvanced");
+                  return;
+                }
+                setDays(range.days);
+              }}
               className={cn(
                 "cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
                 days === range.days
                   ? "bg-clad-surface text-clad-ink shadow-[0_2px_8px_var(--clad-shadow-layer)]"
                   : "text-clad-ink-muted hover:text-clad-ink",
+                locked && "opacity-60",
               )}
             >
               {range.label}
             </button>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -286,6 +304,7 @@ export function InsightView() {
             </Card>
 
             {/* peak hours */}
+            {showAdvanced ? (
             <Card className="p-6">
               <CardTitle>Peak hours</CardTitle>
               <CardDescription>
@@ -306,6 +325,7 @@ export function InsightView() {
                 </div>
               ) : null}
             </Card>
+            ) : null}
           </div>
 
           <div className="grid gap-4 lg:grid-cols-3">
@@ -366,7 +386,7 @@ export function InsightView() {
               )}
             </Card>
 
-            {/* referrers */}
+            {showAdvanced ? (
             <Card className="p-6">
               <CardTitle>Top referrers</CardTitle>
               <CardDescription>Where your visitors come from.</CardDescription>
@@ -394,6 +414,7 @@ export function InsightView() {
                 )}
               </div>
             </Card>
+            ) : null}
           </div>
 
           {/* activity feed */}

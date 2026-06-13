@@ -11,9 +11,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Logo } from "@/components/common/logo";
+import { OnboardingPricingStep } from "@/components/onboarding/onboarding-pricing-step";
 import { ProfessionField } from "@/components/dashboard/profession-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { PaidPlanId } from "@/lib/api/billing-client";
+import { startCheckout } from "@/lib/api/billing-client";
 import { checkUsername } from "@/lib/api/profile-client";
 import { useCreateProfile } from "@/lib/hooks/use-profile";
 import { type ProfessionId } from "@/lib/professions";
@@ -22,11 +25,19 @@ import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { createProfileSchema, usernameSchema } from "@/lib/validations/profile";
 
-type Step = 0 | 1 | 2;
+type Step = 0 | 1 | 2 | 3;
 
-const steps = ["Claim your link", "About you", "You're set"] as const;
+const steps = ["Claim your link", "About you", "Pick a plan", "You're set"] as const;
 
-export function OnboardingFlow({ defaultName }: { defaultName: string }) {
+export function OnboardingFlow({
+  defaultName,
+  showPricingStep,
+  trialDays = 0,
+}: {
+  defaultName: string;
+  showPricingStep: boolean;
+  trialDays?: number;
+}) {
   const router = useRouter();
   const createProfile = useCreateProfile();
 
@@ -38,6 +49,21 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
   const [professionOther, setProfessionOther] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
+  const [checkoutPlan, setCheckoutPlan] = useState<PaidPlanId | null>(null);
+
+  const stepLabels =
+    showPricingStep ? steps : (["Claim your link", "About you", "You're set"] as const);
+
+  function displayStepIndex(current: Step): number {
+    if (!showPricingStep && current >= 2) {
+      return current - 1;
+    }
+    return current;
+  }
+
+  function goToPostCreateStep() {
+    setStep(showPricingStep ? 2 : 3);
+  }
 
   async function handleUsernameNext() {
     setError(null);
@@ -83,7 +109,7 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
     try {
       await createProfile.mutateAsync(parsed.data);
       toast.success("Your page is ready");
-      setStep(2);
+      goToPostCreateStep();
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Could not create your page";
@@ -92,6 +118,24 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
     }
   }
 
+  async function handleCheckout(plan: PaidPlanId) {
+    setCheckoutPlan(plan);
+    try {
+      const { url } = await startCheckout(plan);
+      window.location.href = url;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Checkout failed");
+      setCheckoutPlan(null);
+    }
+  }
+
+  function finishOnboarding() {
+    router.replace("/dashboard");
+    router.refresh();
+  }
+
+  const currentDisplayIndex = displayStepIndex(step);
+
   return (
     <div className="relative flex min-h-dvh flex-col items-center px-6 py-12">
       <div
@@ -99,35 +143,40 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
         aria-hidden
       />
 
-      <div className="relative w-full max-w-md">
+      <div
+        className={cn(
+          "relative w-full",
+          step === 2 && showPricingStep ? "max-w-2xl" : "max-w-md",
+        )}
+      >
         <div className="mb-10 flex justify-center">
           <Logo size="md" />
         </div>
 
         <div className="mb-8 flex items-center justify-center gap-2">
-          {steps.map((label, index) => (
+          {stepLabels.map((label, index) => (
             <div key={label} className="flex items-center gap-2">
               <div
                 className={cn(
                   "flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold transition-colors",
-                  index < step
+                  index < currentDisplayIndex
                     ? "bg-clad-success text-white"
-                    : index === step
+                    : index === currentDisplayIndex
                       ? "bg-clad-accent text-white"
                       : "border border-clad-border bg-clad-surface text-clad-ink-muted",
                 )}
               >
-                {index < step ? (
+                {index < currentDisplayIndex ? (
                   <Check className="h-3.5 w-3.5" weight="bold" />
                 ) : (
                   index + 1
                 )}
               </div>
-              {index < steps.length - 1 ? (
+              {index < stepLabels.length - 1 ? (
                 <div
                   className={cn(
                     "h-px w-8 transition-colors",
-                    index < step ? "bg-clad-success" : "bg-clad-border",
+                    index < currentDisplayIndex ? "bg-clad-success" : "bg-clad-border",
                   )}
                 />
               ) : null}
@@ -281,7 +330,24 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
               </motion.div>
             ) : null}
 
-            {step === 2 ? (
+            {step === 2 && showPricingStep ? (
+              <motion.div
+                key="step-pricing"
+                initial={{ opacity: 0, x: 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -24 }}
+                transition={transitions.subtle}
+              >
+                <OnboardingPricingStep
+                  trialDays={trialDays}
+                  checkoutPlan={checkoutPlan}
+                  onSelectPlan={(plan) => void handleCheckout(plan)}
+                  onSkip={() => setStep(3)}
+                />
+              </motion.div>
+            ) : null}
+
+            {step === 3 ? (
               <motion.div
                 key="step-done"
                 initial={{ opacity: 0, scale: 0.96 }}
@@ -308,13 +374,7 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                   </a>
                 </p>
 
-                <Button
-                  className="mt-8 w-full"
-                  onClick={() => {
-                    router.replace("/dashboard");
-                    router.refresh();
-                  }}
-                >
+                <Button className="mt-8 w-full" onClick={finishOnboarding}>
                   Customize your page
                   <ArrowRight className="h-4 w-4" weight="bold" />
                 </Button>

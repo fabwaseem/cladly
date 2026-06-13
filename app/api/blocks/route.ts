@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { serializeBlock } from "@/lib/api/serialize-profile";
 import { requireApiSession } from "@/lib/api/auth-guard";
 import { requireOwnedProfileId } from "@/lib/api/profile-access";
+import { upgradeRequiredResponse } from "@/lib/billing/api-response";
+import { validateBlockCreateForTier } from "@/lib/billing/validate-profile-update";
 import { getBlockMeta, MAX_BLOCKS } from "@/lib/blocks/registry";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -39,6 +41,12 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   }
+
+  const denied = await validateBlockCreateForTier(
+    session.user.id,
+    parsed.data.type,
+  );
+  if (denied) return upgradeRequiredResponse(denied);
 
   const meta = getBlockMeta(parsed.data.type);
 

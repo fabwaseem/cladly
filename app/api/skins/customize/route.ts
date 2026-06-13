@@ -2,6 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
 import { serializeProfile } from "@/lib/api/serialize-profile";
+import { upgradeRequiredResponse } from "@/lib/billing/api-response";
+import { requireFeature } from "@/lib/billing/access";
+import { validateCustomSkinCreateForTier } from "@/lib/billing/validate-profile-update";
 import { getProfileByIdForUser } from "@/lib/services/profile";
 import {
   createCustomSkin,
@@ -73,6 +76,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
   }
 
+  const existingPresets = await listCustomSkinsForProfile(profileId);
+  const denied = await validateCustomSkinCreateForTier(
+    session.user.id,
+    existingPresets.length,
+    true,
+  );
+  if (denied) return upgradeRequiredResponse(denied);
+
   const { customization: saved, skinId } = await createCustomSkin(profileId, {
     baseSkinId,
     name,
@@ -115,6 +126,9 @@ export async function PUT(request: NextRequest) {
   if (!profile) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
   }
+
+  const denied = await requireFeature(session.user.id, "customSkinPreset");
+  if (denied) return upgradeRequiredResponse(denied);
 
   const saved = await updateCustomSkin(profileId, customizationId, {
     name,

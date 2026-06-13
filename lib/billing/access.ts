@@ -1,0 +1,121 @@
+import "server-only";
+
+import { isBillingEnabled } from "@/lib/billing/config";
+import { UpgradeRequiredError } from "@/lib/billing/errors";
+import type { FeatureKey } from "@/lib/billing/plans";
+import {
+  hasFeature,
+  maxAnalyticsDaysForTier,
+  maxCustomPresetsForTier,
+  maxMonthlyViewsForTier,
+  maxPagesForTier,
+  minimumTierForFeature,
+} from "@/lib/billing/plans";
+import { planTierFromString, type PlanTier } from "@/lib/billing/tiers";
+import { prisma } from "@/lib/prisma";
+
+const ACTIVE_SUBSCRIPTION_STATUSES = ["active", "trialing"] as const;
+
+export async function getUserPlanTier(userId: string): Promise<PlanTier> {
+  if (!isBillingEnabled()) {
+    return "business";
+  }
+
+  const subscription = await prisma.subscription.findFirst({
+    where: {
+      userId,
+      status: { in: [...ACTIVE_SUBSCRIPTION_STATUSES] },
+    },
+    orderBy: { currentPeriodEnd: "desc" },
+    select: { plan: true },
+  });
+
+  if (subscription) {
+    return planTierFromString(subscription.plan) ?? "free";
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { plan: true },
+  });
+
+  return user ? planTierFromString(user.plan) ?? "free" : "free";
+}
+
+export function checkFeatureAccess(tier: PlanTier, feature: FeatureKey): boolean {
+  if (!isBillingEnabled()) {
+    return true;
+  }
+  return hasFeature(tier, feature);
+}
+
+export async function requireFeature(userId: string, feature: FeatureKey) {
+  if (!isBillingEnabled()) {
+    return null;
+  }
+
+  const tier = await getUserPlanTier(userId);
+  if (!checkFeatureAccess(tier, feature)) {
+    return new UpgradeRequiredError(feature, minimumTierForFeature(feature));
+  }
+  return null;
+}
+
+export async function getBillingLimits(userId: string) {
+  const tier = await getUserPlanTier(userId);
+  return {
+    tier,
+    maxPages: maxPagesForTier(tier),
+    maxCustomPresets: maxCustomPresetsForTier(tier),
+    maxAnalyticsDays: maxAnalyticsDaysForTier(tier),
+    maxMonthlyViews: maxMonthlyViewsForTier(tier),
+  };
+}
+
+export async function getMonthlyViewCount(userId: string): Promise<number> {
+  const startOfMonth = new Date();
+  startOfMonth.setUTCDate(1);
+  startOfMonth.setUTCHours(0, 0, 0, 0);
+
+  const profiles = await prisma.profile.findMany({
+    where: { userId },
+    select: { id: true },
+  });
+
+  if (profiles.length === 0) return 0;
+
+  return prisma.profileView.count({
+    where: {
+      profileId: { in: profiles.map((profile) => profile.id) },
+      createdAt: { gte: startOfMonth },
+    },
+  });
+}
+
+export async function isMonthlyViewQuotaExceeded(userId: string): Promise<boolean> {
+  if (!isBillingEnabled()) {
+    return false;
+  }
+
+  const tier = await getUserPlanTier(userId);
+  const limit = maxMonthlyViewsForTier(tier);
+  if (limit === null) {
+    return false;
+  }
+
+  const used = await getMonthlyViewCount(userId);
+  return used >= limit;
+}
+
+export async function getProfileOwnerTier(profileId: string): Promise<PlanTier> {
+  const profile = await prisma.profile.findUnique({
+    where: { id: profileId },
+    select: { userId: true },
+  });
+
+  if (!profile) {
+    return "free";
+  }
+
+  return getUserPlanTier(profile.userId);
+}

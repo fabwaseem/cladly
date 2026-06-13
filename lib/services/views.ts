@@ -1,6 +1,12 @@
 import "server-only";
 
 import { parseDeviceType, parseReferrerHost } from "@/lib/analytics/track";
+import { isBillingEnabled } from "@/lib/billing/config";
+import {
+  checkFeatureAccess,
+  getProfileOwnerTier,
+  isMonthlyViewQuotaExceeded,
+} from "@/lib/billing/access";
 import { prisma } from "@/lib/prisma";
 import type { RequestContext } from "@/lib/request";
 
@@ -24,6 +30,17 @@ export async function recordProfileView(
   ownerLastLoginIp: string | null,
   request: RequestContext,
 ) {
+  if (isBillingEnabled()) {
+    const profile = await prisma.profile.findUnique({
+      where: { id: profileId },
+      select: { userId: true },
+    });
+
+    if (profile && (await isMonthlyViewQuotaExceeded(profile.userId))) {
+      return;
+    }
+  }
+
   if (
     request.ipAddress &&
     ownerLastLoginIp &&
@@ -161,6 +178,7 @@ export async function addSubscriber(
     where: { username: username.toLowerCase(), published: true },
     select: {
       id: true,
+      userId: true,
       blocks: {
         where: { type: "newsletter", enabled: true },
         select: { id: true },
@@ -171,6 +189,13 @@ export async function addSubscriber(
 
   if (!profile) return { ok: false, reason: "not_found" };
   if (profile.blocks.length === 0) return { ok: false, reason: "disabled" };
+
+  if (isBillingEnabled()) {
+    const tier = await getProfileOwnerTier(profile.id);
+    if (!checkFeatureAccess(tier, "newsletterBlock")) {
+      return { ok: false, reason: "disabled" };
+    }
+  }
 
   const email = input.email.trim().toLowerCase();
 
@@ -228,6 +253,13 @@ export async function addContactSubmission(
 
   if (!block.enabled) {
     return { ok: false, reason: "disabled" };
+  }
+
+  if (isBillingEnabled()) {
+    const tier = await getProfileOwnerTier(block.profile.id);
+    if (!checkFeatureAccess(tier, "contactBlock")) {
+      return { ok: false, reason: "disabled" };
+    }
   }
 
   await prisma.contactSubmission.create({

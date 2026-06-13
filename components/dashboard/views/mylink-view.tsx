@@ -22,6 +22,8 @@ import {
 } from "@/components/dashboard/blocks/block-editor";
 import { BlockList } from "@/components/dashboard/blocks/block-list";
 import { EnhancePageModal } from "@/components/dashboard/enhance/enhance-page-modal";
+import { usePlanGate } from "@/components/dashboard/plan-provider";
+import { ProfileSwitcher } from "@/components/dashboard/profile-switcher";
 import { PhonePreview } from "@/components/dashboard/phone-preview";
 import { ProfessionField } from "@/components/dashboard/profession-field";
 import {
@@ -356,6 +358,7 @@ function ProfileHeader({
 const SEO_SCROLL_OFFSET = 96;
 
 export function MyLinkView({ profile }: MyLinkViewProps) {
+  const { requireFeature } = usePlanGate();
   const router = useRouter();
   const searchParams = useSearchParams();
   const activePage = mylinkTabFromSlug(searchParams.get("tab"));
@@ -467,19 +470,17 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
             Your Page
           </h2>
           <div className="flex items-center gap-2">
+            <ProfileSwitcher activeProfile={profile} />
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => setEnhanceOpen(true)}
+              onClick={() => {
+                if (requireFeature("aiEnhance")) setEnhanceOpen(true);
+              }}
             >
               <Sparkle className="h-4 w-4 text-clad-accent" weight="duotone" />
               Enhance
             </Button>
-            {/* TODO: multi page */}
-            {/* <Button size="sm" title="Coming soon">
-              <Plus className="h-4 w-4" weight="bold" />
-              Add Page
-            </Button> */}
             <Button variant="secondary" size="icon" className="h-9 w-9" asChild>
               <Link href={dashboardRoutes.settings} aria-label="Page settings">
                 <GearSix className="h-4 w-4" weight="duotone" />
