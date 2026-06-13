@@ -115,7 +115,7 @@ export function useUpgradeModal() {
 }
 
 export function usePlanGate() {
-  const { canUse, tier, billingEnabled } = usePlan();
+  const { canUse, tier, billingEnabled, aiEnabled } = usePlan();
   const { openUpgrade } = useUpgradeModal();
 
   function requireFeature(
@@ -127,5 +127,5 @@ export function usePlanGate() {
     return false;
   }
 
-  return { canUse, tier, billingEnabled, requireFeature, openUpgrade };
+  return { canUse, tier, billingEnabled, aiEnabled, requireFeature, openUpgrade };
 }

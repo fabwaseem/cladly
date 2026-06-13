@@ -1,11 +1,13 @@
 import type { BlockDto, ProfileDto, ProfileSummaryDto } from "@/lib/api/types";
-import { ACTIVE_PROFILE_STORAGE_KEY } from "@/lib/profile/active-profile";
+import {
+  ACTIVE_PROFILE_STORAGE_KEY,
+  activeProfileCookieValue,
+} from "@/lib/profile/active-profile";
 import type {
   CreateBlockInput,
   UpdateBlockInput,
 } from "@/lib/validations/blocks";
 import type {
-  CreateAdditionalProfileInput,
   CreateProfileInput,
   UpdateProfileInput,
 } from "@/lib/validations/profile";
@@ -64,11 +66,10 @@ export async function fetchProfile() {
 export function setActiveProfileId(profileId: string) {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, profileId);
+  document.cookie = activeProfileCookieValue(profileId);
 }
 
-export function createProfile(
-  input: CreateProfileInput | CreateAdditionalProfileInput,
-) {
+export function createProfile(input: CreateProfileInput) {
   return request<{ profile: ProfileDto }>("/api/profiles", {
     method: "POST",
     body: JSON.stringify(input),

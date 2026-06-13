@@ -11,9 +11,10 @@ import {
 type ProfessionFieldProps = {
   profession: ProfessionId | "";
   professionOther: string;
-  onProfessionChange: (value: ProfessionId) => void;
+  onProfessionChange: (value: ProfessionId | "") => void;
   onProfessionOtherChange: (value: string) => void;
   disabled?: boolean;
+  optional?: boolean;
   professionId?: string;
   otherId?: string;
 };
@@ -24,6 +25,7 @@ export function ProfessionField({
   onProfessionChange,
   onProfessionOtherChange,
   disabled,
+  optional = false,
   professionId = "profession",
   otherId = "profession-other",
 }: ProfessionFieldProps) {
@@ -34,18 +36,21 @@ export function ProfessionField({
     <div className="space-y-3">
       <div className="space-y-2">
         <label htmlFor={professionId} className="text-sm font-medium text-clad-ink">
-          Profession
+          Profession{" "}
+          {optional ? (
+            <span className="text-clad-ink-muted">(optional)</span>
+          ) : null}
         </label>
         <Select
           id={professionId}
           value={profession}
           disabled={disabled}
           onChange={(event) =>
-            onProfessionChange(event.target.value as ProfessionId)
+            onProfessionChange(event.target.value as ProfessionId | "")
           }
         >
-          <option value="" disabled>
-            Choose your profession
+          <option value="" disabled={!optional}>
+            {optional ? "Skip for now" : "Choose your profession"}
           </option>
           {groups.map((group) => (
             <optgroup key={group.id} label={group.label}>

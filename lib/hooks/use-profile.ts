@@ -13,6 +13,7 @@ import {
   deleteBlock,
   fetchProfile,
   reorderBlocks,
+  setActiveProfileId,
   updateBlock,
   updateProfile,
 } from "@/lib/api/profile-client";
@@ -59,7 +60,12 @@ export function useCreateProfile() {
   const invalidate = useInvalidateProfile();
   return useMutation({
     mutationFn: createProfile,
-    onSuccess: invalidate,
+    onSuccess: (data) => {
+      if (data.profile?.id) {
+        setActiveProfileId(data.profile.id);
+      }
+      invalidate();
+    },
   });
 }
 

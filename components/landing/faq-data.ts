@@ -30,3 +30,17 @@ export const faqs = [
       "Custom domains are on the Business plan (coming soon). Free and Pro pages live at cladly.bio/yourname — short, clean, and easy to remember.",
   },
 ] as const;
+
+export function faqsForDisplay(aiEnabled: boolean) {
+  return faqs.map((faq) => {
+    if (aiEnabled || faq.question !== "Is Cladly really free?") {
+      return faq;
+    }
+
+    return {
+      ...faq,
+      answer:
+        "Yes — the Free plan includes one page, unlimited links, five starter skins, and 7-day analytics. Pro adds all skins, advanced analytics, email collection, and removes the Cladly badge.",
+    };
+  });
+}

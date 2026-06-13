@@ -70,10 +70,11 @@ export function SkinCustomizer({
   const defaults = getSkinTokens(baseSkinId);
   const editingCustom = isCustomSkinId(profile.skinId);
   const showSkinTab = skinHasCustomFields(baseSkinId);
+  const { tier, aiEnabled } = usePlan();
 
   const tab = useMemo(
-    () => resolveCustomizerTab(customizerTabParam, showSkinTab),
-    [customizerTabParam, showSkinTab],
+    () => resolveCustomizerTab(customizerTabParam, showSkinTab, aiEnabled),
+    [customizerTabParam, showSkinTab, aiEnabled],
   );
 
   const setCustomizerTab = useCallback(
@@ -89,7 +90,6 @@ export function SkinCustomizer({
   const [draft, setDraft] = useState<UserSkinCustomization>(() =>
     draftCustomizationFromProfile(profile),
   );
-  const { tier } = usePlan();
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -326,7 +326,7 @@ export function SkinCustomizer({
   const canEditFonts = canEditToken(tier, "fontEditing");
   const canEditLayout = canEditToken(tier, "layoutEditing");
   const canEditBackground = canEditToken(tier, "backgroundType");
-  const canUseAi = canEditToken(tier, "aiGeneration");
+  const canUseAi = aiEnabled && canEditToken(tier, "aiGeneration");
 
   const tabs = useMemo(
     () =>
@@ -337,10 +337,10 @@ export function SkinCustomizer({
           "layout",
           "background",
           ...(showSkinTab ? (["skin"] as const) : []),
-          "ai",
+          ...(aiEnabled ? (["ai"] as const) : []),
         ] as TabId[]
       ),
-    [showSkinTab],
+    [showSkinTab, aiEnabled],
   );
 
   return (
@@ -440,7 +440,7 @@ export function SkinCustomizer({
             />
           ) : null}
 
-          {tab === "ai" ? (
+          {tab === "ai" && aiEnabled ? (
             <AiGeneratePanel
               skinId={baseSkinId}
               disabled={!canUseAi}

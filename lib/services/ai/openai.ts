@@ -2,6 +2,8 @@ import "server-only";
 
 import OpenAI from "openai";
 
+import { isAiEnabled } from "@/lib/ai/config";
+
 export class AiNotConfiguredError extends Error {
   constructor() {
     super("OpenAI API key is not configured");
@@ -28,8 +30,9 @@ export function getOpenAIBaseURL(): string | undefined {
 }
 
 export function getOpenAIClient(): OpenAI | null {
-  const apiKey = process.env.OPENAI_API_KEY?.trim();
-  if (!apiKey) return null;
+  if (!isAiEnabled()) return null;
+
+  const apiKey = process.env.OPENAI_API_KEY!.trim();
 
   const baseURL = getOpenAIBaseURL();
 

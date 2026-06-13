@@ -81,6 +81,7 @@ model Profile {
   user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   username    String        @unique
   displayName      String?
+  profileType      ProfileType @default(personal)
   bio              String?
   profession       String?  @db.VarChar(32)
   professionOther  String?  @db.VarChar(50)
@@ -237,6 +238,11 @@ model ContactSubmission {
 
   @@index([profileId, createdAt])
   @@map("contact_submission")
+}
+
+enum ProfileType {
+  personal
+  business
 }
 
 enum PlanTier {

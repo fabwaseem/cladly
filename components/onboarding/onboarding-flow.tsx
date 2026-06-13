@@ -12,6 +12,7 @@ import { useState } from "react";
 
 import { Logo } from "@/components/common/logo";
 import { OnboardingPricingStep } from "@/components/onboarding/onboarding-pricing-step";
+import { ProfileTypeField } from "@/components/dashboard/profile-type-field";
 import { ProfessionField } from "@/components/dashboard/profession-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,7 @@ import { startCheckout } from "@/lib/api/billing-client";
 import { checkUsername } from "@/lib/api/profile-client";
 import { useCreateProfile } from "@/lib/hooks/use-profile";
 import { type ProfessionId } from "@/lib/professions";
+import { type ProfileType } from "@/lib/profile/types";
 import { toast } from "@/lib/toast";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -44,6 +46,7 @@ export function OnboardingFlow({
   const [step, setStep] = useState<Step>(0);
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState(defaultName);
+  const [profileType, setProfileType] = useState<ProfileType>("personal");
   const [bio, setBio] = useState("");
   const [profession, setProfession] = useState<ProfessionId | "">("");
   const [professionOther, setProfessionOther] = useState("");
@@ -96,8 +99,9 @@ export function OnboardingFlow({
     const parsed = createProfileSchema.safeParse({
       username,
       displayName,
+      profileType,
       bio: bio || undefined,
-      profession,
+      profession: profession || undefined,
       professionOther: professionOther || undefined,
     });
 
@@ -202,22 +206,35 @@ export function OnboardingFlow({
                   it later in settings.
                 </p>
 
-                <div className="mt-6 flex overflow-hidden rounded-clad-md border border-clad-border-strong bg-clad-surface focus-within:border-clad-accent">
-                  <span className="flex items-center border-r border-clad-border bg-clad-surface-2 px-4 font-mono text-sm text-clad-ink-muted">
-                    cladly.bio/
-                  </span>
-                  <Input
-                    value={username}
-                    onChange={(event) =>
-                      setUsername(event.target.value.toLowerCase().trim())
-                    }
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") handleUsernameNext();
-                    }}
-                    placeholder="yourname"
-                    autoFocus
-                    className="border-0 font-mono focus-visible:ring-0"
+                <div className="mt-6 space-y-4">
+                  <ProfileTypeField
+                    value={profileType}
+                    onChange={setProfileType}
+                    disabled={checking}
                   />
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-clad-ink">
+                      Username
+                    </label>
+                    <div className="flex overflow-hidden rounded-clad-md border border-clad-border-strong bg-clad-surface focus-within:border-clad-accent">
+                      <span className="flex items-center border-r border-clad-border bg-clad-surface-2 px-4 font-mono text-sm text-clad-ink-muted">
+                        cladly.bio/
+                      </span>
+                      <Input
+                        value={username}
+                        onChange={(event) =>
+                          setUsername(event.target.value.toLowerCase().trim())
+                        }
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") handleUsernameNext();
+                        }}
+                        placeholder="yourname"
+                        autoFocus
+                        className="border-0 font-mono focus-visible:ring-0"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 {error ? (
@@ -293,6 +310,7 @@ export function OnboardingFlow({
                     onProfessionChange={setProfession}
                     onProfessionOtherChange={setProfessionOther}
                     disabled={createProfile.isPending}
+                    optional
                   />
                 </div>
 
@@ -316,8 +334,7 @@ export function OnboardingFlow({
                     onClick={handleCreate}
                     disabled={
                       createProfile.isPending ||
-                      displayName.trim().length < 2 ||
-                      !profession
+                      displayName.trim().length < 2
                     }
                   >
                     {createProfile.isPending ? (
@@ -384,7 +401,7 @@ export function OnboardingFlow({
         </div>
 
         <p className="mt-8 text-center font-display text-sm font-semibold tracking-wide text-clad-ink-muted">
-          Pick your profession. Wear your link.
+          Your link, your way.
         </p>
       </div>
     </div>

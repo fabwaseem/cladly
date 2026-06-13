@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import type { BillingStatusDto } from "@/lib/api/billing-client";
 import { fetchBillingStatus } from "@/lib/api/billing-client";
+import { isAiFeature } from "@/lib/ai/features";
 import type { FeatureKey } from "@/lib/billing/plans";
 import { hasFeature, isSkinAllowedForTier } from "@/lib/billing/plans";
 import type { PlanTier } from "@/lib/billing/tiers";
@@ -20,8 +21,10 @@ export function usePlan() {
   const status = query.data;
   const tier: PlanTier = status?.tier ?? "free";
   const billingEnabled = status?.billingEnabled ?? false;
+  const aiEnabled = status?.aiEnabled ?? false;
 
   function canUse(feature: FeatureKey): boolean {
+    if (isAiFeature(feature) && !aiEnabled) return false;
     if (!billingEnabled) return true;
     return hasFeature(tier, feature);
   }
@@ -36,6 +39,7 @@ export function usePlan() {
     status,
     tier,
     billingEnabled,
+    aiEnabled,
     canUse,
     canUseSkin,
     limits: status?.limits,

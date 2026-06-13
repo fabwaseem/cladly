@@ -15,11 +15,7 @@ import {
   profileWithBlocksInclude,
 } from "@/lib/services/profile";
 import { isValidSkinId } from "@/lib/skins/registry";
-import {
-  createAdditionalProfileSchema,
-  createProfileSchema,
-  defaultDisplayNameFromUsername,
-} from "@/lib/validations/profile";
+import { createProfileSchema } from "@/lib/validations/profile";
 
 export async function GET(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
@@ -40,16 +36,7 @@ export async function POST(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
   if (!session) return response;
 
-  const body = await request.json();
-  const pageCount = await prisma.profile.count({
-    where: { userId: session.user.id },
-  });
-
-  const isFirstPage = pageCount === 0;
-
-  const parsed = isFirstPage
-    ? createProfileSchema.safeParse(body)
-    : createAdditionalProfileSchema.safeParse(body);
+  const parsed = createProfileSchema.safeParse(await request.json());
 
   if (!parsed.success) {
     return NextResponse.json(
@@ -57,6 +44,10 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   }
+
+  const pageCount = await prisma.profile.count({
+    where: { userId: session.user.id },
+  });
 
   const tier = await getUserPlanTier(session.user.id);
 
@@ -74,39 +65,16 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  let username: string;
-  let displayName: string | undefined;
-  let bio: string | undefined;
-  let profession: string | null | undefined;
-  let professionOther: string | null | undefined;
-  let skinId: string | undefined;
-  let published: boolean | undefined;
-
-  if (isFirstPage) {
-    const data = createProfileSchema.parse(parsed.data);
-    username = data.username;
-    displayName = data.displayName;
-    bio = data.bio;
-    profession = data.profession;
-    professionOther = data.professionOther;
-    skinId = data.skinId;
-    published = data.published;
-  } else {
-    const data = createAdditionalProfileSchema.parse(parsed.data);
-    const primary = await prisma.profile.findFirst({
-      where: { userId: session.user.id },
-      orderBy: { createdAt: "asc" },
-      select: { profession: true, professionOther: true },
-    });
-
-    username = data.username;
-    displayName = defaultDisplayNameFromUsername(data.username);
-    bio = undefined;
-    profession = primary?.profession ?? null;
-    professionOther = primary?.professionOther ?? null;
-    skinId = undefined;
-    published = data.published ?? false;
-  }
+  const {
+    username,
+    displayName,
+    profileType,
+    bio,
+    profession,
+    professionOther,
+    skinId,
+    published,
+  } = parsed.data;
 
   if (skinId && !isValidSkinId(skinId)) {
     return NextResponse.json({ error: "Unknown skin" }, { status: 400 });
@@ -124,9 +92,10 @@ export async function POST(request: NextRequest) {
       userId: session.user.id,
       username,
       displayName,
+      profileType,
       bio: bio || null,
-      profession,
-      professionOther,
+      profession: profession ?? null,
+      professionOther: professionOther ?? null,
       skinId: skinId ?? "skin.base",
       published: published ?? true,
     },

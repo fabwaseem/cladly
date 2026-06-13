@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
 import { FadeIn } from "@/components/common/motion";
-import { faqs } from "@/components/landing/faq-data";
+import { faqsForDisplay } from "@/components/landing/faq-data";
 import { Container } from "@/components/ui/container";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -59,8 +59,9 @@ function FaqItem({
   );
 }
 
-export function Faq() {
+export function Faq({ aiEnabled = true }: { aiEnabled?: boolean }) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const items = faqsForDisplay(aiEnabled);
 
   return (
     <section id="faq" className="py-20 md:py-28">
@@ -75,7 +76,7 @@ export function Faq() {
         </FadeIn>
 
         <div className="mx-auto max-w-2xl space-y-3">
-          {faqs.map((faq, index) => (
+          {items.map((faq, index) => (
             <FadeIn key={faq.question} delay={index * 0.04}>
               <FaqItem
                 question={faq.question}

@@ -1,4 +1,5 @@
 import type { BlockData } from "@/lib/blocks/types";
+import type { ProfileType } from "@/lib/profile/types";
 import type { SkinCustomizationDto } from "@/lib/skins/tokens";
 
 export type BlockDto = BlockData & {
@@ -11,6 +12,7 @@ export type ProfileSummaryDto = {
   userId: string;
   username: string;
   displayName: string | null;
+  profileType: ProfileType;
   bio: string | null;
   profession: string | null;
   professionOther: string | null;

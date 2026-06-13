@@ -5,7 +5,8 @@ import { Check, CircleNotch, Sparkle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { PaidPlanId } from "@/lib/api/billing-client";
-import { MARKETING_PLANS } from "@/lib/billing/plans";
+import { MARKETING_PLANS, planFeaturesForDisplay } from "@/lib/billing/plans";
+import { usePlan } from "@/lib/hooks/use-plan";
 import { cn } from "@/lib/utils";
 
 const PAID_PLANS = MARKETING_PLANS.filter(
@@ -26,13 +27,16 @@ export function OnboardingPricingStep({
   onSelectPlan,
   onSkip,
 }: OnboardingPricingStepProps) {
+  const { aiEnabled } = usePlan();
+
   return (
     <div>
       <h1 className="font-display text-2xl font-bold tracking-tight text-clad-ink">
         Unlock more as you grow
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
-        Your page is live. Upgrade for AI tools, advanced analytics, and audience
+        Your page is live. Upgrade for{" "}
+        {aiEnabled ? "AI tools, advanced analytics, and audience" : "advanced analytics and audience"}{" "}
         features — or stay on Free and upgrade anytime.
       </p>
 
@@ -78,7 +82,9 @@ export function OnboardingPricingStep({
                 )}
 
                 <ul className="mt-4 flex-1 space-y-2">
-                  {plan.features.slice(0, 4).map((feature) => (
+                  {planFeaturesForDisplay(plan.features, aiEnabled)
+                    .slice(0, 4)
+                    .map((feature) => (
                     <li
                       key={feature}
                       className="flex items-start gap-2 text-xs text-clad-ink-muted"

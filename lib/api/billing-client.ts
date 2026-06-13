@@ -4,6 +4,7 @@ import type { PlanTier } from "@/lib/billing/tiers";
 export type BillingStatusDto = {
   billingEnabled: boolean;
   stripeConfigured: boolean;
+  aiEnabled: boolean;
   tier: PlanTier;
   limits: {
     tier: PlanTier;

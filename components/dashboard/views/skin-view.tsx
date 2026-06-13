@@ -32,9 +32,11 @@ type SkinViewProps = {
 };
 
 function AiGenerateSkinCta() {
-  const { tier, isPending: tierLoading } = usePlan();
+  const { tier, aiEnabled, isPending: tierLoading } = usePlan();
   const { openUpgrade } = usePlanGate();
-  const canUseAi = canEditToken(tier, "aiGeneration");
+  const canUseAi = aiEnabled && canEditToken(tier, "aiGeneration");
+
+  if (!aiEnabled) return null;
 
   return (
     <Card className="overflow-hidden p-0 ring-1 ring-clad-accent/25">

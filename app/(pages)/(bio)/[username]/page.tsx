@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { BioClickTracker } from "@/components/bio/bio-click-tracker";
+import { BioDraftBanner } from "@/components/bio/bio-draft-banner";
+import { BioUnpublished } from "@/components/bio/bio-unpublished";
 import { BioViewTracker } from "@/components/bio/bio-view-tracker";
 import { resolveSkinComponent } from "@/components/skins/registry";
 import { ProfileThemeShell } from "@/components/skins/profile-theme-shell";
@@ -9,9 +11,13 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { createTrackingToken } from "@/lib/analytics/guard";
 import { bioLinksFromBlocks } from "@/lib/blocks/derive";
 import { blockTrackedUrls, isBlockType, type BlockConfig } from "@/lib/blocks/types";
+import { getSession } from "@/lib/auth-utils";
 import { buildProfileMetadata } from "@/lib/seo/profile-metadata";
 import { absoluteUrl } from "@/lib/seo/site";
-import { getPublishedProfile } from "@/lib/services/profile";
+import {
+  getProfileByUsername,
+  getPublishedProfile,
+} from "@/lib/services/profile";
 import { getActiveSkinCustomization } from "@/lib/services/skin-customization";
 import { decodeSkinDraft } from "@/lib/skins/draft-url";
 import { resolveBaseSkinId } from "@/lib/skins/custom-skin-id";
@@ -45,11 +51,20 @@ export async function generateMetadata({
 export default async function BioPage({ params, searchParams }: BioPageProps) {
   const { username } = await params;
   const { draft: draftParam } = await searchParams;
-  const profile = await getPublishedProfile(username);
+  const profile = await getProfileByUsername(username);
 
   if (!profile) {
     notFound();
   }
+
+  const session = await getSession();
+  const isOwner = session?.user.id === profile.user.id;
+
+  if (!profile.published && !isOwner) {
+    return <BioUnpublished />;
+  }
+
+  const isDraftPreview = !profile.published && isOwner;
 
   const blocks = profile.blocks
     .filter((block) => isBlockType(block.type))
@@ -93,16 +108,20 @@ export default async function BioPage({ params, searchParams }: BioPageProps) {
   };
 
   const Skin = resolveSkinComponent(profile.skinId, resolvedSkin.baseSkinId);
-  const trackingToken = createTrackingToken(profile.username);
+  const trackingToken = isDraftPreview
+    ? null
+    : createTrackingToken(profile.username);
 
   const pageUrl = absoluteUrl(`/${profile.username}`);
+  const schemaType =
+    profile.profileType === "business" ? "Organization" : "Person";
   const profilePageSchema = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     url: pageUrl,
     dateModified: profile.updatedAt.toISOString(),
     mainEntity: {
-      "@type": "Person",
+      "@type": schemaType,
       name: bioProfile.displayName,
       alternateName: profile.username,
       url: pageUrl,
@@ -119,16 +138,21 @@ export default async function BioPage({ params, searchParams }: BioPageProps) {
       fontDisplay={resolvedSkin.tokens.typography.fontDisplay}
       fontBody={resolvedSkin.tokens.typography.fontBody}
     >
-      <BioViewTracker username={profile.username} token={trackingToken} />
+      {isDraftPreview ? <BioDraftBanner username={profile.username} /> : null}
+      {trackingToken ? (
+        <BioViewTracker username={profile.username} token={trackingToken} />
+      ) : null}
       <JsonLd data={profilePageSchema} />
       <Skin profile={bioProfile} />
-      <BioClickTracker
-        username={profile.username}
-        token={trackingToken}
-        urls={blocks.flatMap((block) =>
-          blockTrackedUrls(block).map(({ url }) => ({ blockId: block.id, url })),
-        )}
-      />
+      {trackingToken ? (
+        <BioClickTracker
+          username={profile.username}
+          token={trackingToken}
+          urls={blocks.flatMap((block) =>
+            blockTrackedUrls(block).map(({ url }) => ({ blockId: block.id, url })),
+          )}
+        />
+      ) : null}
     </ProfileThemeShell>
   );
 }

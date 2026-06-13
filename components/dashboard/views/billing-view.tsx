@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { startCheckout, openBillingPortal, confirmCheckout, syncBilling, upgradePlan, reactivateSubscription } from "@/lib/api/billing-client";
 import type { PaidPlanId } from "@/lib/api/billing-client";
-import { MARKETING_PLANS, planDisplayName } from "@/lib/billing/plans";
+import { MARKETING_PLANS, planDisplayName, planFeaturesForDisplay } from "@/lib/billing/plans";
 import { TIER_RANK, type PlanTier } from "@/lib/billing/tiers";
 import { PLAN_QUERY_KEY, usePlan } from "@/lib/hooks/use-plan";
 import { toast } from "@/lib/toast";
@@ -60,7 +60,7 @@ export function BillingView({
 }) {
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
-  const { status, tier, billingEnabled: billingEnabledFromApi, isPending } = usePlan();
+  const { status, tier, billingEnabled: billingEnabledFromApi, aiEnabled, isPending } = usePlan();
   const billingEnabled = billingEnabledFromApi ?? billingEnabledFromServer;
   const [checkoutPlan, setCheckoutPlan] = useState<PaidPlanId | null>(null);
   const [upgradingPlan, setUpgradingPlan] = useState<PaidPlanId | null>(null);
@@ -260,7 +260,9 @@ export function BillingView({
                 {cancelAtPeriodEnd && periodEndLabel
                   ? `Cancels on ${periodEndLabel} — resubscribe below to keep access.`
                   : tier === "free"
-                    ? "Upgrade to unlock advanced analytics, AI, and email collection."
+                    ? aiEnabled
+                      ? "Upgrade to unlock advanced analytics, AI, and email collection."
+                      : "Upgrade to unlock advanced analytics and email collection."
                     : "Thank you for supporting Cladly."}
               </CardDescription>
             </div>
@@ -360,7 +362,7 @@ export function BillingView({
                 <p className="mt-2 text-sm text-clad-ink-muted">{plan.description}</p>
 
                 <ul className="mt-5 flex-1 space-y-2.5">
-                  {plan.features.map((feature) => (
+                  {planFeaturesForDisplay(plan.features, aiEnabled).map((feature) => (
                     <li
                       key={feature}
                       className="flex items-start gap-2 text-sm text-clad-ink"

@@ -70,7 +70,7 @@ function SectionHeader({
 
 export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
   const updateProfile = useUpdateProfile();
-  const { canUse } = usePlan();
+  const { canUse, aiEnabled } = usePlan();
   const { requireFeature } = usePlanGate();
 
   function handleHideBrandingChange(hideBranding: boolean) {
@@ -103,7 +103,11 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
         <SectionHeader
           icon={PaintBrush}
           title="Appearance & skin tokens"
-          description="Fonts, colors, layout, backgrounds, and AI looks."
+          description={
+            aiEnabled
+              ? "Fonts, colors, layout, backgrounds, and AI looks."
+              : "Fonts, colors, layout, and backgrounds."
+          }
         />
         <Button variant="secondary" size="sm" asChild>
           <Link href={mylinkTabHref("Customize")} scroll={false} replace>

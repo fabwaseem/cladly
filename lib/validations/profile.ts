@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isValidPublicUrl, normalizeUrl } from "@/lib/links/url";
+import { PROFILE_TYPES } from "@/lib/profile/types";
 import {
   isValidProfessionId,
   OTHER_PROFESSION_ID,
@@ -50,6 +51,8 @@ export const usernameSchema = z
     message: "This username is reserved",
   });
 
+export const profileTypeSchema = z.enum(PROFILE_TYPES);
+
 const professionIdSchema = z
   .string()
   .trim()
@@ -70,8 +73,17 @@ const optionalProfessionOtherSchema = z
     return trimmed || null;
   });
 
+const optionalProfessionSchema = z
+  .union([professionIdSchema, z.literal(""), z.null()])
+  .optional()
+  .transform((value) => {
+    if (value === undefined) return undefined;
+    if (value === null || value === "") return null;
+    return value;
+  });
+
 function refineProfessionFields<
-  T extends { profession?: string; professionOther?: string | null },
+  T extends { profession?: string | null; professionOther?: string | null },
 >(data: T, ctx: z.RefinementCtx) {
   if (!data.profession) return;
 
@@ -87,6 +99,23 @@ function refineProfessionFields<
   }
 }
 
+function normalizeProfessionFields<
+  T extends { profession?: string | null; professionOther?: string | null },
+>(data: T) {
+  if (data.profession === undefined) return data;
+  if (!data.profession) {
+    return { ...data, profession: null, professionOther: null };
+  }
+
+  return {
+    ...data,
+    professionOther:
+      data.profession === OTHER_PROFESSION_ID
+        ? data.professionOther?.trim() ?? null
+        : null,
+  };
+}
+
 export const createProfileSchema = z
   .object({
     username: usernameSchema,
@@ -95,26 +124,20 @@ export const createProfileSchema = z
       .trim()
       .min(2, "Name is too short")
       .max(50, "Name is too long"),
+    profileType: profileTypeSchema.default("personal"),
     bio: z.string().trim().max(180, "Bio must be 180 characters or fewer").optional(),
-    profession: professionIdSchema,
+    profession: optionalProfessionSchema,
     professionOther: optionalProfessionOtherSchema,
     skinId: z.string().trim().min(1).optional(),
     published: z.boolean().optional(),
   })
   .superRefine(refineProfessionFields)
-  .transform((data) => ({
-    ...data,
-    professionOther:
-      data.profession === OTHER_PROFESSION_ID
-        ? data.professionOther?.trim() ?? null
-        : null,
-  }));
-
-/** Quick create from dashboard — username only; server fills other fields. */
-export const createAdditionalProfileSchema = z.object({
-  username: usernameSchema,
-  published: z.boolean().optional(),
-});
+  .transform((data) =>
+    normalizeProfessionFields({
+      ...data,
+      profession: data.profession ?? null,
+    }),
+  );
 
 export function defaultDisplayNameFromUsername(username: string): string {
   const name = username
@@ -161,8 +184,9 @@ export const updateProfileSchema = z.object({
     .min(2, "Name is too short")
     .max(50, "Name is too long")
     .optional(),
+  profileType: profileTypeSchema.optional(),
   bio: z.string().trim().max(180, "Bio must be 180 characters or fewer").optional(),
-  profession: professionIdSchema.optional(),
+  profession: optionalProfessionSchema,
   professionOther: optionalProfessionOtherSchema,
   skinId: z.string().trim().min(1).optional(),
   published: z.boolean().optional(),
@@ -232,18 +256,9 @@ export const updateProfileSchema = z.object({
   .superRefine(refineProfessionFields)
   .transform((data) => {
     if (data.profession === undefined) return data;
-    return {
-      ...data,
-      professionOther:
-        data.profession === OTHER_PROFESSION_ID
-          ? data.professionOther ?? null
-          : null,
-    };
+    return normalizeProfessionFields(data);
   });
 
 export type CreateProfileInput = z.infer<typeof createProfileSchema>;
-export type CreateAdditionalProfileInput = z.infer<
-  typeof createAdditionalProfileSchema
->;
 export type UpdateProfileInput = z.input<typeof updateProfileSchema>;
 export type ResolvedUpdateProfile = z.infer<typeof updateProfileSchema>;

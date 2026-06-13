@@ -90,9 +90,11 @@ export function isCustomizerTabSlug(
 export function resolveCustomizerTab(
   param: string | null | undefined,
   includeSkinTab: boolean,
+  includeAiTab = true,
 ): CustomizerTabSlug {
   if (!isCustomizerTabSlug(param)) return "colors";
   if (param === "skin" && !includeSkinTab) return "colors";
+  if (param === "ai" && !includeAiTab) return "colors";
   return param;
 }
 

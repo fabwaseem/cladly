@@ -1,6 +1,7 @@
 import { requireUser } from "@/lib/auth-utils";
 import { serializeProfile } from "@/lib/api/serialize-profile";
-import { getProfileForUser } from "@/lib/services/profile";
+import { getActiveProfileIdFromCookie } from "@/lib/profile/active-profile";
+import { resolveOwnedProfile } from "@/lib/services/profile";
 
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 
@@ -10,7 +11,8 @@ export default async function DashboardSectionLayout({
   children: React.ReactNode;
 }) {
   const session = await requireUser();
-  const profile = await getProfileForUser(session.user.id);
+  const activeProfileId = await getActiveProfileIdFromCookie();
+  const profile = await resolveOwnedProfile(session.user.id, activeProfileId);
 
   if (!profile) {
     return null;

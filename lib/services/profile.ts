@@ -18,6 +18,7 @@ export const profileSummarySelect = {
   userId: true,
   username: true,
   displayName: true,
+  profileType: true,
   bio: true,
   profession: true,
   professionOther: true,
@@ -72,6 +73,19 @@ export const getPublishedProfile = cache(async (username: string) => {
     where: { username: username.toLowerCase(), published: true },
     include: {
       user: { select: { lastLoginIp: true } },
+      blocks: {
+        where: { enabled: true },
+        orderBy: { position: "asc" },
+      },
+    },
+  });
+});
+
+export const getProfileByUsername = cache(async (username: string) => {
+  return prisma.profile.findFirst({
+    where: { username: username.toLowerCase() },
+    include: {
+      user: { select: { id: true, lastLoginIp: true } },
       blocks: {
         where: { enabled: true },
         orderBy: { position: "asc" },

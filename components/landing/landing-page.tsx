@@ -38,7 +38,7 @@ const Cta = dynamic(() =>
   import("@/components/landing/cta").then((m) => ({ default: m.Cta })),
 );
 
-export function LandingPage() {
+export function LandingPage({ aiEnabled = true }: { aiEnabled?: boolean }) {
   return (
     <div className="flex min-h-full flex-col">
       <Navbar />
@@ -50,8 +50,8 @@ export function LandingPage() {
         <HowItWorks />
         <InsightsShowcase />
         <Testimonials />
-        <Pricing />
-        <Faq />
+        <Pricing aiEnabled={aiEnabled} />
+        <Faq aiEnabled={aiEnabled} />
         <Cta />
       </main>
       <Footer />

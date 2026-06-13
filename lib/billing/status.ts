@@ -5,6 +5,7 @@ import {
   getMonthlyViewCount,
   getUserPlanTier,
 } from "@/lib/billing/access";
+import { isAiEnabled } from "@/lib/ai/config";
 import { isBillingEnabled } from "@/lib/billing/config";
 import { isStripeConfigured } from "@/lib/billing/stripe";
 import { prisma } from "@/lib/prisma";
@@ -42,6 +43,7 @@ export async function getBillingStatus(userId: string) {
   return {
     billingEnabled: isBillingEnabled(),
     stripeConfigured: isStripeConfigured(),
+    aiEnabled: isAiEnabled(),
     tier,
     limits,
     usage: {

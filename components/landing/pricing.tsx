@@ -8,11 +8,11 @@ import { FadeIn, Stagger, StaggerItem } from "@/components/common/motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
-import { MARKETING_PLANS } from "@/lib/billing/plans";
+import { MARKETING_PLANS, planFeaturesForDisplay } from "@/lib/billing/plans";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-export function Pricing() {
+export function Pricing({ aiEnabled = true }: { aiEnabled?: boolean }) {
   return (
     <section id="pricing" className="border-y border-clad-border bg-clad-surface-2/50 py-20 md:py-28">
       <Container>
@@ -63,7 +63,7 @@ export function Pricing() {
                     </p>
 
                     <ul className="mt-8 flex-1 space-y-3">
-                      {plan.features.map((feature) => (
+                      {planFeaturesForDisplay(plan.features, aiEnabled).map((feature) => (
                         <li
                           key={feature}
                           className="flex items-center gap-2 text-sm text-clad-ink-muted"

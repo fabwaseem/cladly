@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
+import { requireAiEnabled } from "@/lib/ai/guard";
 import { upgradeRequiredResponse } from "@/lib/billing/api-response";
 import { requireFeature } from "@/lib/billing/access";
 import {
@@ -37,6 +38,9 @@ function checkRateLimit(userId: string): boolean {
 export async function POST(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
   if (!session) return response;
+
+  const aiDenied = requireAiEnabled();
+  if (aiDenied) return aiDenied;
 
   const denied = await requireFeature(session.user.id, "aiSkin");
   if (denied) return upgradeRequiredResponse(denied);

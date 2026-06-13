@@ -182,6 +182,16 @@ export function planDisplayName(tier: PlanTier): string {
   return MARKETING_PLANS.find((plan) => plan.id === tier)?.name ?? tier;
 }
 
+const AI_MARKETING_FEATURE_PATTERN = /\bAI\b/i;
+
+export function planFeaturesForDisplay(
+  features: readonly string[],
+  aiEnabled: boolean,
+): string[] {
+  if (aiEnabled) return [...features];
+  return features.filter((feature) => !AI_MARKETING_FEATURE_PATTERN.test(feature));
+}
+
 /** SEO field keys that require Pro when billing is enabled. */
 export const PRO_SEO_FIELDS = [
   "seoTitle",

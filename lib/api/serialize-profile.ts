@@ -33,6 +33,7 @@ export function serializeProfileSummary(
     userId: profile.userId,
     username: profile.username,
     displayName: profile.displayName,
+    profileType: profile.profileType,
     bio: profile.bio,
     profession: profile.profession,
     professionOther: profile.professionOther,

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
+import { requireAiEnabled } from "@/lib/ai/guard";
 import { upgradeRequiredResponse } from "@/lib/billing/api-response";
 import { requireFeature } from "@/lib/billing/access";
 import { serializeProfile } from "@/lib/api/serialize-profile";
@@ -11,6 +12,9 @@ import { prisma } from "@/lib/prisma";
 export async function POST(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
   if (!session) return response;
+
+  const aiDenied = requireAiEnabled();
+  if (aiDenied) return aiDenied;
 
   const denied = await requireFeature(session.user.id, "aiEnhance");
   if (denied) return upgradeRequiredResponse(denied);

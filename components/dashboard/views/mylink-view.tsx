@@ -25,6 +25,7 @@ import { EnhancePageModal } from "@/components/dashboard/enhance/enhance-page-mo
 import { usePlanGate } from "@/components/dashboard/plan-provider";
 import { ProfileSwitcher } from "@/components/dashboard/profile-switcher";
 import { PhonePreview } from "@/components/dashboard/phone-preview";
+import { ProfileTypeField } from "@/components/dashboard/profile-type-field";
 import { ProfessionField } from "@/components/dashboard/profession-field";
 import {
   computeSeoPreview,
@@ -58,6 +59,7 @@ import {
 import { dashboardRoutes } from "@/lib/dashboard/nav";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
 import { isValidProfessionId, type ProfessionId } from "@/lib/professions";
+import { type ProfileType } from "@/lib/profile/types";
 import { toast } from "@/lib/toast";
 import { isPresetPlatform } from "@/lib/links/platforms";
 import { cn } from "@/lib/utils";
@@ -136,6 +138,7 @@ function ProfileEditModal({
 }) {
   const updateProfile = useUpdateProfile();
   const [displayName, setDisplayName] = useState(profile.displayName ?? "");
+  const [profileType, setProfileType] = useState<ProfileType>(profile.profileType);
   const [bio, setBio] = useState(profile.bio ?? "");
   const [username, setUsername] = useState(profile.username);
   const [profession, setProfession] = useState<ProfessionId | "">(
@@ -152,6 +155,7 @@ function ProfileEditModal({
   useEffect(() => {
     if (open) {
       setDisplayName(profile.displayName ?? "");
+      setProfileType(profile.profileType);
       setBio(profile.bio ?? "");
       setUsername(profile.username);
       setProfession(
@@ -168,6 +172,7 @@ function ProfileEditModal({
     setError(null);
     const parsed = updateProfileSchema.safeParse({
       displayName,
+      profileType,
       bio,
       username,
       ...(profession
@@ -175,7 +180,7 @@ function ProfileEditModal({
             profession,
             professionOther: profession === "other" ? professionOther : null,
           }
-        : {}),
+        : { profession: null, professionOther: null }),
     });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check your details");
@@ -222,12 +227,18 @@ function ProfileEditModal({
               className="flex min-h-24 w-full rounded-clad-md border border-clad-border-strong bg-clad-surface px-4 py-3 text-sm text-clad-ink transition-colors placeholder:text-clad-ink-muted focus-visible:border-clad-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clad-accent/15"
             />
           </div>
+          <ProfileTypeField
+            value={profileType}
+            onChange={setProfileType}
+            disabled={updateProfile.isPending}
+          />
           <ProfessionField
             profession={profession}
             professionOther={professionOther}
             onProfessionChange={setProfession}
             onProfessionOtherChange={setProfessionOther}
             disabled={updateProfile.isPending}
+            optional
             professionId="edit-profession"
             otherId="edit-profession-other"
           />
@@ -358,7 +369,7 @@ function ProfileHeader({
 const SEO_SCROLL_OFFSET = 96;
 
 export function MyLinkView({ profile }: MyLinkViewProps) {
-  const { requireFeature } = usePlanGate();
+  const { requireFeature, aiEnabled } = usePlanGate();
   const router = useRouter();
   const searchParams = useSearchParams();
   const activePage = mylinkTabFromSlug(searchParams.get("tab"));
@@ -471,16 +482,18 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
           </h2>
           <div className="flex items-center gap-2">
             <ProfileSwitcher activeProfile={profile} />
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                if (requireFeature("aiEnhance")) setEnhanceOpen(true);
-              }}
-            >
-              <Sparkle className="h-4 w-4 text-clad-accent" weight="duotone" />
-              Enhance
-            </Button>
+            {aiEnabled ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  if (requireFeature("aiEnhance")) setEnhanceOpen(true);
+                }}
+              >
+                <Sparkle className="h-4 w-4 text-clad-accent" weight="duotone" />
+                Enhance
+              </Button>
+            ) : null}
             <Button variant="secondary" size="icon" className="h-9 w-9" asChild>
               <Link href={dashboardRoutes.settings} aria-label="Page settings">
                 <GearSix className="h-4 w-4" weight="duotone" />
@@ -535,12 +548,14 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
           <PageSettingsPanel profile={profile} />
         )}
 
-        <EnhancePageModal
-          profile={profile}
-          open={enhanceOpen}
-          onOpenChange={setEnhanceOpen}
-          onPreviewChange={setEnhancePreview}
-        />
+        {aiEnabled ? (
+          <EnhancePageModal
+            profile={profile}
+            open={enhanceOpen}
+            onOpenChange={setEnhanceOpen}
+            onPreviewChange={setEnhancePreview}
+          />
+        ) : null}
         <AddBlockModal
           open={addOpen}
           onOpenChange={setAddOpen}
