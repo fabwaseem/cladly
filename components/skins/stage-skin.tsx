@@ -1,4 +1,5 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
+import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { getInitials } from "@/components/ui/avatar";
 import type { BannerBlockConfig } from "@/lib/blocks/types";
@@ -17,7 +18,6 @@ function findFirstBanner(
  * marquee ticker, and a perspective grid floor.
  */
 export function StageSkin({ profile }: SkinProps) {
-  const accent = profile.accentColor ?? "#e879f9";
   const tickerBanner = findFirstBanner(profile.blocks);
   const tickerText = tickerBanner
     ? [tickerBanner.block.config.title, tickerBanner.block.config.message]
@@ -26,9 +26,10 @@ export function StageSkin({ profile }: SkinProps) {
     : `${profile.displayName} is live — follow for more`;
 
   return (
-    <div
+    <SkinTokenShell
+      skinId={profile.skinId}
+      profile={profile}
       className="relative flex min-h-dvh flex-col items-center overflow-hidden bg-[#08060f] px-5 py-12 text-[#efeaf6]"
-      style={{ "--ssk-accent": accent } as React.CSSProperties}
     >
       <style>{`
         @keyframes ssk-spin { to { transform: rotate(360deg); } }
@@ -41,7 +42,7 @@ export function StageSkin({ profile }: SkinProps) {
         aria-hidden
         style={{
           background:
-            "radial-gradient(ellipse 75% 45% at 50% -5%, color-mix(in srgb, var(--ssk-accent) 26%, transparent), transparent 60%), radial-gradient(ellipse 50% 35% at 85% 60%, rgba(56,189,248,0.12), transparent 55%)",
+            "radial-gradient(ellipse 75% 45% at 50% -5%, color-mix(in srgb, var(--skin-accent) 26%, transparent), transparent 60%), radial-gradient(ellipse 50% 35% at 85% 60%, rgba(56,189,248,0.12), transparent 55%)",
         }}
       />
       {/* perspective grid floor */}
@@ -50,7 +51,7 @@ export function StageSkin({ profile }: SkinProps) {
         aria-hidden
         style={{
           background:
-            "linear-gradient(transparent, color-mix(in srgb, var(--ssk-accent) 7%, transparent)), repeating-linear-gradient(90deg, color-mix(in srgb, var(--ssk-accent) 14%, transparent) 0 1px, transparent 1px 56px), repeating-linear-gradient(0deg, color-mix(in srgb, var(--ssk-accent) 14%, transparent) 0 1px, transparent 1px 36px)",
+            "linear-gradient(transparent, color-mix(in srgb, var(--skin-accent) 7%, transparent)), repeating-linear-gradient(90deg, color-mix(in srgb, var(--skin-accent) 14%, transparent) 0 1px, transparent 1px 56px), repeating-linear-gradient(0deg, color-mix(in srgb, var(--skin-accent) 14%, transparent) 0 1px, transparent 1px 36px)",
           maskImage: "linear-gradient(transparent, black 70%)",
           WebkitMaskImage: "linear-gradient(transparent, black 70%)",
           transform: "perspective(420px) rotateX(48deg)",
@@ -67,7 +68,7 @@ export function StageSkin({ profile }: SkinProps) {
               className="absolute -inset-1 rounded-full"
               style={{
                 background:
-                  "conic-gradient(from 0deg, var(--ssk-accent), #38bdf8, #facc15, var(--ssk-accent))",
+                  "conic-gradient(from 0deg, var(--skin-accent), #38bdf8, #facc15, var(--skin-accent))",
                 animation: "ssk-spin 4s linear infinite, ssk-hue 3s ease-in-out infinite",
                 filter: "blur(6px)",
               }}
@@ -77,7 +78,7 @@ export function StageSkin({ profile }: SkinProps) {
               className="absolute inset-0 rounded-full"
               style={{
                 background:
-                  "conic-gradient(from 0deg, var(--ssk-accent), #38bdf8, #facc15, var(--ssk-accent))",
+                  "conic-gradient(from 0deg, var(--skin-accent), #38bdf8, #facc15, var(--skin-accent))",
                 animation: "ssk-spin 4s linear infinite",
               }}
             />
@@ -95,7 +96,7 @@ export function StageSkin({ profile }: SkinProps) {
           </h1>
           <p
             className="mt-2 font-mono text-[11px] uppercase tracking-[0.3em]"
-            style={{ color: "var(--ssk-accent)" }}
+            style={{ color: "var(--skin-accent)" }}
           >
             @{profile.username} · on air
           </p>
@@ -136,9 +137,9 @@ export function StageSkin({ profile }: SkinProps) {
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
           className="font-mono text-xs text-[#7a6f8f] transition-colors hover:text-white"
-          accentStyle={{ color: "var(--ssk-accent)" }}
+          accentStyle={{ color: "var(--skin-accent)" }}
         />
       </footer>
-    </div>
+    </SkinTokenShell>
   );
 }

@@ -1,4 +1,5 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
+import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -7,16 +8,16 @@ import type { SkinProps } from "@/lib/skins/types";
  * on blueprint blue, dimension annotations, and a proper drawing title block.
  */
 export function BlueprintSkin({ profile }: SkinProps) {
-  const accent = profile.accentColor ?? "#7dd3fc";
   const today = new Date();
   const drawingNo = `CL-${String(today.getFullYear()).slice(2)}${String(
     today.getMonth() + 1,
   ).padStart(2, "0")}`;
 
   return (
-    <div
+    <SkinTokenShell
+      skinId={profile.skinId}
+      profile={profile}
       className="relative flex min-h-dvh flex-col items-center bg-[#10366b] px-5 py-12 text-[#dbeafe]"
-      style={{ "--bpk-accent": accent } as React.CSSProperties}
     >
       {/* drafting grid */}
       <div
@@ -57,7 +58,7 @@ export function BlueprintSkin({ profile }: SkinProps) {
               </h1>
               <p
                 className="mt-2 text-[11px] uppercase tracking-[0.3em]"
-                style={{ color: "var(--bpk-accent)" }}
+                style={{ color: "var(--skin-accent)" }}
               >
                 @{profile.username}
               </p>
@@ -103,7 +104,7 @@ export function BlueprintSkin({ profile }: SkinProps) {
                   <p className="text-[8px] tracking-[0.2em] text-[#93b4d8]">Dwg №</p>
                   <p
                     className="mt-0.5 tracking-[0.1em]"
-                    style={{ color: "var(--bpk-accent)" }}
+                    style={{ color: "var(--skin-accent)" }}
                   >
                     {drawingNo}
                   </p>
@@ -118,9 +119,9 @@ export function BlueprintSkin({ profile }: SkinProps) {
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
           className="font-mono text-xs text-[#93b4d8] transition-colors hover:text-white"
-          accentStyle={{ color: "var(--bpk-accent)" }}
+          accentStyle={{ color: "var(--skin-accent)" }}
         />
       </footer>
-    </div>
+    </SkinTokenShell>
   );
 }

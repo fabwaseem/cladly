@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 type SkinBrandingLinkProps = {
   hideBranding?: boolean;
   className?: string;
+  style?: CSSProperties;
   accentClassName?: string;
   accentStyle?: CSSProperties;
   /** Renders "made with cladly" without accent styling on the word cladly. */
@@ -15,6 +16,7 @@ type SkinBrandingLinkProps = {
 export function SkinBrandingLink({
   hideBranding = false,
   className,
+  style,
   accentClassName,
   accentStyle,
   plain = false,
@@ -22,7 +24,7 @@ export function SkinBrandingLink({
   if (hideBranding) return null;
 
   return (
-    <Link href="/" className={className}>
+    <Link href="/" className={className} style={style}>
       {plain ? (
         "made with cladly"
       ) : (

@@ -1,10 +1,15 @@
 import type { BlockDto, ProfileDto, ProfileSummaryDto } from "@/lib/api/types";
 import type { BlockConfig, BlockData, BlockType } from "@/lib/blocks/types";
 import { isBlockType } from "@/lib/blocks/types";
+import { resolveBaseSkinId } from "@/lib/skins/custom-skin-id";
 import type {
   ProfileSummary,
   ProfileWithBlocks,
 } from "@/lib/services/profile";
+import {
+  getActiveSkinCustomization,
+  listCustomSkinsForProfile,
+} from "@/lib/services/skin-customization";
 
 type BlockRecord = ProfileWithBlocks["blocks"][number];
 
@@ -32,8 +37,6 @@ export function serializeProfileSummary(
     profession: profile.profession,
     professionOther: profile.professionOther,
     skinId: profile.skinId,
-    accentColor: profile.accentColor,
-    fontId: profile.fontId,
     published: profile.published,
     views: profile.views,
     createdAt: profile.createdAt.toISOString(),
@@ -41,9 +44,19 @@ export function serializeProfileSummary(
   };
 }
 
-export function serializeProfile(profile: ProfileWithBlocks): ProfileDto {
+export async function serializeProfile(
+  profile: ProfileWithBlocks,
+): Promise<ProfileDto> {
+  const [skinCustomization, customSkins] = await Promise.all([
+    getActiveSkinCustomization(profile.id, profile.skinId),
+    listCustomSkinsForProfile(profile.id),
+  ]);
+
   return {
     ...serializeProfileSummary(profile),
+    baseSkinId: resolveBaseSkinId(profile.skinId, skinCustomization),
+    skinCustomization,
+    customSkins,
     seoTitle: profile.seoTitle,
     seoDescription: profile.seoDescription,
     seoKeywords: profile.seoKeywords,

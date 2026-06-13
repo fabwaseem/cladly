@@ -1,4 +1,5 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
+import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -7,13 +8,13 @@ import type { SkinProps } from "@/lib/skins/types";
  * on the bio, chaptered links with dotted leaders, and a folio footer.
  */
 export function VerseSkin({ profile }: SkinProps) {
-  const accent = profile.accentColor ?? "#9f1239";
   const bio = profile.bio?.trim();
 
   return (
-    <div
+    <SkinTokenShell
+      skinId={profile.skinId}
+      profile={profile}
       className="relative flex min-h-dvh flex-col items-center bg-[#efe8da] px-5 py-12 text-[#2e2418] sm:py-14"
-      style={{ "--vsk-accent": accent } as React.CSSProperties}
     >
       {/* paper grain */}
       <div
@@ -48,7 +49,7 @@ export function VerseSkin({ profile }: SkinProps) {
             </h1>
             <p
               className="mt-2 font-serif text-sm italic"
-              style={{ color: "var(--vsk-accent)" }}
+              style={{ color: "var(--skin-accent)" }}
             >
               @{profile.username}
             </p>
@@ -56,7 +57,7 @@ export function VerseSkin({ profile }: SkinProps) {
             {/* fleuron divider */}
             <p
               className="mt-5 text-lg leading-none"
-              style={{ color: "var(--vsk-accent)" }}
+              style={{ color: "var(--skin-accent)" }}
               aria-hidden
             >
               ❦
@@ -68,7 +69,7 @@ export function VerseSkin({ profile }: SkinProps) {
             <p className="mt-6 font-serif text-[15px] leading-[1.85] text-[#54493a]">
               <span
                 className="float-left mr-2 mt-1 font-serif text-5xl font-bold leading-[0.8]"
-                style={{ color: "var(--vsk-accent)" }}
+                style={{ color: "var(--skin-accent)" }}
                 aria-hidden
               >
                 {bio.charAt(0)}
@@ -116,9 +117,9 @@ export function VerseSkin({ profile }: SkinProps) {
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
           className="font-serif text-xs italic text-[#998a72] transition-colors hover:text-[#2e2418]"
-          accentStyle={{ color: "var(--vsk-accent)" }}
+          accentStyle={{ color: "var(--skin-accent)" }}
         />
       </footer>
-    </div>
+    </SkinTokenShell>
   );
 }

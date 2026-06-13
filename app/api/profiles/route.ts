@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
   });
 
   return NextResponse.json(
-    { profile: serializeProfile(profile) },
+    { profile: await serializeProfile(profile) },
     { status: 201 },
   );
 }

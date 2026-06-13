@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 
 import { getPublishedProfile } from "@/lib/services/profile";
+import { getActiveSkinCustomization } from "@/lib/services/skin-customization";
+import { resolveProfileSkin } from "@/lib/skins/resolve-profile-skin";
 
 export const runtime = "nodejs";
 
@@ -11,7 +13,6 @@ type RouteContext = {
 };
 
 const USERNAME_PATTERN = /^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$/i;
-const HEX_COLOR_PATTERN = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 export async function GET(_request: Request, { params }: RouteContext) {
   const { username } = await params;
@@ -27,10 +28,12 @@ export async function GET(_request: Request, { params }: RouteContext) {
   }
 
   const displayName = profile.displayName ?? profile.username;
-  const accent =
-    profile.accentColor && HEX_COLOR_PATTERN.test(profile.accentColor)
-      ? profile.accentColor
-      : "#7b72ff";
+  const customization = await getActiveSkinCustomization(
+    profile.id,
+    profile.skinId,
+  );
+  const resolved = resolveProfileSkin(profile.skinId, customization);
+  const accent = resolved.tokens.colors.accent;
   const bio = profile.bio
     ? profile.bio.length > 140
       ? `${profile.bio.slice(0, 140)}…`

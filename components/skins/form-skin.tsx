@@ -1,4 +1,5 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
+import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { getInitials } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
@@ -8,12 +9,11 @@ import type { SkinProps } from "@/lib/skins/types";
  * stripes, links as numbered sets, and a power bar that fills on hover.
  */
 export function FormSkin({ profile }: SkinProps) {
-  const accent = profile.accentColor ?? "#a3e635";
-
   return (
-    <div
+    <SkinTokenShell
+      skinId={profile.skinId}
+      profile={profile}
       className="relative flex min-h-dvh flex-col items-center overflow-hidden bg-[#0d0f0a] px-5 py-12 text-[#eef2e6]"
-      style={{ "--fsk-accent": accent } as React.CSSProperties}
     >
       {/* glow */}
       <div
@@ -21,7 +21,7 @@ export function FormSkin({ profile }: SkinProps) {
         aria-hidden
         style={{
           background:
-            "radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in srgb, var(--fsk-accent) 14%, transparent), transparent 60%)",
+            "radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in srgb, var(--skin-accent) 14%, transparent), transparent 60%)",
         }}
       />
 
@@ -32,7 +32,7 @@ export function FormSkin({ profile }: SkinProps) {
           aria-hidden
           style={{
             background:
-              "repeating-linear-gradient(-45deg, var(--fsk-accent) 0 12px, transparent 12px 24px)",
+              "repeating-linear-gradient(-45deg, var(--skin-accent) 0 12px, transparent 12px 24px)",
             opacity: 0.85,
           }}
         />
@@ -43,9 +43,9 @@ export function FormSkin({ profile }: SkinProps) {
               className="flex h-18 w-18 shrink-0 -skew-x-3 items-center justify-center rounded-xl font-display text-2xl font-extrabold text-[#0d0f0a]"
               style={{
                 background:
-                  "linear-gradient(135deg, var(--fsk-accent), color-mix(in srgb, var(--fsk-accent) 60%, #34d399))",
+                  "linear-gradient(135deg, var(--skin-accent), color-mix(in srgb, var(--skin-accent) 60%, #34d399))",
                 boxShadow:
-                  "0 8px 32px color-mix(in srgb, var(--fsk-accent) 30%, transparent)",
+                  "0 8px 32px color-mix(in srgb, var(--skin-accent) 30%, transparent)",
               }}
             >
               {getInitials(profile.displayName)}
@@ -54,7 +54,7 @@ export function FormSkin({ profile }: SkinProps) {
             <div className="min-w-0">
               <p
                 className="font-mono text-[10px] font-bold uppercase tracking-[0.3em]"
-                style={{ color: "var(--fsk-accent)" }}
+                style={{ color: "var(--skin-accent)" }}
               >
                 Day {String(new Date().getDate()).padStart(2, "0")} — Training
               </p>
@@ -70,7 +70,7 @@ export function FormSkin({ profile }: SkinProps) {
           {profile.bio ? (
             <p
               className="mt-5 border-l-[3px] pl-4 text-sm leading-relaxed text-[#bcc7ab]"
-              style={{ borderColor: "var(--fsk-accent)" }}
+              style={{ borderColor: "var(--skin-accent)" }}
             >
               {profile.bio}
             </p>
@@ -106,7 +106,7 @@ export function FormSkin({ profile }: SkinProps) {
           />
 
           <p className="mt-7 text-center font-mono text-[10px] font-bold uppercase tracking-[0.35em] text-[#9aa68a]">
-            No excuses <span style={{ color: "var(--fsk-accent)" }}>///</span> just reps
+            No excuses <span style={{ color: "var(--skin-accent)" }}>///</span> just reps
           </p>
         </div>
       </main>
@@ -115,9 +115,9 @@ export function FormSkin({ profile }: SkinProps) {
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
           className="font-mono text-xs text-[#9aa68a] transition-colors hover:text-white"
-          accentStyle={{ color: "var(--fsk-accent)" }}
+          accentStyle={{ color: "var(--skin-accent)" }}
         />
       </footer>
-    </div>
+    </SkinTokenShell>
   );
 }

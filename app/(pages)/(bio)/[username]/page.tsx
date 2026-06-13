@@ -12,10 +12,15 @@ import { blockTrackedUrls, isBlockType, type BlockConfig } from "@/lib/blocks/ty
 import { buildProfileMetadata } from "@/lib/seo/profile-metadata";
 import { absoluteUrl } from "@/lib/seo/site";
 import { getPublishedProfile } from "@/lib/services/profile";
+import { getActiveSkinCustomization } from "@/lib/services/skin-customization";
+import { decodeSkinDraft } from "@/lib/skins/draft-url";
+import { resolveBaseSkinId } from "@/lib/skins/custom-skin-id";
+import { resolveProfileSkin } from "@/lib/skins/resolve-profile-skin";
 import type { BioBlock, BioProfile } from "@/lib/skins/types";
 
 type BioPageProps = {
   params: Promise<{ username: string }>;
+  searchParams: Promise<{ draft?: string }>;
 };
 
 export async function generateMetadata({
@@ -37,8 +42,9 @@ export async function generateMetadata({
   });
 }
 
-export default async function BioPage({ params }: BioPageProps) {
+export default async function BioPage({ params, searchParams }: BioPageProps) {
   const { username } = await params;
+  const { draft: draftParam } = await searchParams;
   const profile = await getPublishedProfile(username);
 
   if (!profile) {
@@ -56,19 +62,30 @@ export default async function BioPage({ params }: BioPageProps) {
         }) as BioBlock,
     );
 
+  const draftCustomization = decodeSkinDraft(draftParam);
+  const savedCustomization = await getActiveSkinCustomization(
+    profile.id,
+    profile.skinId,
+  );
+  const skinCustomization = draftCustomization ?? savedCustomization;
+  const resolvedSkin = resolveProfileSkin(
+    profile.skinId,
+    skinCustomization,
+    resolveBaseSkinId(profile.skinId, savedCustomization),
+  );
+
   const bioProfile: BioProfile = {
     username: profile.username,
     displayName: profile.displayName ?? profile.username,
     bio: profile.bio,
-    accentColor: profile.accentColor,
     skinId: profile.skinId,
     hideBranding: profile.hideBranding,
-    fontId: profile.fontId,
+    skinCustomization,
     blocks,
     links: bioLinksFromBlocks(blocks),
   };
 
-  const Skin = resolveSkinComponent(profile.skinId);
+  const Skin = resolveSkinComponent(profile.skinId, resolvedSkin.baseSkinId);
   const trackingToken = createTrackingToken(profile.username);
 
   const pageUrl = absoluteUrl(`/${profile.username}`);
@@ -91,7 +108,10 @@ export default async function BioPage({ params }: BioPageProps) {
   };
 
   return (
-    <ProfileThemeShell fontId={bioProfile.fontId}>
+    <ProfileThemeShell
+      fontDisplay={resolvedSkin.tokens.typography.fontDisplay}
+      fontBody={resolvedSkin.tokens.typography.fontBody}
+    >
       <BioViewTracker username={profile.username} token={trackingToken} />
       <JsonLd data={profilePageSchema} />
       <Skin profile={bioProfile} />

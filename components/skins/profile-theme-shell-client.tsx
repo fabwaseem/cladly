@@ -2,40 +2,49 @@
 
 import { useEffect } from "react";
 
-import { getProfileFontMeta } from "@/lib/fonts/profile-font-meta";
+import { extractFontFamilyName, loadGoogleFont } from "@/lib/skins/font-loader";
 import { cn } from "@/lib/utils";
 
 type ProfileThemeShellClientProps = {
-  fontId: string | null | undefined;
+  fontDisplay?: string;
+  fontBody?: string;
   children: React.ReactNode;
   className?: string;
 };
 
-/** Client-safe font wrapper for dashboard phone preview — loads one Google Font at a time. */
+/** Client-safe font wrapper for dashboard phone preview. */
 export function ProfileThemeShellClient({
-  fontId,
+  fontDisplay,
+  fontBody,
   children,
   className,
 }: ProfileThemeShellClientProps) {
-  const font = getProfileFontMeta(fontId);
-
   useEffect(() => {
-    const id = `cladly-preview-font-${font.id}`;
-    if (document.getElementById(id)) return;
+    if (fontDisplay) loadGoogleFont(fontDisplay);
+    if (fontBody) loadGoogleFont(fontBody);
+  }, [fontDisplay, fontBody]);
 
-    const link = document.createElement("link");
-    link.id = id;
-    link.rel = "stylesheet";
-    link.href = `https://fonts.googleapis.com/css2?family=${font.googleQuery}&display=swap`;
-    document.head.appendChild(link);
-  }, [font.id, font.googleQuery]);
+  const bodyFamily = fontBody ?? fontDisplay;
 
   return (
     <div
       className={cn("profile-skin-root", className)}
-      style={{ fontFamily: font.family }}
+      style={bodyFamily ? { fontFamily: bodyFamily } : undefined}
     >
       {children}
     </div>
   );
+}
+
+export function fontsFromTypography(
+  typography?: { fontDisplay?: string; fontBody?: string } | null,
+) {
+  return {
+    fontDisplay: typography?.fontDisplay,
+    fontBody: typography?.fontBody ?? typography?.fontDisplay,
+  };
+}
+
+export function displayFontLabel(fontDisplay?: string) {
+  return extractFontFamilyName(fontDisplay ?? "") ?? undefined;
 }

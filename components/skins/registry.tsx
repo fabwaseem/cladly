@@ -14,7 +14,8 @@ import { RoundsSkin } from "@/components/skins/rounds-skin";
 import { StageSkin } from "@/components/skins/stage-skin";
 import { TerminalSkin } from "@/components/skins/terminal-skin";
 import { VerseSkin } from "@/components/skins/verse-skin";
-import { DEFAULT_SKIN_ID } from "@/lib/skins/registry";
+import { DEFAULT_SKIN_ID, isValidSkinId } from "@/lib/skins/registry";
+import { isCustomSkinId } from "@/lib/skins/custom-skin-id";
 import type { SkinProps } from "@/lib/skins/types";
 
 /**
@@ -38,6 +39,16 @@ const skinComponents: Record<string, ComponentType<SkinProps>> = {
   "skin.verse": VerseSkin,
 };
 
-export function resolveSkinComponent(skinId: string): ComponentType<SkinProps> {
-  return skinComponents[skinId] ?? skinComponents[DEFAULT_SKIN_ID];
+export function resolveSkinComponent(
+  skinId: string,
+  baseSkinId?: string,
+): ComponentType<SkinProps> {
+  const componentId =
+    baseSkinId ??
+    (isCustomSkinId(skinId) ? DEFAULT_SKIN_ID : skinId);
+
+  return (
+    skinComponents[isValidSkinId(componentId) ? componentId : DEFAULT_SKIN_ID] ??
+    skinComponents[DEFAULT_SKIN_ID]
+  );
 }

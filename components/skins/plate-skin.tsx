@@ -1,4 +1,5 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
+import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -7,7 +8,6 @@ import type { SkinProps } from "@/lib/skins/types";
  * and dotted-leader menu lines.
  */
 export function PlateSkin({ profile }: SkinProps) {
-  const accent = profile.accentColor ?? "#c45c26";
   const serviceDate = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
@@ -15,9 +15,10 @@ export function PlateSkin({ profile }: SkinProps) {
   });
 
   return (
-    <div
+    <SkinTokenShell
+      skinId={profile.skinId}
+      profile={profile}
       className="skin-plate-root relative flex min-h-dvh flex-col bg-[#1a1208] px-4 py-10 text-[#2b2118] sm:px-6 sm:py-14"
-      style={{ "--psk-accent": accent } as React.CSSProperties}
     >
       <div className="skin-plate-glow pointer-events-none absolute inset-0" aria-hidden />
 
@@ -31,7 +32,7 @@ export function PlateSkin({ profile }: SkinProps) {
           <header className="border-b border-[#2b2118]/12 px-6 py-9 text-center sm:px-8">
             <p
               className="font-mono text-[10px] uppercase tracking-[0.4em]"
-              style={{ color: "var(--psk-accent)" }}
+              style={{ color: "var(--skin-accent)" }}
             >
               Chef&apos;s table
             </p>
@@ -54,7 +55,7 @@ export function PlateSkin({ profile }: SkinProps) {
             <div className="mb-6 flex items-center gap-3">
               <span
                 className="font-mono text-[10px] uppercase tracking-[0.32em]"
-                style={{ color: "var(--psk-accent)" }}
+                style={{ color: "var(--skin-accent)" }}
               >
                 La carte
               </span>
@@ -83,9 +84,9 @@ export function PlateSkin({ profile }: SkinProps) {
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
           className="mx-auto block w-fit font-mono text-[10px] uppercase tracking-[0.25em] text-[#faf3e8]/45 transition-colors hover:text-[#faf3e8]/80"
-          accentStyle={{ color: "var(--psk-accent)" }}
+          accentStyle={{ color: "var(--skin-accent)" }}
         />
       </div>
-    </div>
+    </SkinTokenShell>
   );
 }

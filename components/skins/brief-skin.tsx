@@ -1,4 +1,5 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
+import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -7,7 +8,6 @@ import type { SkinProps } from "@/lib/skins/types";
  * and asymmetric letterhead — not a centered menu card.
  */
 export function BriefSkin({ profile }: SkinProps) {
-  const accent = profile.accentColor ?? "#1e3a5f";
   const filed = new Date().toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
@@ -15,16 +15,17 @@ export function BriefSkin({ profile }: SkinProps) {
   });
 
   return (
-    <div
+    <SkinTokenShell
+      skinId={profile.skinId}
+      profile={profile}
       className="skin-brief-root relative flex min-h-dvh flex-col bg-[#c8ccd4] px-4 py-8 text-[#22272e] sm:px-6 sm:py-12"
-      style={{ "--bsk-accent": accent } as React.CSSProperties}
     >
       <div className="skin-brief-desk pointer-events-none absolute inset-0" aria-hidden />
 
       <main className="relative mx-auto w-full max-w-lg flex-1">
         <div
           className="skin-brief-document relative overflow-hidden bg-[#fbfaf7] shadow-[0_2px_0_rgba(34,39,46,0.06),0_28px_70px_rgba(34,39,46,0.18)]"
-          style={{ borderLeft: `4px solid ${accent}` }}
+          style={{ borderLeft: `4px solid var(--skin-accent)` }}
         >
           <div className="skin-brief-tab absolute -top-px left-8 border border-b-0 border-[#22272e]/12 bg-[#e8e2d6] px-4 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.28em] text-[#4d5564]">
             Matter file
@@ -82,7 +83,7 @@ export function BriefSkin({ profile }: SkinProps) {
               <div className="min-w-0 flex-1">
                 <p
                   className="truncate font-serif text-lg italic"
-                  style={{ color: "var(--bsk-accent)" }}
+                  style={{ color: "var(--skin-accent)" }}
                 >
                   {profile.displayName}
                 </p>
@@ -107,9 +108,9 @@ export function BriefSkin({ profile }: SkinProps) {
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
           className="mx-auto block w-fit font-mono text-[10px] uppercase tracking-[0.22em] text-[#5c6573] transition-colors hover:text-[#22272e]"
-          accentStyle={{ color: "var(--bsk-accent)" }}
+          accentStyle={{ color: "var(--skin-accent)" }}
         />
       </div>
-    </div>
+    </SkinTokenShell>
   );
 }

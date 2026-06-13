@@ -4,9 +4,10 @@ import { BatteryFull, CellSignalFull, WifiHigh } from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { PhonePreviewSkin } from "@/components/dashboard/phone-preview-skin";
-import { ProfileThemeShellClient } from "@/components/skins/profile-theme-shell-client";
+import { ProfileThemeShellClient, fontsFromTypography } from "@/components/skins/profile-theme-shell-client";
 import type { ProfileDto } from "@/lib/api/types";
 import { bioLinksFromBlocks } from "@/lib/blocks/derive";
+import { resolveProfileSkin } from "@/lib/skins/resolve-profile-skin";
 import type { BioProfile } from "@/lib/skins/types";
 import { cn } from "@/lib/utils";
 
@@ -49,18 +50,25 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
     .sort((a, b) => a.position - b.position)
     .map(({ id, type, config }) => ({ id, type, config }) as BioProfile["blocks"][number]);
 
+  const previewSkin = resolveProfileSkin(
+    profile.skinId,
+    profile.skinCustomization,
+    profile.baseSkinId,
+  );
+
   const bioProfile: BioProfile = {
     username: profile.username,
     displayName: profile.displayName ?? profile.username,
     bio: profile.bio,
-    accentColor: profile.accentColor,
     skinId: profile.skinId,
     hideBranding: profile.hideBranding,
-    fontId: profile.fontId,
+    skinCustomization: profile.skinCustomization,
     blocks,
     links: bioLinksFromBlocks(blocks),
     preview: true,
   };
+
+  const previewFonts = fontsFromTypography(previewSkin.tokens.typography);
 
   useLayoutEffect(() => {
     const screen = screenRef.current;
@@ -155,10 +163,15 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
               }
             >
               <ProfileThemeShellClient
-                fontId={bioProfile.fontId}
+                fontDisplay={previewFonts.fontDisplay}
+                fontBody={previewFonts.fontBody}
                 className="min-h-full flex flex-1 flex-col"
               >
-                <PhonePreviewSkin skinId={profile.skinId} profile={bioProfile} />
+                <PhonePreviewSkin
+                  skinId={profile.skinId}
+                  baseSkinId={previewSkin.baseSkinId}
+                  profile={bioProfile}
+                />
               </ProfileThemeShellClient>
             </div>
           </div>

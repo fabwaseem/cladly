@@ -2,13 +2,18 @@ import { BlockRenderer } from "@/components/bio/blocks/block-renderer";
 import { SkinBlockIndex } from "@/components/skins/shared/skin-block-index";
 import { getBlockSpan, spanToClass } from "@/lib/skins/block-spans";
 import { skinBlockTokenStyle } from "@/lib/skins/block-tokens";
+import { resolveBaseSkinId } from "@/lib/skins/custom-skin-id";
+import { getSkinTokens } from "@/lib/skins/definitions";
 import { skinGridShellClass } from "@/lib/skins/grid-shells";
 import {
   getSkinLayout,
-  layoutGapClass,
   layoutGridClass,
 } from "@/lib/skins/layouts";
 import { getRhythmClasses } from "@/lib/skins/rhythm";
+import {
+  blockSpacingToGapClass,
+  resolveTokens,
+} from "@/lib/skins/resolve-tokens";
 import type { BioProfile } from "@/lib/skins/types";
 import { getBlockZone, zoneClass } from "@/lib/skins/zones";
 import { cn } from "@/lib/utils";
@@ -31,7 +36,13 @@ export function SkinBlocks({
   sectionLabel,
   excludeBlockIds = [],
 }: SkinBlocksProps) {
-  const layout = getSkinLayout(profile.skinId);
+  const baseSkinId = resolveBaseSkinId(profile.skinId, profile.skinCustomization);
+  const layoutConfig = getSkinLayout(baseSkinId);
+  const tokens = resolveTokens(
+    getSkinTokens(baseSkinId),
+    profile.skinCustomization ?? undefined,
+  );
+  const gapClass = blockSpacingToGapClass(tokens.layout.blockSpacing);
   const exclude = new Set(excludeBlockIds);
   const blocks = profile.blocks.filter((block) => !exclude.has(block.id));
 
@@ -39,14 +50,14 @@ export function SkinBlocks({
     return empty ? <>{empty}</> : null;
   }
 
-  const gridShell = skinGridShellClass(profile.skinId);
+  const gridShell = skinGridShellClass(baseSkinId);
 
   return (
     <div
       className={cn("skin-blocks-root", className)}
-      data-skin={profile.skinId}
-      data-layout={layout.mode}
-      style={skinBlockTokenStyle(profile.skinId)}
+      data-skin={baseSkinId}
+      data-layout={layoutConfig.mode}
+      style={skinBlockTokenStyle(baseSkinId, profile)}
     >
       {sectionLabel ? (
         <div className="skin-blocks-section-label mb-3">{sectionLabel}</div>
@@ -54,18 +65,18 @@ export function SkinBlocks({
 
       <div
         className={cn(
-          layoutGridClass(layout.mode),
-          layoutGapClass(layout.gap),
+          layoutGridClass(layoutConfig.mode),
+          gapClass,
           gridShell,
         )}
       >
         {blocks.map((block, index) => {
-          const span = getBlockSpan(block.type, layout.mode, index, profile.skinId);
-          const cellClass = spanToClass(span, layout.mode, index, profile.skinId);
-          const zone = getBlockZone(profile.skinId, index);
-          const rhythm = getRhythmClasses(profile.skinId, index, block.type);
+          const span = getBlockSpan(block.type, layoutConfig.mode, index, baseSkinId);
+          const cellClass = spanToClass(span, layoutConfig.mode, index, baseSkinId);
+          const zone = getBlockZone(baseSkinId, index);
+          const rhythm = getRhythmClasses(baseSkinId, index, block.type);
           const isFirstButton =
-            profile.skinId === "skin.stage" &&
+            baseSkinId === "skin.stage" &&
             block.type === "button" &&
             blocks.findIndex((b) => b.type === "button") === index;
 
@@ -83,7 +94,7 @@ export function SkinBlocks({
               data-block-index={index}
               data-zone={zone}
             >
-              <SkinBlockIndex skinId={profile.skinId} index={index} />
+              <SkinBlockIndex skinId={baseSkinId} index={index} />
               <div className="skin-block-content min-w-0 flex-1">
                 <BlockRenderer
                   block={block}

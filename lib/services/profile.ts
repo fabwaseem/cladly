@@ -22,8 +22,6 @@ export const profileSummarySelect = {
   profession: true,
   professionOther: true,
   skinId: true,
-  accentColor: true,
-  fontId: true,
   published: true,
   views: true,
   createdAt: true,

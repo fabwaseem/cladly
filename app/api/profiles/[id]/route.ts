@@ -8,6 +8,7 @@ import {
   isUsernameTaken,
   profileWithBlocksInclude,
 } from "@/lib/services/profile";
+import { isOwnedCustomSkinId } from "@/lib/services/skin-customization";
 import { isValidSkinId } from "@/lib/skins/registry";
 import { updateProfileSchema } from "@/lib/validations/profile";
 
@@ -24,7 +25,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
   }
 
-  return NextResponse.json({ profile: serializeProfile(profile) });
+  return NextResponse.json({ profile: await serializeProfile(profile) });
 }
 
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
@@ -56,8 +57,14 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     );
   }
 
-  if (skinId && !isValidSkinId(skinId)) {
-    return NextResponse.json({ error: "Unknown skin" }, { status: 400 });
+  if (skinId) {
+    const validBuiltin = isValidSkinId(skinId);
+    const validCustom =
+      !validBuiltin && (await isOwnedCustomSkinId(profile.id, skinId));
+
+    if (!validBuiltin && !validCustom) {
+      return NextResponse.json({ error: "Unknown skin" }, { status: 400 });
+    }
   }
 
   const updated = await prisma.profile.update({
@@ -70,7 +77,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     include: profileWithBlocksInclude,
   });
 
-  return NextResponse.json({ profile: serializeProfile(updated) });
+  return NextResponse.json({ profile: await serializeProfile(updated) });
 }
 
 export async function DELETE(request: NextRequest, { params }: RouteContext) {

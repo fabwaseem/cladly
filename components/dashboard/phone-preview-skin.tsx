@@ -3,8 +3,10 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 
-import type { BioProfile } from "@/lib/skins/types";
+import { useSkinTokenPreview } from "@/lib/skins/hooks/use-skin-token-preview";
+import { resolveBaseSkinId } from "@/lib/skins/custom-skin-id";
 import { DEFAULT_SKIN_ID } from "@/lib/skins/registry";
+import type { BioProfile } from "@/lib/skins/types";
 
 const PreviewSkeleton = () => (
   <div className="min-h-full animate-pulse bg-clad-surface-2/60" />
@@ -71,10 +73,21 @@ const skinComponents: Record<string, ComponentType<{ profile: BioProfile }>> = {
 
 type PhonePreviewSkinProps = {
   skinId: string;
+  baseSkinId: string;
   profile: BioProfile;
 };
 
-export function PhonePreviewSkin({ skinId, profile }: PhonePreviewSkinProps) {
-  const Skin = skinComponents[skinId] ?? skinComponents[DEFAULT_SKIN_ID];
+export function PhonePreviewSkin({
+  skinId,
+  baseSkinId,
+  profile,
+}: PhonePreviewSkinProps) {
+  useSkinTokenPreview(true);
+  const componentSkinId = resolveBaseSkinId(
+    skinId,
+    profile.skinCustomization,
+    baseSkinId,
+  );
+  const Skin = skinComponents[componentSkinId] ?? skinComponents[DEFAULT_SKIN_ID];
   return <Skin profile={profile} />;
 }

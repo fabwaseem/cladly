@@ -1,4 +1,5 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
+import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -7,13 +8,13 @@ import type { SkinProps } from "@/lib/skins/types";
  * thumbnail index of links and blocks in page order.
  */
 export function AtelierSkin({ profile }: SkinProps) {
-  const accent = profile.accentColor ?? "#B45309";
   const year = new Date().getFullYear();
 
   return (
-    <div
+    <SkinTokenShell
+      skinId={profile.skinId}
+      profile={profile}
       className="skin-atelier-root relative min-h-dvh bg-[#FAFAF9] text-[#1C1917]"
-      style={{ "--ask-accent": accent } as React.CSSProperties}
     >
       <div className="skin-atelier-guides pointer-events-none absolute inset-0" aria-hidden />
 
@@ -28,9 +29,9 @@ export function AtelierSkin({ profile }: SkinProps) {
           <span
             className="rounded-full border px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em]"
             style={{
-              borderColor: `color-mix(in srgb, ${accent} 45%, #E7E5E4)`,
-              color: accent,
-              background: `color-mix(in srgb, ${accent} 6%, white)`,
+              borderColor: `color-mix(in srgb, var(--skin-accent) 45%, #E7E5E4)`,
+              color: "var(--skin-accent)",
+              background: `color-mix(in srgb, var(--skin-accent) 6%, white)`,
             }}
           >
             Open for projects
@@ -87,6 +88,6 @@ export function AtelierSkin({ profile }: SkinProps) {
           </div>
         </footer>
       </div>
-    </div>
+    </SkinTokenShell>
   );
 }

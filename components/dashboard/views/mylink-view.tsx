@@ -29,10 +29,8 @@ import {
   type SeoPreviewData,
 } from "@/components/dashboard/seo-preview";
 import { PageSeoPanel } from "@/components/dashboard/views/page-seo-panel";
-import {
-  PageSettingsPanel,
-  type AppearancePreviewData,
-} from "@/components/dashboard/views/page-settings-panel";
+import { PageSettingsPanel } from "@/components/dashboard/views/page-settings-panel";
+import { CustomizeView } from "@/components/dashboard/views/customize-view";
 import { SkinPicker } from "@/components/dashboard/views/skin-view";
 import { PlatformIcon } from "@/components/icons/platform-icon";
 import { Avatar } from "@/components/ui/avatar";
@@ -58,6 +56,7 @@ import { isValidProfessionId, type ProfessionId } from "@/lib/professions";
 import { toast } from "@/lib/toast";
 import { isPresetPlatform } from "@/lib/links/platforms";
 import { cn } from "@/lib/utils";
+import type { SkinCustomizationDto } from "@/lib/skins/tokens";
 import { updateProfileSchema } from "@/lib/validations/profile";
 
 type MyLinkViewProps = {
@@ -396,22 +395,12 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
   const [seoPreview, setSeoPreview] = useState<SeoPreviewData>(() =>
     computeSeoPreview(profile),
   );
-  const [appearancePreview, setAppearancePreview] =
-    useState<AppearancePreviewData>(() => ({
-      fontId: profile.fontId,
-      accentColor: profile.accentColor,
-    }));
+  const [skinCustomizationPreview, setSkinCustomizationPreview] =
+    useState<SkinCustomizationDto | null>(profile.skinCustomization);
 
   const handleSeoPreviewChange = useCallback((preview: SeoPreviewData) => {
     setSeoPreview(preview);
   }, []);
-
-  const handleAppearancePreviewChange = useCallback(
-    (preview: AppearancePreviewData) => {
-      setAppearancePreview(preview);
-    },
-    [],
-  );
 
   const handleAddBlock = useCallback(() => {
     if (activePage !== "Blocks") {
@@ -436,13 +425,10 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
   }, [activePage, profile]);
 
   useEffect(() => {
-    if (activePage === "Settings") {
-      setAppearancePreview({
-        fontId: profile.fontId,
-        accentColor: profile.accentColor,
-      });
+    if (activePage === "Customize") {
+      setSkinCustomizationPreview(profile.skinCustomization);
     }
-  }, [activePage, profile]);
+  }, [activePage, profile.skinCustomization, profile.skinId]);
 
   useEffect(() => {
     if (activePage !== "Page SEO") return;
@@ -462,13 +448,16 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
   }, [activePage]);
 
   const showSeoSidebar = activePage === "Page SEO";
-  const previewProfile = useMemo(
-    () =>
-      activePage === "Settings"
-        ? { ...profile, ...appearancePreview }
-        : profile,
-    [activePage, profile, appearancePreview],
-  );
+
+  const previewProfile = useMemo(() => {
+    if (activePage === "Customize") {
+      return {
+        ...profile,
+        skinCustomization: skinCustomizationPreview,
+      };
+    }
+    return profile;
+  }, [activePage, profile, skinCustomizationPreview]);
   const sidebarPreview = useMemo(
     () =>
       showSeoSidebar ? (
@@ -566,6 +555,11 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
             </p>
             <SkinPicker profile={profile} />
           </div>
+        ) : activePage === "Customize" ? (
+          <CustomizeView
+            profile={profile}
+            onCustomizationChange={setSkinCustomizationPreview}
+          />
         ) : activePage === "Page SEO" ? (
           <div ref={seoAnchorRef}>
             <PageSeoPanel
@@ -574,10 +568,7 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
             />
           </div>
         ) : (
-          <PageSettingsPanel
-            profile={profile}
-            onPreviewChange={handleAppearancePreviewChange}
-          />
+          <PageSettingsPanel profile={profile} />
         )}
 
         <EnhanceModal open={enhanceOpen} onOpenChange={setEnhanceOpen} />

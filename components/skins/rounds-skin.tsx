@@ -1,4 +1,5 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
+import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { getInitials } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
@@ -8,12 +9,11 @@ import type { SkinProps } from "@/lib/skins/types";
  * "accepting patients" status, and a single-column care options stack.
  */
 export function RoundsSkin({ profile }: SkinProps) {
-  const accent = profile.accentColor ?? "#2563eb";
-
   return (
-    <div
+    <SkinTokenShell
+      skinId={profile.skinId}
+      profile={profile}
       className="relative flex min-h-dvh flex-col items-center bg-[#f4f7fb] px-5 py-12 text-[#16243a]"
-      style={{ "--rsk-accent": accent } as React.CSSProperties}
     >
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.5]"
@@ -31,7 +31,7 @@ export function RoundsSkin({ profile }: SkinProps) {
             className="h-20"
             style={{
               background:
-                "linear-gradient(120deg, color-mix(in srgb, var(--rsk-accent) 14%, white), color-mix(in srgb, var(--rsk-accent) 5%, white))",
+                "linear-gradient(120deg, color-mix(in srgb, var(--skin-accent) 14%, white), color-mix(in srgb, var(--skin-accent) 5%, white))",
             }}
           />
 
@@ -39,7 +39,7 @@ export function RoundsSkin({ profile }: SkinProps) {
             <div className="flex items-end justify-between gap-3">
               <span
                 className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-white bg-[#eaf1fa] font-display text-2xl font-bold shadow-[0_8px_24px_rgba(22,36,58,0.12)]"
-                style={{ color: "var(--rsk-accent)" }}
+                style={{ color: "var(--skin-accent)" }}
               >
                 {getInitials(profile.displayName)}
               </span>
@@ -58,7 +58,7 @@ export function RoundsSkin({ profile }: SkinProps) {
             </h1>
             <p
               className="mt-1 text-xs font-semibold uppercase tracking-[0.18em]"
-              style={{ color: "var(--rsk-accent)" }}
+              style={{ color: "var(--skin-accent)" }}
             >
               @{profile.username}
             </p>
@@ -94,9 +94,9 @@ export function RoundsSkin({ profile }: SkinProps) {
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
           className="text-xs text-[#8da1bb] transition-colors hover:text-[#16243a]"
-          accentStyle={{ color: "var(--rsk-accent)" }}
+          accentStyle={{ color: "var(--skin-accent)" }}
         />
       </footer>
-    </div>
+    </SkinTokenShell>
   );
 }

@@ -1,13 +1,16 @@
 "use client";
 
-import { CheckCircle, CircleNotch } from "@phosphor-icons/react";
+import { CheckCircle, CircleNotch, Trash } from "@phosphor-icons/react";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { ProfileDto } from "@/lib/api/types";
+import { PROFILE_QUERY_KEY } from "@/lib/hooks/use-profile";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
-import { SKINS } from "@/lib/skins/registry";
+import { isCustomSkinId, toCustomSkinId } from "@/lib/skins/custom-skin-id";
+import { SKINS, getSkinMeta } from "@/lib/skins/registry";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -15,10 +18,120 @@ type SkinViewProps = {
   profile: ProfileDto;
 };
 
+function CustomSkinCard({
+  profile,
+  custom,
+  isActive,
+}: {
+  profile: ProfileDto;
+  custom: ProfileDto["customSkins"][number];
+  isActive: boolean;
+}) {
+  const updateProfile = useUpdateProfile();
+  const queryClient = useQueryClient();
+  const skinId = toCustomSkinId(custom.id);
+  const baseMeta = getSkinMeta(custom.baseSkinId);
+
+  async function handleDelete() {
+    try {
+      const response = await fetch(
+        `/api/skins/customize?profileId=${profile.id}&customizationId=${custom.id}`,
+        { method: "DELETE" },
+      );
+      if (!response.ok) throw new Error("Delete failed");
+
+      const data = (await response.json()) as { profile?: ProfileDto };
+      if (data.profile) {
+        queryClient.setQueryData(PROFILE_QUERY_KEY, { profile: data.profile });
+      } else {
+        await queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
+      }
+
+      toast.success("Custom skin deleted");
+    } catch {
+      toast.error("Could not delete custom skin");
+    }
+  }
+
+  return (
+    <Card
+      className={cn(
+        "flex flex-col overflow-hidden p-0 transition-all",
+        isActive && "ring-2 ring-clad-accent/35",
+      )}
+    >
+      <div
+        className="flex h-24 items-start justify-between p-5"
+        style={{
+          background: `linear-gradient(135deg, ${custom.previewAccent ?? "#5B4FE8"}33, ${custom.previewAccent ?? "#5B4FE8"}11)`,
+        }}
+      >
+        <Badge variant="neutral" className="text-[10px]">
+          Custom · {baseMeta.name}
+        </Badge>
+        {isActive ? (
+          <CheckCircle className="h-6 w-6 shrink-0 text-clad-accent" weight="duotone" />
+        ) : null}
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex flex-1 items-start justify-between gap-3">
+          <div>
+            <h3 className="font-display text-xl font-bold text-clad-ink">
+              {custom.name}
+            </h3>
+            <p className="mt-1 text-sm text-clad-ink-muted">
+              Your personalized {baseMeta.name} look
+            </p>
+          </div>
+        </div>
+        <div className="mt-4 flex gap-2">
+          <Button
+            variant={isActive ? "secondary" : "primary"}
+            size="sm"
+            className="flex-1"
+            disabled={isActive || updateProfile.isPending}
+            onClick={() => {
+              if (isActive) return;
+              updateProfile.mutate(
+                { skinId },
+                {
+                  onSuccess: () => toast.success(`${custom.name} applied`),
+                  onError: (err) =>
+                    toast.error(
+                      err instanceof Error ? err.message : "Could not update skin",
+                    ),
+                },
+              );
+            }}
+          >
+            {updateProfile.isPending ? (
+              <CircleNotch className="h-4 w-4 animate-spin" />
+            ) : isActive ? (
+              "Current skin"
+            ) : (
+              "Wear this"
+            )}
+          </Button>
+          <Button
+            variant="secondary"
+            size="icon"
+            className="h-9 w-9 shrink-0"
+            disabled={updateProfile.isPending}
+            onClick={() => void handleDelete()}
+            aria-label={`Delete ${custom.name}`}
+          >
+            <Trash className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 export function SkinPicker({ profile }: SkinViewProps) {
   const updateProfile = useUpdateProfile();
 
-  function handleSelect(skinId: string) {
+  function handleSelectBuiltin(skinId: string) {
     if (skinId === profile.skinId) return;
     const skin = SKINS.find((item) => item.id === skinId);
     updateProfile.mutate(
@@ -32,70 +145,107 @@ export function SkinPicker({ profile }: SkinViewProps) {
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {SKINS.map((skin) => {
-        const isActive = skin.id === profile.skinId;
+    <div className="space-y-8">
+      {profile.customSkins.length > 0 ? (
+        <div className="space-y-4">
+          <div>
+            <h3 className="font-display text-lg font-bold text-clad-ink">
+              Your custom skins
+            </h3>
+            <p className="text-sm text-clad-ink-muted">
+              Saved looks from the Customize tab.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {profile.customSkins.map((custom) => (
+              <CustomSkinCard
+                key={custom.id}
+                profile={profile}
+                custom={custom}
+                isActive={profile.skinId === toCustomSkinId(custom.id)}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
 
-        return (
-          <Card
-            key={skin.id}
-            className={cn(
-              "flex flex-col overflow-hidden p-0 transition-all",
-              isActive && "ring-2 ring-clad-accent/35",
-              skin.comingSoon && "opacity-80",
-            )}
-          >
-            <div
-              className={cn(
-                "flex h-24 items-start justify-between bg-gradient-to-br p-5",
-                skin.previewAccent,
-              )}
-            >
-              <Badge variant="neutral" className="text-[10px]">
-                {skin.profession}
-              </Badge>
-              {skin.comingSoon ? (
-                <Badge variant="pro" className="text-[10px]">
-                  Soon
-                </Badge>
-              ) : null}
-            </div>
-            <div className="flex flex-1 flex-col p-5">
-              <div className="flex flex-1 items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-xl font-bold text-clad-ink">
-                    {skin.name}
-                  </h3>
-                  <p className="mt-1 text-sm text-clad-ink-muted">{skin.tagline}</p>
-                </div>
-                {isActive ? (
-                  <CheckCircle
-                    className="h-6 w-6 shrink-0 text-clad-accent"
-                    weight="duotone"
-                  />
-                ) : null}
-              </div>
-              <Button
-                variant={isActive || skin.comingSoon ? "secondary" : "primary"}
-                size="sm"
-                className="mt-4 w-full"
-                disabled={isActive || skin.comingSoon || updateProfile.isPending}
-                onClick={() => handleSelect(skin.id)}
-              >
-                {updateProfile.isPending ? (
-                  <CircleNotch className="h-4 w-4 animate-spin" />
-                ) : isActive ? (
-                  "Current skin"
-                ) : skin.comingSoon ? (
-                  "Coming soon"
-                ) : (
-                  `Wear ${skin.name}`
+      <div className="space-y-4">
+        <div>
+          <h3 className="font-display text-lg font-bold text-clad-ink">
+            Built-in skins
+          </h3>
+          <p className="text-sm text-clad-ink-muted">
+            Start from a template, then customize in the Customize tab.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {SKINS.map((skin) => {
+            const isActiveBuiltin = profile.skinId === skin.id;
+
+            return (
+              <Card
+                key={skin.id}
+                className={cn(
+                  "flex flex-col overflow-hidden p-0 transition-all",
+                  isActiveBuiltin && "ring-2 ring-clad-accent/35",
+                  skin.comingSoon && "opacity-80",
                 )}
-              </Button>
-            </div>
-          </Card>
-        );
-      })}
+              >
+                <div
+                  className={cn(
+                    "flex h-24 items-start justify-between bg-gradient-to-br p-5",
+                    skin.previewAccent,
+                  )}
+                >
+                  <Badge variant="neutral" className="text-[10px]">
+                    {skin.profession}
+                  </Badge>
+                  {skin.comingSoon ? (
+                    <Badge variant="pro" className="text-[10px]">
+                      Soon
+                    </Badge>
+                  ) : null}
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex flex-1 items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-xl font-bold text-clad-ink">
+                        {skin.name}
+                      </h3>
+                      <p className="mt-1 text-sm text-clad-ink-muted">{skin.tagline}</p>
+                    </div>
+                    {isActiveBuiltin ? (
+                      <CheckCircle
+                        className="h-6 w-6 shrink-0 text-clad-accent"
+                        weight="duotone"
+                      />
+                    ) : null}
+                  </div>
+                  <Button
+                    variant={isActiveBuiltin || skin.comingSoon ? "secondary" : "primary"}
+                    size="sm"
+                    className="mt-4 w-full"
+                    disabled={
+                      isActiveBuiltin || skin.comingSoon || updateProfile.isPending
+                    }
+                    onClick={() => handleSelectBuiltin(skin.id)}
+                  >
+                    {updateProfile.isPending ? (
+                      <CircleNotch className="h-4 w-4 animate-spin" />
+                    ) : isActiveBuiltin ? (
+                      "Current skin"
+                    ) : skin.comingSoon ? (
+                      "Coming soon"
+                    ) : (
+                      `Wear ${skin.name}`
+                    )}
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

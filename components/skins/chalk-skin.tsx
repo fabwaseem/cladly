@@ -1,4 +1,5 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
+import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -30,12 +31,11 @@ function ChalkUnderline({ className }: { className?: string }) {
  * with tick boxes.
  */
 export function ChalkSkin({ profile }: SkinProps) {
-  const accent = profile.accentColor ?? "#fde68a";
-
   return (
-    <div
+    <SkinTokenShell
+      skinId={profile.skinId}
+      profile={profile}
       className="relative flex min-h-dvh flex-col items-center bg-[#2a3b33] px-5 py-12 text-[#e9ebe4]"
-      style={{ "--csk-accent": accent } as React.CSSProperties}
     >
       {/* chalk dust + board shading */}
       <div
@@ -65,7 +65,7 @@ export function ChalkSkin({ profile }: SkinProps) {
 
             <p
               className="mt-3 font-mono text-[11px] uppercase tracking-[0.25em]"
-              style={{ color: "var(--csk-accent)" }}
+              style={{ color: "var(--skin-accent)" }}
             >
               @{profile.username}
             </p>
@@ -109,7 +109,7 @@ export function ChalkSkin({ profile }: SkinProps) {
           <span className="h-1.5 w-8 rounded-full bg-[#f5f2e8]/90" aria-hidden />
           <span
             className="h-1.5 w-5 rounded-full"
-            style={{ backgroundColor: "var(--csk-accent)" }}
+            style={{ backgroundColor: "var(--skin-accent)" }}
             aria-hidden
           />
         </div>
@@ -119,9 +119,9 @@ export function ChalkSkin({ profile }: SkinProps) {
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
           className="font-mono text-xs text-[#9fb0a4] transition-colors hover:text-white"
-          accentStyle={{ color: "var(--csk-accent)" }}
+          accentStyle={{ color: "var(--skin-accent)" }}
         />
       </footer>
-    </div>
+    </SkinTokenShell>
   );
 }

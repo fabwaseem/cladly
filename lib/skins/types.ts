@@ -1,4 +1,5 @@
 import type { BlockData } from "@/lib/blocks/types";
+import type { SkinCustomizationDto, UserSkinCustomization } from "@/lib/skins/tokens";
 
 export type BioLink = {
   id: string;
@@ -13,10 +14,10 @@ export type BioProfile = {
   username: string;
   displayName: string;
   bio: string | null;
-  accentColor: string | null;
   skinId: string;
   hideBranding: boolean;
-  fontId: string;
+  /** Active custom skin tokens when skinId is custom.* or during draft preview. */
+  skinCustomization?: SkinCustomizationDto | UserSkinCustomization | null;
   /** Ordered, enabled blocks for the page. */
   blocks: BioBlock[];
   /**

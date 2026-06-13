@@ -1,4 +1,5 @@
 import type { BlockData } from "@/lib/blocks/types";
+import type { SkinCustomizationDto } from "@/lib/skins/tokens";
 
 export type BlockDto = BlockData & {
   position: number;
@@ -14,8 +15,6 @@ export type ProfileSummaryDto = {
   profession: string | null;
   professionOther: string | null;
   skinId: string;
-  accentColor: string | null;
-  fontId: string;
   published: boolean;
   views: number;
   createdAt: string;
@@ -23,6 +22,7 @@ export type ProfileSummaryDto = {
 };
 
 export type ProfileDto = ProfileSummaryDto & {
+  baseSkinId: string;
   seoTitle: string | null;
   seoDescription: string | null;
   seoKeywords: string | null;
@@ -42,6 +42,8 @@ export type ProfileDto = ProfileSummaryDto & {
   faviconUrl: string | null;
   themeColor: string | null;
   hideBranding: boolean;
+  skinCustomization: SkinCustomizationDto | null;
+  customSkins: SkinCustomizationDto[];
   createdAt: string;
   updatedAt: string;
   blocks: BlockDto[];

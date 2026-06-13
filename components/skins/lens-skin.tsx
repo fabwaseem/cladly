@@ -1,4 +1,5 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
+import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { getInitials } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
@@ -8,13 +9,13 @@ import type { SkinProps } from "@/lib/skins/types";
  * in block order, frame numbers, and minimal chrome on a black field.
  */
 export function LensSkin({ profile }: SkinProps) {
-  const accent = profile.accentColor ?? "#f5c451";
   const year = new Date().getFullYear();
 
   return (
-    <div
+    <SkinTokenShell
+      skinId={profile.skinId}
+      profile={profile}
       className="skin-lens-root relative flex min-h-dvh flex-col bg-[#080808] text-[#e8e4dc]"
-      style={{ "--lsk-accent": accent } as React.CSSProperties}
     >
       <div className="skin-lens-vignette pointer-events-none absolute inset-0" aria-hidden />
       <div className="skin-lens-grain pointer-events-none absolute inset-0" aria-hidden />
@@ -25,8 +26,8 @@ export function LensSkin({ profile }: SkinProps) {
             <span
               className="inline-flex h-12 w-12 items-center justify-center rounded-sm border font-display text-sm font-bold"
               style={{
-                borderColor: `color-mix(in srgb, ${accent} 45%, rgba(255,255,255,0.12))`,
-                color: accent,
+                borderColor: `color-mix(in srgb, var(--skin-accent) 45%, rgba(255,255,255,0.12))`,
+                color: "var(--skin-accent)",
                 background: "rgba(255,255,255,0.03)",
               }}
             >
@@ -44,7 +45,7 @@ export function LensSkin({ profile }: SkinProps) {
 
           <p
             className="mt-2 font-mono text-[11px] uppercase tracking-[0.28em]"
-            style={{ color: `color-mix(in srgb, ${accent} 80%, #8c877d)` }}
+            style={{ color: `color-mix(in srgb, var(--skin-accent) 80%, #8c877d)` }}
           >
             @{profile.username}
           </p>
@@ -83,9 +84,9 @@ export function LensSkin({ profile }: SkinProps) {
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
           className="mx-auto block w-fit font-mono text-xs text-[#6f6a61] transition-colors hover:text-[#e8e4dc]"
-          accentStyle={{ color: "var(--lsk-accent)" }}
+          accentStyle={{ color: "var(--skin-accent)" }}
         />
       </footer>
-    </div>
+    </SkinTokenShell>
   );
 }

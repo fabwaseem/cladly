@@ -1,6 +1,4 @@
 import { z } from "zod";
-
-import { isValidProfileFontId } from "@/lib/fonts/profile-font-meta";
 import { isValidPublicUrl, normalizeUrl } from "@/lib/links/url";
 import {
   isValidProfessionId,
@@ -153,17 +151,6 @@ export const updateProfileSchema = z.object({
   profession: professionIdSchema.optional(),
   professionOther: optionalProfessionOtherSchema,
   skinId: z.string().trim().min(1).optional(),
-  accentColor: z
-    .string()
-    .trim()
-    .regex(/^#[0-9a-fA-F]{6}$/, "Use a hex color like #5B4FE8")
-    .nullable()
-    .optional(),
-  fontId: z
-    .string()
-    .trim()
-    .refine(isValidProfileFontId, "Unknown font")
-    .optional(),
   published: z.boolean().optional(),
 
   // Search / meta

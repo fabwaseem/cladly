@@ -1,4 +1,5 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
+import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import type { SkinProps } from "@/lib/skins/types";
 
@@ -7,13 +8,13 @@ import type { SkinProps } from "@/lib/skins/types";
  * monospace figures, account numbers, and a stamped TOTAL row.
  */
 export function LedgerSkin({ profile }: SkinProps) {
-  const accent = profile.accentColor ?? "#047857";
   const year = new Date().getFullYear();
 
   return (
-    <div
+    <SkinTokenShell
+      skinId={profile.skinId}
+      profile={profile}
       className="relative flex min-h-dvh flex-col items-center bg-[#eef0ea] px-5 py-12 text-[#1f2a24]"
-      style={{ "--gsk-accent": accent } as React.CSSProperties}
     >
       {/* graph paper grid */}
       <div
@@ -46,8 +47,8 @@ export function LedgerSkin({ profile }: SkinProps) {
               <span
                 className="shrink-0 -rotate-6 rounded border-2 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em]"
                 style={{
-                  borderColor: "var(--gsk-accent)",
-                  color: "var(--gsk-accent)",
+                  borderColor: "var(--skin-accent)",
+                  color: "var(--skin-accent)",
                 }}
                 aria-hidden
               >
@@ -84,7 +85,7 @@ export function LedgerSkin({ profile }: SkinProps) {
                   <span className="uppercase tracking-[0.2em]">Total assets</span>
                   <span
                     className="tabular-nums"
-                    style={{ color: "var(--gsk-accent)" }}
+                    style={{ color: "var(--skin-accent)" }}
                   >
                     {profile.blocks.length}.00
                   </span>
@@ -105,9 +106,9 @@ export function LedgerSkin({ profile }: SkinProps) {
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
           className="font-mono text-xs text-[#74806f] transition-colors hover:text-[#1f2a24]"
-          accentStyle={{ color: "var(--gsk-accent)" }}
+          accentStyle={{ color: "var(--skin-accent)" }}
         />
       </footer>
-    </div>
+    </SkinTokenShell>
   );
 }

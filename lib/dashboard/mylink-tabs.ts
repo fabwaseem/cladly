@@ -1,12 +1,24 @@
-export const MYLINK_PAGE_TABS = ["Blocks", "Skins", "Page SEO", "Settings"] as const;
+export const MYLINK_PAGE_TABS = [
+  "Blocks",
+  "Skins",
+  "Customize",
+  "Page SEO",
+  "Settings",
+] as const;
 
 export type MylinkPageTab = (typeof MYLINK_PAGE_TABS)[number];
 
-export type MylinkTabSlug = "blocks" | "skins" | "seo" | "settings";
+export type MylinkTabSlug =
+  | "blocks"
+  | "skins"
+  | "customize"
+  | "seo"
+  | "settings";
 
 const TAB_TO_SLUG: Record<MylinkPageTab, MylinkTabSlug | null> = {
   Blocks: null,
   Skins: "skins",
+  Customize: "customize",
   "Page SEO": "seo",
   Settings: "settings",
 };
@@ -14,6 +26,7 @@ const TAB_TO_SLUG: Record<MylinkPageTab, MylinkTabSlug | null> = {
 const SLUG_TO_TAB: Record<MylinkTabSlug, MylinkPageTab> = {
   blocks: "Blocks",
   skins: "Skins",
+  customize: "Customize",
   seo: "Page SEO",
   settings: "Settings",
 };

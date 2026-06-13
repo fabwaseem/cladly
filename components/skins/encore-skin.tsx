@@ -1,4 +1,5 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
+import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
 import { getInitials } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
@@ -8,12 +9,11 @@ import type { SkinProps } from "@/lib/skins/types";
  * canvas, neon glow, glassy pill links. Server component; fixed palette.
  */
 export function EncoreSkin({ profile }: SkinProps) {
-  const accent = profile.accentColor ?? "#c084fc";
-
   return (
-    <div
+    <SkinTokenShell
+      skinId={profile.skinId}
+      profile={profile}
       className="relative flex min-h-dvh flex-col items-center overflow-hidden bg-[#0a0612] px-5 py-14 text-[#ece7f4]"
-      style={{ "--esk-accent": accent } as React.CSSProperties}
     >
       {/* stage lights */}
       <div
@@ -21,7 +21,7 @@ export function EncoreSkin({ profile }: SkinProps) {
         aria-hidden
         style={{
           background:
-            "radial-gradient(ellipse 70% 50% at 50% -10%, color-mix(in srgb, var(--esk-accent) 28%, transparent), transparent 60%), radial-gradient(ellipse 40% 35% at 12% 30%, rgba(56,89,255,0.18), transparent 55%), radial-gradient(ellipse 40% 35% at 88% 38%, rgba(255,73,148,0.14), transparent 55%)",
+            "radial-gradient(ellipse 70% 50% at 50% -10%, color-mix(in srgb, var(--skin-accent) 28%, transparent), transparent 60%), radial-gradient(ellipse 40% 35% at 12% 30%, rgba(56,89,255,0.18), transparent 55%), radial-gradient(ellipse 40% 35% at 88% 38%, rgba(255,73,148,0.14), transparent 55%)",
         }}
       />
       {/* grain-ish dot grid */}
@@ -35,19 +35,22 @@ export function EncoreSkin({ profile }: SkinProps) {
         }}
       />
 
-      <main className="relative w-full max-w-lg">
-        <div className="flex flex-col items-center text-center">
+      <main
+        className="relative w-full"
+        style={{ maxWidth: "var(--skin-content-width)" }}
+      >
+        <div className="skin-profile-header flex flex-col items-center text-center">
           {/* gradient ring avatar + radial spotlight */}
           <div
             className="skin-shell-encore-spotlight rounded-full p-[3px]"
             style={{
               background:
-                "linear-gradient(135deg, var(--esk-accent), rgba(255,73,148,0.9), rgba(56,89,255,0.9))",
+                "linear-gradient(135deg, var(--skin-accent), rgba(255,73,148,0.9), rgba(56,89,255,0.9))",
               boxShadow:
-                "0 0 48px color-mix(in srgb, var(--esk-accent) 35%, transparent)",
+                "0 0 48px color-mix(in srgb, var(--skin-accent) 35%, transparent)",
             }}
           >
-            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#140d20] font-display text-2xl font-bold text-white">
+            <span className="skin-profile-avatar flex items-center justify-center rounded-full bg-[#140d20] font-display text-2xl font-bold text-white">
               {getInitials(profile.displayName)}
             </span>
           </div>
@@ -58,7 +61,7 @@ export function EncoreSkin({ profile }: SkinProps) {
 
           <p
             className="mt-1.5 font-mono text-xs uppercase tracking-[0.25em]"
-            style={{ color: "var(--esk-accent)" }}
+            style={{ color: "var(--skin-accent)" }}
           >
             @{profile.username}
           </p>
@@ -85,9 +88,9 @@ export function EncoreSkin({ profile }: SkinProps) {
         <SkinBrandingLink
           hideBranding={profile.hideBranding}
           className="font-mono text-xs text-white/35 transition-colors hover:text-white/80"
-          accentStyle={{ color: "var(--esk-accent)" }}
+          accentStyle={{ color: "var(--skin-accent)" }}
         />
       </footer>
-    </div>
+    </SkinTokenShell>
   );
 }

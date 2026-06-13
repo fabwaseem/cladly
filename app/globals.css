@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./skin-block-themes.css";
+@import "./skin-layout-tokens.css";
 @import "./skin-shells.css";
 
 /* ── Cladly brand tokens (v2 — Tailored Layers) ── */

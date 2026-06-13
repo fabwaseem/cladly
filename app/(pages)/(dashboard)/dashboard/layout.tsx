@@ -17,7 +17,7 @@ export default async function DashboardSectionLayout({
   }
 
   return (
-    <DashboardShell initialProfile={serializeProfile(profile)}>
+    <DashboardShell initialProfile={await serializeProfile(profile)}>
       {children}
     </DashboardShell>
   );

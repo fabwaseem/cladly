@@ -144,3 +144,7 @@ export function getSkinMeta(skinId: string): SkinMeta {
 export function isValidSkinId(skinId: string): boolean {
   return SKINS.some((skin) => skin.id === skinId && !skin.comingSoon);
 }
+
+export function isSelectableSkinId(skinId: string): boolean {
+  return isValidSkinId(skinId) || skinId.startsWith("custom.");
+}

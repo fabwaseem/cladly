@@ -1,0 +1,98 @@
+export interface SkinColorTokens {
+  canvas: string;
+  surface: string;
+  surfaceAlt: string;
+  overlay: string;
+  ink: string;
+  inkMuted: string;
+  inkSubtle: string;
+  accent: string;
+  accentFg: string;
+  accentMuted: string;
+  border: string;
+  borderFocus: string;
+  grid: string;
+  shadow: string;
+  glow: string;
+}
+
+export interface SkinTypographyTokens {
+  fontDisplay: string;
+  fontBody: string;
+  fontMono: string;
+  scaleBase: number;
+  weightDisplay: number;
+  weightBody: number;
+  trackingDisplay: string;
+  trackingLabel: string;
+  lineHeightBody: number;
+}
+
+export type AvatarShape = "circle" | "rounded" | "square";
+export type AvatarSize = "sm" | "md" | "lg";
+export type BlockShape = "pill" | "rounded" | "square" | "ghost" | "underline";
+export type BlockSpacing = "compact" | "normal" | "relaxed";
+export type ContentWidth = "sm" | "md" | "lg";
+export type HeaderLayout = "centered" | "left" | "split";
+export type MotionLevel = "none" | "subtle" | "expressive";
+
+export interface SkinLayoutTokens {
+  avatarShape: AvatarShape;
+  avatarSize: AvatarSize;
+  blockShape: BlockShape;
+  blockSpacing: BlockSpacing;
+  contentWidth: ContentWidth;
+  headerLayout: HeaderLayout;
+  motionLevel: MotionLevel;
+}
+
+export type SkinBackgroundType =
+  | "solid"
+  | "gradient"
+  | "grid"
+  | "noise"
+  | "pattern";
+
+export type PatternRepeat = "repeat" | "repeat-x" | "repeat-y" | "no-repeat";
+
+export interface SkinBackgroundTokens {
+  type: SkinBackgroundType;
+  /** Full CSS gradient — overrides gradientFrom/To/Angle when set */
+  gradient?: string;
+  gradientFrom?: string;
+  gradientTo?: string;
+  gradientAngle?: number;
+  patternUrl?: string;
+  patternSize?: string;
+  patternRepeat?: PatternRepeat;
+  noiseOpacity?: number;
+  noiseFrequency?: number;
+  noiseSize?: number;
+  gridSize?: number;
+  gridLineWidth?: number;
+}
+
+export interface SkinTokens {
+  id: string;
+  version: number;
+  colors: SkinColorTokens;
+  typography: SkinTypographyTokens;
+  layout: SkinLayoutTokens;
+  background: SkinBackgroundTokens;
+  custom?: Record<string, string>;
+}
+
+export type UserSkinCustomization = {
+  colors?: Partial<SkinColorTokens>;
+  typography?: Partial<SkinTypographyTokens>;
+  layout?: Partial<SkinLayoutTokens>;
+  background?: Partial<SkinBackgroundTokens>;
+};
+
+export type SkinCustomizationDto = UserSkinCustomization & {
+  id: string;
+  baseSkinId: string;
+  name: string;
+  source?: "user" | "ai_generated" | "preset";
+  previewAccent?: string | null;
+};

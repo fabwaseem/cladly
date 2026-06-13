@@ -81,10 +81,8 @@ model Profile {
   bio              String?
   profession       String?  @db.VarChar(32)
   professionOther  String?  @db.VarChar(50)
-  skinId           String   @default("skin.base")
-  accentColor String?
-  fontId      String        @default("syne")
-  published   Boolean       @default(false)
+  skinId      String   @default("skin.base")
+  published   Boolean  @default(false)
   views       Int           @default(0)
 
   // Search / meta tags
@@ -123,10 +121,31 @@ model Profile {
   linkClicks   LinkClick[]
   subscribers  Subscriber[]
   contactSubmissions ContactSubmission[]
+  skinCustomizations SkinCustomization[]
 
   @@index([username])
   @@index([userId])
   @@map("profile")
+}
+
+model SkinCustomization {
+  id            String   @id @default(cuid())
+  profileId     String
+  profile       Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  baseSkinId    String
+  name          String
+  colors        Json?
+  typography    Json?
+  layout        Json?
+  background    Json?
+  source        String   @default("user")
+  previewAccent String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([profileId])
+  @@index([profileId, baseSkinId])
+  @@map("skin_customization")
 }
 
 model ProfileView {
