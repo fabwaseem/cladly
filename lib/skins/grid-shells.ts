@@ -1,7 +1,7 @@
 /** Extra grid wrapper classes per skin (menu flow, glass tray, etc.). */
 export const SKIN_GRID_SHELL: Record<string, string> = {
   "skin.atelier": "skin-blocks-atelier-index",
-  "skin.base": "skin-blocks-base-bento",
+  "skin.base": "skin-blocks-base",
   "skin.form": "skin-blocks-form-program",
   "skin.chalk": "skin-blocks-chalk-lesson",
   "skin.blueprint": "skin-blocks-blueprint-schedule",

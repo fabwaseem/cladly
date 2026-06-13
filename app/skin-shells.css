@@ -1,49 +1,5 @@
 /* ── Skin shells, rhythm, zones, structural variants ── */
 
-/* Mobile: always single column; desktop grids activate at sm+ */
-@media (max-width: 639px) {
-  .skin-blocks-grid--2,
-  .skin-blocks-grid--bento,
-  .skin-blocks-grid--split,
-  .skin-blocks-grid--3,
-  .skin-blocks-grid--bento-wide {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-
-  .skin-block-cell.col-span-2,
-  .skin-block-cell.col-span-3,
-  .skin-block-cell.col-span-full {
-    grid-column: span 1 !important;
-  }
-
-  .skin-block-cell.row-span-2 {
-    grid-row: span 1 !important;
-  }
-
-  .skin-blocks-grid--masonry {
-    columns: 1 !important;
-  }
-}
-
-/* Phone preview — editor order, always stack */
-.phone-preview-screen .skin-blocks-grid--2,
-.phone-preview-screen .skin-blocks-grid--bento,
-.phone-preview-screen .skin-blocks-grid--split,
-.phone-preview-screen .skin-blocks-grid--3,
-.phone-preview-screen .skin-blocks-grid--bento-wide {
-  grid-template-columns: minmax(0, 1fr) !important;
-}
-
-.phone-preview-screen .skin-block-cell.col-span-2,
-.phone-preview-screen .skin-block-cell.col-span-3,
-.phone-preview-screen .skin-block-cell.col-span-full {
-  grid-column: span 1 !important;
-}
-
-.phone-preview-screen .skin-blocks-grid--masonry {
-  columns: 1 !important;
-}
-
 /* ── Rhythm ── */
 
 .skin-rhythm-stagger-start {

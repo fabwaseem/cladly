@@ -21,6 +21,7 @@ import {
   type BlockEditorState,
 } from "@/components/dashboard/blocks/block-editor";
 import { BlockList } from "@/components/dashboard/blocks/block-list";
+import { EnhancePageModal } from "@/components/dashboard/enhance/enhance-page-modal";
 import { PhonePreview } from "@/components/dashboard/phone-preview";
 import { ProfessionField } from "@/components/dashboard/profession-field";
 import {
@@ -46,6 +47,8 @@ import {
 } from "@/components/ui/modal";
 import type { BlockDto, ProfileDto } from "@/lib/api/types";
 import type { BlockType } from "@/lib/blocks/types";
+import { profileWithEnhancementPreview } from "@/lib/page-enhancement/preview";
+import type { PageEnhancementSuggestion } from "@/lib/page-enhancement/types";
 import {
   mylinkTabFromSlug,
   mylinkTabHref,
@@ -268,37 +271,6 @@ function ProfileEditModal({
   );
 }
 
-function EnhanceModal({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  return (
-    <Modal open={open} onOpenChange={onOpenChange}>
-      <ModalContent>
-        <ModalHeader>
-          <ModalTitle className="flex items-center gap-2">
-            <Sparkle className="h-5 w-5 text-clad-accent" weight="duotone" />
-            Enhance your page
-          </ModalTitle>
-        </ModalHeader>
-        <p className="text-sm leading-relaxed text-clad-ink-muted">
-          AI-powered profile enhancement is on the way. Soon you&apos;ll be able
-          to polish your bio, suggest link layouts, and tune your page style in
-          one click.
-        </p>
-        <ModalFooter>
-          <Button size="sm" onClick={() => onOpenChange(false)}>
-            Got it
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
-  );
-}
-
 function ProfileHeader({
   profile,
   onAddBlock,
@@ -392,6 +364,8 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
   const [editorState, setEditorState] = useState<BlockEditorState | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [enhanceOpen, setEnhanceOpen] = useState(false);
+  const [enhancePreview, setEnhancePreview] =
+    useState<PageEnhancementSuggestion | null>(null);
   const [seoPreview, setSeoPreview] = useState<SeoPreviewData>(() =>
     computeSeoPreview(profile),
   );
@@ -450,14 +424,21 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
   const showSeoSidebar = activePage === "Page SEO";
 
   const previewProfile = useMemo(() => {
+    let base = profile;
+
     if (activePage === "Customize") {
-      return {
+      base = {
         ...profile,
         skinCustomization: skinCustomizationPreview,
       };
     }
-    return profile;
-  }, [activePage, profile, skinCustomizationPreview]);
+
+    if (enhancePreview) {
+      return profileWithEnhancementPreview(base, enhancePreview);
+    }
+
+    return base;
+  }, [activePage, profile, skinCustomizationPreview, enhancePreview]);
   const sidebarPreview = useMemo(
     () =>
       showSeoSidebar ? (
@@ -553,7 +534,12 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
           <PageSettingsPanel profile={profile} />
         )}
 
-        <EnhanceModal open={enhanceOpen} onOpenChange={setEnhanceOpen} />
+        <EnhancePageModal
+          profile={profile}
+          open={enhanceOpen}
+          onOpenChange={setEnhanceOpen}
+          onPreviewChange={setEnhancePreview}
+        />
         <AddBlockModal
           open={addOpen}
           onOpenChange={setAddOpen}

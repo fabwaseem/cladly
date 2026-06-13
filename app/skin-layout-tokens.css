@@ -34,14 +34,6 @@
     gap: var(--skin-block-gap) !important;
   }
 
-  [data-skin-shell] .skin-blocks-root .skin-blocks-grid--masonry {
-    column-gap: var(--skin-block-gap) !important;
-  }
-
-  [data-skin-shell] .skin-blocks-root .skin-blocks-grid--masonry .skin-block-cell {
-    margin-bottom: var(--skin-block-gap) !important;
-  }
-
   [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="link"] > a,
   [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="button"] > a,
   [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="calendar"] > a,

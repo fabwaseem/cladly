@@ -87,14 +87,6 @@ export function useSkinTokenPreview(enabled = true) {
         shell.querySelectorAll<HTMLElement>(".skin-blocks-grid").forEach((grid) => {
           grid.style.gap = gap;
         });
-        shell
-          .querySelectorAll<HTMLElement>(".skin-blocks-grid--masonry .skin-block-cell")
-          .forEach((cell) => {
-            cell.style.marginBottom = gap;
-          });
-        shell.querySelectorAll<HTMLElement>(".skin-blocks-grid--masonry").forEach((grid) => {
-          grid.style.columnGap = gap;
-        });
       }
 
       if (event.data.shellBackground) {

@@ -1,14 +1,11 @@
 import { BlockRenderer } from "@/components/bio/blocks/block-renderer";
 import { SkinBlockIndex } from "@/components/skins/shared/skin-block-index";
-import { getBlockSpan, spanToClass } from "@/lib/skins/block-spans";
+import { blockCellClass } from "@/lib/skins/block-spans";
 import { skinBlockTokenStyle } from "@/lib/skins/block-tokens";
 import { resolveApplicableCustomization, resolveBaseSkinId } from "@/lib/skins/custom-skin-id";
 import { getSkinTokens } from "@/lib/skins/definitions";
 import { skinGridShellClass } from "@/lib/skins/grid-shells";
-import {
-  getSkinLayout,
-  layoutGridClass,
-} from "@/lib/skins/layouts";
+import { SKIN_BLOCKS_GRID_CLASS } from "@/lib/skins/layouts";
 import { getRhythmClasses } from "@/lib/skins/rhythm";
 import { blockSpacingToGap, resolveTokens } from "@/lib/skins/resolve-tokens";
 import type { BioProfile } from "@/lib/skins/types";
@@ -43,7 +40,6 @@ export function SkinBlocks({
     activeCustomization ?? undefined,
   );
   const blockGap = blockSpacingToGap(tokens.layout.blockSpacing);
-  const layoutConfig = getSkinLayout(baseSkinId);
   const exclude = new Set(excludeBlockIds);
   const blocks = profile.blocks.filter((block) => !exclude.has(block.id));
 
@@ -54,16 +50,9 @@ export function SkinBlocks({
   const gridShell = skinGridShellClass(baseSkinId);
 
   const blocksGrid = (
-    <div
-      className={cn(
-        layoutGridClass(layoutConfig.mode),
-        gridShell,
-      )}
-      style={{ gap: blockGap }}
-    >
+    <div className={cn(SKIN_BLOCKS_GRID_CLASS, gridShell)} style={{ gap: blockGap }}>
       {blocks.map((block, index) => {
-        const span = getBlockSpan(block.type, layoutConfig.mode, index, baseSkinId);
-        const cellClass = spanToClass(span, layoutConfig.mode, index, baseSkinId);
+        const cellClass = blockCellClass(index, baseSkinId);
         const zone = getBlockZone(baseSkinId, index);
         const rhythm = getRhythmClasses(baseSkinId, index, block.type);
         const isFirstButton =
@@ -105,7 +94,6 @@ export function SkinBlocks({
     <div
       className={cn("skin-blocks-root", className)}
       data-skin={baseSkinId}
-      data-layout={layoutConfig.mode}
       style={skinBlockTokenStyle(baseSkinId, profile)}
     >
       {sectionLabel ? (

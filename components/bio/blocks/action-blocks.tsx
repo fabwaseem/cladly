@@ -307,12 +307,12 @@ function LinkGroupRow({ config }: { config: LinkBlockConfig }) {
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="clad-link-group-row group flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-clad-ink transition-colors hover:bg-clad-accent/6"
+      className="clad-link-group-row group flex items-center gap-3 px-4 py-3.5 text-left text-sm font-medium text-clad-ink transition-colors hover:bg-clad-accent/6"
     >
       <span className="clad-link-group-row-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-clad-sm border border-clad-border bg-clad-surface text-clad-ink shadow-[0_1px_2px_var(--clad-shadow-layer)] transition-colors group-hover:border-clad-accent/35 group-hover:text-clad-accent">
         <PlatformIcon platform={config.platform} className="h-4 w-4" />
       </span>
-      <span className="min-w-0 flex-1 truncate font-semibold">{config.title}</span>
+      <span className="min-w-0 flex-1 truncate text-left font-semibold">{config.title}</span>
       <ArrowUpRight
         className="h-4 w-4 shrink-0 text-clad-ink-muted opacity-0 transition-all group-hover:translate-x-0.5 group-hover:text-clad-accent group-hover:opacity-100"
         weight="bold"
@@ -390,7 +390,7 @@ export function LinkGroupBlock({
   const hasHeader = Boolean(config.title || config.description);
 
   return (
-    <div className="clad-link-group overflow-hidden rounded-clad-lg border border-clad-border-strong bg-clad-surface-2 shadow-[0_2px_0_var(--clad-shadow-layer)]">
+    <div className="clad-link-group overflow-hidden rounded-clad-lg border border-clad-border-strong bg-clad-surface-2 text-left shadow-[0_2px_0_var(--clad-shadow-layer)]">
       {hasHeader ? (
         <div className="border-b border-clad-border bg-clad-surface px-4 py-3.5 text-center">
           {config.title ? (

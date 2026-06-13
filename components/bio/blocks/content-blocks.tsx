@@ -286,20 +286,20 @@ export function FaqBlock({ config }: { config: FaqBlockConfig }) {
           {config.title}
         </h2>
       ) : null}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 text-left">
         {config.items.map((item, index) => (
           <details
             key={index}
-            className="group rounded-clad-md border border-clad-border-strong bg-clad-surface shadow-[0_1px_3px_var(--clad-shadow-layer)]"
+            className="group rounded-clad-md border border-clad-border-strong bg-clad-surface text-left shadow-[0_1px_3px_var(--clad-shadow-layer)]"
           >
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-clad-ink [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-semibold text-clad-ink [&::-webkit-details-marker]:hidden">
               {item.question}
               <CaretDown
                 className="h-4 w-4 shrink-0 text-clad-ink-muted transition-transform duration-200 group-open:rotate-180"
                 weight="bold"
               />
             </summary>
-            <p className="px-4 pb-4 text-sm leading-relaxed text-clad-ink-muted">
+            <p className="px-4 pb-4 text-left text-sm leading-relaxed text-clad-ink-muted">
               {item.answer}
             </p>
           </details>
