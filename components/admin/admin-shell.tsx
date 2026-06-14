@@ -3,6 +3,7 @@
 import {
   ArrowLeft,
   ChartLineUp,
+  CreditCard,
   List,
   ShieldCheck,
   UsersThree,
@@ -29,6 +30,12 @@ const NAV_ITEMS = [
     label: "Users",
     icon: UsersThree,
     description: "Manage accounts",
+  },
+  {
+    href: "/admin/subscriptions",
+    label: "Subscriptions",
+    icon: CreditCard,
+    description: "Plans & billing",
   },
 ] as const;
 
