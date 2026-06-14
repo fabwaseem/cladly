@@ -5,11 +5,11 @@ import {
   Globe,
   MagnifyingGlass,
   ShareNetwork,
-  Sparkle,
   TwitterLogo,
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
+import { AiGenerateCta } from "@/components/dashboard/ai-generate-cta";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -184,7 +184,7 @@ const textareaClassName =
 
 export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
   const updateProfile = useUpdateProfile();
-  const { canUse, aiEnabled } = usePlan();
+  const { canUse } = usePlan();
   const { requireFeature } = usePlanGate();
   const canEditSeo = canUse("manualSeo");
   const [form, setForm] = useState<SeoFormState>(() => toFormState(profile));
@@ -265,44 +265,17 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
 
   return (
     <div className="space-y-5">
-      {aiEnabled ? (
-        <Card className="overflow-hidden p-0 ring-1 ring-clad-accent/25">
-          <div className="flex flex-col gap-4 bg-gradient-to-br from-violet-500/20 via-fuchsia-500/10 to-amber-400/15 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6">
-            <div className="flex min-w-0 items-start gap-4 sm:items-center">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-clad-accent/15 text-clad-accent">
-                <Sparkle className="h-6 w-6" weight="duotone" />
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-display text-lg font-bold text-clad-ink sm:text-xl">
-                  Generate with AI
-                </h3>
-                <p className="mt-1 max-w-xl text-sm text-clad-ink-muted">
-                  Send your profile, blocks, and current SEO to AI — get optimized
-                  titles, descriptions, and social cards.
-                </p>
-              </div>
-            </div>
-            <Button
-              size="sm"
-              className="shrink-0"
-              onClick={() => {
-                if (requireFeature("aiSeo")) setGenerateOpen(true);
-              }}
-            >
-              <Sparkle className="h-4 w-4" weight="duotone" />
-              Generate with AI
-            </Button>
-          </div>
-        </Card>
-      ) : null}
+      <AiGenerateCta
+        feature="aiSeo"
+        description="Send your profile, blocks, and current SEO to AI — get optimized titles, descriptions, and social cards."
+        onGenerate={() => setGenerateOpen(true)}
+      />
 
-      {aiEnabled ? (
-        <SeoGenerateModal
-          profile={profile}
-          open={generateOpen}
-          onOpenChange={setGenerateOpen}
-        />
-      ) : null}
+      <SeoGenerateModal
+        profile={profile}
+        open={generateOpen}
+        onOpenChange={setGenerateOpen}
+      />
 
       <p className="text-sm text-clad-ink-muted">
         Control how search engines and social platforms describe your page.

@@ -50,11 +50,26 @@ function isoDate(date: Date): string {
 
 export async function getInsights(
   profileId: string,
-  days: number,
+  days: number | null,
 ): Promise<InsightsDto> {
   const now = new Date();
-  const since = new Date(now.getTime() - days * 86_400_000);
-  const prevSince = new Date(now.getTime() - days * 2 * 86_400_000);
+  const since =
+    days === null
+      ? new Date(0)
+      : new Date(now.getTime() - days * 86_400_000);
+  const prevSince =
+    days === null
+      ? new Date(now.getTime() - 60 * 86_400_000)
+      : new Date(now.getTime() - days * 2 * 86_400_000);
+  const prevUntil =
+    days === null
+      ? new Date(now.getTime() - 30 * 86_400_000)
+      : since;
+  const chartDays = days ?? 90;
+  const chartSince =
+    days === null
+      ? new Date(now.getTime() - chartDays * 86_400_000)
+      : since;
 
   const [
     views,
@@ -76,13 +91,13 @@ export async function getInsights(
       where: { profileId, createdAt: { gte: since } },
     }),
     prisma.profileView.count({
-      where: { profileId, createdAt: { gte: prevSince, lt: since } },
+      where: { profileId, createdAt: { gte: prevSince, lt: prevUntil } },
     }),
     prisma.linkClick.count({
       where: { profileId, createdAt: { gte: since } },
     }),
     prisma.linkClick.count({
-      where: { profileId, createdAt: { gte: prevSince, lt: since } },
+      where: { profileId, createdAt: { gte: prevSince, lt: prevUntil } },
     }),
     prisma.profileView.findMany({
       where: { profileId, createdAt: { gte: since } },
@@ -90,20 +105,20 @@ export async function getInsights(
       select: { id: true },
     }),
     prisma.profileView.findMany({
-      where: { profileId, createdAt: { gte: prevSince, lt: since } },
+      where: { profileId, createdAt: { gte: prevSince, lt: prevUntil } },
       distinct: ["ipAddress"],
       select: { id: true },
     }),
     prisma.$queryRaw<{ day: Date; count: bigint }[]>`
       SELECT date_trunc('day', "createdAt") AS day, count(*) AS count
       FROM "profile_view"
-      WHERE "profileId" = ${profileId} AND "createdAt" >= ${since}
+      WHERE "profileId" = ${profileId} AND "createdAt" >= ${chartSince}
       GROUP BY 1
     `,
     prisma.$queryRaw<{ day: Date; count: bigint }[]>`
       SELECT date_trunc('day', "createdAt") AS day, count(*) AS count
       FROM "link_click"
-      WHERE "profileId" = ${profileId} AND "createdAt" >= ${since}
+      WHERE "profileId" = ${profileId} AND "createdAt" >= ${chartSince}
       GROUP BY 1
     `,
     prisma.$queryRaw<{ hour: number; count: bigint }[]>`
@@ -151,7 +166,7 @@ export async function getInsights(
   );
 
   const daily: DailyPoint[] = [];
-  for (let i = days - 1; i >= 0; i -= 1) {
+  for (let i = chartDays - 1; i >= 0; i -= 1) {
     const date = isoDate(new Date(now.getTime() - i * 86_400_000));
     daily.push({
       date,

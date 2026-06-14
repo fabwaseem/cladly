@@ -41,7 +41,7 @@ export type ActivityItem = {
 };
 
 export type InsightsDto = {
-  days: number;
+  days: number | null;
   views: TrendStat;
   clicks: TrendStat;
   uniqueVisitors: TrendStat;

@@ -2,6 +2,7 @@ import type { UserSkinCustomization } from "@/lib/skins/tokens";
 
 export type AiGenerateErrorCode =
   | "rate_limited"
+  | "credits_exhausted"
   | "ai_not_configured"
   | "invalid_input"
   | "unknown_skin"
@@ -23,6 +24,7 @@ export class AiGenerateClientError extends Error {
 
 const ERROR_MESSAGES: Record<AiGenerateErrorCode, string> = {
   rate_limited: "Too many requests — try again in an hour.",
+  credits_exhausted: "You've used all AI credits for this period. Upgrade or wait until reset.",
   ai_not_configured: "AI is not configured on this server.",
   invalid_input: "Enter a description to generate a look.",
   unknown_skin: "Unknown base skin.",
@@ -53,12 +55,12 @@ export async function generateSkinTokensClient(
   const data = (await response.json().catch(() => ({}))) as {
     tokens?: UserSkinCustomization;
     error?: string;
+    code?: string;
   };
 
   if (!response.ok) {
-    throw new AiGenerateClientError(
-      (data.error as AiGenerateErrorCode) ?? "generation_failed",
-    );
+    const code = (data.code ?? data.error) as AiGenerateErrorCode;
+    throw new AiGenerateClientError(code ?? "generation_failed");
   }
 
   if (!data.tokens) {

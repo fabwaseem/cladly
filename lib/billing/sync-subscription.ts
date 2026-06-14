@@ -2,9 +2,10 @@ import "server-only";
 
 import type Stripe from "stripe";
 
-import type { PlanTier } from "@/lib/billing/tiers";
-import { planTierFromString } from "@/lib/billing/tiers";
-import { getStripe } from "@/lib/billing/stripe";
+import { TIER_RANK, planTierFromString, type PlanTier } from "@/lib/billing/tiers";
+import { applyPlanUpgradeCredits } from "@/lib/billing/ai-credits";
+import { enforcePlanLimitsOnTierChange } from "@/lib/billing/plan-limits-enforcement";
+import { planFromPriceId, getStripe } from "@/lib/billing/stripe";
 import { prisma } from "@/lib/prisma";
 
 type DbSubscriptionStatus =
@@ -62,14 +63,8 @@ export function subscriptionCancelAtPeriodEnd(
   );
 }
 
-function planFromPriceId(priceId: string): PlanTier | null {
-  if (priceId === process.env.STRIPE_PRICE_PRO_MONTHLY) {
-    return "pro";
-  }
-  if (priceId === process.env.STRIPE_PRICE_BUSINESS_MONTHLY) {
-    return "business";
-  }
-  return null;
+function planFromPriceIdLocal(priceId: string): PlanTier | null {
+  return planFromPriceId(priceId);
 }
 
 export async function syncSubscriptionFromStripe(
@@ -81,10 +76,21 @@ export async function syncSubscriptionFromStripe(
     return;
   }
 
-  const plan = planFromPriceId(priceId);
+  const plan = planFromPriceIdLocal(priceId);
   if (!plan) {
     return;
   }
+
+  const previous = await prisma.subscription.findUnique({
+    where: { stripeSubscriptionId: subscription.id },
+    select: { plan: true, currentPeriodStart: true },
+  });
+
+  const userBefore = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { plan: true },
+  });
+  const previousTier = (userBefore?.plan ?? "free") as PlanTier;
 
   const status = mapSubscriptionStatus(subscription.status);
   const firstItem = subscription.items.data[0];
@@ -128,6 +134,18 @@ export async function syncSubscriptionFromStripe(
       where: { id: userId },
       data: { plan },
     });
+
+    if (previousTier !== plan) {
+      await enforcePlanLimitsOnTierChange(userId, previousTier, plan);
+    }
+
+    if (
+      previous &&
+      previous.plan !== plan &&
+      TIER_RANK[plan] > TIER_RANK[previous.plan as PlanTier]
+    ) {
+      await applyPlanUpgradeCredits(userId, plan);
+    }
   } else if (shouldRevokePlanAccess(subscription)) {
     const active = await prisma.subscription.findFirst({
       where: {
@@ -142,6 +160,10 @@ export async function syncSubscriptionFromStripe(
         where: { id: userId },
         data: { plan: "free" },
       });
+
+      if (previousTier !== "free") {
+        await enforcePlanLimitsOnTierChange(userId, previousTier, "free");
+      }
     }
   }
 }

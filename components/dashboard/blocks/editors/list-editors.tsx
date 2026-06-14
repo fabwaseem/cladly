@@ -10,11 +10,12 @@ import {
 import { PlatformIcon } from "@/components/icons/platform-icon";
 import { Button } from "@/components/ui/button";
 import {
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownTrigger,
-} from "@/components/ui/dropdown";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import type {
   FaqBlockConfig,
@@ -172,47 +173,45 @@ export function socialToDraft(config?: SocialBlockConfig): SocialDraft {
 
 function SocialPlatformSelect({
   value,
-  index,
   onChange,
 }: {
   value: PlatformId;
-  index: number;
   onChange: (platform: PlatformId) => void;
 }) {
   const selected = getPlatform(value);
 
   return (
-    <Dropdown id={`social-platform-select-${index}`}>
-      <DropdownTrigger
+    <DropdownMenu>
+      <DropdownMenuTrigger
         aria-label="Platform"
-        className="group flex h-12 w-36 shrink-0 cursor-pointer items-center gap-2 rounded-clad-md border border-clad-border-strong bg-clad-surface px-3 text-sm text-clad-ink transition-colors hover:border-clad-accent/25 focus-visible:border-clad-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clad-accent/15 aria-expanded:border-clad-accent/30"
+        className="group flex h-12 w-36 shrink-0 cursor-pointer items-center gap-2 rounded-clad-md border border-clad-border-strong bg-clad-surface px-3 text-sm text-clad-ink transition-colors outline-none hover:border-clad-accent/25 focus-visible:border-clad-accent focus-visible:ring-4 focus-visible:ring-clad-accent/15 data-[state=open]:border-clad-accent/30"
       >
         <PlatformIcon platform={value} className="h-4 w-4 shrink-0" />
         <span className="truncate font-medium">{selected.name}</span>
         <CaretDown
-          className="ml-auto h-3.5 w-3.5 shrink-0 text-clad-ink-muted transition-transform group-aria-expanded:rotate-180"
+          className="ml-auto h-3.5 w-3.5 shrink-0 text-clad-ink-muted transition-transform group-data-[state=open]:rotate-180"
           weight="bold"
         />
-      </DropdownTrigger>
+      </DropdownMenuTrigger>
 
-      <DropdownContent
+      <DropdownMenuContent
         align="start"
-        role="listbox"
         className="max-h-64 w-52 overflow-y-auto overscroll-y-contain scrollbar-none"
       >
-        {PRESET_PLATFORMS.map((platform) => (
-          <DropdownItem
-            key={platform.id}
-            role="option"
-            active={value === platform.id}
-            onClick={() => onChange(platform.id)}
-          >
-            <PlatformIcon platform={platform.id} className="h-4 w-4 shrink-0" />
-            {platform.name}
-          </DropdownItem>
-        ))}
-      </DropdownContent>
-    </Dropdown>
+        <DropdownMenuGroup>
+          {PRESET_PLATFORMS.map((platform) => (
+            <DropdownMenuItem
+              key={platform.id}
+              active={value === platform.id}
+              onClick={() => onChange(platform.id)}
+            >
+              <PlatformIcon platform={platform.id} className="h-4 w-4 shrink-0" />
+              {platform.name}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -230,7 +229,6 @@ export function SocialEditor({ value, onChange }: EditorProps<SocialDraft>) {
           <div key={index} className="flex items-center gap-2">
             <SocialPlatformSelect
               value={item.platform}
-              index={index}
               onChange={(platform) => updateItem(index, { platform })}
             />
             <Input

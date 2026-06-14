@@ -1,10 +1,7 @@
 "use client";
 
 import { Check, WarningCircle, X } from "@phosphor-icons/react";
-import hotToast, {
-  Toaster as HotToaster,
-  type Toast,
-} from "react-hot-toast";
+import hotToast, { Toaster as HotToaster, type Toast } from "react-hot-toast";
 
 import { cn } from "@/lib/utils";
 
@@ -23,9 +20,7 @@ function CladToast({
     <div
       className={cn(
         "pointer-events-auto flex max-w-[min(100vw-2rem,24rem)] items-center gap-3 rounded-clad-lg border border-clad-border-strong bg-clad-surface px-5 py-3.5 text-sm font-medium text-clad-ink shadow-[0_12px_40px_var(--clad-shadow-layer)] transition-all",
-        t.visible
-          ? "translate-y-0 opacity-100"
-          : "translate-y-2 opacity-0",
+        t.visible ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
       )}
       role="status"
     >

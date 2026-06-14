@@ -2,6 +2,7 @@ import "server-only";
 
 import type Stripe from "stripe";
 
+import { resetAiCreditsForUser } from "@/lib/billing/ai-credits";
 import {
   customerIdFromInvoice,
   subscriptionIdFromInvoice,
@@ -70,5 +71,21 @@ export async function handleInvoiceSubscriptionEvent(
   }
 
   const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+  const previous = await prisma.subscription.findUnique({
+    where: { stripeSubscriptionId: subscriptionId },
+    select: { currentPeriodStart: true },
+  });
+
   await syncSubscriptionFromStripe(subscription, userId);
+
+  const periodStart =
+    subscription.items.data[0]?.current_period_start ??
+    subscription.start_date;
+  const isNewPeriod =
+    !previous ||
+    previous.currentPeriodStart.getTime() !== periodStart * 1000;
+
+  if (isNewPeriod) {
+    await resetAiCreditsForUser(userId);
+  }
 }

@@ -5,7 +5,6 @@ import { isBillingEnabled } from "@/lib/billing/config";
 import {
   checkFeatureAccess,
   getProfileOwnerTier,
-  isMonthlyViewQuotaExceeded,
 } from "@/lib/billing/access";
 import { prisma } from "@/lib/prisma";
 import type { RequestContext } from "@/lib/request";
@@ -30,17 +29,6 @@ export async function recordProfileView(
   ownerLastLoginIp: string | null,
   request: RequestContext,
 ) {
-  if (isBillingEnabled()) {
-    const profile = await prisma.profile.findUnique({
-      where: { id: profileId },
-      select: { userId: true },
-    });
-
-    if (profile && (await isMonthlyViewQuotaExceeded(profile.userId))) {
-      return;
-    }
-  }
-
   if (
     request.ipAddress &&
     ownerLastLoginIp &&

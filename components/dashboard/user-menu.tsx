@@ -5,14 +5,14 @@ import { useRouter } from "next/navigation";
 
 import { Avatar } from "@/components/ui/avatar";
 import {
-  Dropdown,
-  DropdownContent,
-  DropdownGroup,
-  DropdownHeader,
-  DropdownItem,
-  DropdownSeparator,
-  DropdownTrigger,
-} from "@/components/ui/dropdown";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuHeader,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { signOut } from "@/lib/auth-client";
 import { dashboardRoutes } from "@/lib/dashboard/nav";
 import { useAuth } from "@/lib/hooks/use-auth";
@@ -35,11 +35,11 @@ export function UserMenu() {
   if (!user) return null;
 
   return (
-    <Dropdown id="user-menu-dropdown">
-      <DropdownTrigger
-        hasPopup="menu"
+    <DropdownMenu>
+      <DropdownMenuTrigger
         className={cn(
-          "group flex items-center gap-2 rounded-full border border-clad-border bg-clad-surface py-1 pl-1 pr-2.5 transition-colors hover:border-clad-accent/25 hover:bg-clad-surface-2 aria-expanded:border-clad-accent/30 aria-expanded:bg-clad-surface-2",
+          "group flex items-center gap-2 rounded-full border border-clad-border bg-clad-surface py-1 pl-1 pr-2.5 transition-colors outline-none",
+          "hover:border-clad-accent/25 hover:bg-clad-surface-2 data-[state=open]:border-clad-accent/30 data-[state=open]:bg-clad-surface-2",
         )}
       >
         <Avatar name={user.name} image={user.image} size="sm" />
@@ -47,13 +47,13 @@ export function UserMenu() {
           {user.name}
         </span>
         <CaretDown
-          className="h-3.5 w-3.5 text-clad-ink-muted transition-transform group-aria-expanded:rotate-180"
+          className="h-3.5 w-3.5 text-clad-ink-muted transition-transform group-data-[state=open]:rotate-180"
           weight="bold"
         />
-      </DropdownTrigger>
+      </DropdownMenuTrigger>
 
-      <DropdownContent align="end" portal="body" className="w-64">
-        <DropdownHeader>
+      <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuHeader>
           <div className="flex items-center gap-3">
             <Avatar name={user.name} image={user.image} size="md" />
             <div className="min-w-0">
@@ -61,27 +61,27 @@ export function UserMenu() {
               <p className="truncate text-xs text-clad-ink-muted">{user.email}</p>
             </div>
           </div>
-        </DropdownHeader>
+        </DropdownMenuHeader>
 
-        <DropdownGroup>
-          <DropdownItem onClick={() => router.push(dashboardRoutes.mylink)}>
+        <DropdownMenuGroup>
+          <DropdownMenuItem onClick={() => router.push(dashboardRoutes.mylink)}>
             <User className="h-4 w-4" weight="duotone" />
             Your page
-          </DropdownItem>
-          <DropdownItem onClick={() => router.push(dashboardRoutes.settings)}>
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => router.push(dashboardRoutes.settings)}>
             <Gear className="h-4 w-4" weight="duotone" />
             Settings
-          </DropdownItem>
-        </DropdownGroup>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
 
-        <DropdownSeparator />
-        <DropdownGroup>
-          <DropdownItem destructive onClick={handleSignOut}>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuItem destructive onClick={() => void handleSignOut()}>
             <SignOut className="h-4 w-4" weight="duotone" />
             Log out
-          </DropdownItem>
-        </DropdownGroup>
-      </DropdownContent>
-    </Dropdown>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

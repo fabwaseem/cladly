@@ -9,23 +9,18 @@ import { MARKETING_PLANS, planFeaturesForDisplay } from "@/lib/billing/plans";
 import { usePlan } from "@/lib/hooks/use-plan";
 import { cn } from "@/lib/utils";
 
-const PAID_PLANS = MARKETING_PLANS.filter(
-  (plan): plan is (typeof MARKETING_PLANS)[number] & { id: PaidPlanId } =>
-    plan.id === "pro" || plan.id === "business",
-);
-
 type OnboardingPricingStepProps = {
   trialDays: number;
   checkoutPlan: PaidPlanId | null;
   onSelectPlan: (plan: PaidPlanId) => void;
-  onSkip: () => void;
+  onContinueFree: () => void;
 };
 
 export function OnboardingPricingStep({
   trialDays,
   checkoutPlan,
   onSelectPlan,
-  onSkip,
+  onContinueFree,
 }: OnboardingPricingStepProps) {
   const { aiEnabled } = usePlan();
 
@@ -37,11 +32,12 @@ export function OnboardingPricingStep({
       <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
         Your page is live. Upgrade for{" "}
         {aiEnabled ? "AI tools, advanced analytics, and audience" : "advanced analytics and audience"}{" "}
-        features — or stay on Free and upgrade anytime.
+        features — or stay on Launch and upgrade anytime.
       </p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        {PAID_PLANS.map((plan) => {
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        {MARKETING_PLANS.map((plan) => {
+          const isFree = plan.id === "free";
           const isPro = plan.id === "pro";
           const trialLabel =
             isPro && trialDays > 0
@@ -85,17 +81,17 @@ export function OnboardingPricingStep({
                   {planFeaturesForDisplay(plan.features, aiEnabled)
                     .slice(0, 4)
                     .map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-2 text-xs text-clad-ink-muted"
-                    >
-                      <Check
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-clad-success"
-                        weight="bold"
-                      />
-                      {feature}
-                    </li>
-                  ))}
+                      <li
+                        key={feature}
+                        className="flex items-start gap-2 text-xs text-clad-ink-muted"
+                      >
+                        <Check
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-clad-success"
+                          weight="bold"
+                        />
+                        {feature}
+                      </li>
+                    ))}
                 </ul>
 
                 <Button
@@ -103,10 +99,20 @@ export function OnboardingPricingStep({
                   size="sm"
                   className="mt-5 w-full"
                   disabled={checkoutPlan !== null}
-                  onClick={() => onSelectPlan(plan.id)}
+                  onClick={() => {
+                    if (isFree) {
+                      onContinueFree();
+                      return;
+                    }
+                    if (plan.id === "pro" || plan.id === "business") {
+                      onSelectPlan(plan.id);
+                    }
+                  }}
                 >
                   {checkoutPlan === plan.id ? (
                     <CircleNotch className="h-4 w-4 animate-spin" />
+                  ) : isFree ? (
+                    "Continue with free"
                   ) : isPro && trialDays > 0 ? (
                     `Start ${trialDays}-day free trial`
                   ) : (
@@ -118,15 +124,6 @@ export function OnboardingPricingStep({
           );
         })}
       </div>
-
-      <Button
-        variant="ghost"
-        className="mt-6 w-full text-clad-ink-muted"
-        disabled={checkoutPlan !== null}
-        onClick={onSkip}
-      >
-        Skip for now
-      </Button>
     </div>
   );
 }

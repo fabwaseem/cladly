@@ -1,22 +1,28 @@
-import type { FeatureKey } from "@/lib/billing/plans";
+import type { BillingInterval, FeatureKey, PaidPlanId } from "@/lib/billing/plans";
 import type { PlanTier } from "@/lib/billing/tiers";
 
 export type BillingStatusDto = {
   billingEnabled: boolean;
   stripeConfigured: boolean;
+  yearlyBillingAvailable: boolean;
   aiEnabled: boolean;
   tier: PlanTier;
   limits: {
     tier: PlanTier;
-    maxPages: number;
+    maxTotalPages: number;
+    maxPublishedPages: number;
     maxCustomPresets: number | null;
-    maxAnalyticsDays: number;
-    maxMonthlyViews: number | null;
+    maxAnalyticsDays: number | null;
+    aiCreditsMonthly: number;
   };
   usage: {
     pages: number;
     links: number;
     monthlyViews: number;
+    aiCreditsUsed: number;
+    aiCreditsRemaining: number;
+    aiCreditsAllowance: number;
+    aiCreditsPeriodEnd: string;
   };
   subscription: {
     plan: string;
@@ -27,7 +33,7 @@ export type BillingStatusDto = {
   hasPaymentMethod: boolean;
 };
 
-export type PaidPlanId = "pro" | "business";
+export type { BillingInterval, PaidPlanId };
 
 async function billingRequest<T>(
   path: string,
@@ -67,10 +73,10 @@ export function fetchBillingStatus() {
   return billingRequest<BillingStatusDto>("/api/billing/status");
 }
 
-export function startCheckout(plan: PaidPlanId) {
+export function startCheckout(plan: PaidPlanId, interval: BillingInterval = "monthly") {
   return billingRequest<{ url: string }>("/api/billing/checkout", {
     method: "POST",
-    body: JSON.stringify({ plan }),
+    body: JSON.stringify({ plan, interval }),
   });
 }
 

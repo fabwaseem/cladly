@@ -190,6 +190,7 @@ export const updateProfileSchema = z.object({
   professionOther: optionalProfessionOtherSchema,
   skinId: z.string().trim().min(1).optional(),
   published: z.boolean().optional(),
+  replacePublished: z.boolean().optional(),
 
   // Search / meta
   seoTitle: optionalNullableText(70, "SEO title"),

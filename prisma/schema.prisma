@@ -22,9 +22,33 @@ model User {
   accounts         Account[]
   profiles         Profile[]
   subscriptions    Subscription[]
+  aiCreditBalance  AiCreditBalance?
 
   @@unique([email])
   @@map("user")
+}
+
+model AiCreditBalance {
+  userId          String   @id
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  periodStart     DateTime
+  periodEnd       DateTime
+  creditsUsed     Int      @default(0)
+  rolloverCredits Int      @default(0)
+  updatedAt       DateTime @updatedAt
+
+  @@map("ai_credit_balance")
+}
+
+model AiCreditEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  feature   String   @db.VarChar(32)
+  cost      Int
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("ai_credit_event")
 }
 
 model Session {

@@ -1,7 +1,11 @@
 import "server-only";
 
 import type { PaidPlanId } from "@/lib/billing/plans";
-import { getStripe, priceIdForPlan } from "@/lib/billing/stripe";
+import {
+  billingIntervalFromPriceId,
+  getStripe,
+  priceIdForPlan,
+} from "@/lib/billing/stripe";
 import { syncSubscriptionFromStripe } from "@/lib/billing/sync-subscription";
 import { prisma } from "@/lib/prisma";
 
@@ -18,7 +22,8 @@ export async function changeSubscriptionPlan(userId: string, targetPlan: PaidPla
     throw new Error("No active subscription found.");
   }
 
-  const targetPriceId = priceIdForPlan(targetPlan);
+  const interval = billingIntervalFromPriceId(subscription.stripePriceId);
+  const targetPriceId = priceIdForPlan(targetPlan, interval);
   if (subscription.stripePriceId === targetPriceId) {
     return { plan: targetPlan, changed: false as const };
   }
@@ -40,6 +45,7 @@ export async function changeSubscriptionPlan(userId: string, targetPlan: PaidPla
       ...stripeSubscription.metadata,
       userId,
       plan: targetPlan,
+      interval,
     },
   });
 

@@ -1,23 +1,16 @@
 "use client";
 
-import {
-  CircleNotch,
-  Copy,
-  GearSix,
-  Globe,
-  PaintBrush,
-} from "@phosphor-icons/react";
-import Link from "next/link";
-import { useState } from "react";
+import { CircleNotch, Copy, GearSix, Globe } from "@phosphor-icons/react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { usePlanGate } from "@/components/dashboard/plan-provider";
+import type { BlockingPublishedProfile, ProfileDto } from "@/lib/api/types";
 import { usePlan } from "@/lib/hooks/use-plan";
-import type { ProfileDto } from "@/lib/api/types";
-import { mylinkTabHref } from "@/lib/dashboard/mylink-tabs";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
 import { siteConfig } from "@/lib/seo/site";
 import { toast } from "@/lib/toast";
@@ -77,11 +70,23 @@ function SectionHeader({
   );
 }
 
+function profileLabel(profile: { displayName: string | null; username: string }) {
+  return profile.displayName?.trim() || profile.username;
+}
+
 export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
+  const queryClient = useQueryClient();
   const updateProfile = useUpdateProfile();
-  const { canUse, aiEnabled } = usePlan();
+  const { canUse } = usePlan();
   const { requireFeature } = usePlanGate();
   const [copied, setCopied] = useState(false);
+  const [swapTarget, setSwapTarget] = useState<BlockingPublishedProfile | null>(
+    null,
+  );
+
+  useEffect(() => {
+    setSwapTarget(null);
+  }, [profile.id, profile.published]);
 
   async function handleCopy() {
     const url =
@@ -94,17 +99,57 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
     setTimeout(() => setCopied(false), 2000);
   }
 
+  async function onPublishSuccess(message: string) {
+    setSwapTarget(null);
+    await queryClient.invalidateQueries({ queryKey: ["profiles"] });
+    toast.success(message);
+  }
+
+  function handleSwapPublish() {
+    updateProfile.mutate(
+      { published: true, replacePublished: true },
+      {
+        onSuccess: () => onPublishSuccess("Page published"),
+        onError: (err) =>
+          toast.error(
+            err instanceof Error ? err.message : "Could not publish page",
+          ),
+      },
+    );
+  }
+
   function handleTogglePublish() {
+    if (!profile.published && swapTarget) {
+      handleSwapPublish();
+      return;
+    }
+
     const nextPublished = !profile.published;
     updateProfile.mutate(
       { published: nextPublished },
       {
         onSuccess: () =>
-          toast.success(nextPublished ? "Page published" : "Page unpublished"),
-        onError: (err) =>
+          onPublishSuccess(nextPublished ? "Page published" : "Page unpublished"),
+        onError: (err) => {
+          const apiErr = err as Error & {
+            code?: string;
+            blockingProfiles?: BlockingPublishedProfile[];
+          };
+
+          if (
+            !profile.published &&
+            apiErr.code === "publish_limit" &&
+            apiErr.blockingProfiles &&
+            apiErr.blockingProfiles.length > 0
+          ) {
+            setSwapTarget(apiErr.blockingProfiles[0] ?? null);
+            return;
+          }
+
           toast.error(
             err instanceof Error ? err.message : "Could not update page status",
-          ),
+          );
+        },
       },
     );
   }
@@ -128,6 +173,14 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
       },
     );
   }
+
+  const publishButtonLabel = updateProfile.isPending
+    ? null
+    : profile.published
+      ? "Unpublish"
+      : swapTarget
+        ? `Unpublish ${profileLabel(swapTarget)} and publish`
+        : "Publish";
 
   return (
     <div className="space-y-5">
@@ -158,6 +211,15 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
           )}
         </div>
 
+        {swapTarget ? (
+          <p className="text-sm text-clad-ink-muted">
+            <span className="font-medium text-clad-ink">
+              {profileLabel(swapTarget)}
+            </span>{" "}
+            is already live. Unpublish it to make this page public.
+          </p>
+        ) : null}
+
         <div className="flex flex-wrap gap-3">
           <Button
             variant="secondary"
@@ -166,10 +228,8 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
           >
             {updateProfile.isPending ? (
               <CircleNotch className="h-4 w-4 animate-spin" />
-            ) : profile.published ? (
-              "Unpublish"
             ) : (
-              "Publish"
+              publishButtonLabel
             )}
           </Button>
           <Button onClick={handleCopy}>
@@ -178,8 +238,6 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
           </Button>
         </div>
       </Card>
-
-
 
       <Card className="space-y-5 p-5 sm:p-6">
         <SectionHeader

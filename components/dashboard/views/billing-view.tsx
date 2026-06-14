@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { startCheckout, openBillingPortal, confirmCheckout, syncBilling, upgradePlan, reactivateSubscription } from "@/lib/api/billing-client";
+import type { BillingInterval } from "@/lib/billing/plans";
 import type { PaidPlanId } from "@/lib/api/billing-client";
 import { MARKETING_PLANS, planDisplayName, planFeaturesForDisplay } from "@/lib/billing/plans";
 import { TIER_RANK, type PlanTier } from "@/lib/billing/tiers";
@@ -64,6 +65,7 @@ export function BillingView({
   const billingEnabled = billingEnabledFromApi ?? billingEnabledFromServer;
   const [checkoutPlan, setCheckoutPlan] = useState<PaidPlanId | null>(null);
   const [upgradingPlan, setUpgradingPlan] = useState<PaidPlanId | null>(null);
+  const [billingInterval, setBillingInterval] = useState<BillingInterval>("monthly");
   const [portalLoading, setPortalLoading] = useState(false);
   const [reactivating, setReactivating] = useState(false);
 
@@ -113,7 +115,7 @@ export function BillingView({
   async function handleCheckout(plan: PaidPlanId) {
     setCheckoutPlan(plan);
     try {
-      const { url } = await startCheckout(plan);
+      const { url } = await startCheckout(plan, billingInterval);
       window.location.href = url;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Checkout failed");
@@ -178,7 +180,7 @@ export function BillingView({
     {
       label: "Pages",
       used: status?.usage.pages ?? 0,
-      limit: status?.limits.maxPages ?? 1,
+      limit: status?.limits.maxTotalPages ?? 5,
     },
     {
       label: "Links",
@@ -186,14 +188,14 @@ export function BillingView({
       limit: null as number | null,
     },
     {
-      label: "Monthly views",
-      used: status?.usage.monthlyViews ?? 0,
-      limit: status?.limits.maxMonthlyViews ?? null,
+      label: "AI credits",
+      used: status?.usage.aiCreditsUsed ?? 0,
+      limit: status?.usage.aiCreditsAllowance ?? 0,
     },
   ];
 
   const currentPlanName = planDisplayName(tier);
-  const showBetaOverlay = !billingEnabledFromServer;
+  const showBetaOverlay = !billingEnabled;
   const cancelAtPeriodEnd = status?.subscription?.cancelAtPeriodEnd ?? false;
   const periodEndDate = status?.subscription?.currentPeriodEnd
     ? new Date(status.subscription.currentPeriodEnd)
@@ -278,7 +280,7 @@ export function BillingView({
               {checkoutPlan || upgradingPlan || portalLoading ? (
                 <CircleNotch className="h-4 w-4 animate-spin" />
               ) : (
-                `Upgrade to ${tier === "free" ? "Pro" : "Business"}`
+                `Upgrade to ${tier === "free" ? "Pro" : "Studio"}`
               )}
             </Button>
           ) : null}
@@ -323,9 +325,39 @@ export function BillingView({
       </Card>
 
       <div>
-        <h2 className="mb-4 font-display text-lg font-bold tracking-tight text-clad-ink">
-          Plans
-        </h2>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-lg font-bold tracking-tight text-clad-ink">
+            Plans
+          </h2>
+          {billingEnabled && status?.yearlyBillingAvailable ? (
+            <div className="flex items-center rounded-full border border-clad-border bg-clad-surface-2/80 p-1">
+              <button
+                type="button"
+                className={cn(
+                  "rounded-full px-3 py-1 text-xs font-medium transition-colors",
+                  billingInterval === "monthly"
+                    ? "bg-clad-surface text-clad-ink shadow-sm"
+                    : "text-clad-ink-muted",
+                )}
+                onClick={() => setBillingInterval("monthly")}
+              >
+                Monthly
+              </button>
+              <button
+                type="button"
+                className={cn(
+                  "rounded-full px-3 py-1 text-xs font-medium transition-colors",
+                  billingInterval === "yearly"
+                    ? "bg-clad-surface text-clad-ink shadow-sm"
+                    : "text-clad-ink-muted",
+                )}
+                onClick={() => setBillingInterval("yearly")}
+              >
+                Yearly · save ~20%
+              </button>
+            </div>
+          ) : null}
+        </div>
         <div className="grid gap-4 md:grid-cols-3">
           {MARKETING_PLANS.map((plan) => {
             const isCurrent = plan.id === tier;
@@ -355,9 +387,16 @@ export function BillingView({
 
                 <div className="mt-3 flex items-baseline gap-1.5">
                   <span className="font-display text-3xl font-bold text-clad-ink">
-                    {plan.price}
+                    {billingInterval === "yearly" && plan.priceYearly
+                      ? plan.priceYearly
+                      : plan.price}
                   </span>
-                  <span className="text-sm text-clad-ink-muted">/ {plan.period}</span>
+                  <span className="text-sm text-clad-ink-muted">
+                    /{" "}
+                    {billingInterval === "yearly" && plan.priceYearly
+                      ? "year"
+                      : plan.period.replace("per ", "")}
+                  </span>
                 </div>
                 <p className="mt-2 text-sm text-clad-ink-muted">{plan.description}</p>
 
@@ -440,10 +479,10 @@ export function BillingView({
 
       {billingEnabled && tier !== "free" ? (
         <Card className="border-clad-border-strong bg-clad-surface-2/40 p-5">
-          <p className="text-sm font-medium text-clad-ink">Business features coming soon</p>
+          <p className="text-sm font-medium text-clad-ink">Studio features coming soon</p>
           <p className="mt-1 text-sm text-clad-ink-muted">
             Custom domain, team members, and public API access are on the roadmap for
-            Business plan subscribers.
+            Studio plan subscribers.
           </p>
         </Card>
       ) : null}

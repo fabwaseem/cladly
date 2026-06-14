@@ -4,17 +4,18 @@ import { isBillingEnabled } from "@/lib/billing/config";
 import { UpgradeRequiredError } from "@/lib/billing/errors";
 import type { FeatureKey } from "@/lib/billing/plans";
 import {
+  aiCreditsMonthlyForTier,
   hasFeature,
   maxAnalyticsDaysForTier,
   maxCustomPresetsForTier,
-  maxMonthlyViewsForTier,
-  maxPagesForTier,
+  maxPublishedPagesForTier,
+  maxTotalPagesForTier,
   minimumTierForFeature,
 } from "@/lib/billing/plans";
 import { planTierFromString, type PlanTier } from "@/lib/billing/tiers";
 import { prisma } from "@/lib/prisma";
 
-const ACTIVE_SUBSCRIPTION_STATUSES = ["active", "trialing"] as const;
+const ACTIVE_SUBSCRIPTION_STATUSES = ["active", "trialing", "past_due"] as const;
 
 export async function getUserPlanTier(userId: string): Promise<PlanTier> {
   if (!isBillingEnabled()) {
@@ -65,10 +66,11 @@ export async function getBillingLimits(userId: string) {
   const tier = await getUserPlanTier(userId);
   return {
     tier,
-    maxPages: maxPagesForTier(tier),
+    maxTotalPages: maxTotalPagesForTier(tier),
+    maxPublishedPages: maxPublishedPagesForTier(tier),
     maxCustomPresets: maxCustomPresetsForTier(tier),
     maxAnalyticsDays: maxAnalyticsDaysForTier(tier),
-    maxMonthlyViews: maxMonthlyViewsForTier(tier),
+    aiCreditsMonthly: aiCreditsMonthlyForTier(tier),
   };
 }
 
@@ -90,21 +92,6 @@ export async function getMonthlyViewCount(userId: string): Promise<number> {
       createdAt: { gte: startOfMonth },
     },
   });
-}
-
-export async function isMonthlyViewQuotaExceeded(userId: string): Promise<boolean> {
-  if (!isBillingEnabled()) {
-    return false;
-  }
-
-  const tier = await getUserPlanTier(userId);
-  const limit = maxMonthlyViewsForTier(tier);
-  if (limit === null) {
-    return false;
-  }
-
-  const used = await getMonthlyViewCount(userId);
-  return used >= limit;
 }
 
 export async function getProfileOwnerTier(profileId: string): Promise<PlanTier> {

@@ -16,7 +16,7 @@ export const SKIN_ACCESS: Record<SkinTokenCategory, PlanTier> = {
   fontEditing: "pro",
   layoutEditing: "pro",
   backgroundType: "pro",
-  aiGeneration: "pro",
+  aiGeneration: "free",
   saveMultiplePresets: "business",
 };
 

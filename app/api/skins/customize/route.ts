@@ -5,6 +5,7 @@ import { serializeProfile } from "@/lib/api/serialize-profile";
 import { upgradeRequiredResponse } from "@/lib/billing/api-response";
 import { requireFeature } from "@/lib/billing/access";
 import { validateCustomSkinCreateForTier } from "@/lib/billing/validate-profile-update";
+import { validateSkinCustomizationForTier } from "@/lib/billing/validate-skin-customization";
 import { getProfileByIdForUser } from "@/lib/services/profile";
 import {
   createCustomSkin,
@@ -84,6 +85,12 @@ export async function POST(request: NextRequest) {
   );
   if (denied) return upgradeRequiredResponse(denied);
 
+  const customizationDenied = await validateSkinCustomizationForTier(
+    session.user.id,
+    customization,
+  );
+  if (customizationDenied) return upgradeRequiredResponse(customizationDenied);
+
   const { customization: saved, skinId } = await createCustomSkin(profileId, {
     baseSkinId,
     name,
@@ -129,6 +136,14 @@ export async function PUT(request: NextRequest) {
 
   const denied = await requireFeature(session.user.id, "customSkinPreset");
   if (denied) return upgradeRequiredResponse(denied);
+
+  if (customization) {
+    const customizationDenied = await validateSkinCustomizationForTier(
+      session.user.id,
+      customization,
+    );
+    if (customizationDenied) return upgradeRequiredResponse(customizationDenied);
+  }
 
   const saved = await updateCustomSkin(profileId, customizationId, {
     name,

@@ -1,7 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
-import { upgradeRequiredResponse } from "@/lib/billing/api-response";
+import {
+  handleBillingError,
+  upgradeRequiredResponse,
+} from "@/lib/billing/api-response";
+import {
+  swapPublishProfile,
+  validateProfilePublish,
+} from "@/lib/billing/plan-limits-enforcement";
 import { validateProfileUpdateForTier } from "@/lib/billing/validate-profile-update";
 import { serializeProfile } from "@/lib/api/serialize-profile";
 import { prisma } from "@/lib/prisma";
@@ -58,7 +65,35 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     return upgradeRequiredResponse(tierDenied);
   }
 
-  const { username, skinId, ...rest } = parsed.data;
+  if (parsed.data.published === true && parsed.data.replacePublished === true) {
+    await swapPublishProfile(session.user.id, profile.id);
+
+    const refreshed = await prisma.profile.findUniqueOrThrow({
+      where: { id: profile.id },
+      include: profileWithBlocksInclude,
+    });
+
+    return NextResponse.json({ profile: await serializeProfile(refreshed) });
+  }
+
+  if (parsed.data.published === true) {
+    const publishDenied = await validateProfilePublish(
+      session.user.id,
+      true,
+      profile.id,
+    );
+    if (publishDenied) {
+      const billingResponse = handleBillingError(publishDenied);
+      if (billingResponse) return billingResponse;
+    }
+  }
+
+  const {
+    username,
+    skinId,
+    replacePublished: _replacePublished,
+    ...rest
+  } = parsed.data;
 
   if (username && (await isUsernameTaken(username, profile.id))) {
     return NextResponse.json(

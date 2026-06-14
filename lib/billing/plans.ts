@@ -24,12 +24,17 @@ export type FeatureKey =
   | "teamMembers"
   | "apiAccess";
 
+export type AiFeatureKey = "aiSkin" | "aiSeo" | "aiEnhance";
+
 export type PaidPlanId = "pro" | "business";
+
+export type BillingInterval = "monthly" | "yearly";
 
 export type PlanMarketing = {
   id: PlanTier;
   name: string;
   price: string;
+  priceYearly?: string;
   period: string;
   description: string;
   features: string[];
@@ -46,31 +51,46 @@ export const FREE_SKIN_IDS = [
   "skin.rounds",
 ] as const;
 
+export const AI_CREDIT_COSTS: Record<AiFeatureKey, number> = {
+  aiSkin: 2,
+  aiSeo: 1,
+  aiEnhance: 3,
+};
+
+export const AI_CREDITS_MONTHLY: Record<PlanTier, number> = {
+  free: 5,
+  pro: 75,
+  business: 300,
+};
+
+export const AI_BURST_PER_HOUR = 10;
+export const AI_STUDIO_ROLLOVER_MAX = 50;
+
+/** Max profiles (draft + live) any account can create. */
+export const MAX_TOTAL_PAGES = 5;
+
 export const PLAN_LIMITS = {
   free: {
-    maxPages: 1,
+    maxPublishedPages: 1,
     maxCustomPresets: 0,
-    maxAnalyticsDays: 7,
-    maxMonthlyViews: 10_000,
+    maxAnalyticsDays: 7 as number | null,
   },
   pro: {
-    maxPages: 1,
+    maxPublishedPages: 1,
     maxCustomPresets: 1,
-    maxAnalyticsDays: 90,
-    maxMonthlyViews: 100_000,
+    maxAnalyticsDays: 90 as number | null,
   },
   business: {
-    maxPages: 5,
+    maxPublishedPages: 5,
     maxCustomPresets: null as number | null,
-    maxAnalyticsDays: 90,
-    maxMonthlyViews: null as number | null,
+    maxAnalyticsDays: null as number | null,
   },
 } as const;
 
 const FEATURE_MIN_TIER: Record<FeatureKey, PlanTier> = {
-  aiSkin: "pro",
-  aiSeo: "pro",
-  aiEnhance: "pro",
+  aiSkin: "free",
+  aiSeo: "free",
+  aiEnhance: "free",
   manualSeo: "pro",
   hideBranding: "pro",
   newsletterBlock: "pro",
@@ -110,7 +130,7 @@ export function isSkinAllowedForTier(skinId: string, tier: PlanTier): boolean {
   return (FREE_SKIN_IDS as readonly string[]).includes(skinId);
 }
 
-export function maxAnalyticsDaysForTier(tier: PlanTier): number {
+export function maxAnalyticsDaysForTier(tier: PlanTier): number | null {
   return PLAN_LIMITS[tier].maxAnalyticsDays;
 }
 
@@ -118,26 +138,36 @@ export function maxCustomPresetsForTier(tier: PlanTier): number | null {
   return PLAN_LIMITS[tier].maxCustomPresets;
 }
 
-export function maxPagesForTier(tier: PlanTier): number {
-  return PLAN_LIMITS[tier].maxPages;
+export function maxTotalPagesForTier(_tier: PlanTier): number {
+  return MAX_TOTAL_PAGES;
 }
 
-export function maxMonthlyViewsForTier(tier: PlanTier): number | null {
-  return PLAN_LIMITS[tier].maxMonthlyViews;
+export function maxPublishedPagesForTier(tier: PlanTier): number {
+  return PLAN_LIMITS[tier].maxPublishedPages;
+}
+
+/** @deprecated Use maxPublishedPagesForTier or maxTotalPagesForTier */
+export function maxPagesForTier(tier: PlanTier): number {
+  return maxPublishedPagesForTier(tier);
+}
+
+export function aiCreditsMonthlyForTier(tier: PlanTier): number {
+  return AI_CREDITS_MONTHLY[tier];
 }
 
 export const MARKETING_PLANS: PlanMarketing[] = [
   {
     id: "free",
-    name: "Free",
+    name: "Launch",
     price: "$0",
     period: "forever",
-    description: "Everything you need to launch your page.",
+    description: "Everything you need to go live.",
     cta: "Create your page",
     features: [
-      "1 link-in-bio page",
+      "Up to 5 pages (1 live)",
       "Unlimited links",
       "5 starter skins",
+      "5 AI credits / month",
       "7-day basic analytics",
       "Cladly badge on page",
     ],
@@ -145,16 +175,17 @@ export const MARKETING_PLANS: PlanMarketing[] = [
   {
     id: "pro",
     name: "Pro",
-    price: "$6",
+    price: "$9",
+    priceYearly: "$86",
     period: "per month",
     description: "For creators growing an audience.",
     cta: "Start Pro",
     highlighted: true,
     features: [
-      "Everything in Free",
+      "Everything in Launch",
       "All skins + custom accents",
-      "AI skin, SEO & page enhance",
-      "Advanced analytics (30/90-day)",
+      "75 AI credits / month",
+      "90-day analytics + referrers & peak hours",
       "Email collection & Audience",
       "Remove Cladly badge",
       "Priority support",
@@ -162,18 +193,20 @@ export const MARKETING_PLANS: PlanMarketing[] = [
   },
   {
     id: "business",
-    name: "Business",
-    price: "$18",
+    name: "Studio",
+    price: "$24",
+    priceYearly: "$230",
     period: "per month",
-    description: "For teams, agencies, and power users.",
-    cta: "Get Business",
+    description: "For agencies and multi-brand operators.",
+    cta: "Get Studio",
     features: [
       "Everything in Pro",
-      "5 pages",
+      "5 live pages",
+      "300 AI credits / month",
+      "All-time analytics + API access",
       "Unlimited custom skin presets",
-      "Team members (coming soon)",
       "Custom domain (coming soon)",
-      "API access (coming soon)",
+      "Team members (coming soon)",
     ],
   },
 ];

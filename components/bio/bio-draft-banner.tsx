@@ -13,7 +13,7 @@ export function BioDraftBanner(_props: BioDraftBannerProps) {
       <span className="mx-2 text-amber-800/70">·</span>
       <span>Only you can see this page until you publish it.</span>
       <Button variant="secondary" size="sm" className="ml-3" asChild>
-        <Link href="/dashboard/settings">Publish in settings</Link>
+        <Link href="/dashboard?tab=settings">Publish in settings</Link>
       </Button>
     </div>
   );

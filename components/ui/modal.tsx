@@ -4,12 +4,12 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "@phosphor-icons/react";
 import * as React from "react";
 
-import { DROPDOWN_PANEL_ATTR } from "@/components/ui/dropdown";
 import { cn } from "@/lib/utils";
 
 function isDropdownPanelTarget(target: EventTarget | null) {
   return (
-    target instanceof Element && target.closest(`[${DROPDOWN_PANEL_ATTR}]`) !== null
+    target instanceof Element &&
+    target.closest("[data-radix-dropdown-menu-content]") !== null
   );
 }
 

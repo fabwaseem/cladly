@@ -25,6 +25,7 @@ type UpgradeModalState = {
   minimumTier?: PlanTier;
   title?: string;
   description?: string;
+  variant?: "upgrade" | "credits";
 };
 
 type PlanUiContextValue = {
@@ -33,6 +34,7 @@ type PlanUiContextValue = {
     minimumTier?: PlanTier;
     title?: string;
     description?: string;
+    variant?: "upgrade" | "credits";
   }) => void;
 };
 
@@ -48,6 +50,7 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
       minimumTier?: PlanTier;
       title?: string;
       description?: string;
+      variant?: "upgrade" | "credits";
     }) => {
       const minimumTier =
         options?.minimumTier ??
@@ -59,6 +62,7 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
         minimumTier,
         title: options?.title,
         description: options?.description,
+        variant: options?.variant ?? "upgrade",
       });
     },
     [],
@@ -69,6 +73,7 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
   const tierLabel = modal.minimumTier
     ? planDisplayName(modal.minimumTier)
     : "Pro";
+  const isCreditsModal = modal.variant === "credits";
 
   return (
     <PlanUiContext.Provider value={value}>
@@ -78,11 +83,13 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
           <ModalHeader>
             <ModalTitle className="flex items-center gap-2">
               <Crown className="h-5 w-5 text-clad-accent" weight="duotone" />
-              Upgrade to {tierLabel}
+              {isCreditsModal ? "AI credits used up" : `Upgrade to ${tierLabel}`}
             </ModalTitle>
             <ModalDescription>
               {modal.description ??
-                `This feature is available on the ${tierLabel} plan.`}
+                (isCreditsModal
+                  ? "You've used all AI credits for this billing period. Upgrade for more, or wait until your credits reset."
+                  : `This feature is available on the ${tierLabel} plan.`)}
             </ModalDescription>
           </ModalHeader>
           <ModalFooter>
@@ -115,7 +122,7 @@ export function useUpgradeModal() {
 }
 
 export function usePlanGate() {
-  const { canUse, tier, billingEnabled, aiEnabled } = usePlan();
+  const { canUse, canAffordAi, tier, billingEnabled, aiEnabled } = usePlan();
   const { openUpgrade } = useUpgradeModal();
 
   function requireFeature(
@@ -127,5 +134,28 @@ export function usePlanGate() {
     return false;
   }
 
-  return { canUse, tier, billingEnabled, aiEnabled, requireFeature, openUpgrade };
+  function requireAiCredits(
+    feature: "aiSkin" | "aiSeo" | "aiEnhance",
+    options?: { title?: string; description?: string },
+  ): boolean {
+    if (!aiEnabled) return false;
+    if (canAffordAi(feature)) return true;
+    openUpgrade({
+      feature,
+      variant: "credits",
+      ...options,
+    });
+    return false;
+  }
+
+  return {
+    canUse,
+    canAffordAi,
+    tier,
+    billingEnabled,
+    aiEnabled,
+    requireFeature,
+    requireAiCredits,
+    openUpgrade,
+  };
 }

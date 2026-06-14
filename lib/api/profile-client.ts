@@ -1,4 +1,5 @@
 import type { BlockDto, ProfileDto, ProfileSummaryDto } from "@/lib/api/types";
+import type { BlockingPublishedProfile } from "@/lib/api/types";
 import {
   ACTIVE_PROFILE_STORAGE_KEY,
   activeProfileCookieValue,
@@ -23,10 +24,18 @@ async function request<T>(input: string, init?: RequestInit): Promise<T> {
 
   const data = (await response.json().catch(() => ({}))) as T & {
     error?: string;
+    code?: string;
+    blockingProfiles?: BlockingPublishedProfile[];
   };
 
   if (!response.ok) {
-    throw new Error(data.error ?? "Something went wrong");
+    const err = new Error(data.error ?? "Something went wrong") as Error & {
+      code?: string;
+      blockingProfiles?: BlockingPublishedProfile[];
+    };
+    err.code = data.code;
+    err.blockingProfiles = data.blockingProfiles;
+    throw err;
   }
 
   return data;

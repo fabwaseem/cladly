@@ -5,35 +5,38 @@ import {
   getMonthlyViewCount,
   getUserPlanTier,
 } from "@/lib/billing/access";
+import { getAiCreditStatus } from "@/lib/billing/ai-credits";
 import { isAiEnabled } from "@/lib/ai/config";
 import { isBillingEnabled } from "@/lib/billing/config";
-import { isStripeConfigured } from "@/lib/billing/stripe";
+import { isStripeConfigured, isYearlyBillingAvailable } from "@/lib/billing/stripe";
 import { prisma } from "@/lib/prisma";
 
 export async function getBillingStatus(userId: string) {
   const tier = await getUserPlanTier(userId);
   const limits = await getBillingLimits(userId);
 
-  const [profileCount, linkCount, monthlyViews, subscription] = await Promise.all([
-    prisma.profile.count({ where: { userId } }),
-    prisma.block.count({
-      where: { profile: { userId } },
-    }),
-    getMonthlyViewCount(userId),
-    prisma.subscription.findFirst({
-      where: {
-        userId,
-        status: { in: ["active", "trialing"] },
-      },
-      orderBy: { currentPeriodEnd: "desc" },
-      select: {
-        plan: true,
-        status: true,
-        currentPeriodEnd: true,
-        cancelAtPeriodEnd: true,
-      },
-    }),
-  ]);
+  const [profileCount, linkCount, monthlyViews, aiCredits, subscription] =
+    await Promise.all([
+      prisma.profile.count({ where: { userId } }),
+      prisma.block.count({
+        where: { profile: { userId } },
+      }),
+      getMonthlyViewCount(userId),
+      getAiCreditStatus(userId),
+      prisma.subscription.findFirst({
+        where: {
+          userId,
+          status: { in: ["active", "trialing", "past_due"] },
+        },
+        orderBy: { currentPeriodEnd: "desc" },
+        select: {
+          plan: true,
+          status: true,
+          currentPeriodEnd: true,
+          cancelAtPeriodEnd: true,
+        },
+      }),
+    ]);
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -43,6 +46,7 @@ export async function getBillingStatus(userId: string) {
   return {
     billingEnabled: isBillingEnabled(),
     stripeConfigured: isStripeConfigured(),
+    yearlyBillingAvailable: isYearlyBillingAvailable(),
     aiEnabled: isAiEnabled(),
     tier,
     limits,
@@ -50,6 +54,10 @@ export async function getBillingStatus(userId: string) {
       pages: profileCount,
       links: linkCount,
       monthlyViews,
+      aiCreditsUsed: aiCredits.used,
+      aiCreditsRemaining: aiCredits.remaining,
+      aiCreditsAllowance: aiCredits.allowance,
+      aiCreditsPeriodEnd: aiCredits.periodEnd.toISOString(),
     },
     subscription: subscription
       ? {

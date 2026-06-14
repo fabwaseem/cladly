@@ -6,12 +6,13 @@ import { TextField } from "@/components/dashboard/blocks/editors/fields";
 import { AppearanceField } from "@/components/dashboard/blocks/editors/appearance-field";
 import { PlatformIcon } from "@/components/icons/platform-icon";
 import {
-  Dropdown,
-  DropdownContent,
-  DropdownGroup,
-  DropdownItem,
-  DropdownTrigger,
-} from "@/components/ui/dropdown";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { LinkBlockConfig } from "@/lib/blocks/types";
 import type { ActionBlockAppearance } from "@/lib/blocks/appearance";
 import {
@@ -82,25 +83,24 @@ function PlatformSelect({
   const selected = getPlatform(value);
 
   return (
-    <Dropdown id="block-platform-select">
-      <DropdownTrigger
+    <DropdownMenu>
+      <DropdownMenuTrigger
         aria-label="Platform"
         className={cn(
-          "group flex h-12 w-full cursor-pointer items-center gap-2 rounded-clad-md border border-clad-border-strong bg-clad-surface px-3 text-sm text-clad-ink transition-colors hover:border-clad-accent/25 focus-visible:border-clad-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clad-accent/15 aria-expanded:border-clad-accent/30",
+          "group flex h-12 w-full cursor-pointer items-center gap-2 rounded-clad-md border border-clad-border-strong bg-clad-surface px-3 text-sm text-clad-ink transition-colors outline-none hover:border-clad-accent/25 focus-visible:border-clad-accent focus-visible:ring-4 focus-visible:ring-clad-accent/15 data-[state=open]:border-clad-accent/30",
         )}
       >
         <PlatformIcon platform={value} className="h-4 w-4 shrink-0" />
         <span className="truncate font-medium">{selected.name}</span>
         <CaretDown
-          className="ml-auto h-3.5 w-3.5 shrink-0 text-clad-ink-muted transition-transform group-aria-expanded:rotate-180"
+          className="ml-auto h-3.5 w-3.5 shrink-0 text-clad-ink-muted transition-transform group-data-[state=open]:rotate-180"
           weight="bold"
         />
-      </DropdownTrigger>
+      </DropdownMenuTrigger>
 
-      <DropdownContent
+      <DropdownMenuContent
         align="start"
         matchTriggerWidth
-        role="listbox"
         className="max-h-60 overflow-y-auto overscroll-y-contain scrollbar-none sm:max-h-72"
       >
         {[
@@ -108,22 +108,22 @@ function PlatformSelect({
           { label: "Professional", items: professional },
           { label: "Other", items: other },
         ].map((group) => (
-          <DropdownGroup key={group.label} label={group.label}>
+          <DropdownMenuGroup key={group.label}>
+            <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
             {group.items.map((platform) => (
-              <DropdownItem
+              <DropdownMenuItem
                 key={platform.id}
-                role="option"
                 active={value === platform.id}
                 onClick={() => onChange(platform.id)}
               >
                 <PlatformIcon platform={platform.id} className="h-4 w-4 shrink-0" />
                 {platform.name}
-              </DropdownItem>
+              </DropdownMenuItem>
             ))}
-          </DropdownGroup>
+          </DropdownMenuGroup>
         ))}
-      </DropdownContent>
-    </Dropdown>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

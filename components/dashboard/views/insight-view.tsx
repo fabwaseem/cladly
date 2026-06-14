@@ -23,15 +23,15 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import type { DailyPoint } from "@/lib/analytics/types";
 import { countryName } from "@/lib/analytics/track";
 import { usePlanGate } from "@/components/dashboard/plan-provider";
-import { useInsights } from "@/lib/hooks/use-analytics";
+import { useInsights, type InsightsDays } from "@/lib/hooks/use-analytics";
 import { usePlan } from "@/lib/hooks/use-plan";
 import { cn } from "@/lib/utils";
 
-const RANGES = [
+const BASE_RANGES: { label: string; days: InsightsDays }[] = [
   { label: "7D", days: 7 },
   { label: "30D", days: 30 },
   { label: "90D", days: 90 },
-] as const;
+];
 
 const HOUR_BUCKETS = ["12a", "3a", "6a", "9a", "12p", "3p", "6p", "9p"];
 
@@ -192,8 +192,14 @@ export function InsightView() {
   const { limits, canUse } = usePlan();
   const { requireFeature } = usePlanGate();
   const maxDays = limits?.maxAnalyticsDays ?? 7;
-  const [days, setDays] = useState<7 | 30 | 90>(
-    maxDays >= 30 ? 30 : 7,
+  const ranges =
+    maxDays === null
+      ? [...BASE_RANGES, { label: "All", days: "all" as const }]
+      : BASE_RANGES.filter((range) =>
+          typeof range.days === "number" ? range.days <= maxDays : false,
+        );
+  const [days, setDays] = useState<InsightsDays>(
+    maxDays === null || maxDays >= 30 ? 30 : 7,
   );
   const { data: insights, isPending, isError } = useInsights(days);
   const showAdvanced = canUse("analyticsAdvanced");
@@ -216,8 +222,9 @@ export function InsightView() {
         </div>
 
         <div className="flex items-center rounded-full border border-clad-border bg-clad-surface-2/80 p-1">
-          {RANGES.map((range) => {
-            const locked = range.days > maxDays;
+          {ranges.map((range) => {
+            const locked =
+              typeof range.days === "number" && range.days > (maxDays ?? 7);
             return (
             <button
               key={range.label}

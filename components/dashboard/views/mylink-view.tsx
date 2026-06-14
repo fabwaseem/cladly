@@ -23,6 +23,7 @@ import {
 import { BlockList } from "@/components/dashboard/blocks/block-list";
 import { EnhancePageModal } from "@/components/dashboard/enhance/enhance-page-modal";
 import { usePlanGate } from "@/components/dashboard/plan-provider";
+import { PublishStatusBadge } from "@/components/dashboard/publish-status-badge";
 import { ProfileSwitcher } from "@/components/dashboard/profile-switcher";
 import { PhonePreview } from "@/components/dashboard/phone-preview";
 import { ProfileTypeField } from "@/components/dashboard/profile-type-field";
@@ -319,10 +320,11 @@ function ProfileHeader({
       />
 
       <div className="min-w-0">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <h2 className="truncate font-display text-lg font-bold tracking-tight text-clad-ink sm:text-xl">
             {profile.displayName ?? profile.username}
           </h2>
+          <PublishStatusBadge published={profile.published} />
           <button
             type="button"
             onClick={() => setEditOpen(true)}
@@ -369,7 +371,7 @@ function ProfileHeader({
 const SEO_SCROLL_OFFSET = 96;
 
 export function MyLinkView({ profile }: MyLinkViewProps) {
-  const { requireFeature, aiEnabled } = usePlanGate();
+  const { requireFeature, requireAiCredits, aiEnabled } = usePlanGate();
   const router = useRouter();
   const searchParams = useSearchParams();
   const activePage = mylinkTabFromSlug(searchParams.get("tab"));
@@ -486,12 +488,14 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
               <Button
                 variant="secondary"
                 size="sm"
+                aria-label="Enhance with AI"
+                className="h-9 w-9 px-0 sm:w-auto sm:px-4"
                 onClick={() => {
-                  if (requireFeature("aiEnhance")) setEnhanceOpen(true);
+                  if (requireAiCredits("aiEnhance")) setEnhanceOpen(true);
                 }}
               >
                 <Sparkle className="h-4 w-4 text-clad-accent" weight="duotone" />
-                Enhance
+                <span className="hidden sm:inline">Enhance</span>
               </Button>
             ) : null}
             <Button variant="secondary" size="icon" className="h-9 w-9" asChild>
@@ -526,10 +530,6 @@ export function MyLinkView({ profile }: MyLinkViewProps) {
           </>
         ) : activePage === "Skins" ? (
           <div className="space-y-4">
-            <p className="text-sm text-clad-ink-muted">
-              Pick a skin for your public page. Changes update the preview
-              instantly.
-            </p>
             <SkinPicker profile={profile} />
           </div>
         ) : activePage === "Customize" ? (

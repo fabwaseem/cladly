@@ -2,6 +2,12 @@ import type { BlockData } from "@/lib/blocks/types";
 import type { ProfileType } from "@/lib/profile/types";
 import type { SkinCustomizationDto } from "@/lib/skins/tokens";
 
+export type BlockingPublishedProfile = {
+  id: string;
+  displayName: string | null;
+  username: string;
+};
+
 export type BlockDto = BlockData & {
   position: number;
   enabled: boolean;

@@ -70,7 +70,7 @@ export function SkinCustomizer({
   const defaults = getSkinTokens(baseSkinId);
   const editingCustom = isCustomSkinId(profile.skinId);
   const showSkinTab = skinHasCustomFields(baseSkinId);
-  const { tier, aiEnabled } = usePlan();
+  const { tier, aiEnabled, canAffordAi } = usePlan();
 
   const tab = useMemo(
     () => resolveCustomizerTab(customizerTabParam, showSkinTab, aiEnabled),
@@ -326,7 +326,7 @@ export function SkinCustomizer({
   const canEditFonts = canEditToken(tier, "fontEditing");
   const canEditLayout = canEditToken(tier, "layoutEditing");
   const canEditBackground = canEditToken(tier, "backgroundType");
-  const canUseAi = aiEnabled && canEditToken(tier, "aiGeneration");
+  const canUseAi = aiEnabled && canAffordAi("aiSkin");
 
   const tabs = useMemo(
     () =>

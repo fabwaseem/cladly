@@ -5,8 +5,12 @@ import { useQuery } from "@tanstack/react-query";
 import type { BillingStatusDto } from "@/lib/api/billing-client";
 import { fetchBillingStatus } from "@/lib/api/billing-client";
 import { isAiFeature } from "@/lib/ai/features";
-import type { FeatureKey } from "@/lib/billing/plans";
-import { hasFeature, isSkinAllowedForTier } from "@/lib/billing/plans";
+import type { AiFeatureKey, FeatureKey } from "@/lib/billing/plans";
+import {
+  AI_CREDIT_COSTS,
+  hasFeature,
+  isSkinAllowedForTier,
+} from "@/lib/billing/plans";
 import type { PlanTier } from "@/lib/billing/tiers";
 
 export const PLAN_QUERY_KEY = ["billing", "status"] as const;
@@ -34,6 +38,20 @@ export function usePlan() {
     return isSkinAllowedForTier(skinId, tier);
   }
 
+  function canAffordAi(feature: AiFeatureKey): boolean {
+    if (!aiEnabled) return false;
+    if (!billingEnabled) return true;
+    const cost = AI_CREDIT_COSTS[feature];
+    return (status?.usage.aiCreditsRemaining ?? 0) >= cost;
+  }
+
+  const aiCredits = {
+    used: status?.usage.aiCreditsUsed ?? 0,
+    remaining: status?.usage.aiCreditsRemaining ?? 0,
+    allowance: status?.usage.aiCreditsAllowance ?? 0,
+    periodEnd: status?.usage.aiCreditsPeriodEnd,
+  };
+
   return {
     ...query,
     status,
@@ -42,6 +60,8 @@ export function usePlan() {
     aiEnabled,
     canUse,
     canUseSkin,
+    canAffordAi,
+    aiCredits,
     limits: status?.limits,
     usage: status?.usage,
   };

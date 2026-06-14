@@ -3,12 +3,13 @@
 import { CaretDown, Check } from "@phosphor-icons/react";
 
 import {
-  Dropdown,
-  DropdownContent,
-  DropdownGroup,
-  DropdownItem,
-  DropdownTrigger,
-} from "@/components/ui/dropdown";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   getProfileFontMeta,
   PROFILE_FONTS_META,
@@ -39,13 +40,12 @@ export function FontSelect({ value, onChange, disabled }: FontSelectProps) {
   }));
 
   return (
-    <Dropdown>
-      <DropdownTrigger
+    <DropdownMenu>
+      <DropdownMenuTrigger
         disabled={disabled}
-        hasPopup="listbox"
         className={cn(
-          "flex h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-clad-md border border-clad-border-strong bg-clad-surface px-4 text-left text-sm transition-colors",
-          "focus-visible:border-clad-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clad-accent/15",
+          "group flex h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-clad-md border border-clad-border-strong bg-clad-surface px-4 text-left text-sm transition-colors outline-none",
+          "focus-visible:border-clad-accent focus-visible:ring-4 focus-visible:ring-clad-accent/15",
           "disabled:cursor-not-allowed disabled:opacity-50",
         )}
         aria-label="Choose font"
@@ -64,23 +64,26 @@ export function FontSelect({ value, onChange, disabled }: FontSelectProps) {
             {selected.category} · The quick brown fox
           </span>
         </span>
-        <CaretDown className="h-4 w-4 shrink-0 text-clad-ink-muted" weight="bold" aria-hidden />
-      </DropdownTrigger>
+        <CaretDown
+          className="h-4 w-4 shrink-0 text-clad-ink-muted transition-transform group-data-[state=open]:rotate-180"
+          weight="bold"
+          aria-hidden
+        />
+      </DropdownMenuTrigger>
 
-      <DropdownContent
+      <DropdownMenuContent
         align="start"
         matchTriggerWidth
-        role="listbox"
-        className="max-h-72 overflow-y-auto p-0"
+        className="max-h-72 overflow-y-auto"
       >
         {fontsByCategory.map(({ category, fonts }) => (
-          <DropdownGroup key={category} label={category}>
+          <DropdownMenuGroup key={category}>
+            <DropdownMenuLabel>{category}</DropdownMenuLabel>
             {fonts.map((font) => {
               const active = font.id === value;
               return (
-                <DropdownItem
+                <DropdownMenuItem
                   key={font.id}
-                  role="option"
                   active={active}
                   onClick={() => onChange(font.id)}
                   className="items-start py-2.5"
@@ -102,12 +105,12 @@ export function FontSelect({ value, onChange, disabled }: FontSelectProps) {
                   {active ? (
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-clad-accent" weight="bold" />
                   ) : null}
-                </DropdownItem>
+                </DropdownMenuItem>
               );
             })}
-          </DropdownGroup>
+          </DropdownMenuGroup>
         ))}
-      </DropdownContent>
-    </Dropdown>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

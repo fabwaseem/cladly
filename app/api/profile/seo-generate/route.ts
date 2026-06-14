@@ -2,8 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
 import { requireAiEnabled } from "@/lib/ai/guard";
-import { upgradeRequiredResponse } from "@/lib/billing/api-response";
-import { requireFeature } from "@/lib/billing/access";
+import { chargeAiGeneration, guardAiGeneration } from "@/lib/ai/guard-generation";
 import { serializeProfile } from "@/lib/api/serialize-profile";
 import { buildSeoGenerationContext } from "@/lib/seo-generation/context";
 import { seoGenerateRequestSchema } from "@/lib/seo-generation/schema";
@@ -14,23 +13,6 @@ import {
 } from "@/lib/services/ai/seo-generation";
 import { getProfileByIdForUser } from "@/lib/services/profile";
 
-const RATE_LIMIT = new Map<string, { count: number; resetAt: number }>();
-const MAX_PER_HOUR = 10;
-
-function checkRateLimit(userId: string): boolean {
-  const now = Date.now();
-  const entry = RATE_LIMIT.get(userId);
-
-  if (!entry || entry.resetAt < now) {
-    RATE_LIMIT.set(userId, { count: 1, resetAt: now + 60 * 60 * 1000 });
-    return true;
-  }
-
-  if (entry.count >= MAX_PER_HOUR) return false;
-  entry.count += 1;
-  return true;
-}
-
 export async function POST(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
   if (!session) return response;
@@ -38,12 +20,8 @@ export async function POST(request: NextRequest) {
   const aiDenied = requireAiEnabled();
   if (aiDenied) return aiDenied;
 
-  const denied = await requireFeature(session.user.id, "aiSeo");
-  if (denied) return upgradeRequiredResponse(denied);
-
-  if (!checkRateLimit(session.user.id)) {
-    return NextResponse.json({ error: "rate_limited" }, { status: 429 });
-  }
+  const guardDenied = await guardAiGeneration(session.user.id, "aiSeo");
+  if (guardDenied) return guardDenied;
 
   let body: unknown;
   try {
@@ -74,6 +52,8 @@ export async function POST(request: NextRequest) {
       context,
       parsed.data.instructions,
     );
+
+    await chargeAiGeneration(session.user.id, "aiSeo");
 
     return NextResponse.json({ suggestion });
   } catch (error) {

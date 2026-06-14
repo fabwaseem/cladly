@@ -10,8 +10,11 @@ import {
 } from "@/lib/billing/stripe";
 import { prisma } from "@/lib/prisma";
 
+import type { BillingInterval } from "@/lib/billing/plans";
+
 const BodySchema = z.object({
   plan: z.enum(["pro", "business"]),
+  interval: z.enum(["monthly", "yearly"]).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -64,6 +67,7 @@ export async function POST(request: NextRequest) {
       userId: session.user.id,
       email: session.user.email,
       plan: parsed.data.plan,
+      interval: (parsed.data.interval ?? "monthly") as BillingInterval,
     });
 
     if (!checkout.url) {

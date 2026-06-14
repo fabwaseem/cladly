@@ -359,7 +359,7 @@ export function OnboardingFlow({
                   trialDays={trialDays}
                   checkoutPlan={checkoutPlan}
                   onSelectPlan={(plan) => void handleCheckout(plan)}
-                  onSkip={() => setStep(3)}
+                  onContinueFree={() => setStep(3)}
                 />
               </motion.div>
             ) : null}

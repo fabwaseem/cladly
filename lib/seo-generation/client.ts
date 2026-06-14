@@ -18,12 +18,12 @@ export async function generateSeoClient(
   const data = (await response.json().catch(() => ({}))) as {
     suggestion?: SeoGenerationSuggestion;
     error?: string;
+    code?: string;
   };
 
   if (!response.ok) {
-    throw new AiGenerateClientError(
-      (data.error as AiGenerateErrorCode) ?? "generation_failed",
-    );
+    const code = (data.code ?? data.error) as AiGenerateErrorCode;
+    throw new AiGenerateClientError(code ?? "generation_failed");
   }
 
   if (!data.suggestion) {

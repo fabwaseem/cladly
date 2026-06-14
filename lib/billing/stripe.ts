@@ -1,10 +1,9 @@
 import "server-only";
 
-import Stripe from "stripe";
-
-import type { PaidPlanId } from "@/lib/billing/plans";
+import type { PaidPlanId, BillingInterval } from "@/lib/billing/plans";
 import { getAppUrl } from "@/lib/billing/config";
 import { prisma } from "@/lib/prisma";
+import Stripe from "stripe";
 
 /** Matches the pinned Stripe Node SDK version (see package.json). */
 export const STRIPE_API_VERSION = "2026-05-27.dahlia" as const;
@@ -26,15 +25,6 @@ export function getStripe(): Stripe {
   return stripeClient;
 }
 
-export function isStripeConfigured(): boolean {
-  return Boolean(
-    process.env.STRIPE_SECRET_KEY &&
-      isValidStripePriceConfig(process.env.STRIPE_PRICE_PRO_MONTHLY) &&
-      isValidStripePriceConfig(process.env.STRIPE_PRICE_BUSINESS_MONTHLY),
-  );
-}
-
-/** Stripe Checkout requires a Price object ID (`price_...`), not a dollar amount. */
 export function isValidStripePriceConfig(value: string | undefined): boolean {
   if (!value?.trim()) {
     return false;
@@ -43,29 +33,67 @@ export function isValidStripePriceConfig(value: string | undefined): boolean {
 }
 
 export class StripePriceConfigError extends Error {
-  constructor(plan: PaidPlanId) {
+  constructor(plan: PaidPlanId, interval: BillingInterval) {
+    const envKey =
+      plan === "pro"
+        ? interval === "yearly"
+          ? "STRIPE_PRICE_PRO_YEARLY"
+          : "STRIPE_PRICE_PRO_MONTHLY"
+        : interval === "yearly"
+          ? "STRIPE_PRICE_BUSINESS_YEARLY"
+          : "STRIPE_PRICE_BUSINESS_MONTHLY";
     super(
-      `STRIPE_PRICE_${plan === "pro" ? "PRO" : "BUSINESS"}_MONTHLY must be a Stripe Price ID (starts with price_), not a dollar amount. In Stripe Dashboard → Products → your plan → copy the Price ID.`,
+      `${envKey} must be a Stripe Price ID (starts with price_), not a dollar amount.`,
     );
     this.name = "StripePriceConfigError";
   }
 }
 
-export function priceIdForPlan(plan: PaidPlanId): string {
-  const priceId =
-    plan === "pro"
-      ? process.env.STRIPE_PRICE_PRO_MONTHLY
-      : process.env.STRIPE_PRICE_BUSINESS_MONTHLY;
+function priceEnvKey(plan: PaidPlanId, interval: BillingInterval): string {
+  if (plan === "pro") {
+    return interval === "yearly"
+      ? "STRIPE_PRICE_PRO_YEARLY"
+      : "STRIPE_PRICE_PRO_MONTHLY";
+  }
+  return interval === "yearly"
+    ? "STRIPE_PRICE_BUSINESS_YEARLY"
+    : "STRIPE_PRICE_BUSINESS_MONTHLY";
+}
+
+export function priceIdForPlan(
+  plan: PaidPlanId,
+  interval: BillingInterval = "monthly",
+): string {
+  const envKey = priceEnvKey(plan, interval);
+  const priceId = process.env[envKey];
 
   if (!priceId?.trim()) {
-    throw new StripePriceConfigError(plan);
+    if (interval === "yearly") {
+      return priceIdForPlan(plan, "monthly");
+    }
+    throw new StripePriceConfigError(plan, interval);
   }
 
   if (!isValidStripePriceConfig(priceId)) {
-    throw new StripePriceConfigError(plan);
+    throw new StripePriceConfigError(plan, interval);
   }
 
   return priceId;
+}
+
+export function isStripeConfigured(): boolean {
+  return Boolean(
+    process.env.STRIPE_SECRET_KEY &&
+      isValidStripePriceConfig(process.env.STRIPE_PRICE_PRO_MONTHLY) &&
+      isValidStripePriceConfig(process.env.STRIPE_PRICE_BUSINESS_MONTHLY),
+  );
+}
+
+export function isYearlyBillingAvailable(): boolean {
+  return (
+    isValidStripePriceConfig(process.env.STRIPE_PRICE_PRO_YEARLY) &&
+    isValidStripePriceConfig(process.env.STRIPE_PRICE_BUSINESS_YEARLY)
+  );
 }
 
 export async function getOrCreateStripeCustomer(userId: string, email: string) {
@@ -105,29 +133,33 @@ export async function createCheckoutSession(options: {
   userId: string;
   email: string;
   plan: PaidPlanId;
+  interval?: BillingInterval;
 }) {
   const stripe = getStripe();
   const customerId = await getOrCreateStripeCustomer(options.userId, options.email);
   const appUrl = getAppUrl();
   const trialDays = getTrialPeriodDays();
+  const interval = options.interval ?? "monthly";
 
   return stripe.checkout.sessions.create({
     mode: "subscription",
     customer: customerId,
     client_reference_id: options.userId,
-    line_items: [{ price: priceIdForPlan(options.plan), quantity: 1 }],
+    line_items: [{ price: priceIdForPlan(options.plan, interval), quantity: 1 }],
     allow_promotion_codes: true,
     success_url: `${appUrl}/dashboard/billing?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${appUrl}/dashboard/billing?checkout=canceled`,
     metadata: {
       userId: options.userId,
       plan: options.plan,
+      interval,
     },
     subscription_data: {
       ...(trialDays ? { trial_period_days: trialDays } : {}),
       metadata: {
         userId: options.userId,
         plan: options.plan,
+        interval,
       },
     },
   });
@@ -141,4 +173,31 @@ export async function createBillingPortalSession(customerId: string) {
     customer: customerId,
     return_url: `${appUrl}/dashboard/billing?portal=return`,
   });
+}
+
+/** Resolve plan tier from any configured Stripe price ID. */
+export function planFromPriceId(priceId: string): PaidPlanId | null {
+  const proPrices = [
+    process.env.STRIPE_PRICE_PRO_MONTHLY,
+    process.env.STRIPE_PRICE_PRO_YEARLY,
+  ].filter(Boolean);
+  const businessPrices = [
+    process.env.STRIPE_PRICE_BUSINESS_MONTHLY,
+    process.env.STRIPE_PRICE_BUSINESS_YEARLY,
+  ].filter(Boolean);
+
+  if (proPrices.includes(priceId)) return "pro";
+  if (businessPrices.includes(priceId)) return "business";
+  return null;
+}
+
+export function billingIntervalFromPriceId(
+  priceId: string,
+): BillingInterval {
+  const yearlyPrices = [
+    process.env.STRIPE_PRICE_PRO_YEARLY,
+    process.env.STRIPE_PRICE_BUSINESS_YEARLY,
+  ].filter(Boolean);
+
+  return yearlyPrices.includes(priceId) ? "yearly" : "monthly";
 }

@@ -3,8 +3,7 @@ import { z } from "zod";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
 import { requireAiEnabled } from "@/lib/ai/guard";
-import { upgradeRequiredResponse } from "@/lib/billing/api-response";
-import { requireFeature } from "@/lib/billing/access";
+import { chargeAiGeneration, guardAiGeneration } from "@/lib/ai/guard-generation";
 import {
   AiGenerationError,
   AiNotConfiguredError,
@@ -13,27 +12,10 @@ import {
 import { getSkinTokens } from "@/lib/skins/definitions";
 import { isValidSkinId } from "@/lib/skins/registry";
 
-const RATE_LIMIT = new Map<string, { count: number; resetAt: number }>();
-const MAX_PER_HOUR = 20;
-
 const RequestSchema = z.object({
   description: z.string().trim().min(3).max(500),
   skinId: z.string(),
 });
-
-function checkRateLimit(userId: string): boolean {
-  const now = Date.now();
-  const entry = RATE_LIMIT.get(userId);
-
-  if (!entry || entry.resetAt < now) {
-    RATE_LIMIT.set(userId, { count: 1, resetAt: now + 60 * 60 * 1000 });
-    return true;
-  }
-
-  if (entry.count >= MAX_PER_HOUR) return false;
-  entry.count += 1;
-  return true;
-}
 
 export async function POST(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
@@ -42,12 +24,8 @@ export async function POST(request: NextRequest) {
   const aiDenied = requireAiEnabled();
   if (aiDenied) return aiDenied;
 
-  const denied = await requireFeature(session.user.id, "aiSkin");
-  if (denied) return upgradeRequiredResponse(denied);
-
-  if (!checkRateLimit(session.user.id)) {
-    return NextResponse.json({ error: "rate_limited" }, { status: 429 });
-  }
+  const guardDenied = await guardAiGeneration(session.user.id, "aiSkin");
+  if (guardDenied) return guardDenied;
 
   let body: unknown;
   try {
@@ -73,6 +51,8 @@ export async function POST(request: NextRequest) {
       description,
       defaults,
     );
+
+    await chargeAiGeneration(session.user.id, "aiSkin");
 
     return NextResponse.json({ tokens });
   } catch (error) {

@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
+import { handleBillingError } from "@/lib/billing/api-response";
 import { getUserPlanTier } from "@/lib/billing/access";
-import { maxPagesForTier } from "@/lib/billing/plans";
-import { meetsTier } from "@/lib/billing/tiers";
+import { validateProfilePublish } from "@/lib/billing/plan-limits-enforcement";
+import { MAX_TOTAL_PAGES, maxTotalPagesForTier } from "@/lib/billing/plans";
 import {
   serializeProfile,
   serializeProfileSummary,
@@ -50,19 +51,15 @@ export async function POST(request: NextRequest) {
   });
 
   const tier = await getUserPlanTier(session.user.id);
+  const maxTotalPages = maxTotalPagesForTier(tier);
 
-  if (pageCount >= maxPagesForTier(tier)) {
-    if (!meetsTier(tier, "business")) {
-      return NextResponse.json(
-        {
-          code: "upgrade_required",
-          feature: "additionalPages",
-          minimumTier: "business",
-          error: "Additional pages require the Business plan.",
-        },
-        { status: 403 },
-      );
-    }
+  if (pageCount >= maxTotalPages) {
+    return NextResponse.json(
+      {
+        error: `You can only have ${MAX_TOTAL_PAGES} pages on your account.`,
+      },
+      { status: 403 },
+    );
   }
 
   const {
@@ -85,6 +82,18 @@ export async function POST(request: NextRequest) {
       { error: "That username is already taken" },
       { status: 409 },
     );
+  }
+
+  const willPublish = published ?? true;
+  if (willPublish) {
+    const publishDenied = await validateProfilePublish(
+      session.user.id,
+      true,
+    );
+    if (publishDenied) {
+      const billingResponse = handleBillingError(publishDenied);
+      if (billingResponse) return billingResponse;
+    }
   }
 
   const profile = await prisma.profile.create({

@@ -13,3 +13,18 @@ export class UpgradeRequiredError extends Error {
     this.minimumTier = minimumTier;
   }
 }
+
+export class CreditsExhaustedError extends Error {
+  readonly code = "credits_exhausted" as const;
+  readonly remaining: number;
+  readonly allowance: number;
+  readonly periodEnd: Date;
+
+  constructor(options: { remaining: number; allowance: number; periodEnd: Date }) {
+    super("AI credit limit reached for this billing period");
+    this.name = "CreditsExhaustedError";
+    this.remaining = options.remaining;
+    this.allowance = options.allowance;
+    this.periodEnd = options.periodEnd;
+  }
+}
