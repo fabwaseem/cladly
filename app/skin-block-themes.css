@@ -588,6 +588,79 @@
     box-shadow: none;
   }
 
+  /* ── Base — unified fill button groups ── */
+
+  [data-skin="skin.base"]
+    .bio-block[data-block-type="buttonGroup"]
+    .clad-button-group {
+    overflow: hidden;
+    border: none;
+    background: transparent;
+    box-shadow: 0 8px 24px
+      color-mix(in srgb, var(--clad-accent) 22%, transparent);
+  }
+
+  [data-skin="skin.base"]
+    .bio-block[data-block-type="buttonGroup"]
+    .clad-button-group
+    > div:first-child:has(.font-display) {
+    border-bottom: 1px solid color-mix(in srgb, var(--clad-accent) 12%, white);
+    background: color-mix(in srgb, var(--clad-accent) 6%, white);
+  }
+
+  [data-skin="skin.base"]
+    .bio-block[data-block-type="buttonGroup"]
+    .clad-button-group
+    > div:last-child {
+    gap: 0;
+  }
+
+  [data-skin="skin.base"]
+    .bio-block[data-block-type="buttonGroup"]
+    .clad-button-group-item {
+    border-radius: 0;
+    background: linear-gradient(
+      135deg,
+      var(--clad-accent),
+      color-mix(in srgb, var(--clad-accent) 75%, white)
+    );
+    color: white;
+    border: none;
+    box-shadow: none;
+    font-weight: 600;
+    transition: filter 150ms ease;
+  }
+
+  [data-skin="skin.base"]
+    .bio-block[data-block-type="buttonGroup"]
+    .clad-button-group-item:hover {
+    filter: brightness(1.06);
+    transform: none;
+    background: linear-gradient(
+      135deg,
+      var(--clad-accent),
+      color-mix(in srgb, var(--clad-accent) 75%, white)
+    );
+  }
+
+  [data-skin="skin.base"]
+    .bio-block[data-block-type="buttonGroup"]
+    .clad-button-group
+    > div:last-child.divide-y
+    > :not([hidden])
+    ~ :not([hidden]) {
+    border-color: color-mix(in srgb, white 24%, transparent);
+  }
+
+  [data-skin="skin.base"]
+    .skin-zone-hero
+    .bio-block[data-block-type="buttonGroup"]
+    .clad-button-group-item {
+    padding-top: 1.125rem;
+    padding-bottom: 1.125rem;
+    font-size: 1.05rem;
+  }
+
   /* ── Rounds — clinical soft pills ── */
 
   [data-skin="skin.rounds"] .bio-block[data-block-type="link"] > a,

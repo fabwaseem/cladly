@@ -25,6 +25,7 @@ const VARIANT_MAP: Partial<
 > = {
   [DEFAULT_SKIN_ID]: {
     button: "pill-cta",
+    buttonGroup: "stack-group",
   },
   "skin.terminal": {
     link: "terminal-row",
