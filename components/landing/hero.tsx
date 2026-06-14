@@ -33,10 +33,10 @@ export function Hero() {
 
       {/* 3D scene */}
       <motion.div
-        className="pointer-events-none absolute inset-0 hidden sm:block"
+        className="pointer-events-none absolute inset-0 hidden opacity-[0.42] mask-[radial-gradient(ellipse_70%_60%_at_50%_45%,transparent_20%,black_75%)] sm:block"
         aria-hidden
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
+        animate={{ opacity: 0.42 }}
         transition={{ duration: 1.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
       >
         <HeroScene />
