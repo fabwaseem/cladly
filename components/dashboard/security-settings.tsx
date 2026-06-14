@@ -37,28 +37,29 @@ export function SecuritySettings() {
 
     setIsDeleting(true);
 
-    const result = await authClient.deleteUser(
-      authMethods?.hasPassword
-        ? { password: deletePassword, callbackURL: "/" }
-        : { callbackURL: "/" },
-    );
+    try {
+      const response = await fetch("/api/account/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          authMethods?.hasPassword ? { password: deletePassword } : {},
+        ),
+      });
 
-    setIsDeleting(false);
+      if (!response.ok) {
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error ?? "Unable to delete account.");
+      }
 
-    if (result.error) {
-      const message = result.error.message ?? "Unable to delete account.";
-      toast.error(
-        message.includes("fresh") || message.includes("session")
-          ? "For security, sign out and sign in again, then try deleting your account."
-          : message,
-      );
-      return;
+      await authClient.signOut();
+      toast.success("Your account has been deactivated.");
+      router.push("/");
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to delete account.");
+    } finally {
+      setIsDeleting(false);
     }
-
-    await authClient.signOut();
-    toast.success("Your account has been deleted.");
-    router.push("/");
-    router.refresh();
   }
 
   function handleDeleteOpenChange(open: boolean) {
@@ -109,13 +110,13 @@ export function SecuritySettings() {
             <AlertModalDescription asChild>
               <div className="space-y-3">
                 <p>
-                  This permanently deletes your Cladly account and cannot be undone.
+                  Your account will be deactivated and your pages unpublished.
+                  You can sign up again with the same email to restore everything.
                 </p>
                 <ul className="list-disc space-y-1 pl-5">
-                  <li>All your pages and their content</li>
-                  <li>All blocks, links, and customizations</li>
-                  <li>Analytics history and AI credit balance</li>
-                  <li>Any active subscription (billing stops immediately)</li>
+                  <li>Pages are unpublished but not removed</li>
+                  <li>Blocks, analytics, and settings are kept</li>
+                  <li>Active subscriptions are cancelled</li>
                 </ul>
               </div>
             </AlertModalDescription>
@@ -149,7 +150,7 @@ export function SecuritySettings() {
               {isDeleting ? (
                 <CircleNotch className="size-4 animate-spin" />
               ) : (
-                "Delete account permanently"
+                "Delete account"
               )}
             </AlertModalAction>
           </AlertModalFooter>

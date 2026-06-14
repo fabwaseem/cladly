@@ -2,9 +2,11 @@ import "server-only";
 
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
+import { admin } from "better-auth/plugins";
 import { emailOTP } from "better-auth/plugins/email-otp";
 
-import { cancelUserStripeBilling } from "@/lib/billing/cancel-user-billing";
+import { accountRestrictionPlugin } from "@/lib/auth/account-restriction-plugin";
+import { reactivateDeletedUserPlugin } from "@/lib/auth/reactivate-deleted-user-plugin";
 import {
   runEmailInBackground,
   sendPasswordChangedEmail,
@@ -17,6 +19,9 @@ import { updateUserLastLoginIp } from "@/lib/services/user-ip";
 
 export const auth = betterAuth({
   appName: "Cladly",
+  onAPIError: {
+    errorURL: "/account-restricted",
+  },
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
@@ -74,13 +79,15 @@ export const auth = betterAuth({
   },
   user: {
     deleteUser: {
-      enabled: true,
-      beforeDelete: async (user) => {
-        await cancelUserStripeBilling(user.id);
-      },
+      enabled: false,
     },
   },
   plugins: [
+    reactivateDeletedUserPlugin(),
+    accountRestrictionPlugin(),
+    admin({
+      defaultRole: "user",
+    }),
     emailOTP({
       overrideDefaultEmailVerification: true,
       sendVerificationOnSignUp: true,

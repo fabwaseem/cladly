@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
+import { restrictionRedirectPath } from "@/lib/auth/restriction-messages";
 import { safeCallbackUrl } from "@/lib/safe-redirect";
 import { loginSchema, type LoginInput } from "@/lib/validations/auth";
 
@@ -41,6 +42,20 @@ export function LoginForm() {
 
     if (result.error) {
       const message = result.error.message?.toLowerCase() ?? "";
+      const code = (result.error as { code?: string }).code;
+
+      if (
+        code === "SUSPENDED_USER" ||
+        code === "BANNED_USER" ||
+        message.includes("banned") ||
+        message.includes("restricted") ||
+        message.includes("suspend")
+      ) {
+        router.push(
+          restrictionRedirectPath(code, result.error.message, values.email),
+        );
+        return;
+      }
 
       if (message.includes("verify")) {
         router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);

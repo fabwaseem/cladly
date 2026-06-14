@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/auth-utils";
 import { serializeProfile } from "@/lib/api/serialize-profile";
 import { getActiveProfileIdFromCookie } from "@/lib/profile/active-profile";
 import { resolveOwnedProfile } from "@/lib/services/profile";
+import { redirect } from "next/navigation";
 
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 
@@ -15,7 +16,7 @@ export default async function DashboardSectionLayout({
   const profile = await resolveOwnedProfile(session.user.id, activeProfileId);
 
   if (!profile) {
-    return null;
+    redirect("/onboarding");
   }
 
   return (

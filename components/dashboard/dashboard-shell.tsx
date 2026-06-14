@@ -5,6 +5,7 @@ import { useEffect } from "react";
 
 import { DashboardMobileNav } from "@/components/dashboard/dashboard-mobile-nav";
 import { DashboardProfileProvider } from "@/components/dashboard/dashboard-profile-context";
+import { ImpersonationBanner } from "@/components/dashboard/impersonation-banner";
 import { PlanProvider } from "@/components/dashboard/plan-provider";
 import { DashboardTabSkeleton } from "@/components/dashboard/dashboard-tab-skeleton";
 import { DashboardTopnav } from "@/components/dashboard/dashboard-topnav";
@@ -32,7 +33,10 @@ export function DashboardShell({ children, initialProfile }: DashboardShellProps
 
   return (
     <div className="flex min-h-dvh flex-col bg-clad-canvas">
-      <DashboardTopnav activeTab={activeTab} />
+      <div className="sticky top-0 z-50">
+        <ImpersonationBanner />
+        <DashboardTopnav activeTab={activeTab} />
+      </div>
 
       <main className="relative flex-1 pb-24 md:pb-0">
         <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 md:py-8 lg:px-8">

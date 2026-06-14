@@ -40,7 +40,31 @@ export function SignupForm() {
       const check = (await checkResponse.json()) as {
         available: boolean;
         reason?: "google" | "email";
+        reactivate?: boolean;
       };
+
+      if (check.reactivate) {
+        const response = await fetch("/api/auth/reactivate-account", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: values.name,
+            email: values.email,
+            password: values.password,
+          }),
+        });
+
+        if (!response.ok) {
+          const data = (await response.json().catch(() => ({}))) as { error?: string };
+          setFormError(data.error ?? "Unable to restore your account.");
+          return;
+        }
+
+        router.push("/dashboard");
+        router.refresh();
+        return;
+      }
 
       if (!check.available) {
         if (check.reason === "google") {

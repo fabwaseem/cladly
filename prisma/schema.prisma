@@ -16,6 +16,12 @@ model User {
   lastLoginIp      String?
   plan             PlanTier       @default(free)
   stripeCustomerId String?        @unique
+  role             String         @default("user")
+  status           UserStatus     @default(active)
+  bannedAt         DateTime?
+  deletedAt        DateTime?
+  banReason        String?
+  banExpires       DateTime?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   sessions         Session[]
@@ -25,7 +31,14 @@ model User {
   aiCreditBalance  AiCreditBalance?
 
   @@unique([email])
+  @@index([status])
   @@map("user")
+}
+
+enum UserStatus {
+  active
+  banned
+  deleted
 }
 
 model AiCreditBalance {
@@ -58,8 +71,9 @@ model Session {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   ipAddress String?
-  userAgent String?
-  userId    String
+  userAgent      String?
+  impersonatedBy String?
+  userId         String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
@@ -189,8 +203,8 @@ model ProfileView {
   deviceType   String?  @db.VarChar(16)
   createdAt    DateTime @default(now())
 
-  @@index([profileId])
   @@index([profileId, createdAt])
+  @@index([createdAt])
   @@map("profile_view")
 }
 

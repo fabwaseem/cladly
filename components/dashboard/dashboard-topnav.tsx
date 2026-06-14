@@ -19,7 +19,7 @@ type DashboardTopnavProps = {
 
 export function DashboardTopnav({ activeTab }: DashboardTopnavProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-clad-border bg-clad-surface/90 backdrop-blur-xl backdrop-saturate-150">
+    <header className="border-b border-clad-border bg-clad-surface/90 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Logo size="sm" className="shrink-0" />
 

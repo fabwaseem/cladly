@@ -7,6 +7,13 @@ export function formatShortDate(isoDate: string): string {
   }).format(new Date(isoDate));
 }
 
+export function formatDateTime(isoDate: string): string {
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(isoDate));
+}
+
 export function formatDayOfMonth(isoDate: string): string {
   return new Intl.DateTimeFormat(undefined, { day: "numeric" }).format(
     new Date(isoDate),

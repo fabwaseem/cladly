@@ -3,6 +3,7 @@ import type { BlockingPublishedProfile } from "@/lib/api/types";
 import {
   ACTIVE_PROFILE_STORAGE_KEY,
   activeProfileCookieValue,
+  clearActiveProfileCookieValue,
 } from "@/lib/profile/active-profile";
 import type {
   CreateBlockInput,
@@ -76,6 +77,12 @@ export function setActiveProfileId(profileId: string) {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, profileId);
   document.cookie = activeProfileCookieValue(profileId);
+}
+
+export function clearActiveProfileId() {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(ACTIVE_PROFILE_STORAGE_KEY);
+  document.cookie = clearActiveProfileCookieValue();
 }
 
 export function createProfile(input: CreateProfileInput) {

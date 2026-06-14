@@ -62,7 +62,8 @@ export async function resolveOwnedProfile(
   profileId?: string | null,
 ) {
   if (profileId) {
-    return getProfileByIdForUser(profileId, userId);
+    const profile = await getProfileByIdForUser(profileId, userId);
+    if (profile) return profile;
   }
 
   return getProfileForUser(userId);
