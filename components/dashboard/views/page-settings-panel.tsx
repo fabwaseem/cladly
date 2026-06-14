@@ -1,8 +1,16 @@
 "use client";
 
-import { GearSix, PaintBrush } from "@phosphor-icons/react";
+import {
+  CircleNotch,
+  Copy,
+  GearSix,
+  Globe,
+  PaintBrush,
+} from "@phosphor-icons/react";
 import Link from "next/link";
+import { useState } from "react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -11,6 +19,7 @@ import { usePlan } from "@/lib/hooks/use-plan";
 import type { ProfileDto } from "@/lib/api/types";
 import { mylinkTabHref } from "@/lib/dashboard/mylink-tabs";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
+import { siteConfig } from "@/lib/seo/site";
 import { toast } from "@/lib/toast";
 
 type PageSettingsPanelProps = {
@@ -72,6 +81,33 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
   const updateProfile = useUpdateProfile();
   const { canUse, aiEnabled } = usePlan();
   const { requireFeature } = usePlanGate();
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    const url =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/${profile.username}`
+        : `${siteConfig.url}/${profile.username}`;
+    await navigator.clipboard.writeText(url);
+    setCopied(true);
+    toast.success("Link copied to clipboard");
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  function handleTogglePublish() {
+    const nextPublished = !profile.published;
+    updateProfile.mutate(
+      { published: nextPublished },
+      {
+        onSuccess: () =>
+          toast.success(nextPublished ? "Page published" : "Page unpublished"),
+        onError: (err) =>
+          toast.error(
+            err instanceof Error ? err.message : "Could not update page status",
+          ),
+      },
+    );
+  }
 
   function handleHideBrandingChange(hideBranding: boolean) {
     if (hideBranding && !canUse("hideBranding")) {
@@ -96,25 +132,54 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
   return (
     <div className="space-y-5">
       <p className="text-sm text-clad-ink-muted">
-        Page-level settings. Visual customization lives in the Customize tab.
+        Publish your page and manage branding on your live link.
       </p>
 
-      <Card className="space-y-4 p-5 sm:p-6">
+      <Card className="space-y-5 p-5 sm:p-6">
         <SectionHeader
-          icon={PaintBrush}
-          title="Appearance & skin tokens"
-          description={
-            aiEnabled
-              ? "Fonts, colors, layout, backgrounds, and AI looks."
-              : "Fonts, colors, layout, and backgrounds."
-          }
+          icon={Globe}
+          title="Publishing"
+          description="Control whether your page is public."
         />
-        <Button variant="secondary" size="sm" asChild>
-          <Link href={mylinkTabHref("Customize")} scroll={false} replace>
-            Open Customize tab
-          </Link>
-        </Button>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-clad-md border border-clad-border bg-clad-surface-2 p-4">
+          <div>
+            <p className="font-medium text-clad-ink">Page status</p>
+            <p className="mt-1 font-mono text-sm text-clad-ink-muted">
+              cladly.bio/{profile.username}
+            </p>
+          </div>
+          {profile.published ? (
+            <Badge variant="live" dot>
+              Published
+            </Badge>
+          ) : (
+            <Badge variant="draft">Draft</Badge>
+          )}
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="secondary"
+            onClick={handleTogglePublish}
+            disabled={updateProfile.isPending}
+          >
+            {updateProfile.isPending ? (
+              <CircleNotch className="h-4 w-4 animate-spin" />
+            ) : profile.published ? (
+              "Unpublish"
+            ) : (
+              "Publish"
+            )}
+          </Button>
+          <Button onClick={handleCopy}>
+            <Copy className="h-4 w-4" weight="duotone" />
+            {copied ? "Copied!" : "Copy link"}
+          </Button>
+        </div>
       </Card>
+
+
 
       <Card className="space-y-5 p-5 sm:p-6">
         <SectionHeader

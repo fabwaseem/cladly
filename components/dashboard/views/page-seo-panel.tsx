@@ -311,7 +311,12 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
           : " Upgrade to Pro to customize SEO and social metadata."}
       </p>
 
-      <div className={cn(!canEditSeo && "pointer-events-none opacity-60")}>
+      <div
+        className={cn(
+          "space-y-5",
+          !canEditSeo && "pointer-events-none opacity-60",
+        )}
+      >
 
       <SectionCard
         icon={<MagnifyingGlass className="h-5 w-5" weight="duotone" />}

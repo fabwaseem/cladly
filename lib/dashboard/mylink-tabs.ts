@@ -15,7 +15,7 @@ export const MYLINK_PAGE_TAB_META: Record<
   Blocks: { label: "Blocks" },
   Skins: { label: "Skins" },
   Customize: { label: "Customize" },
-  "Page SEO": { label: "Page SEO", mobileLabel: "SEO" },
+  "Page SEO": { label: "SEO" },
   Settings: { label: "Settings" },
 };
 

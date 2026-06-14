@@ -53,7 +53,10 @@ export function computeSeoPreview(
   const resolvedOgTitle = ogTitle.trim() || seoTitle.trim() || displayName;
   const resolvedOgDescription =
     ogDescription.trim() || seoDescription.trim() || fallbackDescription;
-  const ogImage = ogImageUrl.trim() || twitterImageUrl.trim();
+  const ogImage =
+    ogImageUrl.trim() ||
+    twitterImageUrl.trim() ||
+    `/api/og/${profile.username}`;
 
   return {
     title,

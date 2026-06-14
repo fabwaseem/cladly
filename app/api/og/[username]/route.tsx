@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-import { getPublishedProfile } from "@/lib/services/profile";
+import { getProfileByUsername } from "@/lib/services/profile";
 import { getActiveSkinCustomization } from "@/lib/services/skin-customization";
 import { resolveProfileSkin } from "@/lib/skins/resolve-profile-skin";
 
@@ -21,7 +21,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
     return new Response("Not found", { status: 404 });
   }
 
-  const profile = await getPublishedProfile(username);
+  const profile = await getProfileByUsername(username);
 
   if (!profile) {
     return new Response("Not found", { status: 404 });
