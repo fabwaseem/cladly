@@ -24,14 +24,27 @@ export async function handleCheckoutSessionCompleted(
       ? await resolveUserIdFromStripeCustomer(String(session.customer))
       : null);
 
-  if (userId && session.customer && typeof session.customer === "string") {
+  if (!userId) {
+    return;
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true },
+  });
+
+  if (!user) {
+    return;
+  }
+
+  if (session.customer && typeof session.customer === "string") {
     await prisma.user.update({
       where: { id: userId },
       data: { stripeCustomerId: session.customer },
     });
   }
 
-  if (userId && session.subscription && typeof session.subscription === "string") {
+  if (session.subscription && typeof session.subscription === "string") {
     const subscription = await stripe.subscriptions.retrieve(session.subscription);
     await syncSubscriptionFromStripe(subscription, userId);
   }

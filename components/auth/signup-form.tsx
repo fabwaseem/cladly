@@ -10,6 +10,7 @@ import { FormField } from "@/components/auth/form-field";
 import { GoogleButton } from "@/components/auth/google-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "@/lib/toast";
 import { signupSchema, type SignupInput } from "@/lib/validations/auth";
@@ -93,17 +94,16 @@ export function SignupForm() {
       </FormField>
 
       <FormField label="Password" error={errors.password?.message}>
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           placeholder="At least 8 characters"
+          showStrength
           {...register("password")}
         />
       </FormField>
 
       <FormField label="Confirm password" error={errors.confirmPassword?.message}>
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           placeholder="Repeat your password"
           {...register("confirmPassword")}

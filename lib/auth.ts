@@ -4,6 +4,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { emailOTP } from "better-auth/plugins/email-otp";
 
+import { cancelUserStripeBilling } from "@/lib/billing/cancel-user-billing";
 import {
   runEmailInBackground,
   sendPasswordChangedEmail,
@@ -69,6 +70,14 @@ export const auth = betterAuth({
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID as string,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+    },
+  },
+  user: {
+    deleteUser: {
+      enabled: true,
+      beforeDelete: async (user) => {
+        await cancelUserStripeBilling(user.id);
+      },
     },
   },
   plugins: [

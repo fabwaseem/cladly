@@ -2,7 +2,7 @@
 
 import { ShieldCheck, UserCircle } from "@phosphor-icons/react";
 
-import { Button } from "@/components/ui/button";
+import { SecuritySettings } from "@/components/dashboard/security-settings";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { ProfileDto } from "@/lib/api/types";
@@ -55,18 +55,7 @@ export function SettingsView({ profile }: SettingsViewProps) {
           </div>
         </div>
 
-        <div className="space-y-3">
-          <Button variant="secondary" className="w-full justify-start" disabled>
-            Change password (coming soon)
-          </Button>
-          <Button
-            variant="ghost"
-            className="w-full justify-start text-clad-error"
-            disabled
-          >
-            Delete account (coming soon)
-          </Button>
-        </div>
+        <SecuritySettings />
       </Card>
     </div>
   );

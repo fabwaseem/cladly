@@ -71,6 +71,16 @@ export async function syncSubscriptionFromStripe(
   subscription: Stripe.Subscription,
   userId: string,
 ) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { plan: true },
+  });
+
+  // Stale Stripe webhooks can arrive after account deletion (metadata still has userId).
+  if (!user) {
+    return;
+  }
+
   const priceId = subscription.items.data[0]?.price.id;
   if (!priceId) {
     return;
@@ -86,11 +96,7 @@ export async function syncSubscriptionFromStripe(
     select: { plan: true, currentPeriodStart: true },
   });
 
-  const userBefore = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { plan: true },
-  });
-  const previousTier = (userBefore?.plan ?? "free") as PlanTier;
+  const previousTier = user.plan as PlanTier;
 
   const status = mapSubscriptionStatus(subscription.status);
   const firstItem = subscription.items.data[0];

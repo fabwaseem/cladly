@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { FormField } from "@/components/auth/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
 import {
   resetPasswordSchema,
@@ -92,17 +93,16 @@ export function ResetPasswordForm() {
       </FormField>
 
       <FormField label="New password" error={errors.password?.message}>
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           placeholder="At least 8 characters"
+          showStrength
           {...register("password")}
         />
       </FormField>
 
       <FormField label="Confirm new password" error={errors.confirmPassword?.message}>
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           placeholder="Repeat your password"
           {...register("confirmPassword")}
