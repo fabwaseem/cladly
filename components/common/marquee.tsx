@@ -10,8 +10,10 @@ type MarqueeProps = {
   reverse?: boolean;
   /** Base speed in px/s. */
   speed?: number;
-  /** Speed multiplier while hovered. */
+  /** Speed multiplier while hovered (ignored when pauseOnHover is true). */
   hoverBoost?: number;
+  /** Stop scrolling while the row is hovered. */
+  pauseOnHover?: boolean;
   /** Fade the edges out. */
   fade?: boolean;
   className?: string;
@@ -23,15 +25,16 @@ type MarqueeProps = {
 };
 
 /**
- * RAF-driven marquee: speeds up on hover and follows the page scroll
- * direction (scrolling back up reverses the motion). Content is rendered
- * twice to create a seamless loop.
+ * RAF-driven marquee: optionally pauses or speeds up on hover and follows the
+ * page scroll direction (scrolling back up reverses the motion). Content is
+ * rendered twice to create a seamless loop.
  */
 export function Marquee({
   children,
   reverse = false,
   speed = 60,
   hoverBoost = 2.5,
+  pauseOnHover = false,
   fade = true,
   className,
   trackClassName,
@@ -67,7 +70,10 @@ export function Marquee({
 
       const s = state.current;
       const direction = (reverse ? -1 : 1) * s.scrollDir;
-      const target = speed * (s.hovered ? hoverBoost : 1) * direction;
+      const target =
+        s.hovered && pauseOnHover
+          ? 0
+          : speed * (s.hovered ? hoverBoost : 1) * direction;
       s.velocity += (target - s.velocity) * Math.min(dt * 5, 1);
 
       const half = track!.scrollWidth / 2;
@@ -87,7 +93,7 @@ export function Marquee({
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [reverse, speed, hoverBoost]);
+  }, [reverse, speed, hoverBoost, pauseOnHover]);
 
   return (
     <div
