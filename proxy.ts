@@ -15,8 +15,13 @@ function isAuthRoute(pathname: string) {
   );
 }
 
+function isAdminRoute(pathname: string) {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
+}
+
 function isProtectedRoute(pathname: string) {
   return (
+    isAdminRoute(pathname) ||
     pathname === "/dashboard" ||
     pathname.startsWith("/dashboard/") ||
     pathname === "/onboarding" ||
@@ -43,6 +48,7 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/admin/:path*",
     "/dashboard/:path*",
     "/onboarding/:path*",
     "/login",

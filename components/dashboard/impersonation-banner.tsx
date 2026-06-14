@@ -3,6 +3,7 @@
 import { UserSwitch } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { StatusBanner, statusBannerActionClassName } from "@/components/common/status-banner";
 import { Button } from "@/components/ui/button";
 import { stopImpersonatingAdmin } from "@/lib/api/admin-users-client";
 import { useAuth } from "@/lib/hooks/use-auth";
@@ -30,27 +31,26 @@ export function ImpersonationBanner() {
   const displayName = user?.name?.trim() || user?.email || "this user";
 
   return (
-    <div
-      role="status"
-      className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2.5 sm:px-6"
-    >
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2 text-sm text-clad-ink">
-          <UserSwitch className="size-4 shrink-0 text-amber-600" weight="duotone" />
-          <span>
-            Impersonating <span className="font-semibold">{displayName}</span>
-          </span>
-        </div>
+    <StatusBanner
+      icon={
+        <UserSwitch className="size-4 shrink-0 text-amber-600" weight="duotone" />
+      }
+      message={
+        <>
+          Impersonating <span className="font-semibold">{displayName}</span>
+        </>
+      }
+      action={
         <Button
           size="sm"
           variant="secondary"
           disabled={stopping}
           onClick={() => void stop()}
-          className="shrink-0 border-amber-500/30 bg-clad-surface hover:bg-amber-500/10"
+          className={statusBannerActionClassName}
         >
           {stopping ? "Stopping…" : "Stop impersonating"}
         </Button>
-      </div>
-    </div>
+      }
+    />
   );
 }

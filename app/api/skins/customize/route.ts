@@ -6,7 +6,7 @@ import { upgradeRequiredResponse } from "@/lib/billing/api-response";
 import { requireFeature } from "@/lib/billing/access";
 import { validateCustomSkinCreateForTier } from "@/lib/billing/validate-profile-update";
 import { validateSkinCustomizationForTier } from "@/lib/billing/validate-skin-customization";
-import { getProfileByIdForUser } from "@/lib/services/profile";
+import { getAccessibleProfile } from "@/lib/api/profile-access";
 import {
   createCustomSkin,
   deleteCustomSkin,
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "profileId is required" }, { status: 400 });
   }
 
-  const profile = await getProfileByIdForUser(profileId, session.user.id);
+  const profile = await getAccessibleProfile(profileId, session.user.id);
   if (!profile) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
   }
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unknown base skin" }, { status: 400 });
   }
 
-  const profile = await getProfileByIdForUser(profileId, session.user.id);
+  const profile = await getAccessibleProfile(profileId, session.user.id);
   if (!profile) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
   }
@@ -129,7 +129,7 @@ export async function PUT(request: NextRequest) {
   const { profileId, customizationId, name, customization, source } =
     parsed.data;
 
-  const profile = await getProfileByIdForUser(profileId, session.user.id);
+  const profile = await getAccessibleProfile(profileId, session.user.id);
   if (!profile) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
   }
@@ -184,7 +184,7 @@ export async function PATCH(request: NextRequest) {
 
   const { profileId, customizationId, name } = parsed.data;
 
-  const profile = await getProfileByIdForUser(profileId, session.user.id);
+  const profile = await getAccessibleProfile(profileId, session.user.id);
   if (!profile) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
   }
@@ -221,7 +221,7 @@ export async function DELETE(request: NextRequest) {
     );
   }
 
-  const profile = await getProfileByIdForUser(profileId, session.user.id);
+  const profile = await getAccessibleProfile(profileId, session.user.id);
   if (!profile) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
   }

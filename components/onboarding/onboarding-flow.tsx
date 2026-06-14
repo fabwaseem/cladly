@@ -150,7 +150,7 @@ export function OnboardingFlow({
       <div
         className={cn(
           "relative w-full",
-          step === 2 && showPricingStep ? "max-w-2xl" : "max-w-md",
+          step === 2 && showPricingStep ? "max-w-4xl" : "max-w-md",
         )}
       >
         <div className="mb-10 flex justify-center">

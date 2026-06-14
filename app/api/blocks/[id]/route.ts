@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { serializeBlock } from "@/lib/api/serialize-profile";
 import { requireApiSession } from "@/lib/api/auth-guard";
+import { findAccessibleBlock } from "@/lib/api/profile-access";
 import { isBlockType } from "@/lib/blocks/types";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -9,19 +10,12 @@ import { blockConfigSchemas, updateBlockSchema } from "@/lib/validations/blocks"
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-async function findOwnedBlock(blockId: string, userId: string) {
-  return prisma.block.findFirst({
-    where: { id: blockId, profile: { userId } },
-    select: { id: true, type: true },
-  });
-}
-
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
   const { session, response } = await requireApiSession(request);
   if (!session) return response;
 
   const { id } = await params;
-  const owned = await findOwnedBlock(id, session.user.id);
+  const owned = await findAccessibleBlock(id, session.user.id);
 
   if (!owned) {
     return NextResponse.json({ error: "Block not found" }, { status: 404 });
@@ -71,7 +65,7 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
   if (!session) return response;
 
   const { id } = await params;
-  const owned = await findOwnedBlock(id, session.user.id);
+  const owned = await findAccessibleBlock(id, session.user.id);
 
   if (!owned) {
     return NextResponse.json({ error: "Block not found" }, { status: 404 });

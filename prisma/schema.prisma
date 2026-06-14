@@ -18,6 +18,7 @@ model User {
   stripeCustomerId String?        @unique
   role             String         @default("user")
   status           UserStatus     @default(active)
+  banned           Boolean        @default(false)
   bannedAt         DateTime?
   deletedAt        DateTime?
   banReason        String?
@@ -156,6 +157,12 @@ model Profile {
   // Page settings
   hideBranding  Boolean @default(false)
 
+  // Admin moderation
+  adminDisabled   Boolean   @default(false)
+  adminDisabledAt DateTime?
+  featured        Boolean   @default(false)
+  featuredAt      DateTime?
+
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   blocks      Block[]
@@ -167,6 +174,8 @@ model Profile {
 
   @@index([username])
   @@index([userId])
+  @@index([adminDisabled])
+  @@index([featured])
   @@map("profile")
 }
 

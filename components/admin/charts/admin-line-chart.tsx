@@ -4,14 +4,13 @@ import {
   CartesianGrid,
   Line,
   LineChart,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 
+import { ChartFrame } from "@/components/admin/charts/chart-frame";
 import { formatShortDate } from "@/lib/format/date";
-import { cn } from "@/lib/utils";
 
 type AdminLineChartProps = {
   data: { date: string; value: number }[];
@@ -26,18 +25,15 @@ export function AdminLineChart({
   color = "var(--clad-accent)",
   className,
 }: AdminLineChartProps) {
-  if (data.length === 0) {
-    return (
-      <div className={cn("flex h-56 items-center justify-center text-sm text-clad-ink-muted", className)}>
-        No data for this period
-      </div>
-    );
-  }
-
   return (
-    <div className={cn("h-56 w-full", className)}>
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+    <ChartFrame className={className} isEmpty={data.length === 0}>
+      {({ width, height }) => (
+        <LineChart
+          width={width}
+          height={height}
+          data={data}
+          margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+        >
           <CartesianGrid stroke="var(--clad-border)" strokeDasharray="3 3" vertical={false} />
           <XAxis
             dataKey="date"
@@ -72,7 +68,7 @@ export function AdminLineChart({
             activeDot={{ r: 4, fill: color }}
           />
         </LineChart>
-      </ResponsiveContainer>
-    </div>
+      )}
+    </ChartFrame>
   );
 }

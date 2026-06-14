@@ -1,5 +1,9 @@
+"use client";
+
+import { Eye } from "@phosphor-icons/react";
 import Link from "next/link";
 
+import { StatusBanner, statusBannerActionClassName } from "@/components/common/status-banner";
 import { Button } from "@/components/ui/button";
 
 type BioDraftBannerProps = {
@@ -8,13 +12,28 @@ type BioDraftBannerProps = {
 
 export function BioDraftBanner(_props: BioDraftBannerProps) {
   return (
-    <div className="fixed inset-x-0 top-0 z-50 border-b border-amber-200/80 bg-amber-50/95 px-4 py-3 text-center text-sm text-amber-950 backdrop-blur-sm">
-      <span className="font-medium">Draft preview</span>
-      <span className="mx-2 text-amber-800/70">·</span>
-      <span>Only you can see this page until you publish it.</span>
-      <Button variant="secondary" size="sm" className="ml-3" asChild>
-        <Link href="/dashboard?tab=settings">Publish in settings</Link>
-      </Button>
-    </div>
+    <StatusBanner
+      sticky
+      icon={<Eye className="size-4 shrink-0 text-amber-600" weight="duotone" />}
+      message={
+        <>
+          <span className="font-semibold">Draft preview</span>
+          <span className="text-clad-ink-muted">
+            {" "}
+            · Only you can see this page until you publish it.
+          </span>
+        </>
+      }
+      action={
+        <Button
+          size="sm"
+          variant="secondary"
+          asChild
+          className={statusBannerActionClassName}
+        >
+          <Link href="/dashboard?tab=settings">Publish in settings</Link>
+        </Button>
+      }
+    />
   );
 }

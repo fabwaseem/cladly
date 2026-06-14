@@ -39,6 +39,7 @@ export function serializeProfileSummary(
     professionOther: profile.professionOther,
     skinId: profile.skinId,
     published: profile.published,
+    adminDisabled: profile.adminDisabled,
     views: profile.views,
     createdAt: profile.createdAt.toISOString(),
     updatedAt: profile.updatedAt.toISOString(),

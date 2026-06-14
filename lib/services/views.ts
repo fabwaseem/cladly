@@ -86,13 +86,14 @@ export async function recordLinkClick(
           id: true,
           username: true,
           published: true,
+          adminDisabled: true,
           user: { select: { lastLoginIp: true } },
         },
       },
     },
   });
 
-  if (!block || !block.enabled || !block.profile.published) {
+  if (!block || !block.enabled || !block.profile.published || block.profile.adminDisabled) {
     return;
   }
 
@@ -163,7 +164,11 @@ export async function addSubscriber(
   | { ok: false; reason: "not_found" | "disabled" }
 > {
   const profile = await prisma.profile.findFirst({
-    where: { username: username.toLowerCase(), published: true },
+    where: {
+      username: username.toLowerCase(),
+      published: true,
+      adminDisabled: false,
+    },
     select: {
       id: true,
       userId: true,
@@ -226,7 +231,14 @@ export async function addContactSubmission(
       id: true,
       type: true,
       enabled: true,
-      profile: { select: { id: true, username: true, published: true } },
+      profile: {
+        select: {
+          id: true,
+          username: true,
+          published: true,
+          adminDisabled: true,
+        },
+      },
     },
   });
 
@@ -234,7 +246,8 @@ export async function addContactSubmission(
     !block ||
     block.type !== "contact" ||
     block.profile.username !== username.toLowerCase() ||
-    !block.profile.published
+    !block.profile.published ||
+    block.profile.adminDisabled
   ) {
     return { ok: false, reason: "not_found" };
   }

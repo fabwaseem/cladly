@@ -3,6 +3,7 @@ import "server-only";
 import { APIError } from "better-auth/api";
 
 import { auth, callAdminApi } from "@/lib/admin/auth-api";
+import { assertAdminCanModifyUser } from "@/lib/admin/admin-access";
 import type { AdminBulkAction, AdminUserAction } from "@/lib/admin/user-types";
 import { runEmailInBackground } from "@/lib/email";
 import { getEmailTransporter } from "@/lib/email/client";
@@ -33,6 +34,8 @@ export async function executeAdminUserAction(
   if (userId === adminUserId && (action === "ban" || action === "delete" || action === "suspend")) {
     throw new Error("You cannot perform this action on your own account.");
   }
+
+  await assertAdminCanModifyUser(userId, action);
 
   switch (action) {
     case "ban":

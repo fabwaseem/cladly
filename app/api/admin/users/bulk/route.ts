@@ -15,7 +15,7 @@ const bulkSchema = z.object({
 
 export async function POST(request: Request) {
   const { session, response } = await requireAdminApi(request);
-  if (!session) return response;
+  if (response) return response;
 
   try {
     const body = bulkSchema.parse(await request.json());

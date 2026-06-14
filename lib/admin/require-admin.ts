@@ -2,6 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 
+import { isVerifiedAdmin } from "@/lib/admin/admin-access";
 import { getSession } from "@/lib/auth-utils";
 
 export function isAdminUser(user: { role?: string | null } | null | undefined): boolean {
@@ -11,7 +12,13 @@ export function isAdminUser(user: { role?: string | null } | null | undefined): 
 export async function requireAdmin(redirectTo = "/dashboard") {
   const session = await getSession();
 
-  if (!session || !isAdminUser(session.user)) {
+  if (!session) {
+    redirect("/login");
+  }
+
+  const allowed = await isVerifiedAdmin(session.user.id);
+
+  if (!allowed) {
     redirect(redirectTo);
   }
 

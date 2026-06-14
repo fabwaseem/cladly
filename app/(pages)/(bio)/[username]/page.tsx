@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { BioClickTracker } from "@/components/bio/bio-click-tracker";
+import { BioDisabled } from "@/components/bio/bio-disabled";
 import { BioDraftBanner } from "@/components/bio/bio-draft-banner";
 import { BioUnpublished } from "@/components/bio/bio-unpublished";
 import { BioViewTracker } from "@/components/bio/bio-view-tracker";
@@ -9,6 +10,7 @@ import { resolveSkinComponent } from "@/components/skins/registry";
 import { ProfileThemeShell } from "@/components/skins/profile-theme-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { createTrackingToken } from "@/lib/analytics/guard";
+import { isAdminUser } from "@/lib/admin/require-admin";
 import { bioLinksFromBlocks } from "@/lib/blocks/derive";
 import { blockTrackedUrls, isBlockType, type BlockConfig } from "@/lib/blocks/types";
 import { getSession } from "@/lib/auth-utils";
@@ -59,6 +61,11 @@ export default async function BioPage({ params, searchParams }: BioPageProps) {
 
   const session = await getSession();
   const isOwner = session?.user.id === profile.user.id;
+  const isAdmin = isAdminUser(session?.user);
+
+  if (profile.adminDisabled && !isAdmin) {
+    return <BioDisabled isOwner={isOwner} />;
+  }
 
   if (!profile.published && !isOwner) {
     return <BioUnpublished />;
@@ -108,7 +115,7 @@ export default async function BioPage({ params, searchParams }: BioPageProps) {
   };
 
   const Skin = resolveSkinComponent(profile.skinId, resolvedSkin.baseSkinId);
-  const trackingToken = isDraftPreview
+  const trackingToken = isDraftPreview || profile.adminDisabled
     ? null
     : createTrackingToken(profile.username);
 

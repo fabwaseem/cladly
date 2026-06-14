@@ -24,6 +24,7 @@ export type ProfileSummaryDto = {
   professionOther: string | null;
   skinId: string;
   published: boolean;
+  adminDisabled: boolean;
   views: number;
   createdAt: string;
   updatedAt: string;

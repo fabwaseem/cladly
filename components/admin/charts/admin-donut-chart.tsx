@@ -1,7 +1,11 @@
 "use client";
 
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { Cell, Pie, PieChart, Tooltip } from "recharts";
 
+import {
+  CHART_HEIGHT_COMPACT,
+  ChartFrame,
+} from "@/components/admin/charts/chart-frame";
 import { cn } from "@/lib/utils";
 
 const SLICE_COLORS = [
@@ -23,17 +27,15 @@ type AdminDonutChartProps = {
 export function AdminDonutChart({ data, className }: AdminDonutChartProps) {
   if (data.length === 0) {
     return (
-      <div className={cn("flex h-56 items-center justify-center text-sm text-clad-ink-muted", className)}>
-        No data for this period
-      </div>
+      <ChartFrame className={className} isEmpty height={CHART_HEIGHT_COMPACT} />
     );
   }
 
   return (
     <div className={cn("grid gap-4 md:grid-cols-[1fr_1.1fr] md:items-center", className)}>
-      <div className="h-52 w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
+      <ChartFrame height={CHART_HEIGHT_COMPACT}>
+        {({ width, height }) => (
+          <PieChart width={width} height={height}>
             <Pie
               data={data}
               dataKey="count"
@@ -60,8 +62,8 @@ export function AdminDonutChart({ data, className }: AdminDonutChartProps) {
               ]}
             />
           </PieChart>
-        </ResponsiveContainer>
-      </div>
+        )}
+      </ChartFrame>
 
       <ul className="space-y-2">
         {data.map((item, index) => (

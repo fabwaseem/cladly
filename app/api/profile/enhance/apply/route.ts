@@ -6,7 +6,8 @@ import { upgradeRequiredResponse } from "@/lib/billing/api-response";
 import { requireFeature } from "@/lib/billing/access";
 import { serializeProfile } from "@/lib/api/serialize-profile";
 import { applyPageEnhancement } from "@/lib/services/page-enhancement-apply";
-import { getProfileByIdForUser, profileWithBlocksInclude } from "@/lib/services/profile";
+import { getAccessibleProfile } from "@/lib/api/profile-access";
+import { profileWithBlocksInclude } from "@/lib/services/profile";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(request: NextRequest) {
@@ -38,7 +39,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_input" }, { status: 400 });
   }
 
-  const owned = await getProfileByIdForUser(profileId, session.user.id);
+  const owned = await getAccessibleProfile(profileId, session.user.id);
   if (!owned) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }

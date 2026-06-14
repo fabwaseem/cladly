@@ -32,6 +32,7 @@ export async function banUserRecord(userId: string, input: BanUserInput = {}) {
     where: { id: userId },
     data: {
       status: "banned",
+      banned: true,
       bannedAt: now,
       deletedAt: null,
       banReason: input.banReason ?? "Banned by admin",
@@ -47,6 +48,7 @@ export async function unbanUserRecord(userId: string) {
     where: { id: userId },
     data: {
       status: "active",
+      banned: false,
       bannedAt: null,
       banReason: null,
       banExpires: null,
@@ -65,6 +67,7 @@ export async function softDeleteUser(userId: string) {
     where: { id: userId },
     data: {
       status: "deleted",
+      banned: false,
       deletedAt: now,
       bannedAt: null,
       banReason: null,
@@ -101,6 +104,7 @@ export async function clearExpiredBan(userId: string) {
     where: { id: userId },
     data: {
       status: "active",
+      banned: false,
       bannedAt: null,
       banReason: null,
       banExpires: null,

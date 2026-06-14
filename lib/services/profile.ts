@@ -24,6 +24,7 @@ export const profileSummarySelect = {
   professionOther: true,
   skinId: true,
   published: true,
+  adminDisabled: true,
   views: true,
   createdAt: true,
   updatedAt: true,
@@ -71,7 +72,11 @@ export async function resolveOwnedProfile(
 
 export const getPublishedProfile = cache(async (username: string) => {
   return prisma.profile.findFirst({
-    where: { username: username.toLowerCase(), published: true },
+    where: {
+      username: username.toLowerCase(),
+      published: true,
+      adminDisabled: false,
+    },
     include: {
       user: { select: { lastLoginIp: true } },
       blocks: {

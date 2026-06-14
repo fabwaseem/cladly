@@ -11,7 +11,7 @@ import {
   AiNotConfiguredError,
   generateSeoFromProfile,
 } from "@/lib/services/ai/seo-generation";
-import { getProfileByIdForUser } from "@/lib/services/profile";
+import { getAccessibleProfile } from "@/lib/api/profile-access";
 
 export async function POST(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_input" }, { status: 400 });
   }
 
-  const profile = await getProfileByIdForUser(
+  const profile = await getAccessibleProfile(
     parsed.data.profileId,
     session.user.id,
   );

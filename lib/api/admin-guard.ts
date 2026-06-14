@@ -2,7 +2,7 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 
-import { isAdminUser } from "@/lib/admin/require-admin";
+import { isVerifiedAdmin } from "@/lib/admin/admin-access";
 import { requireApiSession } from "@/lib/api/auth-guard";
 
 export async function requireAdminApi(request: Request) {
@@ -12,7 +12,9 @@ export async function requireAdminApi(request: Request) {
     return { session: null, response } as const;
   }
 
-  if (!isAdminUser(session.user)) {
+  const allowed = await isVerifiedAdmin(session.user.id);
+
+  if (!allowed) {
     return {
       session: null,
       response: NextResponse.json({ error: "Forbidden" }, { status: 403 }),

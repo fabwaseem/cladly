@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleNotch, Copy, GearSix, Globe } from "@phosphor-icons/react";
+import { CircleNotch, Copy, GearSix, Globe, Prohibit } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
@@ -12,6 +12,7 @@ import { usePlanGate } from "@/components/dashboard/plan-provider";
 import type { BlockingPublishedProfile, ProfileDto } from "@/lib/api/types";
 import { usePlan } from "@/lib/hooks/use-plan";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
+import { PROFILE_ADMIN_DISABLED_MESSAGE } from "@/lib/services/profile-moderation";
 import { siteConfig } from "@/lib/seo/site";
 import { toast } from "@/lib/toast";
 
@@ -106,6 +107,11 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
   }
 
   function handleSwapPublish() {
+    if (profile.adminDisabled) {
+      toast.error(PROFILE_ADMIN_DISABLED_MESSAGE);
+      return;
+    }
+
     updateProfile.mutate(
       { published: true, replacePublished: true },
       {
@@ -119,6 +125,11 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
   }
 
   function handleTogglePublish() {
+    if (!profile.published && profile.adminDisabled) {
+      toast.error(PROFILE_ADMIN_DISABLED_MESSAGE);
+      return;
+    }
+
     if (!profile.published && swapTarget) {
       handleSwapPublish();
       return;
@@ -135,6 +146,11 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
             code?: string;
             blockingProfiles?: BlockingPublishedProfile[];
           };
+
+          if (apiErr.code === "page_admin_disabled") {
+            toast.error(apiErr.message || PROFILE_ADMIN_DISABLED_MESSAGE);
+            return;
+          }
 
           if (
             !profile.published &&
@@ -174,13 +190,17 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
     );
   }
 
+  const publishBlocked = profile.adminDisabled && !profile.published;
+
   const publishButtonLabel = updateProfile.isPending
     ? null
-    : profile.published
-      ? "Unpublish"
-      : swapTarget
-        ? `Unpublish ${profileLabel(swapTarget)} and publish`
-        : "Publish";
+    : profile.adminDisabled
+      ? "Disabled by Cladly"
+      : profile.published
+        ? "Unpublish"
+        : swapTarget
+          ? `Unpublish ${profileLabel(swapTarget)} and publish`
+          : "Publish";
 
   return (
     <div className="space-y-5">
@@ -202,7 +222,9 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
               cladly.bio/{profile.username}
             </p>
           </div>
-          {profile.published ? (
+          {profile.adminDisabled ? (
+            <Badge variant="draft">Disabled</Badge>
+          ) : profile.published ? (
             <Badge variant="live" dot>
               Published
             </Badge>
@@ -210,6 +232,20 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
             <Badge variant="draft">Draft</Badge>
           )}
         </div>
+
+        {profile.adminDisabled ? (
+          <div className="flex gap-3 rounded-clad-md border border-clad-error/20 bg-clad-error/5 p-4">
+            <Prohibit className="mt-0.5 size-5 shrink-0 text-clad-error" weight="fill" />
+            <div>
+              <p className="text-sm font-medium text-clad-ink">
+                This page was disabled by Cladly
+              </p>
+              <p className="mt-1 text-sm text-clad-ink-muted">
+                {PROFILE_ADMIN_DISABLED_MESSAGE}
+              </p>
+            </div>
+          </div>
+        ) : null}
 
         {swapTarget ? (
           <p className="text-sm text-clad-ink-muted">
@@ -224,7 +260,7 @@ export function PageSettingsPanel({ profile }: PageSettingsPanelProps) {
           <Button
             variant="secondary"
             onClick={handleTogglePublish}
-            disabled={updateProfile.isPending}
+            disabled={updateProfile.isPending || publishBlocked}
           >
             {updateProfile.isPending ? (
               <CircleNotch className="h-4 w-4 animate-spin" />

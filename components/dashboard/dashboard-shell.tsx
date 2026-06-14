@@ -4,8 +4,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { DashboardMobileNav } from "@/components/dashboard/dashboard-mobile-nav";
+import { DashboardStatusBanner } from "@/components/dashboard/dashboard-status-banner";
 import { DashboardProfileProvider } from "@/components/dashboard/dashboard-profile-context";
-import { ImpersonationBanner } from "@/components/dashboard/impersonation-banner";
 import { PlanProvider } from "@/components/dashboard/plan-provider";
 import { DashboardTabSkeleton } from "@/components/dashboard/dashboard-tab-skeleton";
 import { DashboardTopnav } from "@/components/dashboard/dashboard-topnav";
@@ -34,7 +34,7 @@ export function DashboardShell({ children, initialProfile }: DashboardShellProps
   return (
     <div className="flex min-h-dvh flex-col bg-clad-canvas">
       <div className="sticky top-0 z-50">
-        <ImpersonationBanner />
+        <DashboardStatusBanner />
         <DashboardTopnav activeTab={activeTab} />
       </div>
 

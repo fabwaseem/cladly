@@ -42,6 +42,7 @@ export async function POST(request: NextRequest) {
     where: {
       username: username.toLowerCase(),
       published: true,
+      adminDisabled: false,
     },
     select: {
       id: true,

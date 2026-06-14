@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { serializeProfile } from "@/lib/api/serialize-profile";
 import { requireApiSession } from "@/lib/api/auth-guard";
+import { getAccessibleProfile } from "@/lib/api/profile-access";
 import {
   handleBillingError,
   upgradeRequiredResponse,
@@ -10,10 +12,12 @@ import {
   validateProfilePublish,
 } from "@/lib/billing/plan-limits-enforcement";
 import { validateProfileUpdateForTier } from "@/lib/billing/validate-profile-update";
-import { serializeProfile } from "@/lib/api/serialize-profile";
 import { prisma } from "@/lib/prisma";
 import {
-  getProfileByIdForUser,
+  assertProfileCanPublish,
+  profileAdminDisabledResponse,
+} from "@/lib/services/profile-moderation";
+import {
   isUsernameTaken,
   profileWithBlocksInclude,
 } from "@/lib/services/profile";
@@ -28,7 +32,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
   if (!session) return response;
 
   const { id } = await params;
-  const profile = await getProfileByIdForUser(id, session.user.id);
+  const profile = await getAccessibleProfile(id, session.user.id);
 
   if (!profile) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
@@ -42,7 +46,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   if (!session) return response;
 
   const { id } = await params;
-  const profile = await getProfileByIdForUser(id, session.user.id);
+  const profile = await getAccessibleProfile(id, session.user.id);
 
   if (!profile) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
@@ -63,6 +67,14 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   );
   if (tierDenied) {
     return upgradeRequiredResponse(tierDenied);
+  }
+
+  if (parsed.data.published === true) {
+    try {
+      assertProfileCanPublish(profile);
+    } catch {
+      return NextResponse.json(profileAdminDisabledResponse(), { status: 403 });
+    }
   }
 
   if (parsed.data.published === true && parsed.data.replacePublished === true) {
@@ -130,7 +142,7 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
   if (!session) return response;
 
   const { id } = await params;
-  const profile = await getProfileByIdForUser(id, session.user.id);
+  const profile = await getAccessibleProfile(id, session.user.id);
 
   if (!profile) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
