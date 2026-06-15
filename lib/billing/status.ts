@@ -8,7 +8,7 @@ import {
 import { getAiCreditStatus } from "@/lib/billing/ai-credits";
 import { isAiEnabled } from "@/lib/ai/config";
 import { isBillingEnabled } from "@/lib/billing/config";
-import { isStripeConfigured, isYearlyBillingAvailable } from "@/lib/billing/stripe";
+import { isPaddleConfigured, isYearlyBillingAvailable } from "@/lib/billing/paddle";
 import { prisma } from "@/lib/prisma";
 
 export async function getBillingStatus(userId: string) {
@@ -40,12 +40,12 @@ export async function getBillingStatus(userId: string) {
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { stripeCustomerId: true },
+    select: { paddleCustomerId: true },
   });
 
   return {
     billingEnabled: isBillingEnabled(),
-    stripeConfigured: isStripeConfigured(),
+    paddleConfigured: isPaddleConfigured(),
     yearlyBillingAvailable: isYearlyBillingAvailable(),
     aiEnabled: isAiEnabled(),
     tier,
@@ -67,6 +67,6 @@ export async function getBillingStatus(userId: string) {
           cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,
         }
       : null,
-    hasPaymentMethod: Boolean(user?.stripeCustomerId),
+    hasPaymentMethod: Boolean(user?.paddleCustomerId),
   };
 }

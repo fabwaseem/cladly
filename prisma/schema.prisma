@@ -15,7 +15,7 @@ model User {
   image            String?
   lastLoginIp      String?
   plan             PlanTier       @default(free)
-  stripeCustomerId String?        @unique
+  paddleCustomerId String?        @unique
   role             String         @default("user")
   status           UserStatus     @default(active)
   banned           Boolean        @default(false)
@@ -29,6 +29,7 @@ model User {
   accounts         Account[]
   profiles         Profile[]
   subscriptions    Subscription[]
+  billingEvents    BillingEvent[]
   aiCreditBalance  AiCreditBalance?
 
   @@unique([email])
@@ -304,23 +305,48 @@ enum SubscriptionStatus {
   past_due
   canceled
   incomplete
+  paused
+}
+
+enum BillingCycle {
+  monthly
+  yearly
 }
 
 model Subscription {
-  id                   String             @id @default(cuid())
-  userId               String
-  user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  stripeSubscriptionId String             @unique
-  stripePriceId        String
-  plan                 PlanTier
-  status               SubscriptionStatus
-  currentPeriodStart   DateTime
-  currentPeriodEnd     DateTime
-  cancelAtPeriodEnd    Boolean            @default(false)
-  createdAt            DateTime           @default(now())
-  updatedAt            DateTime           @updatedAt
+  id                     String             @id @default(cuid())
+  userId                 String
+  user                   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paddleCustomerId       String
+  paddleSubscriptionId   String             @unique
+  paddlePriceId          String
+  plan                   PlanTier
+  status                 SubscriptionStatus
+  billingCycle           BillingCycle
+  currentPeriodStart     DateTime
+  currentPeriodEnd       DateTime
+  cancelAtPeriodEnd      Boolean            @default(false)
+  trialEndsAt            DateTime?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
 
   @@index([userId])
   @@index([userId, status])
+  @@index([paddleCustomerId])
   @@map("subscription")
+}
+
+model BillingEvent {
+  id            String    @id @default(cuid())
+  userId        String?
+  user          User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  paddleEventId String    @unique
+  type          String    @db.VarChar(64)
+  payload       Json
+  processedAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([type, createdAt])
+  @@map("billing_event")
 }

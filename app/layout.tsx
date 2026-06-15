@@ -3,6 +3,7 @@ import { DM_Sans, Inter, JetBrains_Mono, Playfair_Display, Syne } from "next/fon
 
 import { Providers } from "@/components/common/providers";
 import { ThemeProvider } from "@/components/common/theme-provider";
+import { PaddleProvider } from "@/components/billing/paddle-provider";
 import {
   SiteGoogleAnalytics,
   SiteTagManager,
@@ -175,7 +176,9 @@ export default function RootLayout({
         <JsonLd data={websiteSchema} />
         <JsonLd data={organizationSchema} />
         <Providers>
-          <ThemeProvider>{children}</ThemeProvider>
+          <ThemeProvider>
+            <PaddleProvider>{children}</PaddleProvider>
+          </ThemeProvider>
         </Providers>
         <SiteGoogleAnalytics />
         <SiteTagManagerPageViews />

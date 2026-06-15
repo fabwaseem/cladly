@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { List, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
@@ -16,11 +17,11 @@ import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { href: "#features", label: "Features", id: "features" },
-  { href: "#skins", label: "Skins", id: "skins" },
-  { href: "#insights", label: "Insight", id: "insights" },
-  { href: "#pricing", label: "Pricing", id: "pricing" },
-  { href: "#faq", label: "FAQ", id: "faq" },
+  { href: "/#features", label: "Features", id: "features" },
+  { href: "/#skins", label: "Skins", id: "skins" },
+  { href: "/#insights", label: "Insight", id: "insights" },
+  { href: "/#pricing", label: "Pricing", id: "pricing" },
+  { href: "/#faq", label: "FAQ", id: "faq" },
 ] as const;
 
 const sectionIds = links.map((link) => link.id);
@@ -57,10 +58,12 @@ function NavLink({ href, label, isActive, onClick, className }: NavLinkProps) {
 }
 
 export function Navbar() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [mobileOpen, setMobileOpen] = useState(false);
   const scrollVisible = useNavbarScroll();
-  const activeSection = useActiveSection(sectionIds);
-  const showNavbar = scrollVisible || mobileOpen;
+  const activeSection = useActiveSection(isHome ? sectionIds : []);
+  const showNavbar = !isHome || scrollVisible || mobileOpen;
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
@@ -101,7 +104,7 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 label={link.label}
-                isActive={activeSection === link.id}
+                isActive={isHome && activeSection === link.id}
               />
             ))}
           </nav>
@@ -152,7 +155,7 @@ export function Navbar() {
                       onClick={closeMobileMenu}
                       className={cn(
                         "flex items-center rounded-clad-md px-3 py-3 text-base font-medium transition-colors",
-                        activeSection === link.id
+                        isHome && activeSection === link.id
                           ? "bg-clad-accent-subtle text-clad-accent"
                           : "text-clad-ink-muted hover:bg-clad-surface-2 hover:text-clad-ink",
                       )}

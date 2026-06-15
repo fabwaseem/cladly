@@ -3,23 +3,23 @@ import { z } from "zod";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
 import { isBillingEnabled } from "@/lib/billing/config";
-import { getStripe, isStripeConfigured } from "@/lib/billing/stripe";
-import { handleCheckoutSessionCompleted } from "@/lib/billing/webhook-handlers";
+import { isPaddleConfigured } from "@/lib/billing/paddle";
+import { syncSubscriptionsForUser } from "@/lib/billing/sync-subscription";
 
 const BodySchema = z.object({
-  sessionId: z.string().min(1),
+  transactionId: z.string().min(1).optional(),
 });
 
-/** Fallback when webhooks are misconfigured locally — sync from Checkout Session ID. */
+/** Fallback when webhooks are misconfigured locally — sync from Paddle after checkout. */
 export async function POST(request: NextRequest) {
   const { session, response } = await requireApiSession(request);
   if (!session) return response;
 
-  if (!isBillingEnabled() || !isStripeConfigured()) {
+  if (!isBillingEnabled() || !isPaddleConfigured()) {
     return NextResponse.json({ error: "Billing is not enabled." }, { status: 403 });
   }
 
-  const parsed = BodySchema.safeParse(await request.json());
+  const parsed = BodySchema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message ?? "Invalid input" },
@@ -27,26 +27,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const stripe = getStripe();
-  const checkoutSession = await stripe.checkout.sessions.retrieve(
-    parsed.data.sessionId,
-  );
+  const result = await syncSubscriptionsForUser(session.user.id);
 
-  const ownerId =
-    checkoutSession.client_reference_id ?? checkoutSession.metadata?.userId;
-
-  if (ownerId !== session.user.id) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
-
-  if (checkoutSession.status !== "complete") {
-    return NextResponse.json(
-      { error: "Checkout session is not complete" },
-      { status: 400 },
-    );
-  }
-
-  await handleCheckoutSessionCompleted(stripe, checkoutSession);
-
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, synced: result.synced });
 }

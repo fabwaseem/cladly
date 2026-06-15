@@ -57,7 +57,7 @@ export type AdminUserSubscriptionItem = {
   id: string;
   plan: PlanTier;
   status: string;
-  stripePriceId: string;
+  paddlePriceId: string;
   currentPeriodStart: string;
   currentPeriodEnd: string;
   cancelAtPeriodEnd: boolean;
@@ -84,7 +84,7 @@ export type AdminUserDetail = {
   banExpires: string | null;
   bannedAt: string | null;
   deletedAt: string | null;
-  stripeCustomerId: string | null;
+  paddleCustomerId: string | null;
   lastLoginIp: string | null;
   createdAt: string;
   updatedAt: string;

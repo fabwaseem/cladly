@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { requireAdminApi } from "@/lib/api/admin-guard";
-import { getAdminRevenueStats } from "@/lib/billing/stripe-admin";
+import { getAdminRevenueStats } from "@/lib/billing/paddle-admin";
 
 export async function GET(request: Request) {
   const { response } = await requireAdminApi(request);

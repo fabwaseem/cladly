@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { PlanTier } from "@/lib/billing/tiers";
-import { billingIntervalFromPriceId } from "@/lib/billing/stripe";
+import type { BillingCycle } from "@/generated/prisma/client";
 import type {
   AdminDailyPoint,
   AdminDualDailyPoint,
@@ -52,12 +52,11 @@ function buildDateRange(days: AdminStatsRange): string[] {
   return dates;
 }
 
-function mrrForSubscription(stripePriceId: string, plan: PlanTier): number {
+function mrrForSubscription(billingCycle: BillingCycle, plan: PlanTier): number {
   if (plan !== "pro" && plan !== "business") return 0;
 
-  const interval = billingIntervalFromPriceId(stripePriceId);
   const rates = PLAN_MRR_USD[plan];
-  return interval === "yearly" ? rates.yearly : rates.monthly;
+  return billingCycle === "yearly" ? rates.yearly : rates.monthly;
 }
 
 function subscriptionActiveOnDay(
@@ -168,7 +167,7 @@ export async function getPlatformStats(
         updatedAt: true,
         status: true,
         plan: true,
-        stripePriceId: true,
+        billingCycle: true,
         userId: true,
       },
     }),
@@ -215,7 +214,7 @@ export async function getPlatformStats(
   );
 
   const currentMrr = activeSubs.reduce(
-    (sum, sub) => sum + mrrForSubscription(sub.stripePriceId, sub.plan),
+    (sum, sub) => sum + mrrForSubscription(sub.billingCycle, sub.plan),
     0,
   );
 
@@ -225,7 +224,7 @@ export async function getPlatformStats(
       ACTIVE_SUB_STATUSES.includes(sub.status as (typeof ACTIVE_SUB_STATUSES)[number]),
   );
   const prevMrr = activeSubsPrev.reduce(
-    (sum, sub) => sum + mrrForSubscription(sub.stripePriceId, sub.plan),
+    (sum, sub) => sum + mrrForSubscription(sub.billingCycle, sub.plan),
     0,
   );
 
@@ -326,7 +325,7 @@ export async function getPlatformStats(
     const dayEnd = new Date(`${date}T23:59:59.999Z`);
     const mrr = allSubscriptions
       .filter((sub) => subscriptionActiveOnDay(sub, dayEnd))
-      .reduce((sum, sub) => sum + mrrForSubscription(sub.stripePriceId, sub.plan), 0);
+      .reduce((sum, sub) => sum + mrrForSubscription(sub.billingCycle, sub.plan), 0);
     return { date, value: Math.round(mrr * 100) / 100 };
   });
 

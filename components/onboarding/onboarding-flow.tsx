@@ -11,13 +11,15 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Logo } from "@/components/common/logo";
+import { usePaddle, usePaddleCheckoutCompleted } from "@/components/billing/paddle-provider";
 import { OnboardingPricingStep } from "@/components/onboarding/onboarding-pricing-step";
 import { ProfileTypeField } from "@/components/dashboard/profile-type-field";
 import { ProfessionField } from "@/components/dashboard/profession-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PaidPlanId } from "@/lib/api/billing-client";
-import { startCheckout } from "@/lib/api/billing-client";
+import { startCheckout, confirmCheckout } from "@/lib/api/billing-client";
+import type { BillingInterval } from "@/lib/billing/plans";
 import { checkUsername } from "@/lib/api/profile-client";
 import { useCreateProfile } from "@/lib/hooks/use-profile";
 import { type ProfessionId } from "@/lib/professions";
@@ -42,6 +44,7 @@ export function OnboardingFlow({
 }) {
   const router = useRouter();
   const createProfile = useCreateProfile();
+  const { openCheckout } = usePaddle();
 
   const [step, setStep] = useState<Step>(0);
   const [username, setUsername] = useState("");
@@ -53,6 +56,19 @@ export function OnboardingFlow({
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [checkoutPlan, setCheckoutPlan] = useState<PaidPlanId | null>(null);
+  const [billingInterval, setBillingInterval] = useState<BillingInterval>("monthly");
+
+  usePaddleCheckoutCompleted(() => {
+    setCheckoutPlan(null);
+    void (async () => {
+      try {
+        await confirmCheckout();
+      } catch {
+        // Webhook may have already synced.
+      }
+      setStep(3);
+    })();
+  });
 
   const stepLabels =
     showPricingStep ? steps : (["Claim your link", "About you", "You're set"] as const);
@@ -125,8 +141,9 @@ export function OnboardingFlow({
   async function handleCheckout(plan: PaidPlanId) {
     setCheckoutPlan(plan);
     try {
-      const { url } = await startCheckout(plan);
-      window.location.href = url;
+      const payload = await startCheckout(plan, billingInterval);
+      await openCheckout(payload);
+      setCheckoutPlan(null);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Checkout failed");
       setCheckoutPlan(null);
@@ -357,7 +374,9 @@ export function OnboardingFlow({
               >
                 <OnboardingPricingStep
                   trialDays={trialDays}
+                  billingInterval={billingInterval}
                   checkoutPlan={checkoutPlan}
+                  onIntervalChange={setBillingInterval}
                   onSelectPlan={(plan) => void handleCheckout(plan)}
                   onContinueFree={() => setStep(3)}
                 />

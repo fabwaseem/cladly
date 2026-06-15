@@ -6,6 +6,7 @@ export type AdminSubscriptionStatus =
   | "past_due"
   | "canceled"
   | "incomplete"
+  | "paused"
   | "all";
 
 export type AdminSubscriptionSortField =
@@ -24,13 +25,14 @@ export type AdminSubscriptionListItem = {
   userStatus: string;
   plan: PlanTier;
   status: string;
-  billingInterval: "monthly" | "yearly" | "unknown";
-  stripeSubscriptionId: string;
-  stripePriceId: string;
-  stripeCustomerId: string | null;
+  billingCycle: "monthly" | "yearly";
+  paddleSubscriptionId: string;
+  paddlePriceId: string;
+  paddleCustomerId: string | null;
   currentPeriodStart: string;
   currentPeriodEnd: string;
   cancelAtPeriodEnd: boolean;
+  trialEndsAt: string | null;
   createdAt: string;
 };
 
@@ -45,7 +47,7 @@ export type AdminRevenueTopCustomer = {
   userId: string | null;
   name: string;
   email: string | null;
-  stripeCustomerId: string;
+  paddleCustomerId: string;
   totalPaidUsd: number;
 };
 
@@ -56,27 +58,29 @@ export type AdminFailedPaymentItem = {
   amountUsd: number;
   status: string;
   createdAt: string;
-  hostedInvoiceUrl: string | null;
+  invoiceUrl: string | null;
 };
 
 export type AdminCouponItem = {
   id: string;
-  name: string | null;
-  percentOff: number | null;
-  amountOff: number | null;
-  currency: string | null;
-  duration: string;
-  durationInMonths: number | null;
-  valid: boolean;
-  timesRedeemed: number;
-  maxRedemptions: number | null;
-  redeemBy: string | null;
+  description: string | null;
+  type: string;
+  amount: string;
+  currencyCode: string | null;
+  recur: boolean;
+  maximumRecurringIntervals: number | null;
+  status: string;
+  timesUsed: number;
+  usageLimit: number | null;
+  expiresAt: string | null;
+  code: string | null;
+  enabledForCheckout: boolean;
 };
 
 export type AdminPromoCodeItem = {
   id: string;
   code: string;
-  couponId: string;
+  discountId: string;
   active: boolean;
   timesRedeemed: number;
   maxRedemptions: number | null;
@@ -84,7 +88,7 @@ export type AdminPromoCodeItem = {
 };
 
 export type AdminRevenueStats = {
-  source: "stripe" | "estimated";
+  source: "paddle" | "estimated";
   rangeDays: number;
   monthlyRevenueUsd: number;
   annualRevenueUsd: number;

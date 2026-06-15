@@ -1,9 +1,26 @@
 import type { BillingInterval, FeatureKey, PaidPlanId } from "@/lib/billing/plans";
 import type { PlanTier } from "@/lib/billing/tiers";
 
+export type CheckoutSessionPayload = {
+  priceId: string;
+  customerId: string | null;
+  customerEmail: string;
+  customData: {
+    userId: string;
+    plan: PaidPlanId;
+    interval: BillingInterval;
+  };
+  successUrl: string;
+  settings: {
+    displayMode: "overlay";
+    theme: "light" | "dark";
+    allowDiscountRemoval: boolean;
+  };
+};
+
 export type BillingStatusDto = {
   billingEnabled: boolean;
-  stripeConfigured: boolean;
+  paddleConfigured: boolean;
   yearlyBillingAvailable: boolean;
   aiEnabled: boolean;
   tier: PlanTier;
@@ -29,6 +46,8 @@ export type BillingStatusDto = {
     status: string;
     currentPeriodEnd: string;
     cancelAtPeriodEnd: boolean;
+    billingCycle?: string;
+    trialEndsAt?: string | null;
   } | null;
   hasPaymentMethod: boolean;
 };
@@ -74,16 +93,16 @@ export function fetchBillingStatus() {
 }
 
 export function startCheckout(plan: PaidPlanId, interval: BillingInterval = "monthly") {
-  return billingRequest<{ url: string }>("/api/billing/checkout", {
+  return billingRequest<CheckoutSessionPayload>("/api/billing/checkout", {
     method: "POST",
     body: JSON.stringify({ plan, interval }),
   });
 }
 
-export function confirmCheckout(sessionId: string) {
-  return billingRequest<{ ok: true }>("/api/billing/confirm-checkout", {
+export function confirmCheckout() {
+  return billingRequest<{ ok: true; synced: number }>("/api/billing/confirm-checkout", {
     method: "POST",
-    body: JSON.stringify({ sessionId }),
+    body: JSON.stringify({}),
   });
 }
 

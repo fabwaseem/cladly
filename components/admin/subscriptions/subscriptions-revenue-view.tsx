@@ -47,9 +47,9 @@ export function SubscriptionsRevenueView() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-clad-ink-muted">
-          {data.source === "stripe"
-            ? "Cash collected from Stripe invoices in the selected range."
-            : "Estimated MRR from active subscriptions (Stripe not available)."}
+          {data.source === "paddle"
+            ? "Cash collected from Paddle transactions in the selected range."
+            : "Estimated MRR from active subscriptions (Paddle not available)."}
         </p>
         <div className="flex items-center gap-2 self-start">
           <CalendarBlank className="size-4 text-clad-ink-muted" weight="duotone" />
@@ -76,7 +76,7 @@ export function SubscriptionsRevenueView() {
       <AdminKpiPanel title="Revenue" description={`Last ${data.rangeDays} days`}>
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
           <AdminKpiItem
-            label={data.source === "stripe" ? "Gross revenue" : "Est. MRR"}
+            label={data.source === "paddle" ? "Gross revenue" : "Est. MRR"}
             kpi={{ value: formatUsd(data.monthlyRevenueUsd), change: null }}
           />
           <AdminKpiItem
@@ -127,13 +127,13 @@ export function SubscriptionsRevenueView() {
             ) : (
               data.topCustomers.map((customer) => (
                 <div
-                  key={customer.stripeCustomerId}
+                  key={customer.paddleCustomerId}
                   className="flex items-center justify-between gap-3 px-5 py-3"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-medium text-clad-ink">{customer.name}</p>
                     <p className="truncate text-xs text-clad-ink-muted">
-                      {customer.email ?? customer.stripeCustomerId}
+                      {customer.email ?? customer.paddleCustomerId}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
@@ -209,9 +209,9 @@ export function SubscriptionsRevenueView() {
                       {new Date(item.createdAt).toLocaleDateString()}
                     </td>
                     <td className="px-5 py-3 text-right">
-                      {item.hostedInvoiceUrl ? (
+                      {item.invoiceUrl ? (
                         <a
-                          href={item.hostedInvoiceUrl}
+                          href={item.invoiceUrl}
                           target="_blank"
                           rel="noreferrer"
                           className="text-sm font-semibold text-clad-accent hover:underline"

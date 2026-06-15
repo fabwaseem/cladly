@@ -1,31 +1,33 @@
 import "server-only";
 
-import { getStripe, isStripeConfigured } from "@/lib/billing/stripe";
+import { getPaddle, isPaddleConfigured } from "@/lib/billing/paddle";
 import { prisma } from "@/lib/prisma";
 
-/** Cancels active subscriptions but keeps the Stripe customer for account restoration. */
+/** Cancels active subscriptions but keeps the Paddle customer for account restoration. */
 export async function pauseUserBilling(userId: string) {
-  if (!isStripeConfigured()) return;
+  if (!isPaddleConfigured()) return;
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
       subscriptions: {
-        select: { stripeSubscriptionId: true, status: true },
+        select: { paddleSubscriptionId: true, status: true },
       },
     },
   });
 
   if (!user) return;
 
-  const stripe = getStripe();
+  const paddle = getPaddle();
   const cancellable = new Set(["active", "trialing", "past_due"]);
 
   for (const sub of user.subscriptions) {
     if (!cancellable.has(sub.status)) continue;
 
     try {
-      await stripe.subscriptions.cancel(sub.stripeSubscriptionId);
+      await paddle.subscriptions.cancel(sub.paddleSubscriptionId, {
+        effectiveFrom: "immediately",
+      });
     } catch {
       // Best effort — soft delete should still proceed.
     }

@@ -12,12 +12,19 @@ import { useRef } from "react";
 
 import { Logo } from "@/components/common/logo";
 import { Container } from "@/components/ui/container";
+import { legalRoutes } from "@/lib/legal/config";
 import { transitions } from "@/lib/motion";
 
 const footerLinks = [
-  { href: "#skins", label: "Skins" },
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#pricing", label: "Pricing" },
+  { href: "/#skins", label: "Skins" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#pricing", label: "Pricing" },
+];
+
+const legalLinks = [
+  { href: legalRoutes.terms, label: "Terms of Service" },
+  { href: legalRoutes.privacy, label: "Privacy Policy" },
+  { href: legalRoutes.refund, label: "Refund Policy" },
 ];
 
 const WORD = "CLADLY";
@@ -173,6 +180,21 @@ export function Footer() {
         </div>
 
         <FooterWordmark />
+
+        <nav
+          className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-clad-border py-6 text-sm"
+          aria-label="Legal"
+        >
+          {legalLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="font-medium text-clad-ink-muted transition-colors hover:text-clad-accent"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
 
         <div className="flex flex-col items-center justify-between gap-4 border-t border-clad-border py-8 text-center md:flex-row md:text-left">
           <p className="font-mono text-xs text-clad-ink-muted">

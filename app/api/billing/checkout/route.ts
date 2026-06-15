@@ -4,10 +4,10 @@ import { z } from "zod";
 import { requireApiSession } from "@/lib/api/auth-guard";
 import { isBillingEnabled } from "@/lib/billing/config";
 import {
-  createCheckoutSession,
-  isStripeConfigured,
-  StripePriceConfigError,
-} from "@/lib/billing/stripe";
+  buildCheckoutPayload,
+  isPaddleConfigured,
+  PaddlePriceConfigError,
+} from "@/lib/billing/paddle";
 import { prisma } from "@/lib/prisma";
 
 import type { BillingInterval } from "@/lib/billing/plans";
@@ -28,9 +28,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (!isStripeConfigured()) {
+  if (!isPaddleConfigured()) {
     return NextResponse.json(
-      { error: "Stripe is not configured." },
+      { error: "Paddle is not configured." },
       { status: 503 },
     );
   }
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "You already have an active subscription. Use the billing portal to change or cancel your plan.",
+          "You already have an active subscription. Use billing management to change or cancel your plan.",
         code: "use_portal",
       },
       { status: 409 },
@@ -63,23 +63,16 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const checkout = await createCheckoutSession({
+    const checkout = await buildCheckoutPayload({
       userId: session.user.id,
       email: session.user.email,
       plan: parsed.data.plan,
       interval: (parsed.data.interval ?? "monthly") as BillingInterval,
     });
 
-    if (!checkout.url) {
-      return NextResponse.json(
-        { error: "Could not create checkout session" },
-        { status: 500 },
-      );
-    }
-
-    return NextResponse.json({ url: checkout.url });
+    return NextResponse.json(checkout);
   } catch (error) {
-    if (error instanceof StripePriceConfigError) {
+    if (error instanceof PaddlePriceConfigError) {
       return NextResponse.json({ error: error.message }, { status: 503 });
     }
     throw error;

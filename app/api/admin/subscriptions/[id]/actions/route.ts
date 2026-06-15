@@ -18,9 +18,8 @@ const actionSchema = z.object({
   compPlan: z.enum(["free", "pro", "business"]).optional(),
   immediate: z.boolean().optional(),
   trialDays: z.number().optional(),
-  paymentIntentId: z.string().optional(),
-  chargeId: z.string().optional(),
-  refundAmount: z.number().optional(),
+  transactionId: z.string().optional(),
+  refundAmount: z.string().optional(),
 });
 
 type RouteContext = { params: Promise<{ id: string }> };

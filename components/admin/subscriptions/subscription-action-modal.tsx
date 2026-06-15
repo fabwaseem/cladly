@@ -39,8 +39,7 @@ export function SubscriptionActionModal({
   const [compPlan, setCompPlan] = useState<"pro" | "business">("pro");
   const [immediate, setImmediate] = useState(false);
   const [trialDays, setTrialDays] = useState("14");
-  const [paymentIntentId, setPaymentIntentId] = useState("");
-  const [chargeId, setChargeId] = useState("");
+  const [transactionId, setTransactionId] = useState("");
   const [refundAmount, setRefundAmount] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -72,9 +71,8 @@ export function SubscriptionActionModal({
           break;
         case "refund":
           await runAdminSubscriptionAction(subscription.id, "refund", {
-            paymentIntentId: paymentIntentId || undefined,
-            chargeId: chargeId || undefined,
-            refundAmount: refundAmount ? Number(refundAmount) * 100 : undefined,
+            transactionId: transactionId || undefined,
+            refundAmount: refundAmount || undefined,
           });
           break;
       }
@@ -119,7 +117,7 @@ export function SubscriptionActionModal({
           <option value="cancel">Cancel subscription</option>
           <option value="reactivate">Reactivate subscription</option>
           <option value="extend_trial">Extend trial</option>
-          <option value="sync">Sync from Stripe</option>
+          <option value="sync">Sync from Paddle</option>
           <option value="refund">Issue refund</option>
         </Select>
 
@@ -168,20 +166,14 @@ export function SubscriptionActionModal({
         {mode === "refund" ? (
           <div className="space-y-3">
             <Input
-              value={paymentIntentId}
-              onChange={(e) => setPaymentIntentId(e.target.value)}
-              placeholder="Payment intent ID (pi_...)"
+              value={transactionId}
+              onChange={(e) => setTransactionId(e.target.value)}
+              placeholder="Transaction ID (txn_...)"
             />
             <Input
-              value={chargeId}
-              onChange={(e) => setChargeId(e.target.value)}
-              placeholder="Or charge ID (ch_...)"
-            />
-            <Input
-              type="number"
               value={refundAmount}
               onChange={(e) => setRefundAmount(e.target.value)}
-              placeholder="Partial refund amount (USD, optional)"
+              placeholder="Partial refund amount in cents (optional)"
             />
           </div>
         ) : null}

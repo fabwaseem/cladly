@@ -4,11 +4,11 @@ import type { PlanTier } from "@/lib/billing/tiers";
 import type { PaidPlanId } from "@/lib/billing/plans";
 import { enforcePlanLimitsOnTierChange } from "@/lib/billing/plan-limits-enforcement";
 import { reactivateSubscription } from "@/lib/billing/reactivate-subscription";
-import { refundStripePayment } from "@/lib/billing/stripe-admin";
+import { refundPaddleTransaction } from "@/lib/billing/paddle-admin";
 import { changeSubscriptionPlan } from "@/lib/billing/subscription-upgrade";
-import { getStripe, isStripeConfigured } from "@/lib/billing/stripe";
+import { getPaddle, isPaddleConfigured } from "@/lib/billing/paddle";
 import {
-  syncSubscriptionFromStripe,
+  syncSubscriptionFromPaddle,
   syncSubscriptionsForUser,
 } from "@/lib/billing/sync-subscription";
 import { planTierFromString } from "@/lib/billing/tiers";
@@ -19,9 +19,8 @@ type ActionPayload = {
   compPlan?: PlanTier;
   immediate?: boolean;
   trialDays?: number;
-  paymentIntentId?: string;
-  chargeId?: string;
-  refundAmount?: number;
+  transactionId?: string;
+  refundAmount?: string;
 };
 
 export async function executeAdminSubscriptionAction(
@@ -34,7 +33,7 @@ export async function executeAdminSubscriptionAction(
     select: {
       id: true,
       userId: true,
-      stripeSubscriptionId: true,
+      paddleSubscriptionId: true,
       status: true,
     },
   });
@@ -47,7 +46,7 @@ export async function executeAdminSubscriptionAction(
     case "change_plan": {
       if (!payload.plan) throw new Error("Plan is required.");
       if (payload.plan === "free") {
-        return cancelSubscription(subscription.userId, subscription.stripeSubscriptionId, {
+        return cancelSubscription(subscription.userId, subscription.paddleSubscriptionId, {
           immediate: true,
         });
       }
@@ -67,7 +66,7 @@ export async function executeAdminSubscriptionAction(
       });
 
       if (active) {
-        await cancelSubscription(subscription.userId, active.stripeSubscriptionId, {
+        await cancelSubscription(subscription.userId, active.paddleSubscriptionId, {
           immediate: true,
         });
       }
@@ -89,7 +88,7 @@ export async function executeAdminSubscriptionAction(
     case "cancel":
       return cancelSubscription(
         subscription.userId,
-        subscription.stripeSubscriptionId,
+        subscription.paddleSubscriptionId,
         { immediate: payload.immediate ?? false },
       );
 
@@ -100,19 +99,17 @@ export async function executeAdminSubscriptionAction(
       if (!payload.trialDays || payload.trialDays < 1) {
         throw new Error("Trial days must be at least 1.");
       }
-      if (!isStripeConfigured()) {
-        throw new Error("Stripe is not configured.");
+      if (!isPaddleConfigured()) {
+        throw new Error("Paddle is not configured.");
       }
-      const stripe = getStripe();
-      const trialEnd = Math.floor(
-        (Date.now() + payload.trialDays * 86_400_000) / 1000,
+      const paddle = getPaddle();
+      const trialEnd = new Date(Date.now() + payload.trialDays * 86_400_000).toISOString();
+      const updated = await paddle.subscriptions.update(
+        subscription.paddleSubscriptionId,
+        { nextBilledAt: trialEnd },
       );
-      const updated = await stripe.subscriptions.update(
-        subscription.stripeSubscriptionId,
-        { trial_end: trialEnd },
-      );
-      await syncSubscriptionFromStripe(updated, subscription.userId);
-      return { trialEnd: new Date(trialEnd * 1000).toISOString() };
+      await syncSubscriptionFromPaddle(updated, subscription.userId);
+      return { trialEnd };
     }
 
     case "sync":
@@ -120,12 +117,11 @@ export async function executeAdminSubscriptionAction(
       return { synced: true };
 
     case "refund": {
-      if (!payload.paymentIntentId && !payload.chargeId) {
-        throw new Error("Payment intent or charge ID is required.");
+      if (!payload.transactionId) {
+        throw new Error("Transaction ID is required.");
       }
-      const refund = await refundStripePayment({
-        paymentIntentId: payload.paymentIntentId,
-        chargeId: payload.chargeId,
+      const refund = await refundPaddleTransaction({
+        transactionId: payload.transactionId,
         amount: payload.refundAmount,
       });
       return { refundId: refund.id, status: refund.status };
@@ -138,18 +134,20 @@ export async function executeAdminSubscriptionAction(
 
 async function cancelSubscription(
   userId: string,
-  stripeSubscriptionId: string,
+  paddleSubscriptionId: string,
   options: { immediate: boolean },
 ) {
-  if (!isStripeConfigured()) {
-    throw new Error("Stripe is not configured.");
+  if (!isPaddleConfigured()) {
+    throw new Error("Paddle is not configured.");
   }
 
-  const stripe = getStripe();
+  const paddle = getPaddle();
 
   if (options.immediate) {
-    const updated = await stripe.subscriptions.cancel(stripeSubscriptionId);
-    await syncSubscriptionFromStripe(updated, userId);
+    const updated = await paddle.subscriptions.cancel(paddleSubscriptionId, {
+      effectiveFrom: "immediately",
+    });
+    await syncSubscriptionFromPaddle(updated, userId);
     await prisma.user.update({
       where: { id: userId },
       data: { plan: "free" },
@@ -157,10 +155,10 @@ async function cancelSubscription(
     return { canceled: true, immediate: true };
   }
 
-  const updated = await stripe.subscriptions.update(stripeSubscriptionId, {
-    cancel_at_period_end: true,
+  const updated = await paddle.subscriptions.cancel(paddleSubscriptionId, {
+    effectiveFrom: "next_billing_period",
   });
-  await syncSubscriptionFromStripe(updated, userId);
+  await syncSubscriptionFromPaddle(updated, userId);
   return { canceled: true, immediate: false };
 }
 
@@ -177,8 +175,8 @@ export async function grantCompPlanToUser(userId: string, plan: PlanTier) {
     },
   });
 
-  if (active && isStripeConfigured()) {
-    await cancelSubscription(userId, active.stripeSubscriptionId, {
+  if (active && isPaddleConfigured()) {
+    await cancelSubscription(userId, active.paddleSubscriptionId, {
       immediate: true,
     });
   }

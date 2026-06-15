@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+
+import { LegalDocument } from "@/components/legal/legal-document";
+import { privacyPolicySections } from "@/lib/legal/content";
+import { legalConfig } from "@/lib/legal/config";
+import { siteConfig } from "@/lib/seo/site";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: `How ${siteConfig.name} collects, uses, and protects your personal information when you use our link-in-bio platform.`,
+  alternates: {
+    canonical: "/privacy-policy",
+  },
+};
+
+export default function PrivacyPolicyPage() {
+  return (
+    <LegalDocument
+      title="Privacy Policy"
+      description={`This policy describes what data ${legalConfig.productName} collects, why we collect it, and the choices you have.`}
+      sections={privacyPolicySections}
+    />
+  );
+}

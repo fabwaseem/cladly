@@ -189,7 +189,7 @@ export function SubscriptionsListView() {
                       </div>
                     </td>
                     <td className="px-4 py-3 capitalize text-clad-ink-muted">
-                      {sub.billingInterval}
+                      {sub.billingCycle}
                     </td>
                     <td className="px-4 py-3 text-clad-ink-muted">
                       {formatShortDate(sub.currentPeriodEnd)}

@@ -1,7 +1,7 @@
 import "server-only";
 
-import { getStripe } from "@/lib/billing/stripe";
-import { syncSubscriptionFromStripe } from "@/lib/billing/sync-subscription";
+import { getPaddle } from "@/lib/billing/paddle";
+import { syncSubscriptionFromPaddle } from "@/lib/billing/sync-subscription";
 import { prisma } from "@/lib/prisma";
 
 export async function reactivateSubscription(userId: string) {
@@ -18,12 +18,12 @@ export async function reactivateSubscription(userId: string) {
     throw new Error("No subscription scheduled for cancellation.");
   }
 
-  const stripe = getStripe();
-  const updated = await stripe.subscriptions.update(subscription.stripeSubscriptionId, {
-    cancel_at_period_end: false,
+  const paddle = getPaddle();
+  const updated = await paddle.subscriptions.update(subscription.paddleSubscriptionId, {
+    scheduledChange: null,
   });
 
-  await syncSubscriptionFromStripe(updated, userId);
+  await syncSubscriptionFromPaddle(updated, userId);
 
   return { reactivated: true as const };
 }

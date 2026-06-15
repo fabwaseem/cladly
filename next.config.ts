@@ -1,22 +1,23 @@
 import type { NextConfig } from "next";
 
 import { EMBED_FRAME_ORIGINS } from "./lib/blocks/embeds";
+import { PADDLE_CSP } from "./lib/billing/paddle-csp";
 
 const isDev = process.env.NODE_ENV === "development";
 
 /**
- * CSP allows self + Google Tag Manager / GA4. `unsafe-inline` for scripts is
- * required by Next.js bootstrap inline scripts and GTM; `unsafe-eval` is
+ * CSP allows self + Google Tag Manager / GA4 + Paddle checkout. `unsafe-inline` for
+ * scripts is required by Next.js bootstrap inline scripts and GTM; `unsafe-eval` is
  * dev-only (React Refresh).
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://www.google-analytics.com`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://www.google-analytics.com ${PADDLE_CSP.scriptSrc.join(" ")}`,
+  `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com ${PADDLE_CSP.styleSrc.join(" ")}`,
   "img-src 'self' blob: data: https: http:",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://accounts.google.com",
-  `frame-src https://www.googletagmanager.com https://accounts.google.com ${EMBED_FRAME_ORIGINS.join(" ")}`,
+  `connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://accounts.google.com ${PADDLE_CSP.connectSrc.join(" ")}`,
+  `frame-src https://www.googletagmanager.com https://accounts.google.com ${EMBED_FRAME_ORIGINS.join(" ")} ${PADDLE_CSP.frameSrc.join(" ")}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

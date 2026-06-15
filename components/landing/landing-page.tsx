@@ -1,8 +1,6 @@
 import dynamic from "next/dynamic";
 
-import { Footer } from "@/components/landing/footer";
 import { Hero } from "@/components/landing/hero";
-import { Navbar } from "@/components/landing/navbar";
 import { PlatformMarquee } from "@/components/landing/platform-marquee";
 
 const Features = dynamic(() =>
@@ -40,21 +38,17 @@ const Cta = dynamic(() =>
 
 export function LandingPage({ aiEnabled = true }: { aiEnabled?: boolean }) {
   return (
-    <div className="flex min-h-full flex-col">
-      <Navbar />
-      <main className="flex-1">
-        <Hero />
-        <PlatformMarquee />
-        <Features />
-        <SkinsPreview />
-        <HowItWorks />
-        <InsightsShowcase />
-        <Testimonials />
-        <Pricing aiEnabled={aiEnabled} />
-        <Faq aiEnabled={aiEnabled} />
-        <Cta />
-      </main>
-      <Footer />
-    </div>
+    <>
+      <Hero />
+      <PlatformMarquee />
+      <Features />
+      <SkinsPreview />
+      <HowItWorks />
+      <InsightsShowcase />
+      <Testimonials />
+      <Pricing aiEnabled={aiEnabled} />
+      <Faq aiEnabled={aiEnabled} />
+      <Cta />
+    </>
   );
 }

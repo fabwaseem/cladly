@@ -21,7 +21,7 @@ export type AdminSubscriptionsQuery = {
 export type AdminCouponsResult = {
   coupons: import("@/lib/admin/subscription-types").AdminCouponItem[];
   promoCodes: import("@/lib/admin/subscription-types").AdminPromoCodeItem[];
-  stripeConfigured: boolean;
+  paddleConfigured: boolean;
 };
 
 function buildQuery(params: Record<string, string | number | boolean | undefined>) {
@@ -73,9 +73,8 @@ export async function runAdminSubscriptionAction(
     compPlan?: "free" | "pro" | "business";
     immediate?: boolean;
     trialDays?: number;
-    paymentIntentId?: string;
-    chargeId?: string;
-    refundAmount?: number;
+    transactionId?: string;
+    refundAmount?: string;
   },
 ) {
   const response = await fetch(`/api/admin/subscriptions/${subscriptionId}/actions`, {
@@ -97,12 +96,11 @@ export async function runAdminSubscriptionAction(
 }
 
 export async function createAdminCoupon(input: {
-  name: string;
-  percentOff?: number;
-  amountOff?: number;
-  duration: "once" | "repeating" | "forever";
-  durationInMonths?: number;
-  maxRedemptions?: number;
+  description: string;
+  discountType: "flat" | "percentage";
+  amount: string;
+  code?: string;
+  usageLimit?: number;
 }) {
   const response = await fetch("/api/admin/subscriptions/coupons", {
     method: "POST",
@@ -119,9 +117,11 @@ export async function createAdminCoupon(input: {
 }
 
 export async function createAdminPromoCode(input: {
-  couponId: string;
+  description: string;
+  discountType: "flat" | "percentage";
+  amount: string;
   code: string;
-  maxRedemptions?: number;
+  usageLimit?: number;
 }) {
   const response = await fetch("/api/admin/subscriptions/coupons", {
     method: "POST",

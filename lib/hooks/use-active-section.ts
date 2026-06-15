@@ -6,6 +6,11 @@ export function useActiveSection(sectionIds: string[]) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!sectionIds.length) {
+      setActiveSection(null);
+      return;
+    }
+
     const sections = sectionIds
       .map((id) => document.getElementById(id))
       .filter((section): section is HTMLElement => section !== null);

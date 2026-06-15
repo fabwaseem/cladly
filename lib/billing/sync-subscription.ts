@@ -1,21 +1,21 @@
 import "server-only";
 
-import type Stripe from "stripe";
+import type { Subscription as PaddleSubscription } from "@paddle/paddle-node-sdk";
 
 import { TIER_RANK, planTierFromString, type PlanTier } from "@/lib/billing/tiers";
 import { applyPlanUpgradeCredits } from "@/lib/billing/ai-credits";
 import { enforcePlanLimitsOnTierChange } from "@/lib/billing/plan-limits-enforcement";
-import { planFromPriceId, getStripe } from "@/lib/billing/stripe";
+import {
+  billingIntervalFromPriceId,
+  getPaddle,
+  planFromPriceId,
+} from "@/lib/billing/paddle";
 import { prisma } from "@/lib/prisma";
+import type { BillingCycle, SubscriptionStatus } from "@/generated/prisma/client";
 
-type DbSubscriptionStatus =
-  | "active"
-  | "trialing"
-  | "past_due"
-  | "canceled"
-  | "incomplete";
+type DbSubscriptionStatus = SubscriptionStatus;
 
-function mapSubscriptionStatus(status: Stripe.Subscription.Status): DbSubscriptionStatus {
+function mapSubscriptionStatus(status: PaddleSubscription["status"]): DbSubscriptionStatus {
   switch (status) {
     case "active":
       return "active";
@@ -24,114 +24,122 @@ function mapSubscriptionStatus(status: Stripe.Subscription.Status): DbSubscripti
     case "past_due":
       return "past_due";
     case "canceled":
-    case "unpaid":
-    case "paused":
       return "canceled";
+    case "paused":
+      return "paused";
     default:
       return "incomplete";
   }
 }
 
-function shouldRevokePlanAccess(subscription: Stripe.Subscription): boolean {
+function shouldRevokePlanAccess(subscription: PaddleSubscription): boolean {
   return (
     subscription.status === "canceled" ||
-    subscription.status === "unpaid" ||
     subscription.status === "paused"
   );
 }
 
-/** Stripe sets this on portal cancel-at-period-end; fall back to cancel_at === period end. */
 export function subscriptionCancelAtPeriodEnd(
-  subscription: Stripe.Subscription,
+  subscription: PaddleSubscription,
 ): boolean {
-  if (subscription.cancel_at_period_end) {
+  if (subscription.scheduledChange?.action === "cancel") {
     return true;
   }
-
-  const firstItem = subscription.items.data[0];
-  const periodEnd =
-    firstItem?.current_period_end ??
-    ("current_period_end" in subscription
-      ? Number(subscription.current_period_end)
-      : null);
-
-  return (
-    subscription.status === "active" &&
-    subscription.cancel_at != null &&
-    periodEnd != null &&
-    subscription.cancel_at === periodEnd
-  );
+  return false;
 }
 
-function planFromPriceIdLocal(priceId: string): PlanTier | null {
-  return planFromPriceId(priceId);
+function billingCycleFromPriceId(priceId: string): BillingCycle {
+  return billingIntervalFromPriceId(priceId) === "yearly" ? "yearly" : "monthly";
 }
 
-export async function syncSubscriptionFromStripe(
-  subscription: Stripe.Subscription,
+function parsePaddleDate(value: string | null | undefined): Date | null {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function subscriptionPriceId(subscription: PaddleSubscription): string | null {
+  return subscription.items?.[0]?.price?.id ?? null;
+}
+
+function subscriptionCustomerId(subscription: PaddleSubscription): string | null {
+  const customerId = subscription.customerId;
+  return customerId ?? null;
+}
+
+export async function syncSubscriptionFromPaddle(
+  subscription: PaddleSubscription,
   userId: string,
 ) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { plan: true },
+    select: { plan: true, paddleCustomerId: true },
   });
 
-  // Stale Stripe webhooks can arrive after account deletion (metadata still has userId).
   if (!user) {
     return;
   }
 
-  const priceId = subscription.items.data[0]?.price.id;
+  const priceId = subscriptionPriceId(subscription);
   if (!priceId) {
     return;
   }
 
-  const plan = planFromPriceIdLocal(priceId);
+  const plan = planFromPriceId(priceId);
   if (!plan) {
     return;
   }
 
+  const customerId = subscriptionCustomerId(subscription);
+  if (customerId && customerId !== user.paddleCustomerId) {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { paddleCustomerId: customerId },
+    });
+  }
+
   const previous = await prisma.subscription.findUnique({
-    where: { stripeSubscriptionId: subscription.id },
+    where: { paddleSubscriptionId: subscription.id },
     select: { plan: true, currentPeriodStart: true },
   });
 
   const previousTier = user.plan as PlanTier;
-
   const status = mapSubscriptionStatus(subscription.status);
-  const firstItem = subscription.items.data[0];
-  const periodStart =
-    firstItem?.current_period_start ??
-    ("current_period_start" in subscription
-      ? Number(subscription.current_period_start)
-      : subscription.start_date);
-  const periodEnd =
-    firstItem?.current_period_end ??
-    ("current_period_end" in subscription
-      ? Number(subscription.current_period_end)
-      : periodStart + 30 * 24 * 60 * 60);
-  const currentPeriodStart = new Date(periodStart * 1000);
-  const currentPeriodEnd = new Date(periodEnd * 1000);
+  const currentPeriodStart =
+    parsePaddleDate(subscription.currentBillingPeriod?.startsAt) ?? new Date();
+  const currentPeriodEnd =
+    parsePaddleDate(subscription.currentBillingPeriod?.endsAt) ??
+    new Date(currentPeriodStart.getTime() + 30 * 24 * 60 * 60 * 1000);
+  const trialEndsAt =
+    subscription.status === "trialing"
+      ? parsePaddleDate(subscription.currentBillingPeriod?.endsAt ?? subscription.nextBilledAt)
+      : null;
 
   await prisma.subscription.upsert({
-    where: { stripeSubscriptionId: subscription.id },
+    where: { paddleSubscriptionId: subscription.id },
     create: {
       userId,
-      stripeSubscriptionId: subscription.id,
-      stripePriceId: priceId,
+      paddleCustomerId: customerId ?? user.paddleCustomerId ?? "",
+      paddleSubscriptionId: subscription.id,
+      paddlePriceId: priceId,
       plan,
       status,
+      billingCycle: billingCycleFromPriceId(priceId),
       currentPeriodStart,
       currentPeriodEnd,
       cancelAtPeriodEnd: subscriptionCancelAtPeriodEnd(subscription),
+      trialEndsAt,
     },
     update: {
-      stripePriceId: priceId,
+      paddleCustomerId: customerId ?? undefined,
+      paddlePriceId: priceId,
       plan,
       status,
+      billingCycle: billingCycleFromPriceId(priceId),
       currentPeriodStart,
       currentPeriodEnd,
       cancelAtPeriodEnd: subscriptionCancelAtPeriodEnd(subscription),
+      trialEndsAt,
     },
   });
 
@@ -157,7 +165,7 @@ export async function syncSubscriptionFromStripe(
       where: {
         userId,
         status: { in: ["active", "trialing"] },
-        stripeSubscriptionId: { not: subscription.id },
+        paddleSubscriptionId: { not: subscription.id },
       },
     });
 
@@ -174,43 +182,61 @@ export async function syncSubscriptionFromStripe(
   }
 }
 
-export async function resolveUserIdFromStripeCustomer(
+export async function resolveUserIdFromPaddleCustomer(
   customerId: string,
 ): Promise<string | null> {
   const user = await prisma.user.findFirst({
-    where: { stripeCustomerId: customerId },
+    where: { paddleCustomerId: customerId },
     select: { id: true },
   });
   return user?.id ?? null;
 }
 
-export function planTierFromStripeMetadata(
-  metadata: Record<string, string> | null | undefined,
+export function planTierFromPaddleCustomData(
+  customData: Record<string, unknown> | null | undefined,
 ): PlanTier | null {
-  return planTierFromString(metadata?.plan);
+  const plan = customData?.plan;
+  return typeof plan === "string" ? planTierFromString(plan) : null;
 }
 
-/** Pull subscription state from Stripe (portal changes, missed webhooks). */
+export async function resolveUserIdFromSubscription(
+  subscription: PaddleSubscription,
+): Promise<string | null> {
+  const customUserId = subscription.customData?.userId;
+  if (typeof customUserId === "string") {
+    return customUserId;
+  }
+
+  const customerId = subscriptionCustomerId(subscription);
+  if (customerId) {
+    return resolveUserIdFromPaddleCustomer(customerId);
+  }
+
+  return null;
+}
+
+/** Pull subscription state from Paddle (portal changes, missed webhooks). */
 export async function syncSubscriptionsForUser(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { stripeCustomerId: true },
+    select: { paddleCustomerId: true },
   });
 
-  if (!user?.stripeCustomerId) {
+  if (!user?.paddleCustomerId) {
     return { synced: 0 };
   }
 
-  const stripe = getStripe();
-  const subscriptions = await stripe.subscriptions.list({
-    customer: user.stripeCustomerId,
-    status: "all",
-    limit: 20,
+  const paddle = getPaddle();
+  const subscriptionCollection = paddle.subscriptions.list({
+    customerId: [user.paddleCustomerId],
+    status: ["active", "trialing", "past_due", "paused", "canceled"],
   });
 
-  for (const subscription of subscriptions.data) {
-    await syncSubscriptionFromStripe(subscription, userId);
+  let count = 0;
+  for await (const subscription of subscriptionCollection) {
+    await syncSubscriptionFromPaddle(subscription, userId);
+    count += 1;
   }
 
-  return { synced: subscriptions.data.length };
+  return { synced: count };
 }

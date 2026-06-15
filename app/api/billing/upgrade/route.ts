@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
 import { isBillingEnabled } from "@/lib/billing/config";
-import { isStripeConfigured } from "@/lib/billing/stripe";
+import { isPaddleConfigured } from "@/lib/billing/paddle";
 import { changeSubscriptionPlan } from "@/lib/billing/subscription-upgrade";
 
 const BodySchema = z.object({
@@ -21,9 +21,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (!isStripeConfigured()) {
+  if (!isPaddleConfigured()) {
     return NextResponse.json(
-      { error: "Stripe is not configured." },
+      { error: "Paddle is not configured." },
       { status: 503 },
     );
   }

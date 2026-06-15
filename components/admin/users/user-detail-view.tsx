@@ -319,8 +319,8 @@ export function UserDetailView({ userId }: { userId: string }) {
             <div className="space-y-4">
               <h2 className="font-display text-lg font-bold">Billing history</h2>
               <InfoRow
-                label="Stripe customer"
-                value={user.stripeCustomerId ?? "—"}
+                label="Paddle customer"
+                value={user.paddleCustomerId ?? "—"}
               />
               {user.aiCredits ? (
                 <>

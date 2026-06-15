@@ -1,39 +1,43 @@
 import "server-only";
 
-import { getStripe, isStripeConfigured } from "@/lib/billing/stripe";
+import { getPaddle, isPaddleConfigured } from "@/lib/billing/paddle";
 import { prisma } from "@/lib/prisma";
 
-export async function cancelUserStripeBilling(userId: string) {
-  if (!isStripeConfigured()) return;
+/** Cancels subscriptions and removes Paddle customer linkage on hard delete. */
+export async function cancelUserPaddleBilling(userId: string) {
+  if (!isPaddleConfigured()) return;
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
-      stripeCustomerId: true,
+      paddleCustomerId: true,
       subscriptions: {
-        select: { stripeSubscriptionId: true, status: true },
+        select: { paddleSubscriptionId: true, status: true },
       },
     },
   });
 
-  if (!user?.stripeCustomerId) return;
+  if (!user) return;
 
-  const stripe = getStripe();
-  const cancellable = new Set(["active", "trialing", "past_due"]);
+  const paddle = getPaddle();
+  const cancellable = new Set(["active", "trialing", "past_due", "paused"]);
 
   for (const sub of user.subscriptions) {
     if (!cancellable.has(sub.status)) continue;
 
     try {
-      await stripe.subscriptions.cancel(sub.stripeSubscriptionId);
+      await paddle.subscriptions.cancel(sub.paddleSubscriptionId, {
+        effectiveFrom: "immediately",
+      });
     } catch {
-      // Best effort — account deletion should still proceed.
+      // Best effort.
     }
   }
 
-  try {
-    await stripe.customers.del(user.stripeCustomerId);
-  } catch {
-    // Customer may already be deleted.
+  if (user.paddleCustomerId) {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { paddleCustomerId: null },
+    });
   }
 }

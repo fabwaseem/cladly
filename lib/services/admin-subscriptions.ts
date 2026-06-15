@@ -8,7 +8,6 @@ import type {
   AdminSubscriptionSortField,
   AdminSubscriptionStatus,
 } from "@/lib/admin/subscription-types";
-import { billingIntervalFromPriceId } from "@/lib/billing/stripe";
 import { prisma } from "@/lib/prisma";
 
 export type ListAdminSubscriptionsParams = {
@@ -53,28 +52,24 @@ function buildWhere(params: ListAdminSubscriptionsParams): Prisma.SubscriptionWh
 function serializeItem(sub: {
   id: string;
   userId: string;
-  stripeSubscriptionId: string;
-  stripePriceId: string;
+  paddleSubscriptionId: string;
+  paddlePriceId: string;
+  paddleCustomerId: string;
   plan: string;
   status: string;
+  billingCycle: string;
   currentPeriodStart: Date;
   currentPeriodEnd: Date;
   cancelAtPeriodEnd: boolean;
+  trialEndsAt: Date | null;
   createdAt: Date;
   user: {
     name: string;
     email: string;
     status: string;
-    stripeCustomerId: string | null;
+    paddleCustomerId: string | null;
   };
 }): AdminSubscriptionListItem {
-  let billingInterval: AdminSubscriptionListItem["billingInterval"] = "unknown";
-  try {
-    billingInterval = billingIntervalFromPriceId(sub.stripePriceId);
-  } catch {
-    billingInterval = "unknown";
-  }
-
   return {
     id: sub.id,
     userId: sub.userId,
@@ -83,13 +78,14 @@ function serializeItem(sub: {
     userStatus: sub.user.status,
     plan: sub.plan as AdminSubscriptionListItem["plan"],
     status: sub.status,
-    billingInterval,
-    stripeSubscriptionId: sub.stripeSubscriptionId,
-    stripePriceId: sub.stripePriceId,
-    stripeCustomerId: sub.user.stripeCustomerId,
+    billingCycle: sub.billingCycle as AdminSubscriptionListItem["billingCycle"],
+    paddleSubscriptionId: sub.paddleSubscriptionId,
+    paddlePriceId: sub.paddlePriceId,
+    paddleCustomerId: sub.user.paddleCustomerId ?? sub.paddleCustomerId,
     currentPeriodStart: sub.currentPeriodStart.toISOString(),
     currentPeriodEnd: sub.currentPeriodEnd.toISOString(),
     cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
+    trialEndsAt: sub.trialEndsAt?.toISOString() ?? null,
     createdAt: sub.createdAt.toISOString(),
   };
 }
@@ -116,7 +112,7 @@ export async function listAdminSubscriptions(
             name: true,
             email: true,
             status: true,
-            stripeCustomerId: true,
+            paddleCustomerId: true,
           },
         },
       },
@@ -140,7 +136,7 @@ export async function getAdminSubscriptionById(subscriptionId: string) {
           name: true,
           email: true,
           status: true,
-          stripeCustomerId: true,
+          paddleCustomerId: true,
         },
       },
     },

@@ -1,8 +1,17 @@
 -- CreateEnum
+CREATE TYPE "UserStatus" AS ENUM ('active', 'banned', 'deleted');
+
+-- CreateEnum
+CREATE TYPE "ProfileType" AS ENUM ('personal', 'business');
+
+-- CreateEnum
 CREATE TYPE "PlanTier" AS ENUM ('free', 'pro', 'business');
 
 -- CreateEnum
-CREATE TYPE "SubscriptionStatus" AS ENUM ('active', 'trialing', 'past_due', 'canceled', 'incomplete');
+CREATE TYPE "SubscriptionStatus" AS ENUM ('active', 'trialing', 'past_due', 'canceled', 'incomplete', 'paused');
+
+-- CreateEnum
+CREATE TYPE "BillingCycle" AS ENUM ('monthly', 'yearly');
 
 -- CreateTable
 CREATE TABLE "user" (
@@ -13,11 +22,41 @@ CREATE TABLE "user" (
     "image" TEXT,
     "lastLoginIp" TEXT,
     "plan" "PlanTier" NOT NULL DEFAULT 'free',
-    "stripeCustomerId" TEXT,
+    "paddleCustomerId" TEXT,
+    "role" TEXT NOT NULL DEFAULT 'user',
+    "status" "UserStatus" NOT NULL DEFAULT 'active',
+    "banned" BOOLEAN NOT NULL DEFAULT false,
+    "bannedAt" TIMESTAMP(3),
+    "deletedAt" TIMESTAMP(3),
+    "banReason" TEXT,
+    "banExpires" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "user_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ai_credit_balance" (
+    "userId" TEXT NOT NULL,
+    "periodStart" TIMESTAMP(3) NOT NULL,
+    "periodEnd" TIMESTAMP(3) NOT NULL,
+    "creditsUsed" INTEGER NOT NULL DEFAULT 0,
+    "rolloverCredits" INTEGER NOT NULL DEFAULT 0,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "ai_credit_balance_pkey" PRIMARY KEY ("userId")
+);
+
+-- CreateTable
+CREATE TABLE "ai_credit_event" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "feature" VARCHAR(32) NOT NULL,
+    "cost" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ai_credit_event_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -29,6 +68,7 @@ CREATE TABLE "session" (
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "ipAddress" TEXT,
     "userAgent" TEXT,
+    "impersonatedBy" TEXT,
     "userId" TEXT NOT NULL,
 
     CONSTRAINT "session_pkey" PRIMARY KEY ("id")
@@ -71,6 +111,7 @@ CREATE TABLE "profile" (
     "userId" TEXT NOT NULL,
     "username" TEXT NOT NULL,
     "displayName" TEXT,
+    "profileType" "ProfileType" NOT NULL DEFAULT 'personal',
     "bio" TEXT,
     "profession" VARCHAR(32),
     "professionOther" VARCHAR(50),
@@ -96,6 +137,10 @@ CREATE TABLE "profile" (
     "faviconUrl" VARCHAR(500),
     "themeColor" VARCHAR(7),
     "hideBranding" BOOLEAN NOT NULL DEFAULT false,
+    "adminDisabled" BOOLEAN NOT NULL DEFAULT false,
+    "adminDisabledAt" TIMESTAMP(3),
+    "featured" BOOLEAN NOT NULL DEFAULT false,
+    "featuredAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -200,24 +245,46 @@ CREATE TABLE "contact_submission" (
 CREATE TABLE "subscription" (
     "id" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
-    "stripeSubscriptionId" TEXT NOT NULL,
-    "stripePriceId" TEXT NOT NULL,
+    "paddleCustomerId" TEXT NOT NULL,
+    "paddleSubscriptionId" TEXT NOT NULL,
+    "paddlePriceId" TEXT NOT NULL,
     "plan" "PlanTier" NOT NULL,
     "status" "SubscriptionStatus" NOT NULL,
+    "billingCycle" "BillingCycle" NOT NULL,
     "currentPeriodStart" TIMESTAMP(3) NOT NULL,
     "currentPeriodEnd" TIMESTAMP(3) NOT NULL,
     "cancelAtPeriodEnd" BOOLEAN NOT NULL DEFAULT false,
+    "trialEndsAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "subscription_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "billing_event" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT,
+    "paddleEventId" TEXT NOT NULL,
+    "type" VARCHAR(64) NOT NULL,
+    "payload" JSONB NOT NULL,
+    "processedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "billing_event_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
-CREATE UNIQUE INDEX "user_stripeCustomerId_key" ON "user"("stripeCustomerId");
+CREATE UNIQUE INDEX "user_paddleCustomerId_key" ON "user"("paddleCustomerId");
+
+-- CreateIndex
+CREATE INDEX "user_status_idx" ON "user"("status");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "user_email_key" ON "user"("email");
+
+-- CreateIndex
+CREATE INDEX "ai_credit_event_userId_createdAt_idx" ON "ai_credit_event"("userId", "createdAt");
 
 -- CreateIndex
 CREATE INDEX "session_userId_idx" ON "session"("userId");
@@ -241,16 +308,22 @@ CREATE INDEX "profile_username_idx" ON "profile"("username");
 CREATE INDEX "profile_userId_idx" ON "profile"("userId");
 
 -- CreateIndex
+CREATE INDEX "profile_adminDisabled_idx" ON "profile"("adminDisabled");
+
+-- CreateIndex
+CREATE INDEX "profile_featured_idx" ON "profile"("featured");
+
+-- CreateIndex
 CREATE INDEX "skin_customization_profileId_idx" ON "skin_customization"("profileId");
 
 -- CreateIndex
 CREATE INDEX "skin_customization_profileId_baseSkinId_idx" ON "skin_customization"("profileId", "baseSkinId");
 
 -- CreateIndex
-CREATE INDEX "profile_view_profileId_idx" ON "profile_view"("profileId");
+CREATE INDEX "profile_view_profileId_createdAt_idx" ON "profile_view"("profileId", "createdAt");
 
 -- CreateIndex
-CREATE INDEX "profile_view_profileId_createdAt_idx" ON "profile_view"("profileId", "createdAt");
+CREATE INDEX "profile_view_createdAt_idx" ON "profile_view"("createdAt");
 
 -- CreateIndex
 CREATE INDEX "link_click_profileId_createdAt_idx" ON "link_click"("profileId", "createdAt");
@@ -274,13 +347,28 @@ CREATE INDEX "block_profileId_position_idx" ON "block"("profileId", "position");
 CREATE INDEX "contact_submission_profileId_createdAt_idx" ON "contact_submission"("profileId", "createdAt");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "subscription_stripeSubscriptionId_key" ON "subscription"("stripeSubscriptionId");
+CREATE UNIQUE INDEX "subscription_paddleSubscriptionId_key" ON "subscription"("paddleSubscriptionId");
 
 -- CreateIndex
 CREATE INDEX "subscription_userId_idx" ON "subscription"("userId");
 
 -- CreateIndex
 CREATE INDEX "subscription_userId_status_idx" ON "subscription"("userId", "status");
+
+-- CreateIndex
+CREATE INDEX "subscription_paddleCustomerId_idx" ON "subscription"("paddleCustomerId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "billing_event_paddleEventId_key" ON "billing_event"("paddleEventId");
+
+-- CreateIndex
+CREATE INDEX "billing_event_userId_createdAt_idx" ON "billing_event"("userId", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "billing_event_type_createdAt_idx" ON "billing_event"("type", "createdAt");
+
+-- AddForeignKey
+ALTER TABLE "ai_credit_balance" ADD CONSTRAINT "ai_credit_balance_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "session" ADD CONSTRAINT "session_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -314,3 +402,6 @@ ALTER TABLE "contact_submission" ADD CONSTRAINT "contact_submission_profileId_fk
 
 -- AddForeignKey
 ALTER TABLE "subscription" ADD CONSTRAINT "subscription_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "billing_event" ADD CONSTRAINT "billing_event_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE SET NULL ON UPDATE CASCADE;
