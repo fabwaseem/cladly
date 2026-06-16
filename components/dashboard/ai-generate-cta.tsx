@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { AiFeatureKey } from "@/lib/billing/plans";
+import { getCreditsExhaustedHint, getCreditsExhaustedModalContent } from "@/lib/billing/credits-modal-content";
 import { usePlan } from "@/lib/hooks/use-plan";
 import { cn } from "@/lib/utils";
 
@@ -24,9 +25,20 @@ export function AiGenerateCta({
   href,
   onGenerate,
 }: AiGenerateCtaProps) {
-  const { aiEnabled, aiCredits, canAffordAi, isPending: tierLoading } = usePlan();
+  const { aiEnabled, aiCredits, canAffordAi, isPending: tierLoading, billingEnabled, tier } = usePlan();
   const { openUpgrade, requireAiCredits } = usePlanGate();
   const canUseAi = aiEnabled && canAffordAi(feature);
+
+  const creditsExhausted = getCreditsExhaustedModalContent({
+    billingEnabled,
+    tier,
+    periodEnd: aiCredits.periodEnd,
+  });
+  const exhaustedHint = getCreditsExhaustedHint({
+    billingEnabled,
+    tier,
+    periodEnd: aiCredits.periodEnd,
+  });
 
   if (!aiEnabled) return null;
 
@@ -64,9 +76,7 @@ export function AiGenerateCta({
               </Badge>
             </div>
             <p className="mt-1 max-w-xl text-sm text-clad-ink-muted">
-              {canUseAi
-                ? description
-                : "You've used your AI credits for this period. Upgrade for more or wait until reset."}
+              {canUseAi ? description : exhaustedHint}
             </p>
           </div>
         </div>
@@ -92,6 +102,15 @@ export function AiGenerateCta({
               {primaryButton}
             </Button>
           )
+        ) : creditsExhausted.showUpgrade ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-full shrink-0 sm:w-auto"
+            onClick={() => openUpgrade({ feature, variant: "credits" })}
+          >
+            {creditsExhausted.upgradeLabel}
+          </Button>
         ) : (
           <Button
             variant="secondary"
@@ -99,7 +118,7 @@ export function AiGenerateCta({
             className="w-full shrink-0 sm:w-auto"
             onClick={() => openUpgrade({ feature, variant: "credits" })}
           >
-            Get more credits
+            Learn more
           </Button>
         )}
       </div>

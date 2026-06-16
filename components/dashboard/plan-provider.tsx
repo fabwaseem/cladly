@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/modal";
 import type { FeatureKey } from "@/lib/billing/plans";
 import { minimumTierForFeature, planDisplayName } from "@/lib/billing/plans";
+import { getCreditsExhaustedModalContent } from "@/lib/billing/credits-modal-content";
 import type { PlanTier } from "@/lib/billing/tiers";
 import { usePlan } from "@/lib/hooks/use-plan";
 import { dashboardRoutes } from "@/lib/dashboard/nav";
@@ -75,6 +76,14 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
     : "Pro";
   const isCreditsModal = modal.variant === "credits";
 
+  const creditsContent = isCreditsModal
+    ? getCreditsExhaustedModalContent({
+        billingEnabled: plan.billingEnabled,
+        tier: plan.tier,
+        periodEnd: plan.aiCredits.periodEnd,
+      })
+    : null;
+
   return (
     <PlanUiContext.Provider value={value}>
       {children}
@@ -83,12 +92,14 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
           <ModalHeader>
             <ModalTitle className="flex items-center gap-2">
               <Crown className="h-5 w-5 text-clad-accent" weight="duotone" />
-              {isCreditsModal ? "AI credits used up" : `Upgrade to ${tierLabel}`}
+              {isCreditsModal
+                ? (modal.title ?? creditsContent?.title ?? "AI credits used up")
+                : `Upgrade to ${tierLabel}`}
             </ModalTitle>
             <ModalDescription>
               {modal.description ??
                 (isCreditsModal
-                  ? "You've used all AI credits for this billing period. Upgrade for more, or wait until your credits reset."
+                  ? creditsContent?.description
                   : `This feature is available on the ${tierLabel} plan.`)}
             </ModalDescription>
           </ModalHeader>
@@ -98,14 +109,25 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
               size="sm"
               onClick={() => setModal((current) => ({ ...current, open: false }))}
             >
-              Not now
+              {isCreditsModal && !creditsContent?.showUpgrade ? "Got it" : "Not now"}
             </Button>
-            <Button size="sm" asChild>
-              <Link href={dashboardRoutes.billing}>
-                <Sparkle className="h-4 w-4" weight="duotone" />
-                View plans
-              </Link>
-            </Button>
+            {isCreditsModal ? (
+              creditsContent?.showUpgrade ? (
+                <Button size="sm" asChild>
+                  <Link href={dashboardRoutes.billing}>
+                    <Sparkle className="h-4 w-4" weight="duotone" />
+                    {creditsContent.upgradeLabel}
+                  </Link>
+                </Button>
+              ) : null
+            ) : (
+              <Button size="sm" asChild>
+                <Link href={dashboardRoutes.billing}>
+                  <Sparkle className="h-4 w-4" weight="duotone" />
+                  View plans
+                </Link>
+              </Button>
+            )}
           </ModalFooter>
         </ModalContent>
       </Modal>
