@@ -450,7 +450,6 @@
   [data-skin="skin.terminal"] .bio-block[data-block-type="image"] .clad-image-frame {
     width: 100%;
     border: 1px solid color-mix(in srgb, var(--clad-accent) 28%, transparent) !important;
-    border-radius: var(--radius-clad-sm);
     overflow: hidden;
     box-shadow: none !important;
   }

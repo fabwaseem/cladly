@@ -34,14 +34,24 @@ export function TextBlock({ config }: { config: TextBlockConfig }) {
 
   if (config.style === "subheading") {
     return (
-      <h3 className={cn("text-sm font-semibold uppercase tracking-[0.14em] text-clad-ink-muted", align)}>
+      <h3
+        className={cn(
+          "text-sm font-semibold uppercase tracking-[0.14em] text-clad-ink-muted",
+          align,
+        )}
+      >
         {config.content}
       </h3>
     );
   }
 
   return (
-    <h2 className={cn("font-display text-lg font-bold tracking-tight text-clad-ink", align)}>
+    <h2
+      className={cn(
+        "font-display text-lg font-bold tracking-tight text-clad-ink",
+        align,
+      )}
+    >
       {config.content}
     </h2>
   );
@@ -53,13 +63,22 @@ const DIVIDER_SPACING = { sm: "py-1", md: "py-3", lg: "py-6" } as const;
 
 export function DividerBlock({ config }: { config: DividerBlockConfig }) {
   return (
-    <div className={cn("flex items-center justify-center", DIVIDER_SPACING[config.spacing])} aria-hidden>
+    <div
+      className={cn(
+        "flex items-center justify-center",
+        DIVIDER_SPACING[config.spacing],
+      )}
+      aria-hidden
+    >
       {config.style === "line" ? (
         <span className="h-px w-full bg-clad-border-strong" />
       ) : config.style === "dots" ? (
         <span className="flex items-center gap-2">
           {[0, 1, 2].map((dot) => (
-            <span key={dot} className="h-1.5 w-1.5 rounded-full bg-clad-ink-muted/40" />
+            <span
+              key={dot}
+              className="h-1.5 w-1.5 rounded-full bg-clad-ink-muted/40"
+            />
           ))}
         </span>
       ) : null}
@@ -68,12 +87,6 @@ export function DividerBlock({ config }: { config: DividerBlockConfig }) {
 }
 
 /* ── Image ── */
-
-const IMAGE_RADIUS = {
-  none: "rounded-none",
-  md: "rounded-clad-md",
-  xl: "rounded-clad-lg",
-} as const;
 
 export function ImageBlock({
   config,
@@ -99,7 +112,9 @@ export function ImageBlock({
     const body = (
       <>
         {thumb}
-        <span className="min-w-0 truncate font-mono text-sm text-clad-ink">{config.alt || config.caption || "image"}</span>
+        <span className="min-w-0 truncate font-mono text-sm text-clad-ink">
+          {config.alt || config.caption || "image"}
+        </span>
       </>
     );
 
@@ -116,10 +131,14 @@ export function ImageBlock({
       );
     }
 
-    return <div className="flex items-center gap-3 py-1 font-mono text-sm">{body}</div>;
+    return (
+      <div className="flex items-center gap-3 py-1 font-mono text-sm">
+        {body}
+      </div>
+    );
   }
 
-  const radiusClass = edgeBleed ? "rounded-sm" : IMAGE_RADIUS[config.radius];
+  const radiusClass = edgeBleed ? "rounded-sm" : undefined;
 
   const imageEl = (
     // eslint-disable-next-line @next/next/no-img-element -- user-supplied remote URLs
@@ -127,7 +146,10 @@ export function ImageBlock({
       src={config.url}
       alt={config.alt}
       loading="lazy"
-      className={cn("block w-full object-cover", edgeBleed && "max-h-72 sm:max-h-96")}
+      className={cn(
+        "block w-full object-cover",
+        edgeBleed && "max-h-72 sm:max-h-96",
+      )}
     />
   );
 
@@ -138,7 +160,7 @@ export function ImageBlock({
   );
 
   return (
-    <figure className={frameClass} data-image-radius={config.radius}>
+    <figure className={frameClass}>
       {config.linkUrl ? (
         <a
           href={config.linkUrl}
@@ -188,7 +210,9 @@ export function GalleryBlock({
                 loading="lazy"
                 className="h-10 w-10 shrink-0 rounded object-cover"
               />
-              <span className="truncate text-clad-ink">{item.title ?? `frame-${index + 1}`}</span>
+              <span className="truncate text-clad-ink">
+                {item.title ?? `frame-${index + 1}`}
+              </span>
             </>
           );
 
@@ -228,7 +252,11 @@ export function GalleryBlock({
       <div
         className={cn(
           "grid gap-2.5",
-          edgeBleed ? "grid-cols-2 gap-1 sm:grid-cols-3" : config.columns === 3 ? "grid-cols-3" : "grid-cols-2",
+          edgeBleed
+            ? "grid-cols-2 gap-1 sm:grid-cols-3"
+            : config.columns === 3
+              ? "grid-cols-3"
+              : "grid-cols-2",
         )}
         data-gallery-columns={config.columns}
       >
@@ -321,12 +349,16 @@ const BANNER_STYLES = {
 export function BannerBlock({ config }: { config: BannerBlockConfig }) {
   const inner = (
     <>
-      <p className="font-display text-base font-bold tracking-tight">{config.title}</p>
+      <p className="font-display text-base font-bold tracking-tight">
+        {config.title}
+      </p>
       {config.message ? (
         <p
           className={cn(
             "mt-1 text-sm leading-relaxed",
-            config.style === "dark" ? "text-clad-surface/80" : "text-clad-ink-muted",
+            config.style === "dark"
+              ? "text-clad-surface/80"
+              : "text-clad-ink-muted",
           )}
         >
           {config.message}
@@ -358,7 +390,10 @@ export function BannerBlock({ config }: { config: BannerBlockConfig }) {
         href={config.url}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(className, "block transition-all duration-200 hover:-translate-y-0.5")}
+        className={cn(
+          className,
+          "block transition-all duration-200 hover:-translate-y-0.5",
+        )}
       >
         {inner}
       </a>
@@ -384,9 +419,13 @@ export function QuoteBlock({ config }: { config: QuoteBlockConfig }) {
       {config.author ? (
         <footer className="mt-3">
           <cite className="not-italic">
-            <span className="text-sm font-semibold text-clad-ink">{config.author}</span>
+            <span className="text-sm font-semibold text-clad-ink">
+              {config.author}
+            </span>
             {config.role ? (
-              <span className="mt-0.5 block text-xs text-clad-ink-muted">{config.role}</span>
+              <span className="mt-0.5 block text-xs text-clad-ink-muted">
+                {config.role}
+              </span>
             ) : null}
           </cite>
         </footer>
@@ -416,7 +455,9 @@ export function StatsBlock({
           <tbody>
             {config.items.map((item, index) => (
               <tr key={index} className="border-b border-clad-border/60">
-                <td className="py-1.5 pr-4 text-clad-ink-muted">{item.label}</td>
+                <td className="py-1.5 pr-4 text-clad-ink-muted">
+                  {item.label}
+                </td>
                 <td className="py-1.5 text-right font-semibold tabular-nums text-clad-accent">
                   {item.value}
                 </td>

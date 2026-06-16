@@ -36,9 +36,19 @@
 
   [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="link"] > a,
   [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="button"] > a,
-  [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="calendar"] > a,
-  [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="download"] > a,
+  [data-skin-shell]
+    .skin-blocks-root
+    .bio-block[data-block-type="calendar"]
+    > a,
+  [data-skin-shell]
+    .skin-blocks-root
+    .bio-block[data-block-type="download"]
+    > a,
   [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="product"] > a,
+  [data-skin-shell]
+    .skin-blocks-root
+    .bio-block[data-block-variant="default"][data-block-type="image"]
+    .clad-image-frame,
   [data-skin-shell] .skin-blocks-root .clad-link-group,
   [data-skin-shell] .skin-blocks-root .clad-button-group {
     border-radius: var(--skin-block-radius) !important;
@@ -46,32 +56,50 @@
 
   [data-skin-shell]
     .skin-blocks-root
-    .bio-block[data-block-variant="default"]:not([data-block-appearance="underline"])[data-block-type="link"]
+    .bio-block[data-block-variant="default"]:not(
+      [data-block-appearance="underline"]
+    )[data-block-type="link"]
     > a,
   [data-skin-shell]
     .skin-blocks-root
-    .bio-block[data-block-variant="default"]:not([data-block-appearance="underline"])[data-block-type="button"]
+    .bio-block[data-block-variant="default"]:not(
+      [data-block-appearance="underline"]
+    )[data-block-type="button"]
     > a,
   [data-skin-shell]
     .skin-blocks-root
-    .bio-block[data-block-variant="default"]:not([data-block-appearance="underline"])[data-block-type="calendar"]
+    .bio-block[data-block-variant="default"]:not(
+      [data-block-appearance="underline"]
+    )[data-block-type="calendar"]
     > a,
   [data-skin-shell]
     .skin-blocks-root
-    .bio-block[data-block-variant="default"]:not([data-block-appearance="underline"])[data-block-type="download"]
+    .bio-block[data-block-variant="default"]:not(
+      [data-block-appearance="underline"]
+    )[data-block-type="download"]
     > a,
   [data-skin-shell]
     .skin-blocks-root
-    .bio-block[data-block-variant="default"]:not([data-block-appearance="underline"])[data-block-type="product"]
+    .bio-block[data-block-variant="default"]:not(
+      [data-block-appearance="underline"]
+    )[data-block-type="product"]
     > a {
     padding: var(--skin-block-padding) !important;
   }
 
   .skin-blocks-root .bio-block[data-block-appearance="ghost"] > a,
-  .skin-blocks-root .bio-block[data-block-appearance="ghost"] > .clad-link-group,
-  .skin-blocks-root .bio-block[data-block-appearance="ghost"] > .clad-button-group {
+  .skin-blocks-root
+    .bio-block[data-block-appearance="ghost"]
+    > .clad-link-group,
+  .skin-blocks-root
+    .bio-block[data-block-appearance="ghost"]
+    > .clad-button-group {
     background: transparent !important;
-    border-color: color-mix(in srgb, var(--clad-border) 70%, transparent) !important;
+    border-color: color-mix(
+      in srgb,
+      var(--clad-border) 70%,
+      transparent
+    ) !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
   }
@@ -116,14 +144,18 @@
   }
 
   [data-skin-shell][data-motion-level="none"] .skin-blocks-root a,
-  [data-skin-shell][data-motion-level="none"] .skin-blocks-root .skin-block-cell {
+  [data-skin-shell][data-motion-level="none"]
+    .skin-blocks-root
+    .skin-block-cell {
     transition: none !important;
     animation: none !important;
     transform: none !important;
   }
 
   [data-skin-shell][data-motion-level="subtle"] .skin-blocks-root a,
-  [data-skin-shell][data-motion-level="subtle"] .skin-blocks-root .skin-block-cell {
+  [data-skin-shell][data-motion-level="subtle"]
+    .skin-blocks-root
+    .skin-block-cell {
     transition:
       transform 180ms ease,
       box-shadow 180ms ease,
@@ -132,7 +164,9 @@
   }
 
   [data-skin-shell][data-motion-level="expressive"] .skin-blocks-root a,
-  [data-skin-shell][data-motion-level="expressive"] .skin-blocks-root .skin-block-cell {
+  [data-skin-shell][data-motion-level="expressive"]
+    .skin-blocks-root
+    .skin-block-cell {
     transition:
       transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 220ms ease,

@@ -153,16 +153,6 @@ export function ImageEditor({
         onChange={(linkUrl) => onChange({ ...value, linkUrl })}
         placeholder="Open this when the image is tapped"
       />
-      <PillSelect
-        label="Corners"
-        value={value.radius}
-        options={[
-          { value: "none", label: "Square" },
-          { value: "md", label: "Rounded" },
-          { value: "xl", label: "Extra round" },
-        ]}
-        onChange={(radius) => onChange({ ...value, radius })}
-      />
     </div>
   );
 }

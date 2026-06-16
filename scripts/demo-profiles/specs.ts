@@ -71,7 +71,6 @@ const CLADLY_RAW: Omit<DemoProfileSpec, "profileType" | "seoKeywords"> & {
       url: u(PHOTOS.cladlyHero, 1200),
       alt: "Abstract indigo gradient artwork",
       caption: "The Cladly house look — warm canvas, layered cards, indigo accents",
-      radius: "xl",
     }),
     b("buttonGroup", {
       title: "Get started",
@@ -174,7 +173,6 @@ const SKIN_DEMO_CONTENT: Array<
         url: u(PHOTOS.codeTerminal, 1000),
         alt: "Developer coding on a dark IDE theme",
         caption: "Currently shipping: a zero-config CLI for design tokens",
-        radius: "md",
       }),
       b("linkGroup", {
         title: "repos/",
@@ -241,7 +239,6 @@ const SKIN_DEMO_CONTENT: Array<
         url: u(PHOTOS.designStudio, 1200),
         alt: "Minimal design studio desk with swatches",
         caption: "Studio 04 — Spring identity refresh for Maison Lune",
-        radius: "none",
       }),
       b("gallery", {
         title: "Index",
@@ -313,7 +310,6 @@ const SKIN_DEMO_CONTENT: Array<
         url: u(PHOTOS.concertStage, 1200),
         alt: "Musician performing under stage lights",
         caption: "Live at Red Rocks — photo by Ana Ruiz",
-        radius: "xl",
       }),
       b("music", { url: "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT" }),
       b("buttonGroup", {
@@ -379,7 +375,6 @@ const SKIN_DEMO_CONTENT: Array<
         url: u(PHOTOS.doctorClinic, 1000),
         alt: "Doctor with stethoscope in a bright clinic",
         caption: "Pacific Family Clinic — San Francisco",
-        radius: "xl",
       }),
       b("calendar", {
         url: "https://calendly.com",
@@ -450,7 +445,6 @@ const SKIN_DEMO_CONTENT: Array<
         url: u(PHOTOS.cameraLens, 1200),
         alt: "Camera lens close-up",
         caption: "Shot on Leica M11 — 35mm Summicron",
-        radius: "none",
       }),
       b("button", {
         label: "Book a shoot",
@@ -500,7 +494,6 @@ const SKIN_DEMO_CONTENT: Array<
         url: u(PHOTOS.chefPlate, 1200),
         alt: "Fine dining dish with delicate plating",
         caption: "Langoustine, citrus beurre blanc, sorrel",
-        radius: "md",
       }),
       b("buttonGroup", {
         title: "Reserve",
@@ -566,7 +559,6 @@ const SKIN_DEMO_CONTENT: Array<
         url: u(PHOTOS.lawLibrary, 1000),
         alt: "Law library with leather books",
         caption: "Founded 1998 — Austin & Manhattan offices",
-        radius: "none",
       }),
       b("linkGroup", {
         title: "Practice areas",
@@ -635,7 +627,6 @@ const SKIN_DEMO_CONTENT: Array<
         url: u(PHOTOS.gymWorkout, 1200),
         alt: "Athlete training with kettlebells",
         caption: "Hybrid strength — 3 days gym, 2 days home",
-        radius: "xl",
       }),
       b("stats", {
         title: "Client results",
@@ -703,7 +694,6 @@ const SKIN_DEMO_CONTENT: Array<
         url: u(PHOTOS.classroom, 1000),
         alt: "Professor teaching in a lecture hall",
         caption: "Distributed systems — lectures Mon/Wed 2:30pm",
-        radius: "md",
       }),
       b("linkGroup", {
         title: "Course materials",
@@ -772,7 +762,6 @@ const SKIN_DEMO_CONTENT: Array<
         url: u(PHOTOS.creatorNeon, 1200),
         alt: "Neon-lit creator setup with microphone",
         caption: "Stream setup tour on YouTube",
-        radius: "xl",
       }),
       b("buttonGroup", {
         title: "Main links",
@@ -838,7 +827,6 @@ const SKIN_DEMO_CONTENT: Array<
         url: u(PHOTOS.financeChart, 1000),
         alt: "Financial charts and analytics on screen",
         caption: "Quarterly planning review — sample dashboard",
-        radius: "none",
       }),
       b("linkGroup", {
         title: "Services",
@@ -901,7 +889,6 @@ const SKIN_DEMO_CONTENT: Array<
         url: u(PHOTOS.architectureModern, 1200),
         alt: "Modern glass building against blue sky",
         caption: "Riverside Pavilion — Portland, OR · 2024",
-        radius: "none",
       }),
       b("gallery", {
         title: "Drawing set excerpts",
@@ -962,7 +949,6 @@ const SKIN_DEMO_CONTENT: Array<
         url: u(PHOTOS.writerDesk, 1000),
         alt: "Writer desk with notebook and coffee",
         caption: "From the notebook — winter essays",
-        radius: "md",
       }),
       b("button", {
         label: "Read the newsletter",

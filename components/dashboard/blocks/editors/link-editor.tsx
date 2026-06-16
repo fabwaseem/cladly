@@ -116,7 +116,10 @@ function PlatformSelect({
                 active={value === platform.id}
                 onClick={() => onChange(platform.id)}
               >
-                <PlatformIcon platform={platform.id} className="h-4 w-4 shrink-0" />
+                <PlatformIcon
+                  platform={platform.id}
+                  className="h-4 w-4 shrink-0"
+                />
                 {platform.name}
               </DropdownMenuItem>
             ))}

@@ -30,7 +30,8 @@ const META: { [T in BlockType]: BlockMeta<T> } = {
   linkGroup: {
     type: "linkGroup",
     name: "Links Group",
-    description: "A titled section with multiple link buttons stacked together.",
+    description:
+      "A titled section with multiple link buttons stacked together.",
     category: "essentials",
     defaultConfig: { items: [{ platform: "custom", title: "", url: "" }] },
   },
@@ -44,7 +45,8 @@ const META: { [T in BlockType]: BlockMeta<T> } = {
   buttonGroup: {
     type: "buttonGroup",
     name: "Buttons Group",
-    description: "Multiple CTAs sharing the same style — stack or side-by-side.",
+    description:
+      "Multiple CTAs sharing the same style — stack or side-by-side.",
     category: "essentials",
     defaultConfig: {
       variant: "fill",
@@ -65,7 +67,7 @@ const META: { [T in BlockType]: BlockMeta<T> } = {
     name: "Image",
     description: "A single image with optional caption and link.",
     category: "media",
-    defaultConfig: { url: "", alt: "", radius: "xl" },
+    defaultConfig: { url: "", alt: "" },
   },
   divider: {
     type: "divider",
@@ -224,7 +226,11 @@ export function blockDisplayTitle(block: BlockData): string {
       return block.config.title || "Buttons Group";
     case "text": {
       const text = block.config.content.trim();
-      return text ? (text.length > 40 ? `${text.slice(0, 40)}…` : text) : "Text";
+      return text
+        ? text.length > 40
+          ? `${text.slice(0, 40)}…`
+          : text
+        : "Text";
     }
     case "image":
       return block.config.caption || block.config.alt || "Image";

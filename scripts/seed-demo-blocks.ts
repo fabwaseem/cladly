@@ -122,7 +122,6 @@ const DEMO_CONFIGS: { [T in BlockType]: BlockConfigMap[T] } = {
     url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&q=80",
     alt: "Abstract gradient artwork",
     caption: "Featured work — demo image block",
-    radius: "xl",
   },
   gallery: {
     title: "Portfolio grid",

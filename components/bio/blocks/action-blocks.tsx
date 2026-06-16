@@ -24,7 +24,10 @@ function MenuLineLink({ config }: { config: LinkBlockConfig }) {
       rel="noopener noreferrer"
       className="group flex items-baseline gap-2.5 py-2.5 font-serif text-[1.05rem] font-semibold text-clad-ink transition-colors hover:text-clad-accent"
     >
-      <PlatformIcon platform={config.platform} className="h-4 w-4 shrink-0 self-center opacity-70" />
+      <PlatformIcon
+        platform={config.platform}
+        className="h-4 w-4 shrink-0 self-center opacity-70"
+      />
       <span className="min-w-0 truncate">{config.title}</span>
       <span
         className="mx-0.5 min-w-[1.5rem] flex-1 self-center border-b border-dotted border-clad-border-strong"
@@ -48,7 +51,10 @@ function TerminalRowLink({ config }: { config: LinkBlockConfig }) {
       <span className="text-clad-accent" aria-hidden>
         &gt;
       </span>
-      <PlatformIcon platform={config.platform} className="h-3.5 w-3.5 opacity-70" />
+      <PlatformIcon
+        platform={config.platform}
+        className="h-3.5 w-3.5 opacity-70"
+      />
       <span className="truncate">{config.title}</span>
     </a>
   );
@@ -62,7 +68,10 @@ function ExhibitLink({ config }: { config: LinkBlockConfig }) {
       rel="noopener noreferrer"
       className="group flex items-center gap-3 border-b border-clad-border py-3 transition-colors hover:bg-clad-surface-2/80"
     >
-      <PlatformIcon platform={config.platform} className="h-4 w-4 text-clad-ink-muted" />
+      <PlatformIcon
+        platform={config.platform}
+        className="h-4 w-4 text-clad-ink-muted"
+      />
       <span className="min-w-0 flex-1 truncate font-serif font-semibold text-clad-ink group-hover:text-clad-accent">
         {config.title}
       </span>
@@ -82,7 +91,10 @@ function LedgerLineLink({ config }: { config: LinkBlockConfig }) {
       className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-sm px-1 py-2.5 font-mono text-sm transition-colors hover:text-clad-accent"
     >
       <span className="flex min-w-0 items-center gap-2.5">
-        <PlatformIcon platform={config.platform} className="h-4 w-4 shrink-0 opacity-70" />
+        <PlatformIcon
+          platform={config.platform}
+          className="h-4 w-4 shrink-0 opacity-70"
+        />
         <span className="truncate font-semibold">{config.title}</span>
       </span>
       <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-clad-ink-muted group-hover:text-clad-accent">
@@ -92,7 +104,13 @@ function LedgerLineLink({ config }: { config: LinkBlockConfig }) {
   );
 }
 
-function SetRowLink({ config, setNumber }: { config: LinkBlockConfig; setNumber: number }) {
+function SetRowLink({
+  config,
+  setNumber,
+}: {
+  config: LinkBlockConfig;
+  setNumber: number;
+}) {
   return (
     <a
       href={config.url}
@@ -106,7 +124,10 @@ function SetRowLink({ config, setNumber }: { config: LinkBlockConfig; setNumber:
       >
         Set {String(setNumber).padStart(2, "0")}
       </span>
-      <PlatformIcon platform={config.platform} className="h-4 w-4 shrink-0 opacity-80" />
+      <PlatformIcon
+        platform={config.platform}
+        className="h-4 w-4 shrink-0 opacity-80"
+      />
       <span className="min-w-0 flex-1 truncate font-extrabold uppercase italic tracking-tight">
         {config.title}
       </span>
@@ -117,7 +138,13 @@ function SetRowLink({ config, setNumber }: { config: LinkBlockConfig; setNumber:
   );
 }
 
-function LessonLineLink({ config, lessonNumber }: { config: LinkBlockConfig; lessonNumber: number }) {
+function LessonLineLink({
+  config,
+  lessonNumber,
+}: {
+  config: LinkBlockConfig;
+  lessonNumber: number;
+}) {
   return (
     <a
       href={config.url}
@@ -131,9 +158,16 @@ function LessonLineLink({ config, lessonNumber }: { config: LinkBlockConfig; les
       >
         ☐
       </span>
-      <span className="shrink-0 font-mono text-xs tabular-nums text-clad-ink-muted">{lessonNumber}.</span>
-      <PlatformIcon platform={config.platform} className="h-4 w-4 shrink-0 opacity-70" />
-      <span className="min-w-0 flex-1 truncate font-semibold">{config.title}</span>
+      <span className="shrink-0 font-mono text-xs tabular-nums text-clad-ink-muted">
+        {lessonNumber}.
+      </span>
+      <PlatformIcon
+        platform={config.platform}
+        className="h-4 w-4 shrink-0 opacity-70"
+      />
+      <span className="min-w-0 flex-1 truncate font-semibold">
+        {config.title}
+      </span>
     </a>
   );
 }
@@ -149,9 +183,14 @@ function SpecLineLink({ config }: { config: LinkBlockConfig }) {
       <span className="shrink-0 text-clad-ink-muted" aria-hidden>
         ├──
       </span>
-      <PlatformIcon platform={config.platform} className="h-3.5 w-3.5 shrink-0 opacity-70" />
+      <PlatformIcon
+        platform={config.platform}
+        className="h-3.5 w-3.5 shrink-0 opacity-70"
+      />
       <span className="min-w-0 flex-1 truncate">{config.title}</span>
-      <span className="shrink-0 text-[10px] text-clad-ink-muted group-hover:text-clad-accent">REF↗</span>
+      <span className="shrink-0 text-[10px] text-clad-ink-muted group-hover:text-clad-accent">
+        REF↗
+      </span>
     </a>
   );
 }
@@ -164,7 +203,10 @@ function FolioLineLink({ config }: { config: LinkBlockConfig }) {
       rel="noopener noreferrer"
       className="group flex items-baseline gap-2 py-2 font-serif text-[1.02rem] text-clad-ink transition-colors hover:text-clad-accent"
     >
-      <PlatformIcon platform={config.platform} className="h-4 w-4 shrink-0 self-center opacity-70" />
+      <PlatformIcon
+        platform={config.platform}
+        className="h-4 w-4 shrink-0 self-center opacity-70"
+      />
       <span className="min-w-0 truncate font-semibold">{config.title}</span>
       <span
         className="mx-0.5 min-w-[1rem] flex-1 self-center border-b border-dotted border-clad-border-strong"
@@ -188,7 +230,10 @@ function PortfolioIndexLink({ config }: { config: LinkBlockConfig }) {
       className="skin-atelier-index-link group flex items-center gap-4 py-4 transition-colors"
     >
       <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-sm border border-clad-border bg-clad-surface-2 text-clad-ink shadow-[0_1px_2px_var(--clad-shadow-layer)] transition-all duration-300 group-hover:border-clad-accent/40 group-hover:text-clad-accent">
-        <PlatformIcon platform={config.platform} className="h-6 w-6 opacity-85" />
+        <PlatformIcon
+          platform={config.platform}
+          className="h-6 w-6 opacity-85"
+        />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-[family-name:var(--font-playfair)] text-lg font-semibold tracking-[-0.02em] text-clad-ink transition-colors group-hover:text-clad-accent sm:text-xl">
@@ -273,7 +318,10 @@ function LinkButton({ config }: { config: LinkBlockConfig }) {
       rel="noopener noreferrer"
       className="flex items-center justify-center gap-2.5 rounded-clad-md border border-clad-border-strong bg-clad-surface px-5 py-4 text-sm font-semibold text-clad-ink shadow-[0_2px_0_var(--clad-shadow-layer)] transition-all duration-200 hover:-translate-y-0.5 hover:border-clad-accent/40 hover:shadow-[0_8px_24px_var(--clad-shadow-layer)]"
     >
-      <PlatformIcon platform={config.platform} className="h-4.5 w-4.5 opacity-80" />
+      <PlatformIcon
+        platform={config.platform}
+        className="h-4.5 w-4.5 opacity-80"
+      />
       {config.title}
     </a>
   );
@@ -293,7 +341,9 @@ export function LinkBlock({
   }
 
   if (STRUCTURAL_LINK_VARIANTS.includes(variant)) {
-    return <StructuralLinkRow config={config} variant={variant} index={blockIndex} />;
+    return (
+      <StructuralLinkRow config={config} variant={variant} index={blockIndex} />
+    );
   }
 
   return <LinkButton config={config} />;
@@ -312,7 +362,9 @@ function LinkGroupRow({ config }: { config: LinkBlockConfig }) {
       <span className="clad-link-group-row-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-clad-sm border border-clad-border bg-clad-surface text-clad-ink shadow-[0_1px_2px_var(--clad-shadow-layer)] transition-colors group-hover:border-clad-accent/35 group-hover:text-clad-accent">
         <PlatformIcon platform={config.platform} className="h-4 w-4" />
       </span>
-      <span className="min-w-0 flex-1 truncate text-left font-semibold">{config.title}</span>
+      <span className="min-w-0 flex-1 truncate text-left font-semibold">
+        {config.title}
+      </span>
       <ArrowUpRight
         className="h-4 w-4 shrink-0 text-clad-ink-muted opacity-0 transition-all group-hover:translate-x-0.5 group-hover:text-clad-accent group-hover:opacity-100"
         weight="bold"
@@ -347,7 +399,9 @@ export function LinkGroupBlock({
 
   if (STRUCTURAL_LINK_VARIANTS.includes(variant)) {
     const headerClass =
-      variant === "menu-line" || variant === "folio-line" || variant === "exhibit"
+      variant === "menu-line" ||
+      variant === "folio-line" ||
+      variant === "exhibit"
         ? "text-center font-mono text-[10px] uppercase tracking-[0.35em] text-clad-ink-muted"
         : variant === "spec-line"
           ? "font-mono text-[10px] uppercase tracking-[0.25em] text-clad-ink-muted"
@@ -366,10 +420,14 @@ export function LinkGroupBlock({
         )}
       >
         {config.title ? (
-          <p className={cn("mb-2 font-semibold text-clad-ink", headerClass)}>{config.title}</p>
+          <p className={cn("mb-2 font-semibold text-clad-ink", headerClass)}>
+            {config.title}
+          </p>
         ) : null}
         {config.description ? (
-          <p className="mb-3 text-xs leading-relaxed text-clad-ink-muted">{config.description}</p>
+          <p className="mb-3 text-xs leading-relaxed text-clad-ink-muted">
+            {config.description}
+          </p>
         ) : null}
         <div
           className={cn(
@@ -380,7 +438,12 @@ export function LinkGroupBlock({
           )}
         >
           {config.items.map((item, index) => (
-            <StructuralLinkRow key={index} config={item} variant={variant} index={index} />
+            <StructuralLinkRow
+              key={index}
+              config={item}
+              variant={variant}
+              index={index}
+            />
           ))}
         </div>
       </div>
@@ -450,8 +513,7 @@ function CtaButton({
         grouped
           ? cn(
               "clad-button-group-item w-full rounded-none bg-clad-surface px-4 py-3.5",
-              variant === "fill" &&
-                "text-clad-accent hover:bg-clad-accent/8",
+              variant === "fill" && "text-clad-accent hover:bg-clad-accent/8",
               variant === "outline" &&
                 "text-clad-accent hover:bg-clad-accent/6",
               variant === "soft" &&
@@ -628,11 +690,15 @@ export function ProductBlock({
         rel="noopener noreferrer"
         className="group flex w-full items-center gap-3 py-1 font-mono text-sm transition-colors hover:text-clad-accent"
       >
-        <span className="min-w-0 flex-1 truncate font-semibold">{config.title}</span>
+        <span className="min-w-0 flex-1 truncate font-semibold">
+          {config.title}
+        </span>
         <span className="shrink-0 tabular-nums text-clad-ink-muted group-hover:text-clad-accent">
           {config.currency} {config.price}
         </span>
-        <span className="shrink-0 text-clad-ink-muted group-hover:text-clad-accent">↗</span>
+        <span className="shrink-0 text-clad-ink-muted group-hover:text-clad-accent">
+          ↗
+        </span>
       </a>
     );
   }
@@ -690,9 +756,16 @@ export function DownloadBlock({
         download
         className="group flex w-full items-center gap-3 py-1 font-mono text-sm transition-colors hover:text-clad-accent"
       >
-        <DownloadSimple className="h-4 w-4 shrink-0 opacity-70" weight="duotone" />
-        <span className="min-w-0 flex-1 truncate font-semibold">{config.title}</span>
-        <span className="shrink-0 text-clad-ink-muted group-hover:text-clad-accent">DL↗</span>
+        <DownloadSimple
+          className="h-4 w-4 shrink-0 opacity-70"
+          weight="duotone"
+        />
+        <span className="min-w-0 flex-1 truncate font-semibold">
+          {config.title}
+        </span>
+        <span className="shrink-0 text-clad-ink-muted group-hover:text-clad-accent">
+          DL↗
+        </span>
       </a>
     );
   }

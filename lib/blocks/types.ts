@@ -76,7 +76,6 @@ export type ImageBlockConfig = {
   alt: string;
   caption?: string;
   linkUrl?: string;
-  radius: "none" | "md" | "xl";
 };
 
 export type DividerBlockConfig = {

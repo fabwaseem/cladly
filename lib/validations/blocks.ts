@@ -16,7 +16,10 @@ const urlSchema = z
   .min(1, "URL is required")
   .max(500, "URL is too long")
   .transform(normalizeUrl)
-  .refine(isValidPublicUrl, "Enter a valid URL with a real domain (e.g. yoursite.com)");
+  .refine(
+    isValidPublicUrl,
+    "Enter a valid URL with a real domain (e.g. yoursite.com)",
+  );
 
 const optionalUrlSchema = z
   .string()
@@ -47,7 +50,9 @@ const requiredText = (max: number, label: string) =>
 function urlHostMatches(url: string, hosts: string[]): boolean {
   try {
     const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
-    return hosts.some((host) => hostname === host || hostname.endsWith(`.${host}`));
+    return hosts.some(
+      (host) => hostname === host || hostname.endsWith(`.${host}`),
+    );
   } catch {
     return false;
   }
@@ -68,7 +73,9 @@ const presetUsernameSchema = z
   .min(1, "Username is required")
   .max(100, "Username is too long");
 
-const actionAppearanceSchema = z.enum(["default", "ghost", "underline"]).optional();
+const actionAppearanceSchema = z
+  .enum(["default", "ghost", "underline"])
+  .optional();
 
 export const linkConfigSchema = z.discriminatedUnion("platform", [
   z
@@ -161,13 +168,15 @@ export const textConfigSchema = z.object({
   align: z.enum(["left", "center", "right"]),
 });
 
-export const imageConfigSchema = z.object({
-  url: urlSchema,
-  alt: z.string().trim().max(160, "Alt text is too long").default(""),
-  caption: optionalText(120, "Caption"),
-  linkUrl: optionalUrlSchema,
-  radius: z.enum(["none", "md", "xl"]),
-});
+export const imageConfigSchema = z
+  .object({
+    url: urlSchema,
+    alt: z.string().trim().max(160, "Alt text is too long").default(""),
+    caption: optionalText(120, "Caption"),
+    linkUrl: optionalUrlSchema,
+    radius: z.enum(["none", "md", "xl"]).optional(),
+  })
+  .transform(({ radius: _radius, ...data }) => data);
 
 export const dividerConfigSchema = z.object({
   style: z.enum(["line", "dots", "space"]),
@@ -200,7 +209,12 @@ export const videoConfigSchema = z.object({
 export const musicConfigSchema = z.object({
   url: urlSchema.refine(
     (url) =>
-      urlHostMatches(url, ["open.spotify.com", "spotify.com", "soundcloud.com", "music.apple.com"]),
+      urlHostMatches(url, [
+        "open.spotify.com",
+        "spotify.com",
+        "soundcloud.com",
+        "music.apple.com",
+      ]),
     "Use a Spotify, SoundCloud, or Apple Music URL",
   ),
 });
@@ -408,7 +422,8 @@ export const contactSubmissionSchema = z.object({
     .optional()
     .transform((value) => value || undefined)
     .refine(
-      (value) => value === undefined || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+      (value) =>
+        value === undefined || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
       "Enter a valid email",
     ),
   phone: z.string().trim().max(32).optional(),
