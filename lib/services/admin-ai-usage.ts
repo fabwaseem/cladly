@@ -142,6 +142,7 @@ export async function getAdminAiUsageStats(
     creditsCharged: log.creditsCharged,
     latencyMs: log.latencyMs,
     errorCode: log.errorCode,
+    errorMessage: log.errorMessage,
     createdAt: log.createdAt.toISOString(),
   }));
 

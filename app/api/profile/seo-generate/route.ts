@@ -67,12 +67,14 @@ export async function POST(request: NextRequest) {
     }
 
     if (error instanceof AiGenerationError) {
+      console.error("[ai-seo-generate]", error.code, error.message);
       return NextResponse.json(
-        { error: error.code === "upstream_error" ? "generation_failed" : error.code },
+        { error: error.code, code: error.code },
         { status: 422 },
       );
     }
 
-    return NextResponse.json({ error: "generation_failed" }, { status: 422 });
+    console.error("[ai-seo-generate] unexpected error:", error);
+    return NextResponse.json({ error: "generation_failed", code: "generation_failed" }, { status: 422 });
   }
 }

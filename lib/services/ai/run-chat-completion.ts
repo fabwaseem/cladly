@@ -58,7 +58,7 @@ export async function runAiChatCompletion<T>(
     creditCost,
   );
 
-  let shouldRefund = true;
+  let succeeded = false;
 
   const baseMetadata =
     (metadata ?? undefined) as Prisma.InputJsonValue | undefined;
@@ -110,110 +110,102 @@ export async function runAiChatCompletion<T>(
     }
   }
 
-  let completion;
   try {
-    completion = await client.chat.completions.create({
-      model,
-      messages,
-      temperature,
-      max_completion_tokens: maxCompletionTokens,
-      response_format: responseFormat,
-    });
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "OpenAI request failed";
+    let completion;
+    try {
+      completion = await client.chat.completions.create({
+        model,
+        messages,
+        temperature,
+        max_completion_tokens: maxCompletionTokens,
+        response_format: responseFormat,
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "OpenAI request failed";
+      const latencyMs = Date.now() - startedAt;
+
+      await writeErrorUsageLog({
+        errorCode: "upstream_error",
+        errorMessage: message,
+        latencyMs,
+        extraMetadata: {
+          stage: "openai_request",
+          errorType: error instanceof Error ? error.name : "unknown",
+        },
+      });
+
+      throw new AiGenerationError("upstream_error", message);
+    }
+
     const latencyMs = Date.now() - startedAt;
+    const content = completion.choices[0]?.message?.content;
+    const usage = completion.usage;
 
-    await writeErrorUsageLog({
-      errorCode: "upstream_error",
-      errorMessage: message,
-      latencyMs,
-      extraMetadata: {
-        stage: "openai_request",
-        errorType: error instanceof Error ? error.name : "unknown",
-      },
+    const estimatedCostUsd = estimateModelCostUsd(model, {
+      inputTokens: usage?.prompt_tokens,
+      outputTokens: usage?.completion_tokens,
+      cachedInputTokens: usage?.prompt_tokens_details?.cached_tokens,
     });
 
-    throw new AiGenerationError("upstream_error", message);
-  }
-
-  const latencyMs = Date.now() - startedAt;
-  const content = completion.choices[0]?.message?.content;
-  const usage = completion.usage;
-
-  const estimatedCostUsd = estimateModelCostUsd(model, {
-    inputTokens: usage?.prompt_tokens,
-    outputTokens: usage?.completion_tokens,
-    cachedInputTokens: usage?.prompt_tokens_details?.cached_tokens,
-  });
-
-  const baseLogData = {
-    userId,
-    feature,
-    model,
-    inputTokens: usage?.prompt_tokens ?? null,
-    outputTokens: usage?.completion_tokens ?? null,
-    cachedInputTokens: usage?.prompt_tokens_details?.cached_tokens ?? null,
-    totalTokens: usage?.total_tokens ?? null,
-    estimatedCostUsd,
-    latencyMs,
-    metadata: baseMetadata,
-  };
-
-  if (!content?.trim()) {
-    await writeErrorUsageLog({
-      errorCode: "empty_response",
-      errorMessage: "Model returned no content",
-      latencyMs,
+    const usageFields = {
       inputTokens: usage?.prompt_tokens ?? null,
       outputTokens: usage?.completion_tokens ?? null,
       cachedInputTokens: usage?.prompt_tokens_details?.cached_tokens ?? null,
       totalTokens: usage?.total_tokens ?? null,
       estimatedCostUsd,
-      extraMetadata: { stage: "empty_content" },
-    });
-    throw new AiGenerationError("empty_response", "Model returned no content");
-  }
+      latencyMs,
+    };
 
-  try {
-    const parsed = parse(content);
+    if (!content?.trim()) {
+      await writeErrorUsageLog({
+        errorCode: "empty_response",
+        errorMessage: "Model returned no content",
+        ...usageFields,
+        extraMetadata: { stage: "empty_content" },
+      });
+      throw new AiGenerationError("empty_response", "Model returned no content");
+    }
+
+    let parsed: T;
+    try {
+      parsed = parse(content);
+    } catch (error) {
+      const errorCode =
+        error instanceof AiGenerationError ? error.code : "parse_error";
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to parse model output";
+
+      await writeErrorUsageLog({
+        errorCode,
+        errorMessage,
+        ...usageFields,
+        extraMetadata: {
+          stage: "parse_or_validation",
+          rawContent: content,
+          errorType: error instanceof Error ? error.name : "unknown",
+        },
+      });
+      throw error;
+    }
 
     const usageLog = await prisma.aiApiUsageLog.create({
       data: {
-        ...baseLogData,
+        userId,
+        feature,
+        model,
+        ...usageFields,
+        metadata: baseMetadata,
         status: "success",
         creditsCharged: creditCost,
       },
     });
 
     await linkCreditEventToUsageLog(chargeEventId, usageLog.id);
-    shouldRefund = false;
-
+    succeeded = true;
     return parsed;
-  } catch (error) {
-    const errorCode =
-      error instanceof AiGenerationError ? error.code : "parse_error";
-    const errorMessage =
-      error instanceof Error ? error.message : "Failed to parse model output";
-
-    await writeErrorUsageLog({
-      errorCode,
-      errorMessage,
-      latencyMs,
-      inputTokens: usage?.prompt_tokens ?? null,
-      outputTokens: usage?.completion_tokens ?? null,
-      cachedInputTokens: usage?.prompt_tokens_details?.cached_tokens ?? null,
-      totalTokens: usage?.total_tokens ?? null,
-      estimatedCostUsd,
-      extraMetadata: {
-        stage: "parse_or_validation",
-        rawContent: content,
-        errorType: error instanceof Error ? error.name : "unknown",
-      },
-    });
-    throw error;
   } finally {
-    if (shouldRefund) {
+    if (!succeeded) {
       try {
         await refundAiCredits(userId, feature, creditCost);
       } catch (refundError) {

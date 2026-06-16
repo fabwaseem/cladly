@@ -266,6 +266,7 @@ export function AiUsageView() {
                   <th className="pb-2 font-medium">Feature</th>
                   <th className="pb-2 font-medium">Model</th>
                   <th className="pb-2 font-medium">Status</th>
+                  <th className="pb-2 font-medium">Error</th>
                   <th className="pb-2 font-medium text-right">Tokens</th>
                   <th className="pb-2 font-medium text-right">Cost</th>
                   <th className="pb-2 font-medium text-right">Credits</th>
@@ -300,6 +301,18 @@ export function AiUsageView() {
                       >
                         {row.status}
                       </span>
+                    </td>
+                    <td className="py-2.5 pr-3 text-xs text-clad-ink-muted">
+                      {row.status === "error" ? (
+                        <span title={row.errorMessage ?? undefined}>
+                          {row.errorCode ?? "error"}
+                          {row.errorMessage
+                            ? ` — ${row.errorMessage.length > 48 ? `${row.errorMessage.slice(0, 48)}…` : row.errorMessage}`
+                            : ""}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
                     </td>
                     <td className="py-2.5 text-right tabular-nums">
                       {row.totalTokens?.toLocaleString() ?? "—"}

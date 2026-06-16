@@ -41,6 +41,7 @@ export type AdminAiUsageRecentRequest = {
   creditsCharged: number;
   latencyMs: number | null;
   errorCode: string | null;
+  errorMessage: string | null;
   createdAt: string;
 };
 
