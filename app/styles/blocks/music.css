@@ -1,0 +1,24 @@
+/* Music block — embed player frame */
+
+@layer utilities {
+  [data-skin-shell]
+    .skin-blocks-root
+    .bio-block[data-block-type="music"]
+    > div:has(iframe) {
+    border-radius: var(--skin-block-radius);
+    overflow: hidden;
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="music"] > div:has(iframe) {
+    border: 1px solid var(--clad-border-strong);
+    border-radius: var(--radius-clad-sm);
+    box-shadow: none;
+  }
+
+  [data-skin="skin.lens"] .bio-block[data-block-type="music"] > div:has(iframe) {
+    border-radius: 2px;
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: none;
+  }
+}

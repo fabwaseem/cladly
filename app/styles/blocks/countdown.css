@@ -1,0 +1,30 @@
+/* Countdown block — timer segments */
+
+@layer utilities {
+  [data-skin="skin.terminal"] .bio-block[data-block-type="countdown"] > div {
+    background: transparent;
+    border: 1px solid var(--clad-border-strong);
+    border-radius: var(--radius-clad-sm);
+    box-shadow: none;
+  }
+
+  [data-skin="skin.terminal"]
+    .bio-block[data-block-type="countdown"]
+    .font-mono {
+    color: var(--clad-accent);
+  }
+
+  [data-skin="skin.lens"] .bio-block[data-block-type="countdown"] > div {
+    border-radius: 2px;
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: none;
+  }
+
+  [data-skin="skin.stage"] .bio-block[data-block-type="countdown"] > div {
+    border-radius: 0.75rem;
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: none;
+  }
+}

@@ -11,3 +11,20 @@ export function blockAppearanceAttr(
 ): ActionBlockAppearance | undefined {
   return appearance && appearance !== "default" ? appearance : undefined;
 }
+
+const ACTION_APPEARANCE_BLOCK_TYPES = new Set([
+  "link",
+  "linkGroup",
+  "product",
+  "calendar",
+  "download",
+] as const);
+
+export function blockActionAppearance(
+  block: { type: string; config: unknown },
+): ActionBlockAppearance | undefined {
+  if (!ACTION_APPEARANCE_BLOCK_TYPES.has(block.type as never)) {
+    return undefined;
+  }
+  return (block.config as { appearance?: ActionBlockAppearance }).appearance;
+}

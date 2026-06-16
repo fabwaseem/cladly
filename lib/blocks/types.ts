@@ -48,7 +48,6 @@ export type ButtonBlockConfig = {
   url: string;
   variant: "fill" | "outline" | "soft";
   size: "md" | "lg";
-  appearance?: ActionBlockAppearance;
 };
 
 export type ButtonGroupItem = {
@@ -61,7 +60,6 @@ export type ButtonGroupBlockConfig = {
   variant: "fill" | "outline" | "soft";
   size: "md" | "lg";
   layout: "stack" | "grid";
-  appearance?: ActionBlockAppearance;
   items: ButtonGroupItem[];
 };
 

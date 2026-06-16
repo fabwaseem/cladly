@@ -1,0 +1,225 @@
+/* Link & button groups — layout chrome and button-group variants */
+
+@layer utilities {
+  /* ── Button group variants (fill / outline / soft) ── */
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-variant="fill"]
+    .clad-button-group-item {
+    background: linear-gradient(
+      135deg,
+      var(--clad-accent),
+      color-mix(in srgb, var(--clad-accent) 75%, white)
+    ) !important;
+    color: white !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-weight: 600;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-variant="fill"]
+    .clad-button-group-item:hover {
+    filter: brightness(1.06);
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-variant="outline"]
+    .clad-button-group-item {
+    background: transparent !important;
+    border: 2px solid var(--clad-accent) !important;
+    color: var(--clad-accent) !important;
+    box-shadow: none !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-variant="outline"]
+    .clad-button-group-item:hover {
+    background: color-mix(in srgb, var(--clad-accent) 6%, transparent) !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-variant="soft"]
+    .clad-button-group-item {
+    background: color-mix(in srgb, var(--clad-accent) 10%, transparent) !important;
+    border: none !important;
+    color: var(--clad-accent) !important;
+    box-shadow: none !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-variant="soft"]
+    .clad-button-group-item:hover {
+    background: color-mix(in srgb, var(--clad-accent) 16%, transparent) !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-size="lg"]
+    .clad-button-group-item {
+    padding-block: 1.125rem;
+    font-size: 0.9375rem;
+  }
+
+  /* ── Block roundness — clip stacked / grid items to group radius ── */
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"]
+    .clad-button-group-item {
+    border-radius: 0 !important;
+  }
+
+  /* Stack: no title — first item rounds top */
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-layout="stack"]
+    .clad-button-group:not(:has(> div:first-child .font-display))
+    .clad-button-group-item:first-child {
+    border-top-left-radius: var(--skin-block-radius) !important;
+    border-top-right-radius: var(--skin-block-radius) !important;
+  }
+
+  /* Stack: last item always rounds bottom */
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-layout="stack"]
+    .clad-button-group-item:last-child {
+    border-bottom-left-radius: var(--skin-block-radius) !important;
+    border-bottom-right-radius: var(--skin-block-radius) !important;
+  }
+
+  /* Stack: single item — full radius when no title */
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-layout="stack"]
+    .clad-button-group:not(:has(> div:first-child .font-display))
+    .clad-button-group-item:only-child {
+    border-radius: var(--skin-block-radius) !important;
+  }
+
+  /* Grid (2-col): outer bottom corners — with or without title */
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-layout="grid"]
+    .clad-button-group-items
+    .clad-button-group-item:first-child {
+    border-bottom-left-radius: var(--skin-block-radius) !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-layout="grid"]
+    .clad-button-group-items
+    .clad-button-group-item:last-child {
+    border-bottom-right-radius: var(--skin-block-radius) !important;
+  }
+
+  /* Grid: top outer corners when no title */
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-layout="grid"]
+    .clad-button-group:not(:has(> div:first-child .font-display))
+    .clad-button-group-items
+    .clad-button-group-item:first-child {
+    border-top-left-radius: var(--skin-block-radius) !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-layout="grid"]
+    .clad-button-group:not(:has(> div:first-child .font-display))
+    .clad-button-group-items
+    .clad-button-group-item:last-child {
+    border-top-right-radius: var(--skin-block-radius) !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-layout="grid"]
+    .clad-button-group-items
+    .clad-button-group-item:only-child {
+    border-radius: var(--skin-block-radius) !important;
+  }
+
+  /* Outline stack — shared edges, rounded outer corners */
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-variant="outline"][data-button-layout="stack"]
+    .clad-button-group-item {
+    border-width: 0 !important;
+    border-left: 2px solid var(--clad-accent) !important;
+    border-right: 2px solid var(--clad-accent) !important;
+    border-bottom: 2px solid var(--clad-accent) !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-variant="outline"][data-button-layout="stack"]
+    .clad-button-group-item:first-child {
+    border-top: 2px solid var(--clad-accent) !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-variant="outline"][data-button-layout="stack"]
+    .clad-button-group:has(> div:first-child .font-display)
+    .clad-button-group-item:first-child {
+    border-top-width: 0 !important;
+  }
+
+  /* Outline grid — segmented borders, rounded outer corners */
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-variant="outline"][data-button-layout="grid"]
+    .clad-button-group-items
+    .clad-button-group-item {
+    border-width: 0 !important;
+    border-bottom: 2px solid var(--clad-accent) !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-variant="outline"][data-button-layout="grid"]
+    .clad-button-group-items
+    .clad-button-group-item:first-child {
+    border-left: 2px solid var(--clad-accent) !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-variant="outline"][data-button-layout="grid"]
+    .clad-button-group-items
+    .clad-button-group-item:last-child {
+    border-right: 2px solid var(--clad-accent) !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"][data-button-variant="outline"][data-button-layout="grid"]
+    .clad-button-group:not(:has(> div:first-child .font-display))
+    .clad-button-group-items
+    .clad-button-group-item {
+    border-top: 2px solid var(--clad-accent) !important;
+  }
+
+  /* Title header — round top inside group */
+  .skin-blocks-root
+    .bio-block[data-block-type="buttonGroup"]
+    .clad-button-group
+    > div:first-child:has(.font-display) {
+    border-top-left-radius: var(--skin-block-radius);
+    border-top-right-radius: var(--skin-block-radius);
+  }
+
+  /* ── Rounds — card chrome ── */
+
+  [data-skin="skin.rounds"] .bio-block[data-block-type="buttonGroup"] .clad-button-group {
+    border-radius: 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--clad-accent) 16%, #dce6f3);
+    background: #fff;
+    box-shadow: 0 4px 20px
+      color-mix(in srgb, var(--clad-accent) 10%, transparent);
+  }
+
+  [data-skin="skin.rounds"]
+    .bio-block[data-block-type="buttonGroup"]
+    .clad-button-group
+    > div:first-child:has(.font-display) {
+    background: color-mix(in srgb, var(--clad-accent) 5%, #fff);
+    border-bottom: 1px solid color-mix(in srgb, var(--clad-accent) 10%, #e8eef6);
+    padding-inline: 1rem;
+    text-align: left;
+  }
+
+  [data-skin="skin.rounds"]
+    .bio-block[data-block-type="linkGroup"][data-block-appearance="ghost"]
+    .clad-link-group {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+}

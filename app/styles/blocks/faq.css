@@ -1,0 +1,43 @@
+/* FAQ block — disclosure accordion */
+
+@layer utilities {
+  [data-skin="skin.terminal"] .bio-block[data-block-type="faq"] details {
+    border-radius: var(--radius-clad-sm);
+    border-color: var(--clad-border-strong);
+    background: color-mix(in srgb, var(--clad-accent) 4%, transparent);
+    box-shadow: none;
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="faq"] summary {
+    color: var(--clad-ink);
+    font-weight: 500;
+  }
+
+  [data-skin="skin.terminal"]
+    .bio-block[data-block-type="faq"]
+    summary::before {
+    content: "# ";
+    color: var(--clad-accent);
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="faq"] h2 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--clad-accent);
+  }
+
+  [data-skin="skin.lens"] .bio-block[data-block-type="faq"] > div {
+    border-radius: 2px;
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: none;
+  }
+
+  [data-skin="skin.lens"] .bio-block[data-block-type="faq"] details {
+    border-radius: 2px;
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: none;
+  }
+}

@@ -1,0 +1,23 @@
+/* Divider block — line / dots / space and spacing */
+
+@layer utilities {
+  .skin-blocks-root .bio-block[data-block-type="divider"][data-divider-spacing="sm"] > div {
+    padding-block: 0.25rem;
+  }
+
+  .skin-blocks-root .bio-block[data-block-type="divider"][data-divider-spacing="md"] > div {
+    padding-block: 0.75rem;
+  }
+
+  .skin-blocks-root .bio-block[data-block-type="divider"][data-divider-spacing="lg"] > div {
+    padding-block: 1.5rem;
+  }
+
+  .skin-blocks-root .bio-block[data-block-type="divider"][data-divider-style="space"] > div {
+    min-height: 0.5rem;
+  }
+
+  [data-skin="skin.atelier"] .bio-block[data-block-type="divider"] {
+    opacity: 0.85;
+  }
+}

@@ -1,0 +1,49 @@
+/* Text block — style (heading / subheading / paragraph) and alignment */
+
+@layer utilities {
+  .skin-blocks-root .bio-block[data-block-type="text"][data-text-align="center"] {
+    text-align: center;
+  }
+
+  .skin-blocks-root .bio-block[data-block-type="text"][data-text-align="right"] {
+    text-align: right;
+  }
+
+  .skin-blocks-root .bio-block[data-block-type="text"][data-text-align="left"] {
+    text-align: left;
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="text"][data-text-style="heading"] h2,
+  [data-skin="skin.terminal"] .bio-block[data-block-type="text"][data-text-style="subheading"] h3 {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--clad-accent);
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="text"][data-text-style="paragraph"] p {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--clad-ink-muted);
+  }
+
+  [data-skin="skin.plate"] .bio-block[data-block-type="text"][data-text-style="heading"] h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 0.9375rem;
+    letter-spacing: 0.04em;
+    color: color-mix(in srgb, var(--clad-accent) 80%, #2b2118);
+  }
+
+  [data-skin="skin.brief"] .bio-block[data-block-type="text"][data-text-style="heading"] h2 {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7b8494;
+  }
+}

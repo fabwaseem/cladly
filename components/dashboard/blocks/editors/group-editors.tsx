@@ -222,10 +222,6 @@ export function ButtonGroupEditor({
         ]}
         onChange={(layout) => onChange({ ...value, layout })}
       />
-      <AppearanceField
-        value={value.appearance}
-        onChange={(appearance) => onChange({ ...value, appearance })}
-      />
 
       <div className="space-y-2.5">
         {value.items.map((item, index) => (

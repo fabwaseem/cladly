@@ -1,0 +1,45 @@
+/* Product block — appearance + card CTA */
+
+@layer utilities {
+  [data-skin="skin.rounds"]
+    .bio-block[data-block-type="product"]:not([data-block-appearance])
+    > a {
+    border-radius: 9999px;
+    background: linear-gradient(
+      135deg,
+      var(--clad-accent),
+      color-mix(in srgb, var(--clad-accent) 75%, white)
+    ) !important;
+    color: white !important;
+    border: none !important;
+    font-weight: 600;
+    box-shadow: 0 8px 24px
+      color-mix(in srgb, var(--clad-accent) 28%, transparent) !important;
+  }
+
+  [data-skin="skin.rounds"]
+    .bio-block[data-block-type="product"][data-block-appearance="ghost"]
+    > a,
+  [data-skin="skin.rounds"]
+    .bio-block[data-block-type="product"][data-block-appearance="underline"]
+    > a {
+    background: transparent !important;
+    color: var(--clad-ink) !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  [data-skin="skin.plate"]
+    .bio-block[data-block-type="product"][data-block-appearance="ghost"]
+    > a {
+    font-weight: 500;
+    color: color-mix(in srgb, var(--clad-ink) 68%, transparent);
+  }
+
+  [data-skin="skin.lens"] .bio-block[data-block-type="product"] > a {
+    border-radius: 2px;
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: none;
+  }
+}

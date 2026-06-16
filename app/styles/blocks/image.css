@@ -1,0 +1,32 @@
+/* Image block — global frame radius from skin layout tokens */
+
+@layer utilities {
+  [data-skin-shell]
+    .skin-blocks-root
+    .bio-block[data-block-variant="default"][data-block-type="image"]
+    .clad-image-frame {
+    border-radius: var(--skin-block-radius) !important;
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="image"] .clad-image-frame {
+    width: 100%;
+    border: 1px solid color-mix(in srgb, var(--clad-accent) 28%, transparent) !important;
+    overflow: hidden;
+    box-shadow: none !important;
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="image"] .clad-image-frame img {
+    display: block;
+    width: 100%;
+    object-fit: cover;
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="image"] figcaption {
+    color: var(--clad-ink-muted);
+    font-size: 0.75rem;
+  }
+
+  [data-skin="skin.lens"] .bio-block[data-block-type="image"] .clad-image-frame {
+    border-radius: 2px;
+  }
+}

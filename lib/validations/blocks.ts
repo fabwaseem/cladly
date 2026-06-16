@@ -120,13 +120,15 @@ export const linkConfigSchema = z.discriminatedUnion("platform", [
 
 /* ── Per-type config schemas ── */
 
-export const buttonConfigSchema = z.object({
-  label: requiredText(60, "Label"),
-  url: urlSchema,
-  variant: z.enum(["fill", "outline", "soft"]),
-  size: z.enum(["md", "lg"]),
-  appearance: actionAppearanceSchema,
-});
+export const buttonConfigSchema = z
+  .object({
+    label: requiredText(60, "Label"),
+    url: urlSchema,
+    variant: z.enum(["fill", "outline", "soft"]),
+    size: z.enum(["md", "lg"]),
+    appearance: actionAppearanceSchema,
+  })
+  .transform(({ appearance: _appearance, ...data }) => data);
 
 const storedLinkItemSchema = z.object({
   platform: z.string().trim().min(1),
@@ -145,22 +147,24 @@ export const linkGroupConfigSchema = z.object({
     .max(12, "Maximum 12 links"),
 });
 
-export const buttonGroupConfigSchema = z.object({
-  title: optionalText(80, "Title"),
-  variant: z.enum(["fill", "outline", "soft"]),
-  size: z.enum(["md", "lg"]),
-  layout: z.enum(["stack", "grid"]),
-  appearance: actionAppearanceSchema,
-  items: z
-    .array(
-      z.object({
-        label: requiredText(60, "Label"),
-        url: urlSchema,
-      }),
-    )
-    .min(1, "Add at least one button")
-    .max(8, "Maximum 8 buttons"),
-});
+export const buttonGroupConfigSchema = z
+  .object({
+    title: optionalText(80, "Title"),
+    variant: z.enum(["fill", "outline", "soft"]),
+    size: z.enum(["md", "lg"]),
+    layout: z.enum(["stack", "grid"]),
+    appearance: actionAppearanceSchema,
+    items: z
+      .array(
+        z.object({
+          label: requiredText(60, "Label"),
+          url: urlSchema,
+        }),
+      )
+      .min(1, "Add at least one button")
+      .max(8, "Maximum 8 buttons"),
+  })
+  .transform(({ appearance: _appearance, ...data }) => data);
 
 export const textConfigSchema = z.object({
   content: requiredText(500, "Text"),

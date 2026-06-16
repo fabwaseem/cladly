@@ -106,10 +106,6 @@ export function ButtonEditor({ value, onChange }: EditorProps<ButtonBlockConfig>
         ]}
         onChange={(size) => onChange({ ...value, size })}
       />
-      <AppearanceField
-        value={value.appearance}
-        onChange={(appearance) => onChange({ ...value, appearance })}
-      />
     </div>
   );
 }

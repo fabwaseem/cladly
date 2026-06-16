@@ -1,0 +1,68 @@
+/* Button block — variant, size, per-skin chrome */
+
+@layer utilities {
+  .skin-blocks-root
+    .bio-block[data-block-type="button"][data-button-variant="fill"]
+    > a:not(.clad-button-group-item) {
+    background: linear-gradient(
+      135deg,
+      var(--clad-accent),
+      color-mix(in srgb, var(--clad-accent) 75%, var(--clad-accent-mid))
+    ) !important;
+    color: white !important;
+    border: none !important;
+    box-shadow: 0 4px 20px color-mix(in srgb, var(--clad-accent) 28%, transparent) !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="button"][data-button-variant="outline"]
+    > a:not(.clad-button-group-item) {
+    background: transparent !important;
+    border: 2px solid var(--clad-accent) !important;
+    color: var(--clad-accent) !important;
+    box-shadow: none !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="button"][data-button-variant="soft"]
+    > a:not(.clad-button-group-item) {
+    background: color-mix(in srgb, var(--clad-accent) 10%, transparent) !important;
+    border: none !important;
+    color: var(--clad-accent) !important;
+    box-shadow: none !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="button"][data-button-size="lg"]
+    > a:not(.clad-button-group-item) {
+    padding-block: 1.125rem;
+    font-size: 0.9375rem;
+  }
+
+  /* ── Rounds — clinical pills (fill only) ── */
+
+  [data-skin="skin.rounds"] .bio-block[data-block-type="button"] > a {
+    border-radius: 9999px;
+  }
+
+  [data-skin="skin.rounds"]
+    .bio-block[data-block-type="button"][data-button-variant="fill"]
+    > a.rounded-full {
+    background: linear-gradient(
+      135deg,
+      var(--clad-accent),
+      color-mix(in srgb, var(--clad-accent) 75%, white)
+    ) !important;
+    color: white !important;
+    border: none !important;
+    font-weight: 600;
+    box-shadow: 0 8px 24px
+      color-mix(in srgb, var(--clad-accent) 28%, transparent) !important;
+  }
+
+  /* ── Plate — bistro (buttons italic) ── */
+
+  [data-skin="skin.plate"] .bio-block[data-block-type="button"] > a {
+    font-style: italic;
+  }
+}

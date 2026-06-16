@@ -516,15 +516,16 @@ function CtaButton({
         "flex items-center justify-center gap-2 text-sm font-semibold transition-all duration-200 active:scale-[0.99]",
         grouped
           ? cn(
-              "clad-button-group-item w-full rounded-none bg-clad-surface px-4 py-3.5",
-              variant === "fill" && "text-clad-accent hover:bg-clad-accent/8",
+              "clad-button-group-item w-full rounded-none px-4 py-3.5 text-sm font-semibold",
+              variant === "fill" &&
+                "bg-gradient-to-br from-clad-accent to-clad-accent-mid text-white shadow-[0_2px_12px_var(--clad-accent-glow)]",
               variant === "outline" &&
-                "text-clad-accent hover:bg-clad-accent/6",
+                "border-2 border-clad-accent bg-transparent text-clad-accent hover:bg-clad-accent/5",
               variant === "soft" &&
-                "bg-clad-accent/5 text-clad-accent hover:bg-clad-accent/12",
+                "bg-clad-accent/10 text-clad-accent hover:bg-clad-accent/15",
             )
           : cn(
-              "rounded-full hover:-translate-y-0.5",
+              "rounded-full transition-[filter,box-shadow] duration-200 hover:brightness-[1.03]",
               size === "lg" ? "px-6 py-4.5 text-[15px]" : "px-5 py-3.5",
               ctaVariantClass(variant),
             ),
@@ -566,8 +567,6 @@ export function ButtonGroupBlock({
 }) {
   const isGrid = config.layout === "grid";
   const forcePill = variant === "pill-cta";
-  const groupedTerminal = variant === "terminal-row";
-  const isStackGroup = variant === "stack-group";
 
   return (
     <div
@@ -592,10 +591,11 @@ export function ButtonGroupBlock({
 
       <div
         className={cn(
+          "clad-button-group-items",
           forcePill && "flex flex-col gap-2",
           !forcePill &&
             (isGrid
-              ? "grid grid-cols-2 gap-px bg-clad-border p-px"
+              ? "grid grid-cols-2 gap-px bg-clad-border"
               : "divide-y divide-clad-border"),
         )}
       >
@@ -606,7 +606,7 @@ export function ButtonGroupBlock({
             url={item.url}
             variant={forcePill ? "fill" : config.variant}
             size={config.size}
-            grouped={groupedTerminal || isStackGroup || (isGrid && !forcePill)}
+            grouped={!forcePill}
           />
         ))}
       </div>

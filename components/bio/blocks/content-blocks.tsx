@@ -367,7 +367,7 @@ export function BannerBlock({ config }: { config: BannerBlockConfig }) {
       {config.url && config.buttonLabel ? (
         <span
           className={cn(
-            "mt-3 inline-flex items-center rounded-full px-4 py-2 text-xs font-bold",
+            "clad-banner-cta mt-3 inline-flex items-center rounded-full px-4 py-2 text-xs font-bold",
             config.style === "dark"
               ? "bg-clad-surface text-clad-ink"
               : "bg-clad-accent text-white shadow-[0_2px_12px_var(--clad-accent-glow)]",

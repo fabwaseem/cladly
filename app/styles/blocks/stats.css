@@ -1,0 +1,66 @@
+/* Stats block — metric grid */
+
+@layer utilities {
+  .bio-block[data-block-type="stats"][data-stats-count="2"] .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bio-block[data-block-type="stats"][data-stats-count="3"] .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .bio-block[data-block-type="stats"][data-stats-count="4"] .grid,
+  .bio-block[data-block-type="stats"][data-stats-count="5"] .grid,
+  .bio-block[data-block-type="stats"][data-stats-count="6"] .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 640px) {
+    .bio-block[data-block-type="stats"][data-stats-count="4"] .grid,
+    .bio-block[data-block-type="stats"][data-stats-count="5"] .grid,
+    .bio-block[data-block-type="stats"][data-stats-count="6"] .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="stats"] > div {
+    background: transparent;
+    border: 1px solid var(--clad-border-strong);
+    border-radius: var(--radius-clad-sm);
+    box-shadow: none;
+    padding: 0.75rem;
+  }
+
+  [data-skin="skin.terminal"]
+    .bio-block[data-block-type="stats"]
+    .font-display {
+    font-family: var(--font-jetbrains-mono);
+    color: var(--clad-accent);
+  }
+
+  [data-skin="skin.ledger"] .bio-block[data-block-type="stats"] .font-display {
+    font-family: var(--font-jetbrains-mono);
+    color: var(--clad-accent);
+  }
+
+  [data-skin="skin.lens"] .bio-block[data-block-type="stats"] > div {
+    border-radius: 2px;
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: none;
+  }
+
+  [data-skin="skin.stage"] .bio-block[data-block-type="stats"] > div {
+    border-radius: 0.75rem;
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: none;
+  }
+
+  .bio-block[data-block-variant="printf"][data-block-type="stats"] > div {
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    padding: 0;
+  }
+}

@@ -1,0 +1,47 @@
+/* Newsletter block — email capture form */
+
+@layer utilities {
+  [data-skin="skin.terminal"] .bio-block[data-block-type="newsletter"] > div {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="newsletter"] input {
+    background: rgba(0, 0, 0, 0.35);
+    border-color: var(--clad-border-strong);
+    color: var(--clad-ink);
+    border-radius: var(--radius-clad-sm);
+    font-family: var(--font-jetbrains-mono);
+    font-size: 0.8125rem;
+  }
+
+  [data-skin="skin.terminal"]
+    .bio-block[data-block-type="newsletter"]
+    input::placeholder {
+    color: var(--clad-ink-muted);
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="newsletter"] button {
+    border-radius: var(--radius-clad-sm);
+    background: var(--clad-accent);
+    box-shadow: none;
+    font-family: var(--font-jetbrains-mono);
+    font-size: 0.8125rem;
+  }
+
+  [data-skin="skin.lens"] .bio-block[data-block-type="newsletter"] > div {
+    border-radius: 2px;
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: none;
+  }
+
+  [data-skin="skin.stage"] .bio-block[data-block-type="newsletter"] > div {
+    border-radius: 0.75rem;
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: none;
+  }
+}

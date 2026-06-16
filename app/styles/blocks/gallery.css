@@ -1,0 +1,29 @@
+/* Gallery block — column layout */
+
+@layer utilities {
+  .skin-blocks-root
+    .bio-block[data-block-type="gallery"][data-gallery-columns="2"]
+    .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-type="gallery"][data-gallery-columns="3"]
+    .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="gallery"] h2 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--clad-accent);
+  }
+
+  [data-skin="skin.lens"]
+    .bio-block[data-block-type="gallery"]
+    .grid
+    img {
+    border-radius: 2px;
+  }
+}
