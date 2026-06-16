@@ -16,9 +16,14 @@ import { useProfile } from "@/lib/hooks/use-profile";
 type DashboardShellProps = {
   children: React.ReactNode;
   initialProfile: ProfileDto;
+  billingEnabled?: boolean;
 };
 
-export function DashboardShell({ children, initialProfile }: DashboardShellProps) {
+export function DashboardShell({
+  children,
+  initialProfile,
+  billingEnabled = true,
+}: DashboardShellProps) {
   const router = useRouter();
   const pathname = usePathname();
   const activeTab = getDashboardTabFromPath(pathname);
@@ -35,7 +40,7 @@ export function DashboardShell({ children, initialProfile }: DashboardShellProps
     <div className="flex min-h-dvh flex-col bg-clad-canvas">
       <div className="sticky top-0 z-50">
         <DashboardStatusBanner />
-        <DashboardTopnav activeTab={activeTab} />
+        <DashboardTopnav activeTab={activeTab} billingEnabled={billingEnabled} />
       </div>
 
       <main className="relative flex-1 pb-24 md:pb-0">
@@ -50,7 +55,7 @@ export function DashboardShell({ children, initialProfile }: DashboardShellProps
         </div>
       </main>
 
-      <DashboardMobileNav activeTab={activeTab} />
+      <DashboardMobileNav activeTab={activeTab} billingEnabled={billingEnabled} />
     </div>
   );
 }

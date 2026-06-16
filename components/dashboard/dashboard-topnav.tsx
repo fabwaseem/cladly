@@ -6,18 +6,20 @@ import Link from "next/link";
 import { Logo } from "@/components/common/logo";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { UserMenu } from "@/components/dashboard/user-menu";
-import {
-  dashboardNav,
-  dashboardRoutes,
-  type DashboardTab,
-} from "@/lib/dashboard/nav";
+import { getDashboardNav, dashboardRoutes, type DashboardTab } from "@/lib/dashboard/nav";
 import { cn } from "@/lib/utils";
 
 type DashboardTopnavProps = {
   activeTab: DashboardTab;
+  billingEnabled?: boolean;
 };
 
-export function DashboardTopnav({ activeTab }: DashboardTopnavProps) {
+export function DashboardTopnav({
+  activeTab,
+  billingEnabled = true,
+}: DashboardTopnavProps) {
+  const navItems = getDashboardNav(billingEnabled);
+
   return (
     <header className="border-b border-clad-border bg-clad-surface/90 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
@@ -27,7 +29,7 @@ export function DashboardTopnav({ activeTab }: DashboardTopnavProps) {
           aria-label="Dashboard"
           className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-clad-border bg-clad-surface-2/80 p-1 md:flex"
         >
-          {dashboardNav.map((item) => {
+          {navItems.map((item) => {
             const isActive = activeTab === item.id;
 
             return (

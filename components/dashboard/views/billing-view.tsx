@@ -37,35 +37,6 @@ import { PLAN_QUERY_KEY, usePlan } from "@/lib/hooks/use-plan";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
-function BetaOverlay() {
-  return (
-    <div
-      className={cn(
-        "z-30 flex justify-center bg-clad-surface/75 backdrop-blur-[6px]",
-        "fixed inset-x-0 top-16 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] items-start overflow-y-auto px-4 pt-5 pb-6",
-        "md:absolute md:inset-0 md:bottom-0 md:z-10 md:items-center md:overflow-visible md:rounded-clad-lg md:p-6",
-      )}
-    >
-      <div className="w-full max-w-md rounded-clad-xl border border-clad-border-strong bg-clad-surface p-6 text-center shadow-[0_24px_80px_var(--clad-shadow-layer)] md:p-8">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-clad-accent-subtle text-clad-accent">
-          <Gift className="h-7 w-7" weight="duotone" />
-        </div>
-        <Badge variant="pro" className="mt-5">
-          <Sparkle className="h-3 w-3" weight="fill" />
-          Beta
-        </Badge>
-        <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-clad-ink">
-          Everything is free
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
-          Cladly is in beta — all features are included at no cost. Paid plans
-          will activate when billing launches.
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export function BillingView({
   billingEnabledFromServer,
 }: {
@@ -222,7 +193,6 @@ export function BillingView({
   ];
 
   const currentPlanName = planDisplayName(tier);
-  const showBetaOverlay = !billingEnabled;
   const cancelAtPeriodEnd = status?.subscription?.cancelAtPeriodEnd ?? false;
   const periodEndDate = status?.subscription?.currentPeriodEnd
     ? new Date(status.subscription.currentPeriodEnd)
@@ -233,8 +203,6 @@ export function BillingView({
 
   return (
     <div className="relative space-y-6">
-      {showBetaOverlay ? <BetaOverlay /> : null}
-
       <div>
         <h1 className="font-display text-3xl font-bold tracking-tight text-clad-ink sm:text-4xl">
           Billing

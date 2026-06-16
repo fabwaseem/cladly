@@ -8,7 +8,7 @@ import {
 } from "@phosphor-icons/react";
 import Link from "next/link";
 
-import { dashboardNav, dashboardRoutes, type DashboardTab } from "@/lib/dashboard/nav";
+import { getDashboardNav, dashboardRoutes, type DashboardTab } from "@/lib/dashboard/nav";
 import { cn } from "@/lib/utils";
 
 const navIcons: Partial<Record<DashboardTab, React.ComponentType<{ className?: string; weight?: "regular" | "duotone" }>>> = {
@@ -20,16 +20,22 @@ const navIcons: Partial<Record<DashboardTab, React.ComponentType<{ className?: s
 
 type DashboardMobileNavProps = {
   activeTab: DashboardTab;
+  billingEnabled?: boolean;
 };
 
-export function DashboardMobileNav({ activeTab }: DashboardMobileNavProps) {
+export function DashboardMobileNav({
+  activeTab,
+  billingEnabled = true,
+}: DashboardMobileNavProps) {
+  const navItems = getDashboardNav(billingEnabled);
+
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-40 border-t border-clad-border bg-clad-glass px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 backdrop-blur-xl backdrop-saturate-150 md:hidden"
       aria-label="Mobile dashboard"
     >
       <div className="mx-auto flex max-w-lg items-center justify-around">
-        {dashboardNav.map((item) => {
+        {navItems.map((item) => {
           const Icon = navIcons[item.id];
           const isActive = activeTab === item.id;
           if (!Icon) return null;

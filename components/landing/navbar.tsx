@@ -16,7 +16,7 @@ import { useNavbarScroll } from "@/lib/hooks/use-navbar-scroll";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-const links = [
+const allLinks = [
   { href: "/#features", label: "Features", id: "features" },
   { href: "/#skins", label: "Skins", id: "skins" },
   { href: "/#insights", label: "Insight", id: "insights" },
@@ -24,7 +24,11 @@ const links = [
   { href: "/#faq", label: "FAQ", id: "faq" },
 ] as const;
 
-const sectionIds = links.map((link) => link.id);
+function getNavLinks(showPricing: boolean) {
+  return showPricing
+    ? allLinks
+    : allLinks.filter((link) => link.id !== "pricing");
+}
 
 type NavLinkProps = {
   href: string;
@@ -57,9 +61,11 @@ function NavLink({ href, label, isActive, onClick, className }: NavLinkProps) {
   );
 }
 
-export function Navbar() {
+export function Navbar({ showPricing = true }: { showPricing?: boolean }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const links = getNavLinks(showPricing);
+  const sectionIds = links.map((link) => link.id);
   const [mobileOpen, setMobileOpen] = useState(false);
   const scrollVisible = useNavbarScroll();
   const activeSection = useActiveSection(isHome ? sectionIds : []);

@@ -13,6 +13,12 @@ export const dashboardNav: { id: DashboardTab; label: string }[] = [
   { id: "billing", label: "Billing" },
 ];
 
+export function getDashboardNav(billingEnabled = true) {
+  return billingEnabled
+    ? dashboardNav
+    : dashboardNav.filter((item) => item.id !== "billing");
+}
+
 export const dashboardRoutes: Record<DashboardTab, string> = {
   mylink: "/dashboard",
   audience: "/dashboard/audience",

@@ -4,6 +4,7 @@ import { faqsForDisplay } from "@/components/landing/faq-data";
 import { LandingPage } from "@/components/landing/landing-page";
 import { JsonLd } from "@/components/seo/json-ld";
 import { isAiEnabled } from "@/lib/ai/config";
+import { isBillingEnabled } from "@/lib/billing/config";
 import { siteConfig } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
@@ -58,7 +59,10 @@ export default function MarketingHomePage() {
     <>
       <JsonLd data={softwareApplicationSchema} />
       <JsonLd data={faqSchema} />
-      <LandingPage aiEnabled={aiEnabled} />
+      <LandingPage
+        aiEnabled={aiEnabled}
+        billingEnabled={isBillingEnabled()}
+      />
     </>
   );
 }

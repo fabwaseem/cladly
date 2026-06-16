@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth-utils";
+import { isBillingEnabled } from "@/lib/billing/config";
 import { serializeProfile } from "@/lib/api/serialize-profile";
 import { getActiveProfileIdFromCookie } from "@/lib/profile/active-profile";
 import { resolveOwnedProfile } from "@/lib/services/profile";
@@ -20,7 +21,10 @@ export default async function DashboardSectionLayout({
   }
 
   return (
-    <DashboardShell initialProfile={await serializeProfile(profile)}>
+    <DashboardShell
+      initialProfile={await serializeProfile(profile)}
+      billingEnabled={isBillingEnabled()}
+    >
       {children}
     </DashboardShell>
   );

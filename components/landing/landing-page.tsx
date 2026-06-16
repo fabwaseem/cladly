@@ -36,7 +36,13 @@ const Cta = dynamic(() =>
   import("@/components/landing/cta").then((m) => ({ default: m.Cta })),
 );
 
-export function LandingPage({ aiEnabled = true }: { aiEnabled?: boolean }) {
+export function LandingPage({
+  aiEnabled = true,
+  billingEnabled = true,
+}: {
+  aiEnabled?: boolean;
+  billingEnabled?: boolean;
+}) {
   return (
     <>
       <Hero />
@@ -46,7 +52,7 @@ export function LandingPage({ aiEnabled = true }: { aiEnabled?: boolean }) {
       <HowItWorks />
       <InsightsShowcase />
       <Testimonials />
-      <Pricing aiEnabled={aiEnabled} />
+      {billingEnabled ? <Pricing aiEnabled={aiEnabled} /> : null}
       <Faq aiEnabled={aiEnabled} />
       <Cta />
     </>

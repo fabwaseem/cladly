@@ -15,11 +15,17 @@ import { Container } from "@/components/ui/container";
 import { legalRoutes } from "@/lib/legal/config";
 import { transitions } from "@/lib/motion";
 
-const footerLinks = [
+const allFooterLinks = [
   { href: "/#skins", label: "Skins" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#pricing", label: "Pricing" },
 ];
+
+function getFooterLinks(showPricing: boolean) {
+  return showPricing
+    ? allFooterLinks
+    : allFooterLinks.filter((link) => !link.href.includes("pricing"));
+}
 
 const legalLinks = [
   { href: legalRoutes.terms, label: "Terms of Service" },
@@ -145,7 +151,9 @@ function FooterWordmark() {
   );
 }
 
-export function Footer() {
+export function Footer({ showPricing = true }: { showPricing?: boolean }) {
+  const footerLinks = getFooterLinks(showPricing);
+
   return (
     <footer className="relative mt-8  border-t border-clad-border bg-clad-surface/40 pt-16 md:pt-20">
       <div
