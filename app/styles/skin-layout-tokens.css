@@ -87,21 +87,55 @@
     padding: var(--skin-block-padding) !important;
   }
 
+  .skin-blocks-root .bio-block[data-block-appearance="ghost"] > a:hover,
+  .skin-blocks-root
+    .bio-block[data-block-appearance="ghost"]
+    .clad-link-group-row,
+  .skin-blocks-root
+    .bio-block[data-block-appearance="ghost"]
+    .clad-link-group-row:hover,
+  .skin-blocks-root
+    .bio-block[data-block-appearance="ghost"]
+    .clad-button-group-item,
+  .skin-blocks-root
+    .bio-block[data-block-appearance="ghost"]
+    .clad-button-group-item:hover,
+  .skin-blocks-root .bio-block[data-block-appearance="underline"] > a,
+  .skin-blocks-root .bio-block[data-block-appearance="underline"] > a:hover {
+    transform: none !important;
+  }
+
   .skin-blocks-root .bio-block[data-block-appearance="ghost"] > a,
   .skin-blocks-root
     .bio-block[data-block-appearance="ghost"]
     > .clad-link-group,
   .skin-blocks-root
     .bio-block[data-block-appearance="ghost"]
-    > .clad-button-group {
+    > .clad-button-group,
+  .skin-blocks-root .bio-block[data-block-appearance="ghost"] > a:hover,
+  .skin-blocks-root
+    .bio-block[data-block-appearance="ghost"]
+    .clad-link-group-row,
+  .skin-blocks-root
+    .bio-block[data-block-appearance="ghost"]
+    .clad-link-group-row:hover,
+  .skin-blocks-root
+    .bio-block[data-block-appearance="ghost"]
+    .clad-button-group-item,
+  .skin-blocks-root
+    .bio-block[data-block-appearance="ghost"]
+    .clad-button-group-item:hover {
     background: transparent !important;
-    border-color: color-mix(
-      in srgb,
-      var(--clad-border) 70%,
-      transparent
-    ) !important;
+    border: none !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
+  }
+
+  .skin-blocks-root
+    .bio-block[data-block-appearance="ghost"]
+    .clad-link-group-row-icon {
+    border: none !important;
+    box-shadow: none !important;
   }
 
   .skin-blocks-root .bio-block[data-block-appearance="underline"] > a {

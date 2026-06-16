@@ -22,7 +22,7 @@ function MenuLineLink({ config }: { config: LinkBlockConfig }) {
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-baseline gap-2.5 py-2.5 font-serif text-[1.05rem] font-semibold text-clad-ink transition-colors hover:text-clad-accent"
+      className="clad-structural-link group flex items-baseline gap-2.5 py-2.5 font-serif text-[1.05rem] font-semibold text-clad-ink transition-colors hover:text-clad-accent"
     >
       <PlatformIcon
         platform={config.platform}
@@ -30,10 +30,10 @@ function MenuLineLink({ config }: { config: LinkBlockConfig }) {
       />
       <span className="min-w-0 truncate">{config.title}</span>
       <span
-        className="mx-0.5 min-w-[1.5rem] flex-1 self-center border-b border-dotted border-clad-border-strong"
+        className="clad-link-row-leader mx-0.5 min-w-[1.5rem] flex-1 self-center border-b border-dotted border-clad-border-strong"
         aria-hidden
       />
-      <span className="shrink-0 self-center font-serif text-sm italic text-clad-ink-muted transition-all group-hover:translate-x-0.5 group-hover:text-clad-accent">
+      <span className="clad-link-row-action shrink-0 self-center font-serif text-sm italic text-clad-ink-muted transition-all group-hover:translate-x-0.5 group-hover:text-clad-accent">
         servir →
       </span>
     </a>
@@ -46,9 +46,9 @@ function TerminalRowLink({ config }: { config: LinkBlockConfig }) {
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-center gap-2 py-1 font-mono text-sm text-clad-ink transition-colors hover:text-clad-accent"
+      className="clad-structural-link group flex items-center gap-2 py-1 font-mono text-sm text-clad-ink transition-colors hover:text-clad-accent"
     >
-      <span className="text-clad-accent" aria-hidden>
+      <span className="clad-link-row-prefix text-clad-accent" aria-hidden>
         &gt;
       </span>
       <PlatformIcon
@@ -66,7 +66,7 @@ function ExhibitLink({ config }: { config: LinkBlockConfig }) {
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-center gap-3 border-b border-clad-border py-3 transition-colors hover:bg-clad-surface-2/80"
+      className="clad-structural-link group flex items-center gap-3 border-b border-clad-border py-3 transition-colors hover:bg-clad-surface-2/80"
     >
       <PlatformIcon
         platform={config.platform}
@@ -75,7 +75,7 @@ function ExhibitLink({ config }: { config: LinkBlockConfig }) {
       <span className="min-w-0 flex-1 truncate font-serif font-semibold text-clad-ink group-hover:text-clad-accent">
         {config.title}
       </span>
-      <span className="font-serif text-sm italic text-clad-ink-muted group-hover:text-clad-accent">
+      <span className="clad-link-row-action font-serif text-sm italic text-clad-ink-muted group-hover:text-clad-accent">
         ⤷
       </span>
     </a>
@@ -88,7 +88,7 @@ function LedgerLineLink({ config }: { config: LinkBlockConfig }) {
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-sm px-1 py-2.5 font-mono text-sm transition-colors hover:text-clad-accent"
+      className="clad-structural-link group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-sm px-1 py-2.5 font-mono text-sm transition-colors hover:text-clad-accent"
     >
       <span className="flex min-w-0 items-center gap-2.5">
         <PlatformIcon
@@ -97,7 +97,7 @@ function LedgerLineLink({ config }: { config: LinkBlockConfig }) {
         />
         <span className="truncate font-semibold">{config.title}</span>
       </span>
-      <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-clad-ink-muted group-hover:text-clad-accent">
+      <span className="clad-link-row-action shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-clad-ink-muted group-hover:text-clad-accent">
         ref ↗
       </span>
     </a>
@@ -116,10 +116,10 @@ function SetRowLink({
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="skin-form-set-row group relative flex items-center gap-3 overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] px-3 py-3 font-mono text-sm text-clad-ink transition-colors hover:border-clad-accent/50"
+      className="clad-structural-link skin-form-set-row group relative flex items-center gap-3 overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] px-3 py-3 font-mono text-sm text-clad-ink transition-colors hover:border-clad-accent/50"
     >
       <span
-        className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-clad-accent"
+        className="clad-link-row-prefix shrink-0 text-[10px] font-bold uppercase tracking-wider text-clad-accent"
         aria-hidden
       >
         Set {String(setNumber).padStart(2, "0")}
@@ -131,7 +131,7 @@ function SetRowLink({
       <span className="min-w-0 flex-1 truncate font-extrabold uppercase italic tracking-tight">
         {config.title}
       </span>
-      <span className="shrink-0 text-xs font-bold text-clad-accent opacity-0 transition-opacity group-hover:opacity-100">
+      <span className="clad-link-row-action shrink-0 text-xs font-bold text-clad-accent opacity-0 transition-opacity group-hover:opacity-100">
         GO →
       </span>
     </a>
@@ -150,15 +150,15 @@ function LessonLineLink({
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-center gap-3 py-2 text-sm text-clad-ink transition-colors hover:text-clad-accent"
+      className="clad-structural-link group flex items-center gap-3 py-2 text-sm text-clad-ink transition-colors hover:text-clad-accent"
     >
       <span
-        className="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-dashed border-current/40 text-[10px] text-clad-ink-muted group-hover:border-clad-accent group-hover:text-clad-accent"
+        className="clad-link-row-prefix flex h-5 w-5 shrink-0 items-center justify-center rounded border border-dashed border-current/40 text-[10px] text-clad-ink-muted group-hover:border-clad-accent group-hover:text-clad-accent"
         aria-hidden
       >
         ☐
       </span>
-      <span className="shrink-0 font-mono text-xs tabular-nums text-clad-ink-muted">
+      <span className="clad-link-row-prefix shrink-0 font-mono text-xs tabular-nums text-clad-ink-muted">
         {lessonNumber}.
       </span>
       <PlatformIcon
@@ -178,9 +178,9 @@ function SpecLineLink({ config }: { config: LinkBlockConfig }) {
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-center gap-2 py-1.5 font-mono text-sm uppercase tracking-wide text-clad-ink transition-colors hover:text-clad-accent"
+      className="clad-structural-link group flex items-center gap-2 py-1.5 font-mono text-sm uppercase tracking-wide text-clad-ink transition-colors hover:text-clad-accent"
     >
-      <span className="shrink-0 text-clad-ink-muted" aria-hidden>
+      <span className="clad-link-row-prefix shrink-0 text-clad-ink-muted" aria-hidden>
         ├──
       </span>
       <PlatformIcon
@@ -188,7 +188,7 @@ function SpecLineLink({ config }: { config: LinkBlockConfig }) {
         className="h-3.5 w-3.5 shrink-0 opacity-70"
       />
       <span className="min-w-0 flex-1 truncate">{config.title}</span>
-      <span className="shrink-0 text-[10px] text-clad-ink-muted group-hover:text-clad-accent">
+      <span className="clad-link-row-action shrink-0 text-[10px] text-clad-ink-muted group-hover:text-clad-accent">
         REF↗
       </span>
     </a>
@@ -201,7 +201,7 @@ function FolioLineLink({ config }: { config: LinkBlockConfig }) {
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-baseline gap-2 py-2 font-serif text-[1.02rem] text-clad-ink transition-colors hover:text-clad-accent"
+      className="clad-structural-link group flex items-baseline gap-2 py-2 font-serif text-[1.02rem] text-clad-ink transition-colors hover:text-clad-accent"
     >
       <PlatformIcon
         platform={config.platform}
@@ -209,10 +209,10 @@ function FolioLineLink({ config }: { config: LinkBlockConfig }) {
       />
       <span className="min-w-0 truncate font-semibold">{config.title}</span>
       <span
-        className="mx-0.5 min-w-[1rem] flex-1 self-center border-b border-dotted border-clad-border-strong"
+        className="clad-link-row-leader mx-0.5 min-w-[1rem] flex-1 self-center border-b border-dotted border-clad-border-strong"
         aria-hidden
       />
-      <span className="shrink-0 font-serif text-sm italic text-clad-ink-muted group-hover:text-clad-accent">
+      <span className="clad-link-row-action shrink-0 font-serif text-sm italic text-clad-ink-muted group-hover:text-clad-accent">
         p. →
       </span>
     </a>
@@ -227,9 +227,9 @@ function PortfolioIndexLink({ config }: { config: LinkBlockConfig }) {
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="skin-atelier-index-link group flex items-center gap-4 py-4 transition-colors"
+      className="clad-structural-link skin-atelier-index-link group flex items-center gap-4 py-4 transition-colors"
     >
-      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-sm border border-clad-border bg-clad-surface-2 text-clad-ink shadow-[0_1px_2px_var(--clad-shadow-layer)] transition-all duration-300 group-hover:border-clad-accent/40 group-hover:text-clad-accent">
+      <span className="clad-link-row-thumb flex h-16 w-16 shrink-0 items-center justify-center rounded-sm border border-clad-border bg-clad-surface-2 text-clad-ink shadow-[0_1px_2px_var(--clad-shadow-layer)] transition-all duration-300 group-hover:border-clad-accent/40 group-hover:text-clad-accent">
         <PlatformIcon
           platform={config.platform}
           className="h-6 w-6 opacity-85"
@@ -244,7 +244,7 @@ function PortfolioIndexLink({ config }: { config: LinkBlockConfig }) {
         </span>
       </span>
       <ArrowUpRight
-        className="h-5 w-5 shrink-0 text-clad-ink-muted opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-clad-accent group-hover:opacity-100"
+        className="clad-link-row-arrow h-5 w-5 shrink-0 text-clad-ink-muted opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-clad-accent group-hover:opacity-100"
         weight="bold"
       />
     </a>
@@ -257,7 +257,7 @@ function PillCtaLink({ config }: { config: LinkBlockConfig }) {
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-br from-clad-accent to-clad-accent-mid px-6 py-4 text-sm font-semibold text-white shadow-[0_8px_24px_var(--clad-accent-glow)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_var(--clad-accent-glow)]"
+      className="flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-br from-clad-accent to-clad-accent-mid px-6 py-4 text-sm font-semibold text-white shadow-[0_8px_24px_color-mix(in_srgb,var(--clad-accent)_28%,transparent)] transition-[filter,box-shadow] duration-200 hover:brightness-[1.04] hover:shadow-[0_10px_28px_color-mix(in_srgb,var(--clad-accent)_34%,transparent)]"
     >
       <PlatformIcon platform={config.platform} className="h-4 w-4 opacity-90" />
       {config.title}
@@ -336,7 +336,11 @@ export function LinkBlock({
   variant?: BlockVariant;
   blockIndex?: number;
 }) {
-  if (variant === "pill-cta") {
+  const usePillCta =
+    variant === "pill-cta" &&
+    (!config.appearance || config.appearance === "default");
+
+  if (usePillCta) {
     return <PillCtaLink config={config} />;
   }
 

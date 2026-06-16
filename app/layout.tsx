@@ -12,7 +12,7 @@ import {
 import { JsonLd } from "@/components/seo/json-ld";
 import { absoluteUrl, siteConfig } from "@/lib/seo/site";
 
-import "./globals.css";
+import "./styles/globals.css";
 
 const syne = Syne({
   variable: "--font-syne",

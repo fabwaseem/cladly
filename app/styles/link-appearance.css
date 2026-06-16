@@ -1,0 +1,310 @@
+/* Link block appearance — default / ghost / underline across structural + card links */
+
+@layer utilities {
+  /* Hide menu leaders, suffix arrows, and decorative chrome */
+  .skin-blocks-root .bio-block[data-block-appearance="ghost"] .clad-link-row-leader,
+  .skin-blocks-root .bio-block[data-block-appearance="ghost"] .clad-link-row-action,
+  .skin-blocks-root .bio-block[data-block-appearance="underline"] .clad-link-row-leader,
+  .skin-blocks-root .bio-block[data-block-appearance="underline"] .clad-link-row-action {
+    display: none !important;
+  }
+
+  .skin-blocks-root .bio-block[data-block-appearance="ghost"] > a.clad-structural-link,
+  .skin-blocks-root .bio-block[data-block-appearance="ghost"] a.clad-structural-link {
+    border: none !important;
+    border-bottom: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .skin-blocks-root .bio-block[data-block-appearance="ghost"] > a.clad-structural-link:hover,
+  .skin-blocks-root .bio-block[data-block-appearance="ghost"] a.clad-structural-link:hover {
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .skin-blocks-root .bio-block[data-block-appearance="underline"] > a.clad-structural-link,
+  .skin-blocks-root .bio-block[data-block-appearance="underline"] a.clad-structural-link {
+    border-radius: 0 !important;
+    border: none !important;
+    border-bottom: 1px solid var(--clad-border) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    transform: none !important;
+  }
+
+  .skin-blocks-root .bio-block[data-block-appearance="ghost"] .clad-link-row-thumb,
+  .skin-blocks-root .bio-block[data-block-appearance="ghost"] .clad-link-row-arrow {
+    display: none !important;
+  }
+
+  /* ── Plate — bistro menu ── */
+
+  [data-skin="skin.plate"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    > a.clad-structural-link {
+    font-weight: 500;
+    color: color-mix(in srgb, var(--clad-ink) 68%, transparent);
+    padding-block: 0.5rem;
+  }
+
+  [data-skin="skin.plate"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    > a.clad-structural-link:hover {
+    color: var(--clad-accent);
+  }
+
+  [data-skin="skin.plate"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    > a.clad-structural-link {
+    font-weight: 600;
+    padding-block: 0.625rem;
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--clad-ink) 24%,
+      transparent
+    ) !important;
+  }
+
+  /* ── Terminal ── */
+
+  [data-skin="skin.terminal"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    > a::before,
+  [data-skin="skin.terminal"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    > a::before {
+    display: none;
+  }
+
+  [data-skin="skin.terminal"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    .clad-link-row-prefix {
+    display: none;
+  }
+
+  [data-skin="skin.terminal"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    > a.clad-structural-link {
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--clad-accent) 35%,
+      transparent
+    ) !important;
+    padding-bottom: 0.5rem;
+  }
+
+  /* ── Brief — exhibit rows ── */
+
+  [data-skin="skin.brief"]
+    .bio-block[data-block-type="link"]:not([data-block-appearance])
+    > a.clad-structural-link {
+    padding-block: 0.75rem;
+  }
+
+  [data-skin="skin.brief"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    > a.clad-structural-link {
+    padding-block: 0.5rem;
+    color: color-mix(in srgb, var(--clad-ink) 72%, transparent);
+  }
+
+  [data-skin="skin.brief"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    > a.clad-structural-link {
+    padding-block: 0.625rem;
+    font-weight: 600;
+  }
+
+  /* ── Ledger ── */
+
+  [data-skin="skin.ledger"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    > a.clad-structural-link {
+    padding-inline: 0 !important;
+    color: color-mix(in srgb, var(--clad-ink) 75%, transparent);
+  }
+
+  [data-skin="skin.ledger"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    > a.clad-structural-link:hover {
+    background: transparent !important;
+  }
+
+  [data-skin="skin.ledger"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    > a.clad-structural-link {
+    padding-inline: 0 !important;
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--clad-ink) 20%,
+      transparent
+    ) !important;
+  }
+
+  /* ── Verse / folio ── */
+
+  [data-skin="skin.verse"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    > a.clad-structural-link {
+    font-weight: 500;
+    color: color-mix(in srgb, var(--clad-ink) 70%, transparent);
+  }
+
+  [data-skin="skin.verse"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    > a.clad-structural-link {
+    font-weight: 600;
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--clad-ink) 22%,
+      transparent
+    ) !important;
+  }
+
+  /* ── Form — set rows ── */
+
+  [data-skin="skin.form"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    .skin-form-set-row {
+    text-transform: none;
+    font-weight: 600;
+    letter-spacing: normal;
+    padding-inline: 0 !important;
+  }
+
+  [data-skin="skin.form"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    .clad-link-row-prefix {
+    display: none !important;
+  }
+
+  [data-skin="skin.form"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    .skin-form-set-row {
+    text-transform: none;
+    font-weight: 700;
+    letter-spacing: normal;
+    padding-inline: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  [data-skin="skin.form"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    .clad-link-row-prefix {
+    display: none !important;
+  }
+
+  /* ── Chalk — lesson lines ── */
+
+  [data-skin="skin.chalk"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    .clad-link-row-prefix {
+    display: none !important;
+  }
+
+  [data-skin="skin.chalk"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    > a.clad-structural-link {
+    border-style: none !important;
+  }
+
+  [data-skin="skin.chalk"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    .clad-link-row-prefix {
+    display: none !important;
+  }
+
+  [data-skin="skin.chalk"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    > a.clad-structural-link {
+    border-style: solid !important;
+    border-width: 0 0 1px !important;
+  }
+
+  /* ── Blueprint — spec tree ── */
+
+  [data-skin="skin.blueprint"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    .clad-link-row-prefix {
+    display: none !important;
+  }
+
+  [data-skin="skin.blueprint"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    .clad-link-row-prefix {
+    display: none !important;
+  }
+
+  /* ── Atelier — portfolio index ── */
+
+  [data-skin="skin.atelier"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    > a.skin-atelier-index-link {
+    padding-block: 0.5rem;
+  }
+
+  [data-skin="skin.atelier"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    > a.skin-atelier-index-link {
+    padding-block: 0.75rem;
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--clad-ink) 18%,
+      transparent
+    ) !important;
+  }
+
+  [data-skin="skin.atelier"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    .clad-link-row-thumb {
+    display: none !important;
+  }
+
+  /* ── Encore — glass pills fall back to card link for ghost/underline ── */
+
+  [data-skin="skin.encore"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    > a,
+  [data-skin="skin.encore"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    > a {
+    border-radius: 0 !important;
+    backdrop-filter: none !important;
+    color: var(--clad-ink) !important;
+  }
+
+  [data-skin="skin.encore"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    > a:hover,
+  [data-skin="skin.encore"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    > a:hover {
+    box-shadow: none !important;
+    color: var(--clad-accent) !important;
+  }
+
+  /* ── Lens — sharp frames ── */
+
+  [data-skin="skin.lens"]
+    .bio-block[data-block-type="link"][data-block-appearance="ghost"]
+    > a {
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 500;
+    color: color-mix(in srgb, var(--clad-ink) 78%, transparent);
+  }
+
+  [data-skin="skin.lens"]
+    .bio-block[data-block-type="link"][data-block-appearance="underline"]
+    > a {
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 600;
+    border-radius: 0 !important;
+  }
+}

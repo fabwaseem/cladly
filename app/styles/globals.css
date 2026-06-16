@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "./skin-block-themes.css";
 @import "./skin-layout-tokens.css";
+@import "./link-appearance.css";
 @import "./skin-shells.css";
 
 /* ── Cladly brand tokens (v2 — Tailored Layers) ── */
@@ -340,15 +341,9 @@
   }
 
   /* Rounds — hero first block */
-  [data-skin="skin.rounds"] .skin-block-hero .skin-block-content > * {
+  [data-skin="skin.rounds"] .skin-block-hero .skin-block-content > .bio-block[data-block-type="image"] {
     border-radius: 1rem;
     overflow: hidden;
-  }
-
-  [data-skin="skin.rounds"] .skin-block-hero .skin-block-content a,
-  [data-skin="skin.rounds"] .skin-block-hero .skin-block-content > div > a {
-    box-shadow: 0 12px 32px
-      color-mix(in srgb, var(--rsk-accent) 35%, transparent);
   }
 
   /* Plate & Brief — layout in skin-shells.css */
