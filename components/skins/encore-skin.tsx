@@ -1,7 +1,7 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
-import { getInitials } from "@/components/ui/avatar";
+import { SkinProfileAvatarFace } from "@/components/skins/shared/skin-profile-avatar";
 import type { SkinProps } from "@/lib/skins/types";
 
 /**
@@ -50,9 +50,10 @@ export function EncoreSkin({ profile }: SkinProps) {
                 "0 0 48px color-mix(in srgb, var(--skin-accent) 35%, transparent)",
             }}
           >
-            <span className="skin-profile-avatar flex items-center justify-center rounded-full bg-[#140d20] font-display text-2xl font-bold text-white">
-              {getInitials(profile.displayName)}
-            </span>
+            <SkinProfileAvatarFace
+              profile={profile}
+              className="skin-profile-avatar flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-[#140d20] font-display text-2xl font-bold text-white"
+            />
           </div>
 
           <h1 className="mt-6 font-display text-3xl font-bold tracking-tight text-white">

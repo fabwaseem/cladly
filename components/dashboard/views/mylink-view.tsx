@@ -39,7 +39,7 @@ import { CustomizeView } from "@/components/dashboard/views/customize-view";
 import { MylinkPageTabs } from "@/components/dashboard/mylink-page-tabs";
 import { SkinPicker } from "@/components/dashboard/views/skin-view";
 import { PlatformIcon } from "@/components/icons/platform-icon";
-import { Avatar } from "@/components/ui/avatar";
+import { ProfileAvatarUpload } from "@/components/dashboard/profile-avatar-upload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -313,11 +313,7 @@ function ProfileHeader({
 
   return (
     <div className="flex items-center gap-4">
-      <Avatar
-        name={profile.displayName ?? profile.username}
-        size="lg"
-        className="h-16 w-16 border-2 text-xl shadow-[0_6px_24px_var(--clad-shadow-layer)] sm:h-[72px] sm:w-[72px]"
-      />
+      <ProfileAvatarUpload profile={profile} />
 
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">

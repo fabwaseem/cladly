@@ -35,6 +35,7 @@ export function serializeProfileSummary(
     displayName: profile.displayName,
     profileType: profile.profileType,
     bio: profile.bio,
+    avatarUrl: profile.avatarUrl,
     profession: profile.profession,
     professionOther: profile.professionOther,
     skinId: profile.skinId,

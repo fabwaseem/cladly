@@ -14,6 +14,7 @@ export type BioProfile = {
   username: string;
   displayName: string;
   bio: string | null;
+  avatarUrl?: string | null;
   skinId: string;
   hideBranding: boolean;
   /** Active custom skin tokens when skinId is custom.* or during draft preview. */

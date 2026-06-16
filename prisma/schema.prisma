@@ -31,6 +31,7 @@ model User {
   subscriptions    Subscription[]
   billingEvents    BillingEvent[]
   aiCreditBalance  AiCreditBalance?
+  uploads          Upload[]
 
   @@unique([email])
   @@index([status])
@@ -123,6 +124,7 @@ model Profile {
   displayName      String?
   profileType      ProfileType @default(personal)
   bio              String?
+  avatarUrl        String?  @db.VarChar(500)
   profession       String?  @db.VarChar(32)
   professionOther  String?  @db.VarChar(50)
   skinId      String   @default("skin.base")
@@ -172,6 +174,7 @@ model Profile {
   subscribers  Subscriber[]
   contactSubmissions ContactSubmission[]
   skinCustomizations SkinCustomization[]
+  uploads            Upload[]
 
   @@index([username])
   @@index([userId])
@@ -291,6 +294,55 @@ model ContactSubmission {
 enum ProfileType {
   personal
   business
+}
+
+enum UploadContext {
+  avatar
+  seo_og
+  seo_twitter
+  favicon
+  block_asset
+}
+
+enum UploadStatus {
+  pending
+  active
+  replaced
+  deleted
+}
+
+model Upload {
+  id               String        @id @default(cuid())
+  userId           String
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profileId        String
+  profile          Profile       @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  context          UploadContext
+  status           UploadStatus  @default(pending)
+
+  publicId         String        @unique @db.VarChar(255)
+  url              String?       @db.VarChar(500)
+  secureUrl        String?       @db.VarChar(500)
+  width            Int?
+  height           Int?
+  bytes            Int?
+  format           String?       @db.VarChar(16)
+  resourceType     String        @default("image") @db.VarChar(16)
+  folder           String?       @db.VarChar(255)
+
+  mimeType         String?       @db.VarChar(100)
+  originalFilename String?       @db.VarChar(255)
+
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  replacedAt       DateTime?
+  deletedAt        DateTime?
+
+  @@index([profileId, context, status])
+  @@index([userId])
+  @@index([profileId, context])
+  @@map("upload")
 }
 
 enum PlanTier {

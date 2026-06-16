@@ -20,6 +20,7 @@ export const profileSummarySelect = {
   displayName: true,
   profileType: true,
   bio: true,
+  avatarUrl: true,
   profession: true,
   professionOther: true,
   skinId: true,

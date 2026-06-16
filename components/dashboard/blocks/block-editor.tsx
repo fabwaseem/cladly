@@ -77,8 +77,14 @@ import type {
   TextBlockConfig,
   VideoBlockConfig,
 } from "@/lib/blocks/types";
-import { useCreateBlock, useUpdateBlock } from "@/lib/hooks/use-profile";
+import { useCreateBlock, useUpdateBlock, useProfile } from "@/lib/hooks/use-profile";
+import { useDeferredBlockImages } from "@/lib/hooks/use-deferred-block-images";
 import { toast } from "@/lib/toast";
+import {
+  resolveGalleryBlockDraft,
+  resolveImageBlockDraft,
+  resolveProductBlockDraft,
+} from "@/lib/uploads/resolve-block-images";
 import { blockConfigSchemas } from "@/lib/validations/blocks";
 
 export type BlockEditorState =
@@ -147,8 +153,11 @@ function draftToInput(type: BlockType, draft: unknown): unknown {
 export function BlockEditorModal({ state, onClose }: BlockEditorModalProps) {
   const createBlock = useCreateBlock();
   const updateBlock = useUpdateBlock();
+  const { data: profile } = useProfile();
+  const deferredImages = useDeferredBlockImages();
   const [draft, setDraft] = useState<unknown>(null);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   // Re-seed the draft during render whenever a different block/type is opened.
   const [seededState, setSeededState] = useState<BlockEditorState | null>(null);
@@ -156,27 +165,67 @@ export function BlockEditorModal({ state, onClose }: BlockEditorModalProps) {
     setSeededState(state);
     setDraft(state ? makeDraft(state) : null);
     setError(null);
+    deferredImages.reset();
   }
 
   if (!state) return null;
 
   const type = state.mode === "create" ? state.type : state.block.type;
   const meta = getBlockMeta(type);
-  const pending = createBlock.isPending || updateBlock.isPending;
+  const pending = createBlock.isPending || updateBlock.isPending || saving;
+
+  async function resolveDraftForSave(currentDraft: unknown) {
+    const profileId = profile?.id;
+    if (!profileId) {
+      throw new Error("Profile not loaded");
+    }
+
+    switch (type) {
+      case "image":
+        return resolveImageBlockDraft(
+          currentDraft as ImageBlockConfig,
+          {
+            selection: deferredImages.image.selection,
+            removed: deferredImages.image.removed,
+          },
+          profileId,
+        );
+      case "product":
+        return resolveProductBlockDraft(
+          currentDraft as ProductBlockConfig,
+          {
+            selection: deferredImages.product.selection,
+            removed: deferredImages.product.removed,
+          },
+          profileId,
+        );
+      case "gallery":
+        return resolveGalleryBlockDraft(
+          currentDraft as GalleryBlockConfig,
+          deferredImages.gallery.pendingByIndex,
+          deferredImages.gallery.removedIndices,
+          profileId,
+        );
+      default:
+        return currentDraft;
+    }
+  }
 
   async function handleSave() {
     if (!state) return;
     setError(null);
-
-    const input = draftToInput(type, draft);
-    const parsed = blockConfigSchemas[type].safeParse(input);
-
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Check the block settings");
-      return;
-    }
+    setSaving(true);
 
     try {
+      const resolvedDraft = await resolveDraftForSave(draft);
+      const input = draftToInput(type, resolvedDraft);
+      const parsed = blockConfigSchemas[type].safeParse(input);
+
+      if (!parsed.success) {
+        setError(parsed.error.issues[0]?.message ?? "Check the block settings");
+        return;
+      }
+
       if (state.mode === "create") {
         await createBlock.mutateAsync({ type, config: input } as Parameters<
           typeof createBlock.mutateAsync
@@ -189,12 +238,15 @@ export function BlockEditorModal({ state, onClose }: BlockEditorModalProps) {
         });
         toast.success(`${meta.name} block updated`);
       }
+      deferredImages.reset();
       onClose();
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Could not save block";
       setError(message);
       toast.error(message);
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -214,11 +266,48 @@ export function BlockEditorModal({ state, onClose }: BlockEditorModalProps) {
       case "text":
         return <TextEditor value={draft as TextBlockConfig} onChange={update} />;
       case "image":
-        return <ImageEditor value={draft as ImageBlockConfig} onChange={update} />;
+        return (
+          <ImageEditor
+            value={draft as ImageBlockConfig}
+            onChange={update}
+            disabled={pending}
+            imageUpload={{
+              pendingPreview: deferredImages.image.pendingPreview,
+              removed: deferredImages.image.removed,
+              disabled: pending,
+              onFileSelect: deferredImages.image.onFileSelect,
+              onRemove: () => {
+                deferredImages.image.onRemove();
+                update({ ...(draft as ImageBlockConfig), url: "" });
+              },
+            }}
+          />
+        );
       case "divider":
         return <DividerEditor value={draft as DividerBlockConfig} onChange={update} />;
       case "gallery":
-        return <GalleryEditor value={draft as GalleryBlockConfig} onChange={update} />;
+        return (
+          <GalleryEditor
+            value={draft as GalleryBlockConfig}
+            onChange={update}
+            disabled={pending}
+            onItemsChange={deferredImages.gallery.clearPending}
+            getImageUpload={(index) => ({
+              ...deferredImages.gallery.getUploadProps(index),
+              disabled: pending,
+              onRemove: () => {
+                deferredImages.gallery.getUploadProps(index).onRemove();
+                const current = draft as GalleryBlockConfig;
+                update({
+                  ...current,
+                  items: current.items.map((item, i) =>
+                    i === index ? { ...item, imageUrl: "" } : item,
+                  ),
+                });
+              },
+            })}
+          />
+        );
       case "video":
         return <VideoEditor value={draft as VideoBlockConfig} onChange={update} />;
       case "music":
@@ -226,7 +315,23 @@ export function BlockEditorModal({ state, onClose }: BlockEditorModalProps) {
       case "map":
         return <MapEditor value={draft as MapBlockConfig} onChange={update} />;
       case "product":
-        return <ProductEditor value={draft as ProductBlockConfig} onChange={update} />;
+        return (
+          <ProductEditor
+            value={draft as ProductBlockConfig}
+            onChange={update}
+            disabled={pending}
+            imageUpload={{
+              pendingPreview: deferredImages.product.pendingPreview,
+              removed: deferredImages.product.removed,
+              disabled: pending,
+              onFileSelect: deferredImages.product.onFileSelect,
+              onRemove: () => {
+                deferredImages.product.onRemove();
+                update({ ...(draft as ProductBlockConfig), imageUrl: undefined });
+              },
+            }}
+          />
+        );
       case "calendar":
         return <CalendarEditor value={draft as CalendarBlockConfig} onChange={update} />;
       case "social":

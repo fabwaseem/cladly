@@ -15,6 +15,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { ImageUploader } from "@/components/uploads/image-uploader";
 import { SeoGenerateModal } from "@/components/dashboard/seo/seo-generate-modal";
 import { usePlanGate } from "@/components/dashboard/plan-provider";
 import { usePlan } from "@/lib/hooks/use-plan";
@@ -23,6 +24,7 @@ import {
   type SeoPreviewData,
 } from "@/components/dashboard/seo-preview";
 import type { ProfileDto } from "@/lib/api/types";
+import { removeUpload, replaceProfileImage } from "@/lib/api/upload-client";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -190,10 +192,34 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
   const [form, setForm] = useState<SeoFormState>(() => toFormState(profile));
   const [error, setError] = useState<string | null>(null);
   const [generateOpen, setGenerateOpen] = useState(false);
+  const [pendingOgFile, setPendingOgFile] = useState<File | null>(null);
+  const [pendingTwitterFile, setPendingTwitterFile] = useState<File | null>(null);
+  const [pendingFaviconFile, setPendingFaviconFile] = useState<File | null>(null);
+  const [pendingOgPreview, setPendingOgPreview] = useState<string | null>(null);
+  const [pendingTwitterPreview, setPendingTwitterPreview] = useState<string | null>(null);
+  const [pendingFaviconPreview, setPendingFaviconPreview] = useState<string | null>(null);
+  const [removeOgImage, setRemoveOgImage] = useState(false);
+  const [removeTwitterImage, setRemoveTwitterImage] = useState(false);
+  const [removeFavicon, setRemoveFavicon] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     setForm(toFormState(profile));
+    setPendingOgFile(null);
+    setPendingTwitterFile(null);
+    setPendingFaviconFile(null);
+    setRemoveOgImage(false);
+    setRemoveTwitterImage(false);
+    setRemoveFavicon(false);
   }, [profile]);
+
+  useEffect(() => {
+    return () => {
+      if (pendingOgPreview) URL.revokeObjectURL(pendingOgPreview);
+      if (pendingTwitterPreview) URL.revokeObjectURL(pendingTwitterPreview);
+      if (pendingFaviconPreview) URL.revokeObjectURL(pendingFaviconPreview);
+    };
+  }, [pendingOgPreview, pendingTwitterPreview, pendingFaviconPreview]);
 
   const preview = useMemo(
     () =>
@@ -202,10 +228,14 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
         seoDescription: form.seoDescription,
         ogTitle: form.ogTitle,
         ogDescription: form.ogDescription,
-        ogImageUrl: form.ogImageUrl,
-        twitterImageUrl: form.twitterImageUrl,
+        ogImageUrl: removeOgImage
+          ? ""
+          : pendingOgPreview || form.ogImageUrl,
+        twitterImageUrl: removeTwitterImage
+          ? ""
+          : pendingTwitterPreview || form.twitterImageUrl,
       }),
-    [form, profile],
+    [form, profile, pendingOgPreview, pendingTwitterPreview, removeOgImage, removeTwitterImage],
   );
 
   useEffect(() => {
@@ -224,42 +254,97 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
   async function handleSave() {
     if (!requireFeature("manualSeo")) return;
     setError(null);
+    setSaving(true);
 
-    const payload = {
-      seoTitle: form.seoTitle || null,
-      seoDescription: form.seoDescription || null,
-      seoKeywords: form.seoKeywords || null,
-      seoCanonicalUrl: form.seoCanonicalUrl || null,
-      seoRobotsNoIndex: form.seoRobotsNoIndex,
-      seoRobotsNoFollow: form.seoRobotsNoFollow,
-      ogTitle: form.ogTitle || null,
-      ogDescription: form.ogDescription || null,
-      ogImageUrl: form.ogImageUrl || null,
-      ogType: form.ogType,
-      ogLocale: form.ogLocale || null,
-      twitterCard: form.twitterCard,
-      twitterTitle: form.twitterTitle || null,
-      twitterDescription: form.twitterDescription || null,
-      twitterImageUrl: form.twitterImageUrl || null,
-      twitterSite: form.twitterSite || null,
-      faviconUrl: form.faviconUrl || null,
-      themeColor: form.themeColor || null,
-    };
-
-    const parsed = updateProfileSchema.safeParse(payload);
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Check your SEO fields");
-      return;
-    }
+    let ogImageUrl = form.ogImageUrl || null;
+    let twitterImageUrl = form.twitterImageUrl || null;
+    let faviconUrl = form.faviconUrl || null;
 
     try {
+      if (removeOgImage) {
+        await removeUpload(profile.id, "seo_og");
+        ogImageUrl = null;
+      } else if (pendingOgFile) {
+        const result = await replaceProfileImage({
+          profileId: profile.id,
+          context: "seo_og",
+          file: pendingOgFile,
+        });
+        ogImageUrl = result.url;
+      }
+
+      if (removeTwitterImage) {
+        await removeUpload(profile.id, "seo_twitter");
+        twitterImageUrl = null;
+      } else if (pendingTwitterFile) {
+        const result = await replaceProfileImage({
+          profileId: profile.id,
+          context: "seo_twitter",
+          file: pendingTwitterFile,
+        });
+        twitterImageUrl = result.url;
+      }
+
+      if (removeFavicon) {
+        await removeUpload(profile.id, "favicon");
+        faviconUrl = null;
+      } else if (pendingFaviconFile) {
+        const result = await replaceProfileImage({
+          profileId: profile.id,
+          context: "favicon",
+          file: pendingFaviconFile,
+        });
+        faviconUrl = result.url;
+      }
+
+      const payload = {
+        seoTitle: form.seoTitle || null,
+        seoDescription: form.seoDescription || null,
+        seoKeywords: form.seoKeywords || null,
+        seoCanonicalUrl: form.seoCanonicalUrl || null,
+        seoRobotsNoIndex: form.seoRobotsNoIndex,
+        seoRobotsNoFollow: form.seoRobotsNoFollow,
+        ogTitle: form.ogTitle || null,
+        ogDescription: form.ogDescription || null,
+        ogImageUrl,
+        ogType: form.ogType,
+        ogLocale: form.ogLocale || null,
+        twitterCard: form.twitterCard,
+        twitterTitle: form.twitterTitle || null,
+        twitterDescription: form.twitterDescription || null,
+        twitterImageUrl,
+        twitterSite: form.twitterSite || null,
+        faviconUrl,
+        themeColor: form.themeColor || null,
+      };
+
+      const parsed = updateProfileSchema.safeParse(payload);
+      if (!parsed.success) {
+        setError(parsed.error.issues[0]?.message ?? "Check your SEO fields");
+        return;
+      }
+
       await updateProfile.mutateAsync(parsed.data);
+      setPendingOgFile(null);
+      setPendingTwitterFile(null);
+      setPendingFaviconFile(null);
+      setRemoveOgImage(false);
+      setRemoveTwitterImage(false);
+      setRemoveFavicon(false);
+      if (pendingOgPreview) URL.revokeObjectURL(pendingOgPreview);
+      if (pendingTwitterPreview) URL.revokeObjectURL(pendingTwitterPreview);
+      if (pendingFaviconPreview) URL.revokeObjectURL(pendingFaviconPreview);
+      setPendingOgPreview(null);
+      setPendingTwitterPreview(null);
+      setPendingFaviconPreview(null);
       toast.success("SEO settings saved");
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Could not save SEO settings";
       setError(message);
       toast.error(message);
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -403,17 +488,28 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
             />
           </div>
 
-          <div className="space-y-2">
-            <FieldLabel
-              label="OG image URL"
-              hint="Recommended 1200×630. Paste a direct image link."
-            />
-            <Input
-              value={form.ogImageUrl}
-              onChange={(event) => patch("ogImageUrl", event.target.value)}
-              placeholder="https://example.com/og-image.jpg"
-            />
-          </div>
+          <ImageUploader
+            label="OG image"
+            hint="Used when your page is shared on social apps."
+            recommendedSize="Recommended 1200×630"
+            aspectClassName="aspect-[1200/630]"
+            disabled={!canEditSeo || saving}
+            value={removeOgImage ? null : form.ogImageUrl}
+            pendingPreview={pendingOgPreview}
+            onFileSelect={(file) => {
+              if (pendingOgPreview) URL.revokeObjectURL(pendingOgPreview);
+              setPendingOgFile(file);
+              setPendingOgPreview(URL.createObjectURL(file));
+              setRemoveOgImage(false);
+            }}
+            onRemove={() => {
+              if (pendingOgPreview) URL.revokeObjectURL(pendingOgPreview);
+              setPendingOgFile(null);
+              setPendingOgPreview(null);
+              setRemoveOgImage(true);
+              patch("ogImageUrl", "");
+            }}
+          />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
@@ -495,17 +591,28 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
             />
           </div>
 
-          <div className="space-y-2">
-            <FieldLabel
-              label="Twitter image URL"
-              hint="Falls back to OG image if empty."
-            />
-            <Input
-              value={form.twitterImageUrl}
-              onChange={(event) => patch("twitterImageUrl", event.target.value)}
-              placeholder="https://example.com/twitter-card.jpg"
-            />
-          </div>
+          <ImageUploader
+            label="Twitter image"
+            hint="Falls back to OG image if empty."
+            recommendedSize="Recommended 1200×630"
+            aspectClassName="aspect-[1200/630]"
+            disabled={!canEditSeo || saving}
+            value={removeTwitterImage ? null : form.twitterImageUrl}
+            pendingPreview={pendingTwitterPreview}
+            onFileSelect={(file) => {
+              if (pendingTwitterPreview) URL.revokeObjectURL(pendingTwitterPreview);
+              setPendingTwitterFile(file);
+              setPendingTwitterPreview(URL.createObjectURL(file));
+              setRemoveTwitterImage(false);
+            }}
+            onRemove={() => {
+              if (pendingTwitterPreview) URL.revokeObjectURL(pendingTwitterPreview);
+              setPendingTwitterFile(null);
+              setPendingTwitterPreview(null);
+              setRemoveTwitterImage(true);
+              patch("twitterImageUrl", "");
+            }}
+          />
 
           <div className="space-y-2">
             <FieldLabel
@@ -539,17 +646,28 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
         description="Favicon and theme color for browser tabs and mobile home screens."
       >
         <div className="space-y-4">
-          <div className="space-y-2">
-            <FieldLabel
-              label="Favicon URL"
-              hint="Square image, ideally 32×32 or 192×192. Paste a direct link."
-            />
-            <Input
-              value={form.faviconUrl}
-              onChange={(event) => patch("faviconUrl", event.target.value)}
-              placeholder="https://example.com/favicon.png"
-            />
-          </div>
+          <ImageUploader
+            label="Favicon"
+            hint="Shown in browser tabs and when saved to a home screen."
+            recommendedSize="Square, ideally 192×192"
+            aspectClassName="aspect-square max-w-40"
+            disabled={!canEditSeo || saving}
+            value={removeFavicon ? null : form.faviconUrl}
+            pendingPreview={pendingFaviconPreview}
+            onFileSelect={(file) => {
+              if (pendingFaviconPreview) URL.revokeObjectURL(pendingFaviconPreview);
+              setPendingFaviconFile(file);
+              setPendingFaviconPreview(URL.createObjectURL(file));
+              setRemoveFavicon(false);
+            }}
+            onRemove={() => {
+              if (pendingFaviconPreview) URL.revokeObjectURL(pendingFaviconPreview);
+              setPendingFaviconFile(null);
+              setPendingFaviconPreview(null);
+              setRemoveFavicon(true);
+              patch("faviconUrl", "");
+            }}
+          />
 
           <div className="space-y-2">
             <FieldLabel
@@ -580,7 +698,7 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
       {error ? <p className="text-sm text-clad-error">{error}</p> : null}
 
       <div className="flex items-center justify-end gap-3 max-lg:-mt-1 max-lg:pb-8 lg:pb-0">
-        <Button onClick={handleSave} disabled={updateProfile.isPending}>
+        <Button onClick={handleSave} disabled={!canEditSeo || saving || updateProfile.isPending}>
           {updateProfile.isPending ? (
             <CircleNotch className="h-4 w-4 animate-spin" />
           ) : (

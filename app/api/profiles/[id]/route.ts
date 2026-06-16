@@ -13,6 +13,7 @@ import {
 } from "@/lib/billing/plan-limits-enforcement";
 import { validateProfileUpdateForTier } from "@/lib/billing/validate-profile-update";
 import { prisma } from "@/lib/prisma";
+import { syncClearedProfileImageFields } from "@/lib/uploads/lifecycle";
 import {
   assertProfileCanPublish,
   profileAdminDisabledResponse,
@@ -133,6 +134,22 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     },
     include: profileWithBlocksInclude,
   });
+
+  await syncClearedProfileImageFields(
+    profile.id,
+    {
+      avatarUrl: profile.avatarUrl,
+      ogImageUrl: profile.ogImageUrl,
+      twitterImageUrl: profile.twitterImageUrl,
+      faviconUrl: profile.faviconUrl,
+    },
+    {
+      avatarUrl: updated.avatarUrl,
+      ogImageUrl: updated.ogImageUrl,
+      twitterImageUrl: updated.twitterImageUrl,
+      faviconUrl: updated.faviconUrl,
+    },
+  );
 
   return NextResponse.json({ profile: await serializeProfile(updated) });
 }

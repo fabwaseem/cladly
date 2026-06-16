@@ -20,6 +20,7 @@ export type ProfileSummaryDto = {
   displayName: string | null;
   profileType: ProfileType;
   bio: string | null;
+  avatarUrl: string | null;
   profession: string | null;
   professionOther: string | null;
   skinId: string;

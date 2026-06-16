@@ -1,7 +1,7 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
-import { getInitials } from "@/components/ui/avatar";
+import { SkinProfileAvatarFace } from "@/components/skins/shared/skin-profile-avatar";
 import type { SkinProps } from "@/lib/skins/types";
 
 /**
@@ -40,7 +40,7 @@ export function FormSkin({ profile }: SkinProps) {
         <div className="rounded-b-xl border border-white/10 border-t-0 bg-[#13160e] px-6 py-8 shadow-[0_24px_64px_rgba(0,0,0,0.6)] sm:px-8">
           <header className="flex items-center gap-5">
             <span
-              className="flex h-18 w-18 shrink-0 -skew-x-3 items-center justify-center rounded-xl font-display text-2xl font-extrabold text-[#0d0f0a]"
+              className="flex h-18 w-18 shrink-0 -skew-x-3 items-center justify-center overflow-hidden rounded-xl font-display text-2xl font-extrabold text-[#0d0f0a]"
               style={{
                 background:
                   "linear-gradient(135deg, var(--skin-accent), color-mix(in srgb, var(--skin-accent) 60%, #34d399))",
@@ -48,7 +48,10 @@ export function FormSkin({ profile }: SkinProps) {
                   "0 8px 32px color-mix(in srgb, var(--skin-accent) 30%, transparent)",
               }}
             >
-              {getInitials(profile.displayName)}
+              <SkinProfileAvatarFace
+                profile={profile}
+                className="flex h-full w-full skew-x-3 items-center justify-center"
+              />
             </span>
 
             <div className="min-w-0">

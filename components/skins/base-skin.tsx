@@ -1,7 +1,7 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
+import { SkinProfileAvatar } from "@/components/skins/shared/skin-profile-avatar";
 import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
-import { Avatar } from "@/components/ui/avatar";
 import type { SkinProps } from "@/lib/skins/types";
 
 /**
@@ -26,11 +26,7 @@ export function BaseSkin({ profile }: SkinProps) {
         style={{ maxWidth: "var(--skin-content-width)" }}
       >
         <div className="flex flex-col items-center text-center skin-profile-header">
-          <Avatar
-            name={profile.displayName}
-            size="lg"
-            className="skin-profile-avatar h-20 w-20 border-2 border-[var(--skin-border)] text-2xl shadow-[0_8px_32px_var(--skin-shadow)]"
-          />
+          <SkinProfileAvatar profile={profile} />
 
           <h1
             className="mt-5 text-2xl"

@@ -1,7 +1,7 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
-import { getInitials } from "@/components/ui/avatar";
+import { SkinProfileAvatarFace } from "@/components/skins/shared/skin-profile-avatar";
 import type { SkinProps } from "@/lib/skins/types";
 
 /**
@@ -37,12 +37,11 @@ export function RoundsSkin({ profile }: SkinProps) {
 
           <div className="-mt-10 px-6 pb-7 sm:px-8">
             <div className="flex items-end justify-between gap-3">
-              <span
-                className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-white bg-[#eaf1fa] font-display text-2xl font-bold shadow-[0_8px_24px_rgba(22,36,58,0.12)]"
-                style={{ color: "var(--skin-accent)" }}
-              >
-                {getInitials(profile.displayName)}
-              </span>
+              <SkinProfileAvatarFace
+                profile={profile}
+                className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-[#eaf1fa] font-display text-2xl font-bold shadow-[0_8px_24px_rgba(22,36,58,0.12)]"
+                imageClassName="rounded-xl"
+              />
 
               <span className="mb-1 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700">
                 <span className="relative flex h-2 w-2">

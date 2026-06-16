@@ -3,6 +3,8 @@ export const PADDLE_CSP = {
   scriptSrc: ["https://cdn.paddle.com"],
   styleSrc: ["https://cdn.paddle.com", "https://sandbox-cdn.paddle.com"],
   connectSrc: [
+    "https://cdn.paddle.com",
+    "https://sandbox-cdn.paddle.com",
     "https://sandbox-api.paddle.com",
     "https://api.paddle.com",
     "https://checkout-service.paddle.com",

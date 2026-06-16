@@ -1,7 +1,7 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
-import { getInitials } from "@/components/ui/avatar";
+import { SkinProfileAvatarFace } from "@/components/skins/shared/skin-profile-avatar";
 import type { SkinProps } from "@/lib/skins/types";
 
 /**
@@ -24,14 +24,17 @@ export function LensSkin({ profile }: SkinProps) {
         <header className="skin-lens-masthead text-center">
           <div className="mx-auto mb-5 flex items-center justify-center gap-3">
             <span
-              className="inline-flex h-12 w-12 items-center justify-center rounded-sm border font-display text-sm font-bold"
+              className="inline-flex h-12 w-12 items-center justify-center overflow-hidden rounded-sm border font-display text-sm font-bold"
               style={{
                 borderColor: `color-mix(in srgb, var(--skin-accent) 45%, rgba(255,255,255,0.12))`,
                 color: "var(--skin-accent)",
                 background: "rgba(255,255,255,0.03)",
               }}
             >
-              {getInitials(profile.displayName)}
+              <SkinProfileAvatarFace
+                profile={profile}
+                className="flex h-full w-full items-center justify-center"
+              />
             </span>
           </div>
 

@@ -16,7 +16,7 @@ const contentSecurityPolicy = [
   `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com ${PADDLE_CSP.styleSrc.join(" ")}`,
   "img-src 'self' blob: data: https: http:",
   "font-src 'self' data: https://fonts.gstatic.com",
-  `connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://accounts.google.com ${PADDLE_CSP.connectSrc.join(" ")}`,
+  `connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://accounts.google.com https://api.cloudinary.com ${PADDLE_CSP.connectSrc.join(" ")}`,
   `frame-src https://www.googletagmanager.com https://accounts.google.com ${EMBED_FRAME_ORIGINS.join(" ")} ${PADDLE_CSP.frameSrc.join(" ")}`,
   "object-src 'none'",
   "base-uri 'self'",

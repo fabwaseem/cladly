@@ -107,6 +107,7 @@ export default async function BioPage({ params, searchParams }: BioPageProps) {
     username: profile.username,
     displayName: profile.displayName ?? profile.username,
     bio: profile.bio,
+    avatarUrl: profile.avatarUrl,
     skinId: profile.skinId,
     hideBranding: profile.hideBranding,
     skinCustomization,

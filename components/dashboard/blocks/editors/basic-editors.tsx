@@ -7,6 +7,7 @@ import {
   TextField,
 } from "@/components/dashboard/blocks/editors/fields";
 import { AppearanceField } from "@/components/dashboard/blocks/editors/appearance-field";
+import { BlockImageField, type DeferredBlockImageProps } from "@/components/uploads/block-image-field";
 import { Button } from "@/components/ui/button";
 import type {
   BannerBlockConfig,
@@ -115,15 +116,23 @@ export function ButtonEditor({ value, onChange }: EditorProps<ButtonBlockConfig>
 
 /* ── Image ── */
 
-export function ImageEditor({ value, onChange }: EditorProps<ImageBlockConfig>) {
+export function ImageEditor({
+  value,
+  onChange,
+  imageUpload,
+  disabled,
+}: EditorProps<ImageBlockConfig> & {
+  imageUpload: DeferredBlockImageProps;
+  disabled?: boolean;
+}) {
   return (
     <div className="space-y-4">
-      <TextField
-        label="Image URL"
+      <BlockImageField
+        label="Image"
+        hint="Upload a photo or graphic for this block."
         value={value.url}
-        onChange={(url) => onChange({ ...value, url })}
-        placeholder="https://…/image.jpg"
-        hint="Paste a direct link to an image."
+        upload={{ ...imageUpload, disabled: disabled || imageUpload.disabled }}
+        aspectClassName="aspect-video"
       />
       <TextField
         label="Alt text"
@@ -258,7 +267,15 @@ export function MapEditor({ value, onChange }: EditorProps<MapBlockConfig>) {
 
 /* ── Product ── */
 
-export function ProductEditor({ value, onChange }: EditorProps<ProductBlockConfig>) {
+export function ProductEditor({
+  value,
+  onChange,
+  imageUpload,
+  disabled,
+}: EditorProps<ProductBlockConfig> & {
+  imageUpload: DeferredBlockImageProps;
+  disabled?: boolean;
+}) {
   return (
     <div className="space-y-4">
       <TextField
@@ -274,11 +291,12 @@ export function ProductEditor({ value, onChange }: EditorProps<ProductBlockConfi
         onChange={(description) => onChange({ ...value, description })}
         maxLength={200}
       />
-      <TextField
-        label="Image URL (optional)"
+      <BlockImageField
+        label="Product image (optional)"
         value={value.imageUrl ?? ""}
-        onChange={(imageUrl) => onChange({ ...value, imageUrl })}
-        placeholder="https://…/product.jpg"
+        upload={{ ...imageUpload, disabled: disabled || imageUpload.disabled }}
+        aspectClassName="aspect-square"
+        recommendedSize="Square works best"
       />
       <div className="grid grid-cols-2 gap-3">
         <TextField

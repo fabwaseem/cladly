@@ -7,6 +7,7 @@ import {
   TextAreaField,
   TextField,
 } from "@/components/dashboard/blocks/editors/fields";
+import { BlockImageField, type DeferredBlockImageProps } from "@/components/uploads/block-image-field";
 import { PlatformIcon } from "@/components/icons/platform-icon";
 import { Button } from "@/components/ui/button";
 import {
@@ -82,7 +83,22 @@ function AddItemButton({
 
 /* ── Gallery / portfolio ── */
 
-export function GalleryEditor({ value, onChange }: EditorProps<GalleryBlockConfig>) {
+export function GalleryEditor({
+  value,
+  onChange,
+  getImageUpload,
+  disabled,
+  onItemsChange,
+}: EditorProps<GalleryBlockConfig> & {
+  getImageUpload: (index: number) => DeferredBlockImageProps;
+  disabled?: boolean;
+  onItemsChange?: () => void;
+}) {
+  function updateItems(items: GalleryBlockConfig["items"]) {
+    onItemsChange?.();
+    onChange({ ...value, items });
+  }
+
   function updateItem(index: number, patch: Partial<GalleryBlockConfig["items"][number]>) {
     onChange({
       ...value,
@@ -115,13 +131,17 @@ export function GalleryEditor({ value, onChange }: EditorProps<GalleryBlockConfi
             key={index}
             title={`Image ${index + 1}`}
             onRemove={() =>
-              onChange({ ...value, items: value.items.filter((_, i) => i !== index) })
+              updateItems(value.items.filter((_, i) => i !== index))
             }
           >
-            <Input
+            <BlockImageField
+              label="Image"
               value={item.imageUrl}
-              onChange={(event) => updateItem(index, { imageUrl: event.target.value })}
-              placeholder="https://…/image.jpg"
+              upload={{
+                ...getImageUpload(index),
+                disabled: disabled || getImageUpload(index).disabled,
+              }}
+              aspectClassName="aspect-square"
             />
             <Input
               value={item.title ?? ""}
@@ -142,7 +162,7 @@ export function GalleryEditor({ value, onChange }: EditorProps<GalleryBlockConfi
         label="Add image"
         disabled={value.items.length >= 12}
         onClick={() =>
-          onChange({ ...value, items: [...value.items, { imageUrl: "", title: "", linkUrl: "" }] })
+          updateItems([...value.items, { imageUrl: "", title: "", linkUrl: "" }])
         }
       />
     </div>

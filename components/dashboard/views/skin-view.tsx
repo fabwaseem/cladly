@@ -35,15 +35,20 @@ function CustomSkinCard({
   profile,
   custom,
   isActive,
+  applyingSkinId,
+  onWear,
 }: {
   profile: ProfileDto;
   custom: ProfileDto["customSkins"][number];
   isActive: boolean;
+  applyingSkinId: string | null;
+  onWear: (skinId: string, name: string) => void;
 }) {
-  const updateProfile = useUpdateProfile();
   const queryClient = useQueryClient();
   const skinId = toCustomSkinId(custom.id);
   const baseMeta = getSkinMeta(custom.baseSkinId);
+  const isApplying = applyingSkinId === skinId;
+  const isApplyingAnother = applyingSkinId !== null && !isApplying;
   const [renameOpen, setRenameOpen] = useState(false);
   const [renameName, setRenameName] = useState(custom.name);
   const [renaming, setRenaming] = useState(false);
@@ -150,22 +155,13 @@ function CustomSkinCard({
             variant={isActive ? "secondary" : "primary"}
             size="sm"
             className="flex-1"
-            disabled={isActive || updateProfile.isPending}
+            disabled={isActive || isApplyingAnother || isApplying}
             onClick={() => {
-              if (isActive) return;
-              updateProfile.mutate(
-                { skinId },
-                {
-                  onSuccess: () => toast.success(`${custom.name} applied`),
-                  onError: (err) =>
-                    toast.error(
-                      err instanceof Error ? err.message : "Could not update skin",
-                    ),
-                },
-              );
+              if (isActive || isApplyingAnother || isApplying) return;
+              onWear(skinId, custom.name);
             }}
           >
-            {updateProfile.isPending ? (
+            {isApplying ? (
               <CircleNotch className="h-4 w-4 animate-spin" />
             ) : isActive ? (
               "Current skin"
@@ -177,7 +173,7 @@ function CustomSkinCard({
             variant="secondary"
             size="icon"
             className="h-9 w-9 shrink-0"
-            disabled={updateProfile.isPending}
+            disabled={isApplyingAnother || isApplying}
             onClick={openRenameModal}
             aria-label={`Rename ${custom.name}`}
           >
@@ -187,7 +183,7 @@ function CustomSkinCard({
             variant="secondary"
             size="icon"
             className="h-9 w-9 shrink-0"
-            disabled={updateProfile.isPending}
+            disabled={isApplyingAnother || isApplying}
             onClick={() => void handleDelete()}
             aria-label={`Delete ${custom.name}`}
           >
@@ -234,6 +230,22 @@ export function SkinPicker({ profile }: SkinViewProps) {
   const updateProfile = useUpdateProfile();
   const { canUseSkin } = usePlan();
   const { openUpgrade } = usePlanGate();
+  const [applyingSkinId, setApplyingSkinId] = useState<string | null>(null);
+
+  function wearSkin(skinId: string, successMessage: string) {
+    if (skinId === profile.skinId || applyingSkinId) return;
+
+    setApplyingSkinId(skinId);
+    updateProfile.mutate(
+      { skinId },
+      {
+        onSuccess: () => toast.success(successMessage),
+        onError: (err) =>
+          toast.error(err instanceof Error ? err.message : "Could not update skin"),
+        onSettled: () => setApplyingSkinId(null),
+      },
+    );
+  }
 
   function handleSelectBuiltin(skinId: string) {
     if (skinId === profile.skinId) return;
@@ -242,14 +254,7 @@ export function SkinPicker({ profile }: SkinViewProps) {
       return;
     }
     const skin = SKINS.find((item) => item.id === skinId);
-    updateProfile.mutate(
-      { skinId },
-      {
-        onSuccess: () => toast.success(`${skin?.name ?? "Skin"} applied`),
-        onError: (err) =>
-          toast.error(err instanceof Error ? err.message : "Could not update skin"),
-      },
-    );
+    wearSkin(skinId, `${skin?.name ?? "Skin"} applied`);
   }
 
   return (
@@ -277,6 +282,8 @@ export function SkinPicker({ profile }: SkinViewProps) {
                 profile={profile}
                 custom={custom}
                 isActive={profile.skinId === toCustomSkinId(custom.id)}
+                applyingSkinId={applyingSkinId}
+                onWear={(skinId, name) => wearSkin(skinId, `${name} applied`)}
               />
             ))}
           </div>
@@ -296,6 +303,8 @@ export function SkinPicker({ profile }: SkinViewProps) {
           {SKINS.map((skin) => {
             const isActiveBuiltin = profile.skinId === skin.id;
             const locked = !canUseSkin(skin.id) && !isActiveBuiltin;
+            const isApplying = applyingSkinId === skin.id;
+            const isApplyingAnother = applyingSkinId !== null && !isApplying;
 
             return (
               <Card
@@ -344,11 +353,12 @@ export function SkinPicker({ profile }: SkinViewProps) {
                       isActiveBuiltin ||
                       skin.comingSoon ||
                       locked ||
-                      updateProfile.isPending
+                      isApplyingAnother ||
+                      isApplying
                     }
                     onClick={() => handleSelectBuiltin(skin.id)}
                   >
-                    {updateProfile.isPending ? (
+                    {isApplying ? (
                       <CircleNotch className="h-4 w-4 animate-spin" />
                     ) : isActiveBuiltin ? (
                       "Current skin"

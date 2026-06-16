@@ -1,7 +1,7 @@
 import { SkinBlocks } from "@/components/skins/shared/skin-blocks";
 import { SkinTokenShell } from "@/components/skins/shared/skin-token-shell";
 import { SkinBrandingLink } from "@/components/skins/skin-branding-link";
-import { getInitials } from "@/components/ui/avatar";
+import { SkinProfileAvatarFace } from "@/components/skins/shared/skin-profile-avatar";
 import type { BannerBlockConfig } from "@/lib/blocks/types";
 import type { BioBlock, SkinProps } from "@/lib/skins/types";
 
@@ -82,9 +82,10 @@ export function StageSkin({ profile }: SkinProps) {
                 animation: "ssk-spin 4s linear infinite",
               }}
             />
-            <span className="absolute inset-[3px] flex items-center justify-center rounded-full bg-[#100b1c] font-display text-2xl font-bold text-white">
-              {getInitials(profile.displayName)}
-            </span>
+            <SkinProfileAvatarFace
+              profile={profile}
+              className="absolute inset-[3px] flex items-center justify-center overflow-hidden rounded-full bg-[#100b1c] font-display text-2xl font-bold text-white"
+            />
             {/* LIVE badge */}
             <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-md bg-[#f43f5e] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-white shadow-[0_0_18px_rgba(244,63,94,0.7)]">
               Live

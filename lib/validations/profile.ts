@@ -225,6 +225,7 @@ export const updateProfileSchema = z.object({
     .optional(),
   profileType: profileTypeSchema.optional(),
   bio: z.string().trim().max(180, "Bio must be 180 characters or fewer").optional(),
+  avatarUrl: optionalSeoUrlSchema,
   profession: optionalProfessionSchema,
   professionOther: optionalProfessionOtherSchema,
   skinId: z.string().trim().min(1).optional(),
