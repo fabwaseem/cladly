@@ -11,6 +11,7 @@ import {
   createBlock,
   createProfile,
   deleteBlock,
+  duplicateBlock,
   fetchProfile,
   reorderBlocks,
   setActiveProfileId,
@@ -104,6 +105,14 @@ export function useDeleteBlock() {
   const invalidate = useInvalidateProfile();
   return useMutation({
     mutationFn: deleteBlock,
+    onSuccess: invalidate,
+  });
+}
+
+export function useDuplicateBlock() {
+  const invalidate = useInvalidateProfile();
+  return useMutation({
+    mutationFn: duplicateBlock,
     onSuccess: invalidate,
   });
 }

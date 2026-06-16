@@ -130,6 +130,12 @@ export function deleteBlock(id: string) {
   });
 }
 
+export function duplicateBlock(id: string) {
+  return request<{ block: BlockDto }>(`/api/blocks/${id}/duplicate`, {
+    method: "POST",
+  });
+}
+
 export function reorderBlocks(profileId: string, ids: string[]) {
   return request<{ success: boolean }>(
     withProfileId("/api/blocks/reorder", profileId),

@@ -58,14 +58,13 @@ import {
   MAX_BLOCKS,
 } from "@/lib/blocks/registry";
 import {
-  useCreateBlock,
   useDeleteBlock,
+  useDuplicateBlock,
   useReorderBlocks,
   useUpdateBlock,
 } from "@/lib/hooks/use-profile";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import type { CreateBlockInput } from "@/lib/validations/blocks";
 
 function BlockCardContent({
   block,
@@ -353,9 +352,8 @@ export function BlockList({
   onEdit: (block: BlockDto) => void;
   onStartAdding: () => void;
 }) {
-  const createBlock = useCreateBlock();
+  const duplicateBlock = useDuplicateBlock();
   const reorderBlocks = useReorderBlocks();
-  const updateBlock = useUpdateBlock();
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
   const [sortableReady, setSortableReady] = useState(false);
   const [orderedBlocks, setOrderedBlocks] = useState(blocks);
@@ -400,22 +398,7 @@ export function BlockList({
 
     setDuplicatingId(block.id);
     try {
-      const { block: created } = await createBlock.mutateAsync({
-        type: block.type,
-        config: block.config,
-      } as CreateBlockInput);
-
-      if (!block.enabled) {
-        await updateBlock.mutateAsync({
-          id: created.id,
-          input: { enabled: false },
-        });
-      }
-
-      const ids = orderedBlocks.map((item) => item.id);
-      const index = ids.indexOf(block.id);
-      ids.splice(index + 1, 0, created.id);
-      await reorderBlocks.mutateAsync(ids);
+      await duplicateBlock.mutateAsync(block.id);
       toast.success("Block duplicated");
     } catch (err) {
       toast.error(
