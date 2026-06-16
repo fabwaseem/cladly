@@ -334,6 +334,57 @@ export function UserDetailView({ userId }: { userId: string }) {
                   />
                 </>
               ) : null}
+              {user.aiUsage ? (
+                <div className="rounded-clad-md border border-clad-border px-4 py-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-sm font-semibold text-clad-ink">AI API usage</h3>
+                    <Link
+                      href="/admin/ai-usage"
+                      className="text-xs font-medium text-clad-accent hover:underline"
+                    >
+                      View all
+                    </Link>
+                  </div>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <InfoRow
+                      label="Total requests"
+                      value={user.aiUsage.totalRequests.toLocaleString()}
+                    />
+                    <InfoRow
+                      label="Est. API cost"
+                      value={`$${user.aiUsage.totalCostUsd.toFixed(4)}`}
+                    />
+                    <InfoRow
+                      label="Tokens used"
+                      value={user.aiUsage.totalTokens.toLocaleString()}
+                    />
+                    <InfoRow
+                      label="Credits charged"
+                      value={user.aiUsage.totalCredits.toLocaleString()}
+                    />
+                  </div>
+                  {user.aiUsage.recentRequests.length > 0 ? (
+                    <div className="mt-4 space-y-2 border-t border-clad-border/70 pt-3">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-clad-ink-muted">
+                        Recent requests
+                      </p>
+                      {user.aiUsage.recentRequests.map((req) => (
+                        <div
+                          key={req.id}
+                          className="flex items-center justify-between gap-3 text-xs"
+                        >
+                          <span className="text-clad-ink">
+                            {req.feature} · {req.status}
+                          </span>
+                          <span className="text-clad-ink-muted">
+                            {formatShortDate(req.createdAt)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
               {user.subscriptions.length === 0 ? (
                 <p className="text-sm text-clad-ink-muted">No subscriptions.</p>
               ) : (

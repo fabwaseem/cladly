@@ -1,14 +1,19 @@
 import "server-only";
 
-import { isBillingEnabled } from "@/lib/billing/config";
+import type { Prisma } from "@/generated/prisma/client";
+
 import { CreditsExhaustedError } from "@/lib/billing/errors";
+import {
+  canAffordCredits,
+  computeAllowance,
+  computeRemaining,
+} from "@/lib/billing/ai-credit-math";
 import type { AiFeatureKey } from "@/lib/billing/plans";
 import {
-  AI_CREDITS_MONTHLY,
   AI_STUDIO_ROLLOVER_MAX,
   aiCreditsMonthlyForTier,
 } from "@/lib/billing/plans";
-import { getUserPlanTier } from "@/lib/billing/access";
+import { getAiCreditTier } from "@/lib/billing/access";
 import type { PlanTier } from "@/lib/billing/tiers";
 import { prisma } from "@/lib/prisma";
 
@@ -20,6 +25,15 @@ export type AiCreditStatus = {
   periodStart: Date;
   periodEnd: Date;
 };
+
+type CreditBalanceRow = {
+  creditsUsed: number;
+  rolloverCredits: number;
+  periodStart: Date;
+  periodEnd: Date;
+};
+
+type TransactionClient = Prisma.TransactionClient;
 
 function startOfUtcMonth(date: Date): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
@@ -72,15 +86,13 @@ function computeRollover(
 }
 
 async function resetBalanceForNewPeriod(
+  tx: TransactionClient,
   userId: string,
   tier: PlanTier,
   periodStart: Date,
   periodEnd: Date,
-  previousBalance: {
-    creditsUsed: number;
-    rolloverCredits: number;
-  } | null,
-): Promise<void> {
+  previousBalance: CreditBalanceRow | null,
+): Promise<CreditBalanceRow> {
   const baseAllowance = aiCreditsMonthlyForTier(tier);
   const newRollover = previousBalance
     ? computeRollover(
@@ -91,7 +103,7 @@ async function resetBalanceForNewPeriod(
       )
     : 0;
 
-  await prisma.aiCreditBalance.upsert({
+  return tx.aiCreditBalance.upsert({
     where: { userId },
     create: {
       userId,
@@ -106,13 +118,29 @@ async function resetBalanceForNewPeriod(
       creditsUsed: 0,
       rolloverCredits: newRollover,
     },
+    select: {
+      creditsUsed: true,
+      rolloverCredits: true,
+      periodStart: true,
+      periodEnd: true,
+    },
   });
 }
 
-async function syncBalancePeriod(userId: string, tier: PlanTier) {
+async function ensureCreditBalanceInTransaction(
+  tx: TransactionClient,
+  userId: string,
+  tier: PlanTier,
+): Promise<CreditBalanceRow> {
   const { periodStart, periodEnd } = await getAiCreditPeriod(userId);
-  const existing = await prisma.aiCreditBalance.findUnique({
+  const existing = await tx.aiCreditBalance.findUnique({
     where: { userId },
+    select: {
+      creditsUsed: true,
+      rolloverCredits: true,
+      periodStart: true,
+      periodEnd: true,
+    },
   });
 
   const now = new Date();
@@ -122,7 +150,8 @@ async function syncBalancePeriod(userId: string, tier: PlanTier) {
     now >= existing.periodEnd;
 
   if (periodChanged) {
-    await resetBalanceForNewPeriod(
+    return resetBalanceForNewPeriod(
+      tx,
       userId,
       tier,
       periodStart,
@@ -131,29 +160,20 @@ async function syncBalancePeriod(userId: string, tier: PlanTier) {
     );
   }
 
-  return prisma.aiCreditBalance.findUniqueOrThrow({
-    where: { userId },
-  });
+  return existing;
+}
+
+async function syncBalancePeriod(userId: string, tier: PlanTier) {
+  return prisma.$transaction((tx) =>
+    ensureCreditBalanceInTransaction(tx, userId, tier),
+  );
 }
 
 export async function getAiCreditStatus(userId: string): Promise<AiCreditStatus> {
-  if (!isBillingEnabled()) {
-    const allowance = AI_CREDITS_MONTHLY.business;
-    return {
-      allowance,
-      used: 0,
-      remaining: allowance,
-      rollover: 0,
-      periodStart: startOfUtcMonth(new Date()),
-      periodEnd: endOfUtcMonth(new Date()),
-    };
-  }
-
-  const tier = await getUserPlanTier(userId);
+  const tier = await getAiCreditTier(userId);
   const balance = await syncBalancePeriod(userId, tier);
-  const baseAllowance = aiCreditsMonthlyForTier(tier);
-  const allowance = baseAllowance + balance.rolloverCredits;
-  const remaining = Math.max(0, allowance - balance.creditsUsed);
+  const allowance = computeAllowance(tier, balance.rolloverCredits);
+  const remaining = computeRemaining(allowance, balance.creditsUsed);
 
   return {
     allowance,
@@ -169,10 +189,6 @@ export async function requireAiCredits(
   userId: string,
   cost: number,
 ): Promise<CreditsExhaustedError | null> {
-  if (!isBillingEnabled()) {
-    return null;
-  }
-
   const status = await getAiCreditStatus(userId);
   if (status.remaining < cost) {
     return new CreditsExhaustedError({
@@ -185,36 +201,92 @@ export async function requireAiCredits(
   return null;
 }
 
+export type ReserveAiCreditsResult = {
+  eventId: string;
+  cost: number;
+};
+
+export async function reserveAiCredits(
+  userId: string,
+  feature: AiFeatureKey,
+  cost: number,
+): Promise<ReserveAiCreditsResult> {
+  const tier = await getAiCreditTier(userId);
+
+  return prisma.$transaction(async (tx) => {
+    const balance = await ensureCreditBalanceInTransaction(tx, userId, tier);
+    const allowance = computeAllowance(tier, balance.rolloverCredits);
+
+    if (!canAffordCredits(allowance, balance.creditsUsed, cost)) {
+      throw new CreditsExhaustedError({
+        remaining: computeRemaining(allowance, balance.creditsUsed),
+        allowance,
+        periodEnd: balance.periodEnd,
+      });
+    }
+
+    await tx.aiCreditBalance.update({
+      where: { userId },
+      data: { creditsUsed: { increment: cost } },
+    });
+
+    const event = await tx.aiCreditEvent.create({
+      data: {
+        userId,
+        feature,
+        cost,
+        type: "charge",
+      },
+    });
+
+    return { eventId: event.id, cost };
+  });
+}
+
+export async function refundAiCredits(
+  userId: string,
+  feature: AiFeatureKey,
+  cost: number,
+): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const balance = await tx.aiCreditBalance.findUnique({
+      where: { userId },
+      select: { creditsUsed: true },
+    });
+
+    if (!balance) {
+      return;
+    }
+
+    const nextUsed = Math.max(0, balance.creditsUsed - cost);
+    await tx.aiCreditBalance.update({
+      where: { userId },
+      data: { creditsUsed: nextUsed },
+    });
+
+    await tx.aiCreditEvent.create({
+      data: {
+        userId,
+        feature,
+        cost,
+        type: "refund",
+      },
+    });
+  });
+}
+
+/** @deprecated Use reserveAiCredits via runAiChatCompletion */
 export async function consumeAiCredits(
   userId: string,
   cost: number,
   feature: AiFeatureKey,
 ): Promise<void> {
-  if (!isBillingEnabled()) {
-    return;
-  }
-
-  const tier = await getUserPlanTier(userId);
-  await syncBalancePeriod(userId, tier);
-
-  await prisma.$transaction([
-    prisma.aiCreditBalance.update({
-      where: { userId },
-      data: { creditsUsed: { increment: cost } },
-    }),
-    prisma.aiCreditEvent.create({
-      data: { userId, feature, cost },
-    }),
-  ]);
+  await reserveAiCredits(userId, feature, cost);
 }
 
 /** Reset credits when a new billing period starts (invoice.paid). */
 export async function resetAiCreditsForUser(userId: string): Promise<void> {
-  if (!isBillingEnabled()) {
-    return;
-  }
-
-  const tier = await getUserPlanTier(userId);
+  const tier = await getAiCreditTier(userId);
   const { periodStart, periodEnd } = await getAiCreditPeriod(userId);
   const existing = await prisma.aiCreditBalance.findUnique({
     where: { userId },
@@ -228,39 +300,41 @@ export async function resetAiCreditsForUser(userId: string): Promise<void> {
     return;
   }
 
-  await resetBalanceForNewPeriod(
-    userId,
-    tier,
-    periodStart,
-    periodEnd,
-    existing,
-  );
+  await prisma.$transaction(async (tx) => {
+    await resetBalanceForNewPeriod(
+      tx,
+      userId,
+      tier,
+      periodStart,
+      periodEnd,
+      existing,
+    );
+
+    await tx.aiCreditEvent.create({
+      data: {
+        userId,
+        feature: "period_reset",
+        cost: 0,
+        type: "period_reset",
+      },
+    });
+  });
 }
 
-/** Immediate credit bump on plan upgrade (Launch→Pro, Pro→Studio). */
+/** Plan upgrades no longer reset usage — allowance grows with tier only. */
 export async function applyPlanUpgradeCredits(
-  userId: string,
-  newTier: PlanTier,
+  _userId: string,
+  _newTier: PlanTier,
 ): Promise<void> {
-  if (!isBillingEnabled()) {
-    return;
-  }
+  // Intentionally no-op: creditsUsed is preserved; remaining = newAllowance - creditsUsed.
+}
 
-  const { periodStart, periodEnd } = await getAiCreditPeriod(userId);
-  await prisma.aiCreditBalance.upsert({
-    where: { userId },
-    create: {
-      userId,
-      periodStart,
-      periodEnd,
-      creditsUsed: 0,
-      rolloverCredits: 0,
-    },
-    update: {
-      periodStart,
-      periodEnd,
-      creditsUsed: 0,
-      rolloverCredits: 0,
-    },
+export async function linkCreditEventToUsageLog(
+  chargeEventId: string,
+  usageLogId: string,
+): Promise<void> {
+  await prisma.aiCreditEvent.updateMany({
+    where: { id: chargeEventId, usageLogId: null },
+    data: { usageLogId },
   });
 }

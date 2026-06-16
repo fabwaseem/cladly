@@ -15,7 +15,11 @@ import {
 import { planTierFromString, type PlanTier } from "@/lib/billing/tiers";
 import { prisma } from "@/lib/prisma";
 
-const ACTIVE_SUBSCRIPTION_STATUSES = ["active", "trialing", "past_due"] as const;
+const ACTIVE_SUBSCRIPTION_STATUSES = [
+  "active",
+  "trialing",
+  "past_due",
+] as const;
 
 export async function getUserPlanTier(userId: string): Promise<PlanTier> {
   if (!isBillingEnabled()) {
@@ -40,10 +44,21 @@ export async function getUserPlanTier(userId: string): Promise<PlanTier> {
     select: { plan: true },
   });
 
-  return user ? planTierFromString(user.plan) ?? "free" : "free";
+  return user ? (planTierFromString(user.plan) ?? "free") : "free";
 }
 
-export function checkFeatureAccess(tier: PlanTier, feature: FeatureKey): boolean {
+/** AI credits follow the real plan when billing is on; Launch limits when billing is off. */
+export async function getAiCreditTier(userId: string): Promise<PlanTier> {
+  if (!isBillingEnabled()) {
+    return "free";
+  }
+  return getUserPlanTier(userId);
+}
+
+export function checkFeatureAccess(
+  tier: PlanTier,
+  feature: FeatureKey,
+): boolean {
   if (!isBillingEnabled()) {
     return true;
   }
@@ -64,13 +79,14 @@ export async function requireFeature(userId: string, feature: FeatureKey) {
 
 export async function getBillingLimits(userId: string) {
   const tier = await getUserPlanTier(userId);
+  const aiTier = await getAiCreditTier(userId);
   return {
     tier,
     maxTotalPages: maxTotalPagesForTier(tier),
     maxPublishedPages: maxPublishedPagesForTier(tier),
     maxCustomPresets: maxCustomPresetsForTier(tier),
     maxAnalyticsDays: maxAnalyticsDaysForTier(tier),
-    aiCreditsMonthly: aiCreditsMonthlyForTier(tier),
+    aiCreditsMonthly: aiCreditsMonthlyForTier(aiTier),
   };
 }
 
@@ -94,7 +110,9 @@ export async function getMonthlyViewCount(userId: string): Promise<number> {
   });
 }
 
-export async function getProfileOwnerTier(profileId: string): Promise<PlanTier> {
+export async function getProfileOwnerTier(
+  profileId: string,
+): Promise<PlanTier> {
   const profile = await prisma.profile.findUnique({
     where: { id: profileId },
     select: { userId: true },

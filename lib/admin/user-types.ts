@@ -71,6 +71,23 @@ export type AdminUserActivityItem = {
   createdAt: string;
 };
 
+export type AdminUserAiUsageSummary = {
+  totalRequests: number;
+  totalTokens: number;
+  totalCredits: number;
+  totalCostUsd: number;
+  recentRequests: {
+    id: string;
+    feature: string;
+    model: string;
+    status: string;
+    totalTokens: number | null;
+    estimatedCostUsd: number;
+    creditsCharged: number;
+    createdAt: string;
+  }[];
+};
+
 export type AdminUserDetail = {
   id: string;
   name: string;
@@ -98,6 +115,7 @@ export type AdminUserDetail = {
     rollover: number;
     periodEnd: string | null;
   } | null;
+  aiUsage: AdminUserAiUsageSummary | null;
 };
 
 export type AdminUserAction =

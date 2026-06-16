@@ -1,4 +1,5 @@
 # Cladly Skin System Architecture
+
 ## Robust Customization + AI Skin Generation
 
 ---
@@ -12,7 +13,7 @@ You currently have 14 profession-targeted skins that are essentially **static co
 - Skin variants/sub-themes within a profession
 - Persisting customizations in the database
 
-The solution is a **two-layer token architecture**: a normalized JSON schema that describes *every* visual decision a skin can make, plus a React runtime that translates those tokens into CSS variables injected at the skin shell level. The skin component itself becomes declarative — it never hardcodes colors or fonts, only reads tokens. AI generation is just producing a valid token object from a prompt.
+The solution is a **two-layer token architecture**: a normalized JSON schema that describes _every_ visual decision a skin can make, plus a React runtime that translates those tokens into CSS variables injected at the skin shell level. The skin component itself becomes declarative — it never hardcodes colors or fonts, only reads tokens. AI generation is just producing a valid token object from a prompt.
 
 ---
 
@@ -26,6 +27,7 @@ SkinProps { profile }
 ```
 
 **Problems:**
+
 - Colors, fonts, spacing, layouts, border-radius — all hardcoded per skin
 - Adding one customization option (e.g. font choice) requires touching every skin component
 - AI generation would need to generate TSX/JSX — impossible to safely execute
@@ -64,57 +66,57 @@ Every skin expresses its full visual identity through a single `SkinTokens` obje
 
 export interface SkinColorTokens {
   // Backgrounds
-  canvas: string;          // page background
-  surface: string;         // card / panel background
-  surfaceAlt: string;      // secondary panels, hover states
-  overlay: string;         // modal overlays, frosted glass
-  
+  canvas: string; // page background
+  surface: string; // card / panel background
+  surfaceAlt: string; // secondary panels, hover states
+  overlay: string; // modal overlays, frosted glass
+
   // Text
-  ink: string;             // primary text
-  inkMuted: string;        // secondary text, labels
-  inkSubtle: string;       // placeholders, disabled
-  
+  ink: string; // primary text
+  inkMuted: string; // secondary text, labels
+  inkSubtle: string; // placeholders, disabled
+
   // Brand
-  accent: string;          // primary CTA, highlights
-  accentFg: string;        // text on accent background
-  accentMuted: string;     // tinted bg, soft highlights
-  
+  accent: string; // primary CTA, highlights
+  accentFg: string; // text on accent background
+  accentMuted: string; // tinted bg, soft highlights
+
   // Borders & Decorations
-  border: string;          // default borders
-  borderFocus: string;     // focus rings
-  grid: string;            // grid lines, subtle rules
-  
+  border: string; // default borders
+  borderFocus: string; // focus rings
+  grid: string; // grid lines, subtle rules
+
   // Semantic
-  shadow: string;          // box-shadow color (rgba)
-  glow: string;            // glow/bloom color (rgba)
+  shadow: string; // box-shadow color (rgba)
+  glow: string; // glow/bloom color (rgba)
 }
 
 export interface SkinTypographyTokens {
-  fontDisplay: string;     // Google Fonts or system font for headings
-  fontBody: string;        // body / paragraph text
-  fontMono: string;        // labels, handles, code
-  
-  scaleBase: number;       // base font size multiplier (default: 1)
-  weightDisplay: number;   // heading weight (400-900)
-  weightBody: number;      // body weight (300-500)
-  
+  fontDisplay: string; // Google Fonts or system font for headings
+  fontBody: string; // body / paragraph text
+  fontMono: string; // labels, handles, code
+
+  scaleBase: number; // base font size multiplier (default: 1)
+  weightDisplay: number; // heading weight (400-900)
+  weightBody: number; // body weight (300-500)
+
   trackingDisplay: string; // letter-spacing for headings ("-0.02em")
-  trackingLabel: string;   // letter-spacing for labels ("0.15em")
-  
-  lineHeightBody: number;  // line height (1.4-1.8)
+  trackingLabel: string; // letter-spacing for labels ("0.15em")
+
+  lineHeightBody: number; // line height (1.4-1.8)
 }
 
 export interface SkinLayoutTokens {
   avatarShape: "circle" | "rounded" | "square";
   avatarSize: "sm" | "md" | "lg";
-  
+
   blockRoundness: number; // corner radius in px, 0–32
   blockSpacing: number; // gap between blocks in px, 4–32
-  
-  contentWidth: "sm" | "md" | "lg";  // max-w of the page column
-  
+
+  contentWidth: "sm" | "md" | "lg"; // max-w of the page column
+
   headerLayout: "centered" | "left" | "split";
-  
+
   motionLevel: "none" | "subtle" | "expressive";
   // none: no transitions/animations
   // subtle: fade-in, gentle hover lift
@@ -123,21 +125,21 @@ export interface SkinLayoutTokens {
 
 export interface SkinBackgroundTokens {
   type: "solid" | "gradient" | "grid" | "noise" | "pattern";
-  gradient?: string;       // CSS gradient string (only when type=gradient)
-  patternUrl?: string;     // SVG data URI for pattern (type=pattern)
-  noiseOpacity?: number;   // 0–1 (type=noise)
-  gridSize?: number;       // px grid cell size (type=grid)
+  gradient?: string; // CSS gradient string (only when type=gradient)
+  patternUrl?: string; // SVG data URI for pattern (type=pattern)
+  noiseOpacity?: number; // 0–1 (type=noise)
+  gridSize?: number; // px grid cell size (type=grid)
 }
 
 export interface SkinTokens {
-  id: string;              // e.g. "base", "terminal", "atelier"
-  version: number;         // schema version for migrations
-  
+  id: string; // e.g. "base", "terminal", "atelier"
+  version: number; // schema version for migrations
+
   colors: SkinColorTokens;
   typography: SkinTypographyTokens;
   layout: SkinLayoutTokens;
   background: SkinBackgroundTokens;
-  
+
   // Skin-specific overrides that don't fit the generic schema
   // (use sparingly — prefer the schema)
   custom?: Record<string, string>;
@@ -215,10 +217,10 @@ import type { UserSkinCustomization } from "@/db/schema";
  */
 export function resolveTokens(
   skinDefaults: SkinTokens,
-  userCustomization?: Partial<UserSkinCustomization> | null
+  userCustomization?: Partial<UserSkinCustomization> | null,
 ): SkinTokens {
   if (!userCustomization) return skinDefaults;
-  
+
   return {
     ...skinDefaults,
     colors: { ...skinDefaults.colors, ...userCustomization.colors },
@@ -234,43 +236,45 @@ export function resolveTokens(
  */
 export function tokensToCssVars(tokens: SkinTokens): Record<string, string> {
   const { colors: c, typography: t, layout: l, background: bg } = tokens;
-  
+
   return {
     // Colors
-    "--skin-canvas":       c.canvas,
-    "--skin-surface":      c.surface,
-    "--skin-surface-alt":  c.surfaceAlt,
-    "--skin-overlay":      c.overlay,
-    "--skin-ink":          c.ink,
-    "--skin-ink-muted":    c.inkMuted,
-    "--skin-ink-subtle":   c.inkSubtle,
-    "--skin-accent":       c.accent,
-    "--skin-accent-fg":    c.accentFg,
+    "--skin-canvas": c.canvas,
+    "--skin-surface": c.surface,
+    "--skin-surface-alt": c.surfaceAlt,
+    "--skin-overlay": c.overlay,
+    "--skin-ink": c.ink,
+    "--skin-ink-muted": c.inkMuted,
+    "--skin-ink-subtle": c.inkSubtle,
+    "--skin-accent": c.accent,
+    "--skin-accent-fg": c.accentFg,
     "--skin-accent-muted": c.accentMuted,
-    "--skin-border":       c.border,
+    "--skin-border": c.border,
     "--skin-border-focus": c.borderFocus,
-    "--skin-grid":         c.grid,
-    "--skin-shadow":       c.shadow,
-    "--skin-glow":         c.glow,
-    
+    "--skin-grid": c.grid,
+    "--skin-shadow": c.shadow,
+    "--skin-glow": c.glow,
+
     // Typography
-    "--skin-font-display":     t.fontDisplay,
-    "--skin-font-body":        t.fontBody,
-    "--skin-font-mono":        t.fontMono,
-    "--skin-weight-display":   String(t.weightDisplay),
-    "--skin-weight-body":      String(t.weightBody),
+    "--skin-font-display": t.fontDisplay,
+    "--skin-font-body": t.fontBody,
+    "--skin-font-mono": t.fontMono,
+    "--skin-weight-display": String(t.weightDisplay),
+    "--skin-weight-body": String(t.weightBody),
     "--skin-tracking-display": t.trackingDisplay,
-    "--skin-tracking-label":   t.trackingLabel,
+    "--skin-tracking-label": t.trackingLabel,
     "--skin-line-height-body": String(t.lineHeightBody),
-    
+
     // Layout (exposed as CSS vars for container queries / responsive)
     "--skin-block-radius": blockRoundnessToRadius(l.blockRoundness),
     "--skin-block-gap": blockSpacingToGap(l.blockSpacing),
     "--skin-block-padding": "14px 20px",
     "--skin-content-width": contentWidthToValue(l.contentWidth),
-    
+
     // Background
-    ...(bg.type === "grid" ? { "--skin-grid-size": `${bg.gridSize ?? 48}px` } : {}),
+    ...(bg.type === "grid"
+      ? { "--skin-grid-size": `${bg.gridSize ?? 48}px` }
+      : {}),
     ...(bg.gradient ? { "--skin-gradient": bg.gradient } : {}),
   };
 }
@@ -315,7 +319,7 @@ export function BaseSkin({ profile }: SkinProps) {
         backgroundImage:
           tokens.background.type === "grid"
             ? "linear-gradient(var(--skin-grid) 1px, transparent 1px), linear-gradient(90deg, var(--skin-grid) 1px, transparent 1px)"
-            : tokens.background.gradient ?? "none",
+            : (tokens.background.gradient ?? "none"),
         backgroundSize:
           tokens.background.type === "grid"
             ? "var(--skin-grid-size) var(--skin-grid-size)"
@@ -335,9 +339,11 @@ export function BaseSkin({ profile }: SkinProps) {
             size={tokens.layout.avatarSize}
             style={{
               borderRadius:
-                tokens.layout.avatarShape === "circle" ? "50%"
-                : tokens.layout.avatarShape === "rounded" ? "16px"
-                : "0",
+                tokens.layout.avatarShape === "circle"
+                  ? "50%"
+                  : tokens.layout.avatarShape === "rounded"
+                    ? "16px"
+                    : "0",
               borderColor: "var(--skin-border)",
               boxShadow: `0 8px 32px var(--skin-shadow)`,
             }}
@@ -400,13 +406,15 @@ CREATE TABLE skin_customizations (
 // db/schema.ts
 export const skinCustomizations = pgTable("skin_customizations", {
   id: uuid("id").primaryKey().defaultRandom(),
-  profileId: uuid("profile_id").notNull().references(() => profiles.id),
+  profileId: uuid("profile_id")
+    .notNull()
+    .references(() => profiles.id),
   skinId: text("skin_id").notNull(),
   colors: jsonb("colors").$type<Partial<SkinColorTokens>>(),
   typography: jsonb("typography").$type<Partial<SkinTypographyTokens>>(),
   layout: jsonb("layout").$type<Partial<SkinLayoutTokens>>(),
   background: jsonb("background").$type<Partial<SkinBackgroundTokens>>(),
-  source: text("source").default("user"),  // 'user' | 'ai_generated' | 'preset'
+  source: text("source").default("user"), // 'user' | 'ai_generated' | 'preset'
   label: text("label"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -466,7 +474,7 @@ function onTokenChange(partial: Partial<SkinTokens>) {
   const cssVars = tokensToCssVars(merged);
   previewIframe.current?.contentWindow?.postMessage(
     { type: "SKIN_TOKEN_UPDATE", cssVars },
-    "*"
+    "*",
   );
 }
 ```
@@ -500,22 +508,22 @@ Not every token should be exposed in the UI — too many options paralyze users.
 
 export interface SkinCustomizerConfig {
   skinId: string;
-  
+
   // Which color tokens are user-editable (shown in UI)
   editableColors: (keyof SkinColorTokens)[];
-  
+
   // Curated font options for this skin (don't expose all Google Fonts)
   fontOptions: {
     role: "display" | "body" | "mono";
     choices: { label: string; value: string; preview?: string }[];
   }[];
-  
+
   // Which layout options are exposed
   editableLayout: (keyof SkinLayoutTokens)[];
-  
+
   // Whether background type can be changed
   editableBackground: boolean;
-  
+
   // Preset themes for this skin (quick-apply full token sets)
   presets?: { label: string; tokens: Partial<SkinTokens>; preview: string }[];
 }
@@ -569,11 +577,11 @@ export type PlanTier = "free" | "pro" | "business";
 
 export interface SkinAccessRules {
   // Which tokens are editable per plan
-  colorEditing: PlanTier;        // pro+
-  fontEditing: PlanTier;         // pro+
-  layoutEditing: PlanTier;       // pro+
-  backgroundType: PlanTier;      // pro+ (gradient/noise/pattern)
-  aiGeneration: PlanTier;        // pro+
+  colorEditing: PlanTier; // pro+
+  fontEditing: PlanTier; // pro+
+  layoutEditing: PlanTier; // pro+
+  backgroundType: PlanTier; // pro+ (gradient/noise/pattern)
+  aiGeneration: PlanTier; // pro+
   saveMultiplePresets: PlanTier; // business
 }
 
@@ -672,7 +680,7 @@ Rules:
 
 export async function generateSkinTokens(
   description: string,
-  activeSkin: SkinTokens
+  activeSkin: SkinTokens,
 ): Promise<Partial<SkinTokens>> {
   const response = await fetch("/api/skins/ai-generate", {
     method: "POST",
@@ -689,21 +697,22 @@ export async function generateSkinTokens(
 ```typescript
 // app/api/skins/ai-generate/route.ts
 
-import { anthropic } from "@anthropic-ai/sdk";  // or your AI provider
+import { anthropic } from "@anthropic-ai/sdk"; // or your AI provider
 import { SkinTokensPartialSchema } from "@/lib/skins/tokens-schema";
 
 export async function POST(req: Request) {
   const { description, skinId } = await req.json();
-  
+
   const message = await anthropic.messages.create({
     model: "claude-sonnet-4-6",
-    max_tokens: 1024,
+    max_completion_tokens: 1024,
     system: GENERATE_SYSTEM_PROMPT,
     messages: [{ role: "user", content: description }],
   });
-  
-  const raw = message.content[0].type === "text" ? message.content[0].text : "{}";
-  
+
+  const raw =
+    message.content[0].type === "text" ? message.content[0].text : "{}";
+
   try {
     const parsed = JSON.parse(raw.trim());
     const validated = SkinTokensPartialSchema.parse(parsed);
@@ -726,59 +735,69 @@ import { z } from "zod";
 
 const ColorSchema = z.string().regex(/^(#[0-9a-fA-F]{3,8}|rgba?\(|hsl)/);
 
-export const SkinColorTokensSchema = z.object({
-  canvas: ColorSchema.optional(),
-  surface: ColorSchema.optional(),
-  surfaceAlt: ColorSchema.optional(),
-  overlay: ColorSchema.optional(),
-  ink: ColorSchema.optional(),
-  inkMuted: ColorSchema.optional(),
-  inkSubtle: ColorSchema.optional(),
-  accent: ColorSchema.optional(),
-  accentFg: ColorSchema.optional(),
-  accentMuted: ColorSchema.optional(),
-  border: ColorSchema.optional(),
-  borderFocus: ColorSchema.optional(),
-  grid: ColorSchema.optional(),
-  shadow: ColorSchema.optional(),
-  glow: ColorSchema.optional(),
-}).partial();
+export const SkinColorTokensSchema = z
+  .object({
+    canvas: ColorSchema.optional(),
+    surface: ColorSchema.optional(),
+    surfaceAlt: ColorSchema.optional(),
+    overlay: ColorSchema.optional(),
+    ink: ColorSchema.optional(),
+    inkMuted: ColorSchema.optional(),
+    inkSubtle: ColorSchema.optional(),
+    accent: ColorSchema.optional(),
+    accentFg: ColorSchema.optional(),
+    accentMuted: ColorSchema.optional(),
+    border: ColorSchema.optional(),
+    borderFocus: ColorSchema.optional(),
+    grid: ColorSchema.optional(),
+    shadow: ColorSchema.optional(),
+    glow: ColorSchema.optional(),
+  })
+  .partial();
 
-export const SkinTypographyTokensSchema = z.object({
-  fontDisplay: z.string().optional(),
-  fontBody: z.string().optional(),
-  fontMono: z.string().optional(),
-  scaleBase: z.number().min(0.8).max(1.4).optional(),
-  weightDisplay: z.number().min(300).max(900).optional(),
-  weightBody: z.number().min(300).max(600).optional(),
-  trackingDisplay: z.string().optional(),
-  trackingLabel: z.string().optional(),
-  lineHeightBody: z.number().min(1.2).max(2).optional(),
-}).partial();
+export const SkinTypographyTokensSchema = z
+  .object({
+    fontDisplay: z.string().optional(),
+    fontBody: z.string().optional(),
+    fontMono: z.string().optional(),
+    scaleBase: z.number().min(0.8).max(1.4).optional(),
+    weightDisplay: z.number().min(300).max(900).optional(),
+    weightBody: z.number().min(300).max(600).optional(),
+    trackingDisplay: z.string().optional(),
+    trackingLabel: z.string().optional(),
+    lineHeightBody: z.number().min(1.2).max(2).optional(),
+  })
+  .partial();
 
-export const SkinLayoutTokensSchema = z.object({
-  avatarShape: z.enum(["circle", "rounded", "square"]).optional(),
-  avatarSize: z.enum(["sm", "md", "lg"]).optional(),
-  blockRoundness: z.number().min(0).max(32).optional(),
-  blockSpacing: z.number().min(4).max(32).optional(),
-  contentWidth: z.enum(["sm", "md", "lg"]).optional(),
-  headerLayout: z.enum(["centered", "left", "split"]).optional(),
-  motionLevel: z.enum(["none", "subtle", "expressive"]).optional(),
-}).partial();
+export const SkinLayoutTokensSchema = z
+  .object({
+    avatarShape: z.enum(["circle", "rounded", "square"]).optional(),
+    avatarSize: z.enum(["sm", "md", "lg"]).optional(),
+    blockRoundness: z.number().min(0).max(32).optional(),
+    blockSpacing: z.number().min(4).max(32).optional(),
+    contentWidth: z.enum(["sm", "md", "lg"]).optional(),
+    headerLayout: z.enum(["centered", "left", "split"]).optional(),
+    motionLevel: z.enum(["none", "subtle", "expressive"]).optional(),
+  })
+  .partial();
 
-export const SkinBackgroundSchema = z.object({
-  type: z.enum(["solid", "gradient", "grid", "noise", "pattern"]).optional(),
-  gradient: z.string().optional(),
-  gridSize: z.number().min(16).max(128).optional(),
-  noiseOpacity: z.number().min(0).max(1).optional(),
-}).partial();
+export const SkinBackgroundSchema = z
+  .object({
+    type: z.enum(["solid", "gradient", "grid", "noise", "pattern"]).optional(),
+    gradient: z.string().optional(),
+    gridSize: z.number().min(16).max(128).optional(),
+    noiseOpacity: z.number().min(0).max(1).optional(),
+  })
+  .partial();
 
-export const SkinTokensPartialSchema = z.object({
-  colors: SkinColorTokensSchema.optional(),
-  typography: SkinTypographyTokensSchema.optional(),
-  layout: SkinLayoutTokensSchema.optional(),
-  background: SkinBackgroundSchema.optional(),
-}).partial();
+export const SkinTokensPartialSchema = z
+  .object({
+    colors: SkinColorTokensSchema.optional(),
+    typography: SkinTypographyTokensSchema.optional(),
+    layout: SkinLayoutTokensSchema.optional(),
+    background: SkinBackgroundSchema.optional(),
+  })
+  .partial();
 ```
 
 ---
@@ -786,6 +805,7 @@ export const SkinTokensPartialSchema = z.object({
 ## Part 10: Migration Path (Phased Rollout)
 
 ### Phase 1 — Foundation (Week 1–2)
+
 - [ ] Define `SkinTokens` interface
 - [ ] Write `resolveTokens()` and `tokensToCssVars()`
 - [ ] Create `.tokens.ts` files for all 14 existing skins (extract their current values)
@@ -796,6 +816,7 @@ export const SkinTokensPartialSchema = z.object({
 **At the end of Phase 1: zero visible change, but architecture is in place.**
 
 ### Phase 2 — Customizer UI (Week 3–4)
+
 - [ ] Build `<SkinCustomizer>` sidebar (Pro gate)
 - [ ] Implement color pickers with live preview via postMessage
 - [ ] Block shape picker
@@ -804,6 +825,7 @@ export const SkinTokensPartialSchema = z.object({
 - [ ] Free user preset picker (no freeform editing)
 
 ### Phase 3 — AI Generation (Week 5–6)
+
 - [ ] Write Zod schemas for validation
 - [ ] Build `/api/skins/ai-generate` route
 - [ ] Build AI generation UI in customizer
@@ -812,6 +834,7 @@ export const SkinTokensPartialSchema = z.object({
 - [ ] Build "Regenerate" and "Refine" flows
 
 ### Phase 4 — Advanced (Week 7+)
+
 - [ ] Per-skin preset gallery (community/featured looks)
 - [ ] Export skin as shareable URL (token state encoded in base64 query param)
 - [ ] Business plan: save multiple named presets, switch between them
@@ -821,16 +844,16 @@ export const SkinTokensPartialSchema = z.object({
 
 ## Summary: Key Decisions
 
-| Decision | Choice | Why |
-|---|---|---|
-| Token format | TypeScript interface + Zod | Type safety + runtime validation |
-| Runtime injection | CSS variables via `style={{}}` | No build step, instant preview, SSR-compatible |
-| AI output format | Partial JSON token object | Safe, validated, sandboxed — no code execution |
-| Font loading | On-demand Google Fonts link injection | No bundle bloat, instant on selection |
-| Customization scope per skin | Declared in `SkinCustomizerConfig` | Prevents "too many options" UX problem |
-| Validation | Zod before any DB write or render | Prevents injection, invalid CSS, AI hallucinations |
-| Plan gating | Freeform edit = Pro, presets = Free | Clear upsell moment, free users still get value |
+| Decision                     | Choice                                | Why                                                |
+| ---------------------------- | ------------------------------------- | -------------------------------------------------- |
+| Token format                 | TypeScript interface + Zod            | Type safety + runtime validation                   |
+| Runtime injection            | CSS variables via `style={{}}`        | No build step, instant preview, SSR-compatible     |
+| AI output format             | Partial JSON token object             | Safe, validated, sandboxed — no code execution     |
+| Font loading                 | On-demand Google Fonts link injection | No bundle bloat, instant on selection              |
+| Customization scope per skin | Declared in `SkinCustomizerConfig`    | Prevents "too many options" UX problem             |
+| Validation                   | Zod before any DB write or render     | Prevents injection, invalid CSS, AI hallucinations |
+| Plan gating                  | Freeform edit = Pro, presets = Free   | Clear upsell moment, free users still get value    |
 
 ---
 
-*Generated for Cladly — cladly.bio*
+_Generated for Cladly — cladly.bio_

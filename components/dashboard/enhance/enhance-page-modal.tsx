@@ -30,6 +30,7 @@ import {
 } from "@/lib/page-enhancement/client";
 import type { PageEnhancementSuggestion } from "@/lib/page-enhancement/types";
 import { PROFILE_QUERY_KEY } from "@/lib/hooks/use-profile";
+import { PLAN_QUERY_KEY } from "@/lib/hooks/use-plan";
 
 type EnhanceStep = "input" | "generating" | "preview";
 
@@ -97,6 +98,7 @@ export function EnhancePageModal({
       setSuggestion(result);
       onPreviewChange(result);
       setStep("preview");
+      await queryClient.invalidateQueries({ queryKey: PLAN_QUERY_KEY });
     } catch (err) {
       const code =
         err instanceof AiGenerateClientError ? err.code : "generation_failed";

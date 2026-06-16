@@ -116,12 +116,12 @@ const META: { [T in BlockType]: BlockMeta<T> } = {
       buyUrl: "",
     },
   },
-  calendar: {
-    type: "calendar",
-    name: "Calendar",
-    description: "Let visitors book time via Calendly or Cal.com.",
+  embed: {
+    type: "embed",
+    name: "Embed",
+    description: "Embed any page in an iframe — booking, forms, and more.",
     category: "commerce",
-    defaultConfig: { url: "", mode: "link" },
+    defaultConfig: { url: "" },
   },
   social: {
     type: "social",
@@ -246,8 +246,8 @@ export function blockDisplayTitle(block: BlockData): string {
       return block.config.label || block.config.address || "Map";
     case "product":
       return block.config.title ? `Product — ${block.config.title}` : "Product";
-    case "calendar":
-      return block.config.title || "Calendar";
+    case "embed":
+      return block.config.title || "Embed";
     case "social":
       return "Social Icons";
     case "faq":
@@ -300,7 +300,7 @@ export function blockSummary(block: BlockData): string {
       return block.config.address;
     case "product":
       return `${block.config.currency} ${block.config.price}`;
-    case "calendar":
+    case "embed":
       return stripProtocol(block.config.url);
     case "social":
       return `${block.config.items.length} ${block.config.items.length === 1 ? "profile" : "profiles"}`;

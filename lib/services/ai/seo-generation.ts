@@ -2,6 +2,7 @@ import "server-only";
 
 import { ZodError } from "zod";
 
+import { AI_CREDIT_COSTS } from "@/lib/billing/plans";
 import { coerceSeoAiPayload } from "@/lib/seo-generation/ai-normalize";
 import type { SeoGenerationContext } from "@/lib/seo-generation/context";
 import {
@@ -14,12 +15,8 @@ import {
   writeAiGenerationDebugLog,
   type AiGenerationLogStage,
 } from "./ai-generation-debug-log";
-import {
-  AiGenerationError,
-  AiNotConfiguredError,
-  getOpenAIModel,
-  requireOpenAIClient,
-} from "./openai";
+import { AiGenerationError, AiNotConfiguredError } from "./openai";
+import { runAiChatCompletion } from "./run-chat-completion";
 import {
   buildSeoGenerationUserMessage,
   SEO_GENERATION_SYSTEM_PROMPT,
@@ -75,76 +72,77 @@ function parseJsonContent(raw: string): unknown {
   try {
     return JSON.parse(candidate);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "JSON.parse failed";
+    const message =
+      error instanceof Error ? error.message : "JSON.parse failed";
     throw new AiGenerationError("invalid_json", message);
   }
 }
 
 export async function generateSeoFromProfile(
+  userId: string,
   context: SeoGenerationContext,
   instructions?: string,
 ): Promise<SeoGenerationSuggestion> {
-  const client = requireOpenAIClient();
-  const model = getOpenAIModel();
   const userMessage = buildSeoGenerationUserMessage(context, instructions);
   const logContext: GenerationContext = {
     profileId: context.profileId,
     username: context.username,
-    model,
+    model: "gpt-5.4-mini",
   };
 
-  let completion;
   try {
-    completion = await client.chat.completions.create({
-      model,
-      response_format: { type: "json_object" },
+    return await runAiChatCompletion({
+      userId,
+      feature: "aiSeo",
+      creditCost: AI_CREDIT_COSTS.aiSeo,
       temperature: 0.65,
-      max_tokens: 2048,
+      maxCompletionTokens: 2048,
+      metadata: {
+        profileId: context.profileId,
+        username: context.username,
+      },
       messages: [
         { role: "system", content: SEO_GENERATION_SYSTEM_PROMPT },
         { role: "user", content: userMessage },
       ],
+      parse: (content) => {
+        logContext.rawContent = content;
+
+        let parsed: unknown;
+        try {
+          parsed = parseJsonContent(content);
+        } catch (error) {
+          if (error instanceof AiGenerationError && error.code === "invalid_json") {
+            void logGenerationFailure("json_parse", logContext, {
+              parseError: error.message,
+            });
+          }
+          throw error;
+        }
+
+        parsed = coerceSeoAiPayload(parsed);
+
+        try {
+          const validated = seoGenerationAiResponseSchema.parse(parsed);
+          return normalizeSeoGeneration(validated);
+        } catch (error) {
+          if (error instanceof ZodError) {
+            void logGenerationFailure("zod_validation", logContext, {
+              zodIssues: error.issues,
+              parseError: error.message,
+            });
+            throw new AiGenerationError("invalid_json", error.message);
+          }
+          throw error;
+        }
+      },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "OpenAI request failed";
-    await logGenerationFailure("upstream_error", logContext, { upstreamError: message });
-    throw new AiGenerationError("upstream_error", message);
-  }
-
-  const content = completion.choices[0]?.message?.content;
-  if (!content?.trim()) {
-    logContext.rawContent = content ?? "";
-    await logGenerationFailure("empty_response", logContext);
-    throw new AiGenerationError("empty_response", "Model returned no content");
-  }
-
-  logContext.rawContent = content;
-
-  let parsed: unknown;
-  try {
-    parsed = parseJsonContent(content);
-  } catch (error) {
-    if (error instanceof AiGenerationError && error.code === "invalid_json") {
-      await logGenerationFailure("json_parse", logContext, { parseError: error.message });
-    }
-    throw error;
-  }
-
-  parsed = coerceSeoAiPayload(parsed);
-
-  let validated;
-  try {
-    validated = seoGenerationAiResponseSchema.parse(parsed);
-  } catch (error) {
-    if (error instanceof ZodError) {
-      await logGenerationFailure("zod_validation", logContext, {
-        zodIssues: error.issues,
-        parseError: error.message,
+    if (error instanceof AiGenerationError && error.code === "upstream_error") {
+      await logGenerationFailure("upstream_error", logContext, {
+        upstreamError: error.message,
       });
-      throw new AiGenerationError("invalid_json", error.message);
     }
     throw error;
   }
-
-  return normalizeSeoGeneration(validated);
 }

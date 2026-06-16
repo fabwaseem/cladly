@@ -40,7 +40,6 @@ export function usePlan() {
 
   function canAffordAi(feature: AiFeatureKey): boolean {
     if (!aiEnabled) return false;
-    if (!billingEnabled) return true;
     const cost = AI_CREDIT_COSTS[feature];
     return (status?.usage.aiCreditsRemaining ?? 0) >= cost;
   }

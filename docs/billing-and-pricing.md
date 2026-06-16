@@ -14,7 +14,7 @@ Canonical reference for plan tiers, feature gates, AI credits, Stripe integratio
 | `pro` | **Pro** | $9/mo | $86/yr | Creators growing audience |
 | `business` | **Studio** | $24/mo | $230/yr | Agencies, multi-brand |
 
-During beta, set `BILLING_ENABLED=false` — all features remain unlocked.
+During beta, set `BILLING_ENABLED=false` — all **feature gates** unlock (treated as Studio), but **AI credits stay on Launch limits (5/month)**. Credit tracking, reservation, and monthly resets still run.
 
 ---
 
@@ -107,7 +107,7 @@ Internal plan ID `business` maps to marketing name **Studio**. Env vars keep `BU
 
 ### Plan resolution
 
-1. If `BILLING_ENABLED=false` → treat as **business** (all features unlocked)
+1. If `BILLING_ENABLED=false` → treat as **business** for feature gates; AI credits use **free** tier (5/month)
 2. Else: active/trialing/past_due `Subscription` wins
 3. Else: `User.plan` (default `free`)
 
@@ -155,4 +155,4 @@ if (creditsDenied) return creditsExhaustedResponse(creditsDenied);
 - [ ] Upgrade Pro → Studio prorates; credits bump to 300
 - [ ] Views always tracked (no view caps)
 - [ ] Studio Insight shows All time
-- [ ] `BILLING_ENABLED=false` bypasses all gates
+- [ ] `BILLING_ENABLED=false` unlocks feature gates; AI credits remain at Launch (5/mo)

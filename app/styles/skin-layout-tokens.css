@@ -38,8 +38,8 @@
   [data-skin-shell] .skin-blocks-root .bio-block[data-block-type="button"] > a,
   [data-skin-shell]
     .skin-blocks-root
-    .bio-block[data-block-type="calendar"]
-    > a,
+    .bio-block[data-block-type="embed"]
+    .clad-embed-frame,
   [data-skin-shell]
     .skin-blocks-root
     .bio-block[data-block-type="download"]
@@ -65,12 +65,6 @@
     .bio-block[data-block-variant="default"]:not(
       [data-block-appearance="underline"]
     )[data-block-type="button"]
-    > a,
-  [data-skin-shell]
-    .skin-blocks-root
-    .bio-block[data-block-variant="default"]:not(
-      [data-block-appearance="underline"]
-    )[data-block-type="calendar"]
     > a,
   [data-skin-shell]
     .skin-blocks-root

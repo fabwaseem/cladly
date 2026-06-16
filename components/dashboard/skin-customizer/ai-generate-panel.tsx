@@ -1,9 +1,11 @@
 "use client";
 
 import { ArrowsClockwise, CircleNotch, Sparkle } from "@phosphor-icons/react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { PLAN_QUERY_KEY } from "@/lib/hooks/use-plan";
 import {
   AI_STYLE_PRESET_SAMPLE_SIZE,
   pickRandomStylePresets,
@@ -28,6 +30,7 @@ export function AiGeneratePanel({
   disabled = false,
   onGenerated,
 }: AiGeneratePanelProps) {
+  const queryClient = useQueryClient();
   const [prompt, setPrompt] = useState("");
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,6 +48,7 @@ export function AiGeneratePanel({
     try {
       const tokens = await generateSkinTokensClient(text, skinId);
       onGenerated(tokens, text);
+      await queryClient.invalidateQueries({ queryKey: PLAN_QUERY_KEY });
     } catch (err) {
       const code =
         err instanceof AiGenerateClientError ? err.code : "generation_failed";

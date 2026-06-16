@@ -1,4 +1,4 @@
-/* Shared ghost / underline for action blocks (link, button, product, calendar, download, groups) */
+/* Shared ghost / underline for action blocks (link, button, product, download, groups) */
 
 @layer utilities {
   .skin-blocks-root .bio-block[data-block-appearance="ghost"] > a:hover,

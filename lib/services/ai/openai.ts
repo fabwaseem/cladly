@@ -49,5 +49,5 @@ export function requireOpenAIClient(): OpenAI {
 }
 
 export function getOpenAIModel(): string {
-  return process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini";
+  return process.env.OPENAI_MODEL?.trim() || "gpt-5.4-mini";
 }

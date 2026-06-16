@@ -71,5 +71,5 @@ export async function generateSkinTokensClient(
 }
 
 /** @deprecated Use lib/services/ai/skin-generation-prompt */
-export { SKIN_GENERATION_SYSTEM_PROMPT as GENERATE_SYSTEM_PROMPT } from "@/lib/services/ai/skin-generation-prompt";
+export { buildSkinGenerationSystemPrompt as buildGenerationSystemPrompt } from "@/lib/services/ai/skin-generation-prompt";
 export { buildSkinGenerationUserMessage as buildGenerationUserMessage } from "@/lib/services/ai/skin-generation-prompt";

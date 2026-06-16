@@ -38,7 +38,6 @@
 
   .skin-blocks-root .bio-block[data-block-type="link"] > a,
   .skin-blocks-root .bio-block[data-block-type="button"] > a,
-  .skin-blocks-root .bio-block[data-block-type="calendar"] > a,
   .skin-blocks-root .bio-block[data-block-type="download"] > a,
   .skin-blocks-root .bio-block[data-block-type="product"] > a,
   .skin-blocks-root .clad-link-group,
@@ -84,10 +83,6 @@
   .skin-blocks-root:not([data-skin="skin.terminal"]):not(
       [data-skin="skin.lens"]
     )
-    .skin-block-cell:has(.bio-block[data-block-type="calendar"] > a),
-  .skin-blocks-root:not([data-skin="skin.terminal"]):not(
-      [data-skin="skin.lens"]
-    )
     .skin-block-cell:has(.bio-block[data-block-type="download"] > a),
   .skin-blocks-root:not([data-skin="skin.terminal"]):not(
       [data-skin="skin.lens"]
@@ -108,10 +103,6 @@
       [data-skin="skin.lens"]
     )
     .skin-block-cell:has(.bio-block[data-block-type="button"] > a):hover,
-  .skin-blocks-root:not([data-skin="skin.terminal"]):not(
-      [data-skin="skin.lens"]
-    )
-    .skin-block-cell:has(.bio-block[data-block-type="calendar"] > a):hover,
   .skin-blocks-root:not([data-skin="skin.terminal"]):not(
       [data-skin="skin.lens"]
     )
@@ -166,7 +157,6 @@
   }
 
   [data-skin="skin.terminal"] .bio-block[data-block-type="link"] > a,
-  [data-skin="skin.terminal"] .bio-block[data-block-type="calendar"] > a,
   [data-skin="skin.terminal"] .bio-block[data-block-type="download"] > a,
   [data-skin="skin.terminal"] .bio-block[data-block-type="product"] > a {
     justify-content: flex-start;
@@ -239,7 +229,6 @@
   [data-skin="skin.terminal"]
     .bio-block[data-block-type="linkGroup"]
     .clad-link-group-row:hover,
-  [data-skin="skin.terminal"] .bio-block[data-block-type="calendar"] > a:hover,
   [data-skin="skin.terminal"] .bio-block[data-block-type="download"] > a:hover,
   [data-skin="skin.terminal"] .bio-block[data-block-type="product"] > a:hover {
     color: var(--clad-accent);

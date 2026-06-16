@@ -7,7 +7,7 @@ import { BlockIcon } from "@/components/dashboard/blocks/block-icon";
 import {
   BannerEditor,
   ButtonEditor,
-  CalendarEditor,
+  EmbedEditor,
   ContactEditor,
   CountdownEditor,
   DividerEditor,
@@ -57,7 +57,7 @@ import type {
   BlockType,
   ButtonBlockConfig,
   ButtonGroupBlockConfig,
-  CalendarBlockConfig,
+  EmbedBlockConfig,
   ContactBlockConfig,
   CountdownBlockConfig,
   DividerBlockConfig,
@@ -332,8 +332,8 @@ export function BlockEditorModal({ state, onClose }: BlockEditorModalProps) {
             }}
           />
         );
-      case "calendar":
-        return <CalendarEditor value={draft as CalendarBlockConfig} onChange={update} />;
+      case "embed":
+        return <EmbedEditor value={draft as EmbedBlockConfig} onChange={update} />;
       case "social":
         return <SocialEditor value={draft as SocialDraft} onChange={update} />;
       case "faq":

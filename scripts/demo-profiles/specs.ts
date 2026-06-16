@@ -376,10 +376,9 @@ const SKIN_DEMO_CONTENT: Array<
         alt: "Doctor with stethoscope in a bright clinic",
         caption: "Pacific Family Clinic — San Francisco",
       }),
-      b("calendar", {
+      b("embed", {
         url: "https://calendly.com",
         title: "Schedule a visit",
-        mode: "link",
       }),
       b("linkGroup", {
         title: "Patient resources",
@@ -703,10 +702,9 @@ const SKIN_DEMO_CONTENT: Array<
           { platform: "custom", title: "Recorded lectures", url: "https://youtube.com" },
         ],
       }),
-      b("calendar", {
+      b("embed", {
         url: "https://calendly.com",
         title: "Office hours",
-        mode: "link",
       }),
       b("faq", {
         title: "Student FAQ",

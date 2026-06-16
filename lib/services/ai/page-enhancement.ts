@@ -2,6 +2,7 @@ import "server-only";
 
 import { ZodError } from "zod";
 
+import { AI_CREDIT_COSTS } from "@/lib/billing/plans";
 import { coercePageEnhancementPayload } from "@/lib/page-enhancement/ai-normalize";
 import type { PageEnhancementContext } from "@/lib/page-enhancement/context";
 import {
@@ -14,12 +15,8 @@ import {
   writeAiGenerationDebugLog,
   type AiGenerationLogStage,
 } from "./ai-generation-debug-log";
-import {
-  AiGenerationError,
-  AiNotConfiguredError,
-  getOpenAIModel,
-  requireOpenAIClient,
-} from "./openai";
+import { AiGenerationError, AiNotConfiguredError } from "./openai";
+import { runAiChatCompletion } from "./run-chat-completion";
 import {
   buildPageEnhancementUserMessage,
   PAGE_ENHANCEMENT_SYSTEM_PROMPT,
@@ -81,83 +78,78 @@ function parseJsonContent(raw: string): unknown {
 }
 
 export async function generatePageEnhancement(
+  userId: string,
   context: PageEnhancementContext,
   instructions?: string,
 ): Promise<PageEnhancementSuggestion> {
-  const client = requireOpenAIClient();
-  const model = getOpenAIModel();
   const userMessage = buildPageEnhancementUserMessage(context, instructions);
   const logContext: GenerationContext = {
     profileId: context.profileId ?? context.username,
     username: context.username,
-    model,
+    model: "gpt-5.4-mini",
   };
 
-  let completion;
   try {
-    completion = await client.chat.completions.create({
-      model,
-      response_format: { type: "json_object" },
+    return await runAiChatCompletion({
+      userId,
+      feature: "aiEnhance",
+      creditCost: AI_CREDIT_COSTS.aiEnhance,
       temperature: 0.7,
-      max_tokens: 4096,
+      maxCompletionTokens: 4096,
+      metadata: {
+        profileId: context.profileId,
+        username: context.username,
+      },
       messages: [
         { role: "system", content: PAGE_ENHANCEMENT_SYSTEM_PROMPT },
         { role: "user", content: userMessage },
       ],
+      parse: (content) => {
+        logContext.rawContent = content;
+
+        let parsed: unknown;
+        try {
+          parsed = parseJsonContent(content);
+        } catch (error) {
+          if (error instanceof AiGenerationError && error.code === "invalid_json") {
+            void logGenerationFailure("json_parse", logContext, {
+              parseError: error.message,
+            });
+          }
+          throw error;
+        }
+
+        parsed = coercePageEnhancementPayload(parsed);
+
+        try {
+          const validated = pageEnhancementAiResponseSchema.parse(parsed);
+          const { blocks } = normalizeEnhancementBlocks(validated.blocks);
+          return {
+            bio: validated.bio,
+            blocks,
+          };
+        } catch (error) {
+          if (error instanceof ZodError) {
+            void logGenerationFailure("zod_validation", logContext, {
+              zodIssues: error.issues,
+              parseError: error.message,
+            });
+            throw new AiGenerationError("invalid_json", error.message);
+          }
+
+          void logGenerationFailure("empty_blocks", logContext, {
+            parseError: error instanceof Error ? error.message : "No valid blocks",
+          });
+          throw error;
+        }
+      },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "OpenAI request failed";
-    await logGenerationFailure("upstream_error", logContext, { upstreamError: message });
-    throw new AiGenerationError("upstream_error", message);
-  }
-
-  const content = completion.choices[0]?.message?.content;
-  if (!content?.trim()) {
-    logContext.rawContent = content ?? "";
-    await logGenerationFailure("empty_response", logContext);
-    throw new AiGenerationError("empty_response", "Model returned no content");
-  }
-
-  logContext.rawContent = content;
-
-  let parsed: unknown;
-  try {
-    parsed = parseJsonContent(content);
-  } catch (error) {
-    if (error instanceof AiGenerationError && error.code === "invalid_json") {
-      await logGenerationFailure("json_parse", logContext, { parseError: error.message });
-    }
-    throw error;
-  }
-
-  parsed = coercePageEnhancementPayload(parsed);
-
-  let validated;
-  try {
-    validated = pageEnhancementAiResponseSchema.parse(parsed);
-  } catch (error) {
-    if (error instanceof ZodError) {
-      await logGenerationFailure("zod_validation", logContext, {
-        zodIssues: error.issues,
-        parseError: error.message,
+    if (error instanceof AiGenerationError && error.code === "upstream_error") {
+      await logGenerationFailure("upstream_error", logContext, {
+        upstreamError: error.message,
       });
-      throw new AiGenerationError("invalid_json", error.message);
     }
     throw error;
   }
-
-  let blocks;
-  try {
-    ({ blocks } = normalizeEnhancementBlocks(validated.blocks));
-  } catch (error) {
-    await logGenerationFailure("empty_blocks", logContext, {
-      parseError: error instanceof Error ? error.message : "No valid blocks",
-    });
-    throw error;
-  }
-
-  return {
-    bio: validated.bio,
-    blocks,
-  };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  CalendarBlank,
+  Browsers,
   ChatsCircle,
   CursorClick,
   DownloadSimple,
@@ -41,7 +41,7 @@ const ICONS: Record<BlockType, Icon> = {
   music: MusicNotes,
   map: MapPin,
   product: ShoppingBagOpen,
-  calendar: CalendarBlank,
+  embed: Browsers,
   social: ShareNetwork,
   faq: Question,
   countdown: HourglassMedium,
@@ -66,7 +66,7 @@ const TINTS: Record<BlockType, string> = {
   music: "bg-emerald-500",
   map: "bg-cyan-500",
   product: "bg-blue-500",
-  calendar: "bg-orange-500",
+  embed: "bg-orange-500",
   social: "bg-sky-500",
   faq: "bg-teal-500",
   countdown: "bg-rose-500",

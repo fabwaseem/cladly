@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import type {
   BannerBlockConfig,
   ButtonBlockConfig,
-  CalendarBlockConfig,
+  EmbedBlockConfig,
   ContactBlockConfig,
   CountdownBlockConfig,
   DividerBlockConfig,
@@ -321,17 +321,17 @@ export function ProductEditor({
   );
 }
 
-/* ── Calendar ── */
+/* ── Embed ── */
 
-export function CalendarEditor({ value, onChange }: EditorProps<CalendarBlockConfig>) {
+export function EmbedEditor({ value, onChange }: EditorProps<EmbedBlockConfig>) {
   return (
     <div className="space-y-4">
       <TextField
-        label="Booking URL"
+        label="Embed URL"
         value={value.url}
         onChange={(url) => onChange({ ...value, url })}
         placeholder="https://calendly.com/you/intro"
-        hint="Calendly, Cal.com, or any booking page."
+        hint="Any page that supports embedding in an iframe."
       />
       <TextField
         label="Title (optional)"
@@ -339,19 +339,6 @@ export function CalendarEditor({ value, onChange }: EditorProps<CalendarBlockCon
         onChange={(title) => onChange({ ...value, title })}
         placeholder="Book a time"
         maxLength={80}
-      />
-      <PillSelect
-        label="Display"
-        value={value.mode}
-        options={[
-          { value: "link", label: "Button" },
-          { value: "embed", label: "Embedded" },
-        ]}
-        onChange={(mode) => onChange({ ...value, mode })}
-      />
-      <AppearanceField
-        value={value.appearance}
-        onChange={(appearance) => onChange({ ...value, appearance })}
       />
     </div>
   );

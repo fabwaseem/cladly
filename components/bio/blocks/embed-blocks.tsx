@@ -1,8 +1,8 @@
-import { CalendarBlank, MapPin } from "@phosphor-icons/react/dist/ssr";
+import { MapPin } from "@phosphor-icons/react/dist/ssr";
 
 import { mapEmbedUrl, musicEmbedUrl, videoEmbedUrl } from "@/lib/blocks/embeds";
 import type {
-  CalendarBlockConfig,
+  EmbedBlockConfig,
   MapBlockConfig,
   MusicBlockConfig,
   VideoBlockConfig,
@@ -117,38 +117,24 @@ export function MapBlock({ config }: { config: MapBlockConfig }) {
   );
 }
 
-/* ── Calendar / booking ── */
+/* ── Embed (iframe) ── */
 
-export function CalendarBlock({ config }: { config: CalendarBlockConfig }) {
-  if (config.mode === "embed") {
-    return (
-      <div>
-        {config.title ? (
-          <h2 className="mb-2.5 text-center font-display text-lg font-bold tracking-tight text-clad-ink">
-            {config.title}
-          </h2>
-        ) : null}
-        <div className="overflow-hidden rounded-clad-lg border border-clad-border bg-clad-surface shadow-[0_2px_12px_var(--clad-shadow-layer)]">
-          <iframe
-            src={config.url}
-            title={config.title ?? "Book a time"}
-            loading="lazy"
-            className="h-[480px] w-full border-0"
-          />
-        </div>
-      </div>
-    );
-  }
-
+export function EmbedBlock({ config }: { config: EmbedBlockConfig }) {
   return (
-    <a
-      href={config.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="flex items-center justify-center gap-2.5 rounded-clad-md border border-clad-border-strong bg-clad-surface px-5 py-4 text-sm font-semibold text-clad-ink shadow-[0_2px_0_var(--clad-shadow-layer)] transition-all duration-200 hover:-translate-y-0.5 hover:border-clad-accent/40 hover:shadow-[0_8px_24px_var(--clad-shadow-layer)]"
-    >
-      <CalendarBlank className="h-4.5 w-4.5 text-clad-accent" weight="duotone" />
-      {config.title ?? "Book a time"}
-    </a>
+    <div>
+      {config.title ? (
+        <h2 className="mb-2.5 text-center font-display text-lg font-bold tracking-tight text-clad-ink">
+          {config.title}
+        </h2>
+      ) : null}
+      <div className="clad-embed-frame overflow-hidden rounded-clad-lg border border-clad-border bg-clad-surface shadow-[0_2px_12px_var(--clad-shadow-layer)]">
+        <iframe
+          src={config.url}
+          title={config.title ?? "Embedded content"}
+          loading="lazy"
+          className="h-[480px] w-full border-0"
+        />
+      </div>
+    </div>
   );
 }

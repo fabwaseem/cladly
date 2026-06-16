@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
+import { guardAiGeneration } from "@/lib/ai/guard-generation";
 import { requireAiEnabled } from "@/lib/ai/guard";
-import { chargeAiGeneration, guardAiGeneration } from "@/lib/ai/guard-generation";
+import { creditsExhaustedResponse } from "@/lib/billing/api-response";
+import { CreditsExhaustedError } from "@/lib/billing/errors";
 import { serializeProfile } from "@/lib/api/serialize-profile";
 import { buildSeoGenerationContext } from "@/lib/seo-generation/context";
 import { seoGenerateRequestSchema } from "@/lib/seo-generation/schema";
@@ -49,14 +51,17 @@ export async function POST(request: NextRequest) {
 
   try {
     const suggestion = await generateSeoFromProfile(
+      session.user.id,
       context,
       parsed.data.instructions,
     );
 
-    await chargeAiGeneration(session.user.id, "aiSeo");
-
     return NextResponse.json({ suggestion });
   } catch (error) {
+    if (error instanceof CreditsExhaustedError) {
+      return creditsExhaustedResponse(error);
+    }
+
     if (error instanceof AiNotConfiguredError) {
       return NextResponse.json({ error: "ai_not_configured" }, { status: 503 });
     }

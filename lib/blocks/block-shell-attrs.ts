@@ -30,8 +30,6 @@ export function blockShellAttrs(block: BioBlock): Record<string, string> {
       };
     case "gallery":
       return { "data-gallery-columns": String(block.config.columns) };
-    case "calendar":
-      return { "data-calendar-mode": block.config.mode };
     case "map":
       return { "data-map-zoom": String(block.config.zoom) };
     case "countdown":
@@ -41,7 +39,8 @@ export function blockShellAttrs(block: BioBlock): Record<string, string> {
     case "contact": {
       const attrs: Record<string, string> = {};
       if (block.config.collectName) attrs["data-contact-collect-name"] = "true";
-      if (block.config.collectPhone) attrs["data-contact-collect-phone"] = "true";
+      if (block.config.collectPhone)
+        attrs["data-contact-collect-phone"] = "true";
       return attrs;
     }
     case "stats":

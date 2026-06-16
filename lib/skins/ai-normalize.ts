@@ -13,12 +13,63 @@ import {
   clampBlocksPanelPadding,
 } from "@/lib/skins/tokens";
 
+type SizeToken = "sm" | "md" | "lg";
+
 function clampNumber(value: unknown, clamp: (n: number) => number): number | undefined {
   if (typeof value !== "number" || Number.isNaN(value)) return undefined;
   return clamp(value);
 }
 
-/** Coerce out-of-range AI layout numbers before Zod validation. */
+function coerceTracking(value: unknown): string | undefined {
+  if (typeof value === "number" && !Number.isNaN(value)) {
+    return `${value}em`;
+  }
+
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return undefined;
+    if (trimmed.endsWith("em") || trimmed.endsWith("px") || trimmed === "0") {
+      return trimmed;
+    }
+    const parsed = Number.parseFloat(trimmed);
+    if (!Number.isNaN(parsed)) {
+      return `${parsed}em`;
+    }
+    return trimmed;
+  }
+
+  return undefined;
+}
+
+function coerceAvatarSize(value: unknown): SizeToken | undefined {
+  if (value === "sm" || value === "md" || value === "lg") return value;
+  if (typeof value === "number" && !Number.isNaN(value)) {
+    if (value <= 80) return "sm";
+    if (value <= 100) return "md";
+    return "lg";
+  }
+  return undefined;
+}
+
+function coerceContentWidth(value: unknown): SizeToken | undefined {
+  if (value === "sm" || value === "md" || value === "lg") return value;
+  if (typeof value === "number" && !Number.isNaN(value)) {
+    if (value <= 496) return "sm";
+    if (value <= 560) return "md";
+    return "lg";
+  }
+  return undefined;
+}
+
+function coercePatternSize(value: unknown): string | undefined {
+  if (typeof value === "string" && value.trim()) return value.trim();
+  if (typeof value === "number" && !Number.isNaN(value)) {
+    return `${value}px ${value}px`;
+  }
+  return undefined;
+}
+
+/** Coerce common AI type mistakes before Zod validation. */
 export function coerceAiSkinPayload(parsed: unknown): unknown {
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     return parsed;
@@ -49,6 +100,14 @@ export function coerceAiSkinPayload(parsed: unknown): unknown {
       layout.blocksPanelPadding = blocksPanelPadding;
     }
 
+    const avatarSize = coerceAvatarSize(layout.avatarSize);
+    if (avatarSize) layout.avatarSize = avatarSize;
+    else delete layout.avatarSize;
+
+    const contentWidth = coerceContentWidth(layout.contentWidth);
+    if (contentWidth) layout.contentWidth = contentWidth;
+    else delete layout.contentWidth;
+
     next.layout = layout;
   }
 
@@ -61,7 +120,46 @@ export function coerceAiSkinPayload(parsed: unknown): unknown {
     if (typeof typography.scaleBase === "number") {
       typography.scaleBase = Math.max(0.8, Math.min(1.4, typography.scaleBase));
     }
+
+    const trackingDisplay = coerceTracking(typography.trackingDisplay);
+    if (trackingDisplay) typography.trackingDisplay = trackingDisplay;
+    else delete typography.trackingDisplay;
+
+    const trackingLabel = coerceTracking(typography.trackingLabel);
+    if (trackingLabel) typography.trackingLabel = trackingLabel;
+    else delete typography.trackingLabel;
+
     next.typography = typography;
+  }
+
+  if (
+    next.background &&
+    typeof next.background === "object" &&
+    !Array.isArray(next.background)
+  ) {
+    const background = { ...(next.background as Record<string, unknown>) };
+
+    if (typeof background.noiseSize === "number") {
+      background.noiseSize = Math.max(64, Math.min(512, background.noiseSize));
+    }
+
+    if (typeof background.noiseOpacity === "number") {
+      background.noiseOpacity = Math.max(0, Math.min(1, background.noiseOpacity));
+    }
+
+    if (typeof background.gridSize === "number") {
+      background.gridSize = Math.max(8, Math.min(128, background.gridSize));
+    }
+
+    if (typeof background.gridLineWidth === "number") {
+      background.gridLineWidth = Math.max(1, Math.min(4, background.gridLineWidth));
+    }
+
+    const patternSize = coercePatternSize(background.patternSize);
+    if (patternSize) background.patternSize = patternSize;
+    else delete background.patternSize;
+
+    next.background = background;
   }
 
   return next;

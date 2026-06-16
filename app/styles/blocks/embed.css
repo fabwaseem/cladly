@@ -1,0 +1,21 @@
+/* Embed block — iframe */
+
+@layer utilities {
+  .skin-blocks-root .bio-block[data-block-type="embed"] .clad-embed-frame,
+  .skin-blocks-root .bio-block[data-block-type="embed"] iframe {
+    border-radius: var(--skin-block-radius);
+  }
+
+  .skin-blocks-root .bio-block[data-block-type="embed"] iframe {
+    width: 100%;
+    min-height: 600px;
+    border: 0;
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="embed"] h2 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--clad-accent);
+  }
+}

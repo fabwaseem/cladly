@@ -1,4 +1,5 @@
 # Cladly AI Skin Generator
+
 ## Production System Prompt + Step-by-Step Implementation Guide
 
 ---
@@ -226,10 +227,12 @@ Create this file first. The API route depends on it.
 ```typescript
 import { z } from "zod";
 
-const HexOrRgba = z.string().regex(
-  /^(#[0-9a-fA-F]{3,8}|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(\s*,\s*[\d.]+)?\s*\))$/,
-  "Must be a valid hex color or rgba() value"
-);
+const HexOrRgba = z
+  .string()
+  .regex(
+    /^(#[0-9a-fA-F]{3,8}|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(\s*,\s*[\d.]+)?\s*\))$/,
+    "Must be a valid hex color or rgba() value",
+  );
 
 const AllowedFonts = z.enum([
   "'Inter', system-ui, sans-serif",
@@ -251,45 +254,59 @@ const AllowedFonts = z.enum([
   "'Courier Prime', monospace",
 ]);
 
-export const SkinTokensPartialSchema = z.object({
-  colors: z.object({
-    canvas:       HexOrRgba,
-    surface:      HexOrRgba,
-    surfaceAlt:   HexOrRgba,
-    ink:          HexOrRgba,
-    inkMuted:     HexOrRgba,
-    accent:       HexOrRgba,
-    accentFg:     HexOrRgba,
-    accentMuted:  HexOrRgba,
-    border:       HexOrRgba,
-    glow:         HexOrRgba,
-    shadow:       HexOrRgba,
-  }).partial().optional(),
+export const SkinTokensPartialSchema = z
+  .object({
+    colors: z
+      .object({
+        canvas: HexOrRgba,
+        surface: HexOrRgba,
+        surfaceAlt: HexOrRgba,
+        ink: HexOrRgba,
+        inkMuted: HexOrRgba,
+        accent: HexOrRgba,
+        accentFg: HexOrRgba,
+        accentMuted: HexOrRgba,
+        border: HexOrRgba,
+        glow: HexOrRgba,
+        shadow: HexOrRgba,
+      })
+      .partial()
+      .optional(),
 
-  typography: z.object({
-    fontDisplay:     AllowedFonts,
-    fontBody:        AllowedFonts,
-    fontMono:        AllowedFonts,
-    weightDisplay:   z.number().int().min(300).max(900),
-    weightBody:      z.number().int().min(300).max(600),
-    trackingDisplay: z.string().regex(/^-?[\d.]+em$/),
-    trackingLabel:   z.string().regex(/^[\d.]+em$/),
-  }).partial().optional(),
+    typography: z
+      .object({
+        fontDisplay: AllowedFonts,
+        fontBody: AllowedFonts,
+        fontMono: AllowedFonts,
+        weightDisplay: z.number().int().min(300).max(900),
+        weightBody: z.number().int().min(300).max(600),
+        trackingDisplay: z.string().regex(/^-?[\d.]+em$/),
+        trackingLabel: z.string().regex(/^[\d.]+em$/),
+      })
+      .partial()
+      .optional(),
 
-  layout: z.object({
-    avatarShape:  z.enum(["circle", "rounded", "square"]),
-    blockShape:   z.enum(["pill", "rounded", "square", "ghost", "underline"]),
-    blockSpacing: z.enum(["compact", "normal", "relaxed"]),
-    headerLayout: z.enum(["centered", "left", "split"]),
-    motionLevel:  z.enum(["none", "subtle", "expressive"]),
-  }).partial().optional(),
+    layout: z
+      .object({
+        avatarShape: z.enum(["circle", "rounded", "square"]),
+        blockShape: z.enum(["pill", "rounded", "square", "ghost", "underline"]),
+        blockSpacing: z.enum(["compact", "normal", "relaxed"]),
+        headerLayout: z.enum(["centered", "left", "split"]),
+        motionLevel: z.enum(["none", "subtle", "expressive"]),
+      })
+      .partial()
+      .optional(),
 
-  background: z.object({
-    type:      z.enum(["solid", "gradient", "grid", "noise"]),
-    gradient:  z.string().optional(),
-    gridSize:  z.number().min(16).max(128).optional(),
-  }).partial().optional(),
-}).partial();
+    background: z
+      .object({
+        type: z.enum(["solid", "gradient", "grid", "noise"]),
+        gradient: z.string().optional(),
+        gridSize: z.number().min(16).max(128).optional(),
+      })
+      .partial()
+      .optional(),
+  })
+  .partial();
 
 export type SkinTokensPartial = z.infer<typeof SkinTokensPartialSchema>;
 ```
@@ -300,15 +317,15 @@ export type SkinTokensPartial = z.infer<typeof SkinTokensPartialSchema>;
 
 **`app/api/skins/ai-generate/route.ts`**
 
-```typescript
+````typescript
 import Anthropic from "@anthropic-ai/sdk";
 import { SkinTokensPartialSchema } from "@/lib/skins/tokens-schema";
-import { auth } from "@/lib/auth";                    // your auth helper
+import { auth } from "@/lib/auth"; // your auth helper
 import { checkPlanAccess } from "@/lib/skins/access"; // your plan gate helper
-import { ratelimit } from "@/lib/ratelimit";           // your rate limiter (Upstash etc.)
+import { ratelimit } from "@/lib/ratelimit"; // your rate limiter (Upstash etc.)
 
 // Paste the full system prompt string from above into this variable
-const SKIN_GEN_SYSTEM_PROMPT = `...` // (the full system prompt above)
+const SKIN_GEN_SYSTEM_PROMPT = `...`; // (the full system prompt above)
 
 const client = new Anthropic(); // reads ANTHROPIC_API_KEY from env automatically
 
@@ -344,7 +361,7 @@ export async function POST(req: Request) {
   try {
     const message = await client.messages.create({
       model: "claude-sonnet-4-6",
-      max_tokens: 1024,
+      max_completion_tokens: 1024,
       system: SKIN_GEN_SYSTEM_PROMPT,
       messages: [
         {
@@ -355,10 +372,15 @@ export async function POST(req: Request) {
     });
 
     const raw =
-      message.content[0].type === "text" ? message.content[0].text.trim() : "{}";
+      message.content[0].type === "text"
+        ? message.content[0].text.trim()
+        : "{}";
 
     // Strip accidental markdown fences if the model added them
-    const cleaned = raw.replace(/^```json\n?/, "").replace(/\n?```$/, "").trim();
+    const cleaned = raw
+      .replace(/^```json\n?/, "")
+      .replace(/\n?```$/, "")
+      .trim();
 
     // 6. Parse and validate
     const parsed = JSON.parse(cleaned);
@@ -368,16 +390,22 @@ export async function POST(req: Request) {
   } catch (err) {
     // Distinguish JSON parse errors from Zod errors from API errors
     if (err instanceof SyntaxError) {
-      return Response.json({ error: "model_returned_invalid_json" }, { status: 422 });
+      return Response.json(
+        { error: "model_returned_invalid_json" },
+        { status: 422 },
+      );
     }
     if (err?.constructor?.name === "ZodError") {
-      return Response.json({ error: "token_validation_failed", detail: err }, { status: 422 });
+      return Response.json(
+        { error: "token_validation_failed", detail: err },
+        { status: 422 },
+      );
     }
     console.error("AI skin generation error:", err);
     return Response.json({ error: "generation_failed" }, { status: 500 });
   }
 }
-```
+````
 
 ---
 
@@ -418,7 +446,8 @@ export function useAiSkinGenerate(): GenerateResult {
       if (!res.ok) {
         const messages: Record<string, string> = {
           upgrade_required: "AI skin generation requires a Pro plan.",
-          rate_limited: "You've generated too many skins. Try again in an hour.",
+          rate_limited:
+            "You've generated too many skins. Try again in an hour.",
           description_required: "Please enter a description.",
           generation_failed: "Something went wrong. Try again.",
         };
@@ -439,7 +468,10 @@ export function useAiSkinGenerate(): GenerateResult {
     isLoading,
     error,
     generate,
-    reset: () => { setTokens(null); setError(null); },
+    reset: () => {
+      setTokens(null);
+      setError(null);
+    },
   };
 }
 ```
@@ -465,7 +497,12 @@ interface Props {
   previewIframeRef: React.RefObject<HTMLIFrameElement>;
 }
 
-export function AiGeneratePanel({ skinId, skinDefaults, onApply, previewIframeRef }: Props) {
+export function AiGeneratePanel({
+  skinId,
+  skinDefaults,
+  onApply,
+  previewIframeRef,
+}: Props) {
   const [description, setDescription] = useState("");
   const { tokens, isLoading, error, generate, reset } = useAiSkinGenerate();
 
@@ -479,7 +516,7 @@ export function AiGeneratePanel({ skinId, skinDefaults, onApply, previewIframeRe
     const cssVars = tokensToCssVars(merged);
     previewIframeRef.current?.contentWindow?.postMessage(
       { type: "SKIN_TOKEN_UPDATE", cssVars },
-      "*"
+      "*",
     );
   }
 
@@ -529,9 +566,7 @@ export function AiGeneratePanel({ skinId, skinDefaults, onApply, previewIframeRe
         )}
       </div>
 
-      {error && (
-        <p className="text-xs text-red-400">{error}</p>
-      )}
+      {error && <p className="text-xs text-red-400">{error}</p>}
 
       <p className="text-[11px] text-skin-ink-subtle">
         {500 - description.length} characters remaining
@@ -553,7 +588,7 @@ When the user clicks Apply, merge and persist:
 async function applyAiGeneratedSkin(
   userId: string,
   skinId: string,
-  generatedTokens: SkinTokensPartial
+  generatedTokens: SkinTokensPartial,
 ) {
   // Upsert — replace previous customization for this skin
   await db
@@ -561,21 +596,21 @@ async function applyAiGeneratedSkin(
     .values({
       profileId: userId,
       skinId,
-      colors:     generatedTokens.colors     ?? null,
+      colors: generatedTokens.colors ?? null,
       typography: generatedTokens.typography ?? null,
-      layout:     generatedTokens.layout     ?? null,
+      layout: generatedTokens.layout ?? null,
       background: generatedTokens.background ?? null,
-      source:     "ai_generated",
+      source: "ai_generated",
     })
     .onConflictDoUpdate({
       target: [skinCustomizations.profileId, skinCustomizations.skinId],
       set: {
-        colors:     generatedTokens.colors     ?? null,
+        colors: generatedTokens.colors ?? null,
         typography: generatedTokens.typography ?? null,
-        layout:     generatedTokens.layout     ?? null,
+        layout: generatedTokens.layout ?? null,
         background: generatedTokens.background ?? null,
-        source:     "ai_generated",
-        updatedAt:  new Date(),
+        source: "ai_generated",
+        updatedAt: new Date(),
       },
     });
 }
@@ -591,21 +626,21 @@ When tokens arrive with a font the page hasn't loaded yet, inject the Google Fon
 // lib/skins/load-font.ts
 
 const GOOGLE_FONT_MAP: Record<string, string> = {
-  "Sora":                "Sora:wght@300;400;600;700",
-  "Space Grotesk":       "Space+Grotesk:wght@300;400;500;600;700",
-  "DM Sans":             "DM+Sans:wght@300;400;500;600",
-  "Outfit":              "Outfit:wght@300;400;500;600;700",
-  "Plus Jakarta Sans":   "Plus+Jakarta+Sans:wght@300;400;500;600;700",
-  "Raleway":             "Raleway:wght@300;400;500;600;700",
-  "Bebas Neue":          "Bebas+Neue",
-  "DM Serif Display":    "DM+Serif+Display",
-  "Playfair Display":    "Playfair+Display:wght@400;500;600;700",
-  "Cormorant Garamond":  "Cormorant+Garamond:wght@300;400;500;600",
-  "Fraunces":            "Fraunces:wght@300;400;600;700",
-  "JetBrains Mono":      "JetBrains+Mono:wght@400;500",
-  "Space Mono":          "Space+Mono:wght@400;700",
-  "IBM Plex Mono":       "IBM+Plex+Mono:wght@400;500",
-  "Courier Prime":       "Courier+Prime:wght@400;700",
+  Sora: "Sora:wght@300;400;600;700",
+  "Space Grotesk": "Space+Grotesk:wght@300;400;500;600;700",
+  "DM Sans": "DM+Sans:wght@300;400;500;600",
+  Outfit: "Outfit:wght@300;400;500;600;700",
+  "Plus Jakarta Sans": "Plus+Jakarta+Sans:wght@300;400;500;600;700",
+  Raleway: "Raleway:wght@300;400;500;600;700",
+  "Bebas Neue": "Bebas+Neue",
+  "DM Serif Display": "DM+Serif+Display",
+  "Playfair Display": "Playfair+Display:wght@400;500;600;700",
+  "Cormorant Garamond": "Cormorant+Garamond:wght@300;400;500;600",
+  Fraunces: "Fraunces:wght@300;400;600;700",
+  "JetBrains Mono": "JetBrains+Mono:wght@400;500",
+  "Space Mono": "Space+Mono:wght@400;700",
+  "IBM Plex Mono": "IBM+Plex+Mono:wght@400;500",
+  "Courier Prime": "Courier+Prime:wght@400;700",
 };
 
 export function loadGoogleFont(fontFamilyString: string) {
@@ -613,13 +648,13 @@ export function loadGoogleFont(fontFamilyString: string) {
   const match = fontFamilyString.match(/'([^']+)'/);
   if (!match) return;
   const name = match[1];
-  
+
   const query = GOOGLE_FONT_MAP[name];
   if (!query) return; // Inter and Geist are loaded by Next.js, skip
-  
+
   const id = `gfont-${name.replace(/\s/g, "-").toLowerCase()}`;
   if (document.getElementById(id)) return; // already loaded
-  
+
   const link = document.createElement("link");
   link.id = id;
   link.rel = "stylesheet";

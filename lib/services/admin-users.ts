@@ -11,6 +11,7 @@ import type {
   AdminUserStatusFilter,
 } from "@/lib/admin/user-types";
 import { prisma } from "@/lib/prisma";
+import { getUserAiUsageSummary } from "@/lib/services/admin-ai-usage";
 
 export type ListAdminUsersParams = {
   search?: string;
@@ -203,6 +204,8 @@ export async function getAdminUserDetail(userId: string): Promise<AdminUserDetai
     take: 30,
   });
 
+  const aiUsage = await getUserAiUsageSummary(userId);
+
   const now = new Date();
   const activity: AdminUserActivityItem[] = [
     ...aiEvents.map((event) => ({
@@ -275,6 +278,7 @@ export async function getAdminUserDetail(userId: string): Promise<AdminUserDetai
           periodEnd: user.aiCreditBalance.periodEnd.toISOString(),
         }
       : null,
+    aiUsage: aiUsage.totalRequests > 0 ? aiUsage : null,
   };
 }
 

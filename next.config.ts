@@ -1,6 +1,5 @@
 import type { NextConfig } from "next";
 
-import { EMBED_FRAME_ORIGINS } from "./lib/blocks/embeds";
 import { PADDLE_CSP } from "./lib/billing/paddle-csp";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -17,7 +16,7 @@ const contentSecurityPolicy = [
   "img-src 'self' blob: data: https: http:",
   "font-src 'self' data: https://fonts.gstatic.com",
   `connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://accounts.google.com https://api.cloudinary.com ${PADDLE_CSP.connectSrc.join(" ")}`,
-  `frame-src https://www.googletagmanager.com https://accounts.google.com ${EMBED_FRAME_ORIGINS.join(" ")} ${PADDLE_CSP.frameSrc.join(" ")}`,
+  `frame-src 'self' https: http: https://www.googletagmanager.com https://accounts.google.com ${PADDLE_CSP.frameSrc.join(" ")}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

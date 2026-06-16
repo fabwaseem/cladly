@@ -2,8 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import { requireApiSession } from "@/lib/api/auth-guard";
+import { guardAiGeneration } from "@/lib/ai/guard-generation";
 import { requireAiEnabled } from "@/lib/ai/guard";
-import { chargeAiGeneration, guardAiGeneration } from "@/lib/ai/guard-generation";
+import { creditsExhaustedResponse } from "@/lib/billing/api-response";
+import { CreditsExhaustedError } from "@/lib/billing/errors";
 import {
   AiGenerationError,
   AiNotConfiguredError,
@@ -48,14 +50,17 @@ export async function POST(request: NextRequest) {
   try {
     const defaults = getSkinTokens(skinId);
     const tokens = await generateSkinTokensFromDescription(
+      session.user.id,
       description,
       defaults,
     );
 
-    await chargeAiGeneration(session.user.id, "aiSkin");
-
     return NextResponse.json({ tokens });
   } catch (error) {
+    if (error instanceof CreditsExhaustedError) {
+      return creditsExhaustedResponse(error);
+    }
+
     if (error instanceof AiNotConfiguredError) {
       return NextResponse.json({ error: "ai_not_configured" }, { status: 503 });
     }

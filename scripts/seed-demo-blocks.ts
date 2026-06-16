@@ -16,7 +16,6 @@ import type { ActionBlockAppearance } from "../lib/blocks/appearance";
 import type {
   BlockConfigMap,
   BlockType,
-  CalendarBlockConfig,
   DownloadBlockConfig,
   LinkBlockConfig,
   LinkGroupBlockConfig,
@@ -322,27 +321,12 @@ function buildDemoBlocks(): DemoBlock[] {
   }
   spacer(blocks);
 
-  // ── Calendar: mode × appearance ──
-  section(blocks, "Calendar — mode × appearance");
-  pushBlock(blocks, "calendar", {
+  // ── Embed ──
+  section(blocks, "Embed");
+  pushBlock(blocks, "embed", {
     url: "https://calendly.com",
-    title: "Calendar · embed",
-    mode: "embed",
+    title: "Book a time",
   });
-  for (const appearance of appearances) {
-    pushBlock(
-      blocks,
-      "calendar",
-      withAppearance<CalendarBlockConfig>(
-        {
-          url: "https://calendly.com",
-          title: `Calendar · link · ${appearance}`,
-          mode: "link",
-        },
-        appearance,
-      ),
-    );
-  }
   spacer(blocks);
 
   // ── Download: appearance ──

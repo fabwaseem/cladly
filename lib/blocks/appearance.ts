@@ -16,7 +16,6 @@ const ACTION_APPEARANCE_BLOCK_TYPES = new Set([
   "link",
   "linkGroup",
   "product",
-  "calendar",
   "download",
 ] as const);
 

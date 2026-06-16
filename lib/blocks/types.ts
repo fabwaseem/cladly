@@ -16,7 +16,7 @@ export type BlockType =
   | "music"
   | "map"
   | "product"
-  | "calendar"
+  | "embed"
   | "social"
   | "faq"
   | "countdown"
@@ -121,12 +121,10 @@ export type ProductBlockConfig = {
   appearance?: ActionBlockAppearance;
 };
 
-export type CalendarBlockConfig = {
-  /** Calendly / Cal.com (or any booking) URL. */
+export type EmbedBlockConfig = {
+  /** Any URL embeddable via iframe (Calendly, Cal.com, forms, etc.). */
   url: string;
   title?: string;
-  mode: "embed" | "link";
-  appearance?: ActionBlockAppearance;
 };
 
 export type SocialBlockItem = {
@@ -215,7 +213,7 @@ export type BlockConfigMap = {
   music: MusicBlockConfig;
   map: MapBlockConfig;
   product: ProductBlockConfig;
-  calendar: CalendarBlockConfig;
+  embed: EmbedBlockConfig;
   social: SocialBlockConfig;
   faq: FaqBlockConfig;
   countdown: CountdownBlockConfig;
@@ -247,7 +245,7 @@ export const BLOCK_TYPES = [
   "music",
   "map",
   "product",
-  "calendar",
+  "embed",
   "social",
   "faq",
   "countdown",
@@ -275,7 +273,7 @@ export function blockTrackedUrls(block: BlockData): { url: string }[] {
       return block.config.items.map((item) => ({ url: item.url }));
     case "product":
       return [{ url: block.config.buyUrl }];
-    case "calendar":
+    case "embed":
       return [{ url: block.config.url }];
     case "social":
       return block.config.items.map((item) => ({ url: item.url }));

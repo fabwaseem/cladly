@@ -7,6 +7,7 @@ import {
   FileText,
   List,
   ShieldCheck,
+  Sparkle,
   UsersThree,
   X,
 } from "@phosphor-icons/react";
@@ -37,6 +38,12 @@ const NAV_ITEMS = [
     label: "Subscriptions",
     icon: CreditCard,
     description: "Plans & billing",
+  },
+  {
+    href: "/admin/ai-usage",
+    label: "AI Usage",
+    icon: Sparkle,
+    description: "Tokens & API cost",
   },
   {
     href: "/admin/pages",

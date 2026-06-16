@@ -55,11 +55,11 @@ export function bioLinksFromBlocks(blocks: BlockData[]): BioLink[] {
           url: block.config.buyUrl,
         });
         break;
-      case "calendar":
+      case "embed":
         links.push({
           id: block.id,
-          platform: "calendly",
-          title: block.config.title ?? "Book a time",
+          platform: "custom",
+          title: block.config.title ?? "Embed",
           url: block.config.url,
         });
         break;

@@ -31,6 +31,7 @@ model User {
   subscriptions    Subscription[]
   billingEvents    BillingEvent[]
   aiCreditBalance  AiCreditBalance?
+  aiApiUsageLogs   AiApiUsageLog[]
   uploads          Upload[]
 
   @@unique([email])
@@ -51,20 +52,61 @@ model AiCreditBalance {
   periodEnd       DateTime
   creditsUsed     Int      @default(0)
   rolloverCredits Int      @default(0)
+  createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
   @@map("ai_credit_balance")
 }
 
+enum AiCreditEventType {
+  charge
+  refund
+  period_reset
+}
+
+enum AiApiUsageStatus {
+  success
+  error
+}
+
 model AiCreditEvent {
-  id        String   @id @default(cuid())
-  userId    String
-  feature   String   @db.VarChar(32)
-  cost      Int
-  createdAt DateTime @default(now())
+  id          String            @id @default(cuid())
+  userId      String
+  feature     String            @db.VarChar(32)
+  cost        Int
+  type        AiCreditEventType @default(charge)
+  usageLogId  String?           @unique
+  usageLog    AiApiUsageLog?    @relation(fields: [usageLogId], references: [id], onDelete: SetNull)
+  createdAt   DateTime          @default(now())
 
   @@index([userId, createdAt])
   @@map("ai_credit_event")
+}
+
+model AiApiUsageLog {
+  id                String           @id @default(cuid())
+  userId            String
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  feature           String           @db.VarChar(32)
+  model             String           @db.VarChar(64)
+  status            AiApiUsageStatus
+  inputTokens       Int?
+  outputTokens      Int?
+  cachedInputTokens Int?
+  totalTokens       Int?
+  estimatedCostUsd  Decimal          @db.Decimal(12, 6)
+  creditsCharged    Int              @default(0)
+  latencyMs         Int?
+  errorCode         String?          @db.VarChar(64)
+  errorMessage      String?
+  metadata          Json?
+  creditEvent       AiCreditEvent?
+  createdAt         DateTime         @default(now())
+
+  @@index([userId, createdAt])
+  @@index([feature, createdAt])
+  @@index([status, createdAt])
+  @@map("ai_api_usage_log")
 }
 
 model Session {

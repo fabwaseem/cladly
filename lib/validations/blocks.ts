@@ -244,11 +244,9 @@ export const productConfigSchema = z.object({
   appearance: actionAppearanceSchema,
 });
 
-export const calendarConfigSchema = z.object({
+export const embedConfigSchema = z.object({
   url: urlSchema,
   title: optionalText(80, "Title"),
-  mode: z.enum(["embed", "link"]),
-  appearance: actionAppearanceSchema,
 });
 
 export const socialConfigSchema = z.object({
@@ -366,7 +364,7 @@ export const blockConfigSchemas: Record<BlockType, z.ZodType> = {
   music: musicConfigSchema,
   map: mapConfigSchema,
   product: productConfigSchema,
-  calendar: calendarConfigSchema,
+  embed: embedConfigSchema,
   social: socialConfigSchema,
   faq: faqConfigSchema,
   countdown: countdownConfigSchema,
@@ -391,7 +389,7 @@ export const createBlockSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("music"), config: musicConfigSchema }),
   z.object({ type: z.literal("map"), config: mapConfigSchema }),
   z.object({ type: z.literal("product"), config: productConfigSchema }),
-  z.object({ type: z.literal("calendar"), config: calendarConfigSchema }),
+  z.object({ type: z.literal("embed"), config: embedConfigSchema }),
   z.object({ type: z.literal("social"), config: socialConfigSchema }),
   z.object({ type: z.literal("faq"), config: faqConfigSchema }),
   z.object({ type: z.literal("countdown"), config: countdownConfigSchema }),

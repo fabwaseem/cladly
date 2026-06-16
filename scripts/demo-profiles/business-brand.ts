@@ -40,7 +40,7 @@ export const BUSINESS_BRAND: Record<string, BusinessBrandPatch> = {
     bio: "Live demo of the Rounds skin — clinical calm, booking-first layout, and trust blocks for clinics and care teams.",
     seoTitle: "Rounds Skin — Cladly demo page",
     seoDescription:
-      "Preview the Rounds skin on Cladly with calendar, FAQ, map, and contact blocks.",
+      "Preview the Rounds skin on Cladly with embed, FAQ, map, and contact blocks.",
     seoKeywords: "rounds skin, healthcare, cladly demo, link in bio",
   },
   lens: {

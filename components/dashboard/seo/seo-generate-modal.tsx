@@ -7,6 +7,7 @@ import {
   Trash,
 } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +19,7 @@ import {
   ModalTitle,
 } from "@/components/ui/modal";
 import type { ProfileDto } from "@/lib/api/types";
+import { PLAN_QUERY_KEY } from "@/lib/hooks/use-plan";
 import { useUpdateProfile } from "@/lib/hooks/use-profile";
 import { suggestionToProfileUpdate } from "@/lib/seo-generation/apply";
 import {
@@ -54,6 +56,7 @@ export function SeoGenerateModal({
   open,
   onOpenChange,
 }: SeoGenerateModalProps) {
+  const queryClient = useQueryClient();
   const updateProfile = useUpdateProfile();
   const [step, setStep] = useState<SeoGenerateStep>("input");
   const [instructions, setInstructions] = useState("");
@@ -82,6 +85,7 @@ export function SeoGenerateModal({
       );
       setSuggestion(result);
       setStep("preview");
+      await queryClient.invalidateQueries({ queryKey: PLAN_QUERY_KEY });
     } catch (err) {
       const code =
         err instanceof AiGenerateClientError ? err.code : "generation_failed";

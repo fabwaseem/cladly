@@ -20,7 +20,7 @@ import {
 import { ContactBlock } from "@/components/bio/blocks/contact-block";
 import { CountdownBlock } from "@/components/bio/blocks/countdown-block";
 import {
-  CalendarBlock,
+  EmbedBlock,
   MapBlock,
   MusicBlock,
   VideoBlock,
@@ -154,10 +154,10 @@ export function BlockRenderer({
           <ProductBlock config={block.config} variant={variant} />
         </BioBlockShell>
       );
-    case "calendar":
+    case "embed":
       return (
         <BioBlockShell block={block} skinId={skinId}>
-          <CalendarBlock config={block.config} />
+          <EmbedBlock config={block.config} />
         </BioBlockShell>
       );
     case "social":
