@@ -43,9 +43,7 @@
   opacity: 0.92;
 }
 
-.skin-block-hero .skin-block-content > .bio-block {
-  transform: scale(1.02);
-}
+
 
 [data-skin="skin.rounds"] .skin-zone-hero .skin-block-content > .bio-block > a,
 [data-skin="skin.stage"] .skin-zone-hero .skin-block-content > .bio-block > a,

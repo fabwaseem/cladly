@@ -34,7 +34,6 @@ const VARIANT_MAP: Partial<
     buttonGroup: "terminal-row",
     social: "terminal-row",
     stats: "printf",
-    image: "thumbnail-inline",
     gallery: "thumbnail-inline",
   },
   "skin.plate": {

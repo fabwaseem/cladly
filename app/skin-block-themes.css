@@ -145,7 +145,7 @@
     .bio-block
     > div:not(.clad-link-group):not(.clad-button-group),
   [data-skin="skin.terminal"] .skin-block-cell .bio-block > blockquote,
-  [data-skin="skin.terminal"] .skin-block-cell .bio-block > figure {
+  [data-skin="skin.terminal"] .skin-block-cell .bio-block:not([data-block-type="image"]) > figure {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
@@ -445,6 +445,20 @@
   [data-skin="skin.terminal"] .bio-block[data-block-type="image"] figcaption {
     color: var(--clad-ink-muted);
     font-size: 0.75rem;
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="image"] .clad-image-frame {
+    width: 100%;
+    border: 1px solid color-mix(in srgb, var(--clad-accent) 28%, transparent) !important;
+    border-radius: var(--radius-clad-sm);
+    overflow: hidden;
+    box-shadow: none !important;
+  }
+
+  [data-skin="skin.terminal"] .bio-block[data-block-type="image"] .clad-image-frame img {
+    display: block;
+    width: 100%;
+    object-fit: cover;
   }
 
   [data-skin="skin.terminal"] .bio-block[data-block-type="video"] h2,
