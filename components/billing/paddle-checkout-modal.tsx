@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/modal";
 import type { CheckoutSessionPayload } from "@/lib/api/billing-client";
 import { buildPaddleCheckoutOpenOptions } from "@/lib/billing/paddle-checkout-utils";
-import { planDisplayName } from "@/lib/billing/plans";
+import { CREDIT_PACK_PRICE_DISPLAY, CREDIT_PACK_SIZE, planDisplayName } from "@/lib/billing/plans";
 import {
   CLADLY_PADDLE_FRAME_TARGET,
   type PaddleCheckoutTheme,
@@ -88,9 +88,16 @@ export function PaddleCheckoutModal({
     };
   }, [checkout, paddle, theme, onClose, onBeforeProgrammaticClose, onOpenError]);
 
-  const planName = planDisplayName(checkout.customData.plan);
+  const planName =
+    checkout.kind === "credit_pack"
+      ? "AI credit pack"
+      : planDisplayName(checkout.customData.plan);
   const intervalLabel =
-    checkout.customData.interval === "yearly" ? "Billed yearly" : "Billed monthly";
+    checkout.kind === "credit_pack"
+      ? `${CREDIT_PACK_SIZE} Cladly credits · ${CREDIT_PACK_PRICE_DISPLAY}`
+      : checkout.customData.interval === "yearly"
+        ? "Billed yearly"
+        : "Billed monthly";
 
   return (
     <Modal
@@ -111,7 +118,9 @@ export function PaddleCheckoutModal({
                 <Sparkle className="size-4" weight="fill" />
               </span>
               <ModalTitle className="text-lg sm:text-xl">
-                Subscribe to {planName}
+                {checkout.kind === "credit_pack"
+                  ? "Buy Cladly credits"
+                  : `Subscribe to ${planName}`}
               </ModalTitle>
             </div>
             <ModalDescription>{intervalLabel}</ModalDescription>

@@ -3,6 +3,7 @@ import "server-only";
 import { Environment, Paddle } from "@paddle/paddle-node-sdk";
 
 import type { PaidPlanId, BillingInterval } from "@/lib/billing/plans";
+import { creditPackPriceIdFromEnv } from "@/lib/billing/credit-pack";
 import { getAppUrl } from "@/lib/billing/config";
 import { prisma } from "@/lib/prisma";
 
@@ -93,13 +94,16 @@ export function isYearlyBillingAvailable(): boolean {
   );
 }
 
-export function getTrialPeriodDays(): number | undefined {
-  const raw = process.env.PADDLE_TRIAL_DAYS?.trim();
-  if (!raw) {
-    return undefined;
+export { isCreditPackConfigured, isCreditPackPriceId } from "@/lib/billing/credit-pack";
+
+export function creditPackPriceId(): string {
+  const priceId = creditPackPriceIdFromEnv();
+  if (!priceId || !isValidPaddlePriceConfig(priceId)) {
+    throw new Error(
+      "PADDLE_PRICE_CREDIT_PACK must be a Paddle Price ID (starts with pri_).",
+    );
   }
-  const days = Number.parseInt(raw, 10);
-  return Number.isFinite(days) && days > 0 ? days : undefined;
+  return priceId;
 }
 
 export async function getOrCreatePaddleCustomer(userId: string, email: string) {
@@ -170,7 +174,12 @@ export function getCheckoutCancelUrl(): string {
   return `${appUrl}/dashboard/billing?checkout=canceled`;
 }
 
-export type CheckoutSessionPayload = {
+export type CheckoutSessionPayload =
+  | SubscriptionCheckoutPayload
+  | CreditPackCheckoutPayload;
+
+export type SubscriptionCheckoutPayload = {
+  kind: "subscription";
   priceId: string;
   customerId: string | null;
   customerEmail: string;
@@ -178,6 +187,23 @@ export type CheckoutSessionPayload = {
     userId: string;
     plan: PaidPlanId;
     interval: BillingInterval;
+  };
+  successUrl: string;
+  settings: {
+    displayMode: "overlay";
+    theme: "light" | "dark";
+    allowDiscountRemoval: boolean;
+  };
+};
+
+export type CreditPackCheckoutPayload = {
+  kind: "credit_pack";
+  priceId: string;
+  customerId: string | null;
+  customerEmail: string;
+  customData: {
+    userId: string;
+    type: "credit_pack";
   };
   successUrl: string;
   settings: {
@@ -212,6 +238,7 @@ export async function buildCheckoutPayload(options: {
   }
 
   return {
+    kind: "subscription",
     priceId,
     customerId,
     customerEmail: options.email,
@@ -221,6 +248,45 @@ export async function buildCheckoutPayload(options: {
       interval,
     },
     successUrl: getCheckoutSuccessUrl(),
+    settings: {
+      displayMode: "overlay",
+      theme: "light",
+      allowDiscountRemoval: true,
+    },
+  };
+}
+
+export async function buildCreditPackCheckoutPayload(options: {
+  userId: string;
+  email: string;
+}): Promise<CreditPackCheckoutPayload> {
+  const priceId = creditPackPriceId();
+
+  let customerId: string | null = null;
+  const user = await prisma.user.findUnique({
+    where: { id: options.userId },
+    select: { paddleCustomerId: true },
+  });
+  customerId = user?.paddleCustomerId ?? null;
+
+  if (!customerId) {
+    try {
+      customerId = await getOrCreatePaddleCustomer(options.userId, options.email);
+    } catch {
+      customerId = null;
+    }
+  }
+
+  return {
+    kind: "credit_pack",
+    priceId,
+    customerId,
+    customerEmail: options.email,
+    customData: {
+      userId: options.userId,
+      type: "credit_pack",
+    },
+    successUrl: `${getAppUrl()}/dashboard/billing?checkout=credits`,
     settings: {
       displayMode: "overlay",
       theme: "light",

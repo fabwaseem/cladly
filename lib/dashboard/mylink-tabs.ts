@@ -73,7 +73,6 @@ export const CUSTOMIZER_TAB_SLUGS = [
   "layout",
   "background",
   "skin",
-  "ai",
 ] as const;
 
 export type CustomizerTabSlug = (typeof CUSTOMIZER_TAB_SLUGS)[number];
@@ -90,11 +89,9 @@ export function isCustomizerTabSlug(
 export function resolveCustomizerTab(
   param: string | null | undefined,
   includeSkinTab: boolean,
-  includeAiTab = true,
 ): CustomizerTabSlug {
   if (!isCustomizerTabSlug(param)) return "colors";
   if (param === "skin" && !includeSkinTab) return "colors";
-  if (param === "ai" && !includeAiTab) return "colors";
   return param;
 }
 

@@ -3,8 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { requireApiSession } from "@/lib/api/auth-guard";
 import { handleBillingError } from "@/lib/billing/api-response";
 import { getUserPlanTier } from "@/lib/billing/access";
+import { UpgradeRequiredError } from "@/lib/billing/errors";
 import { validateProfilePublish } from "@/lib/billing/plan-limits-enforcement";
-import { MAX_TOTAL_PAGES, maxTotalPagesForTier } from "@/lib/billing/plans";
+import { maxTotalPagesForTier } from "@/lib/billing/plans";
 import {
   serializeProfile,
   serializeProfileSummary,
@@ -54,9 +55,16 @@ export async function POST(request: NextRequest) {
   const maxTotalPages = maxTotalPagesForTier(tier);
 
   if (pageCount >= maxTotalPages) {
+    if (tier !== "business") {
+      const billingResponse = handleBillingError(
+        new UpgradeRequiredError("additionalPages", "business"),
+      );
+      if (billingResponse) return billingResponse;
+    }
+
     return NextResponse.json(
       {
-        error: `You can only have ${MAX_TOTAL_PAGES} pages on your account.`,
+        error: `You can only have ${maxTotalPages} pages on your account.`,
       },
       { status: 403 },
     );

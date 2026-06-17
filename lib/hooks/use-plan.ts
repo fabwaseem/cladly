@@ -48,7 +48,8 @@ export function usePlan() {
     used: status?.usage.aiCreditsUsed ?? 0,
     remaining: status?.usage.aiCreditsRemaining ?? 0,
     allowance: status?.usage.aiCreditsAllowance ?? 0,
-    periodEnd: status?.usage.aiCreditsPeriodEnd,
+    purchased: status?.usage.aiCreditsPurchased ?? 0,
+    tierAllowance: status?.usage.aiCreditsTierAllowance ?? 0,
   };
 
   return {

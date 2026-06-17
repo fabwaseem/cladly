@@ -8,46 +8,50 @@ describe("getCreditsExhaustedModalContent", () => {
     const content = getCreditsExhaustedModalContent({
       billingEnabled: false,
       tier: "business",
-      periodEnd: "2026-07-01T00:00:00.000Z",
     });
 
     assert.equal(content.showUpgrade, false);
-    assert.match(content.description, /5 AI credits/);
+    assert.equal(content.showBuyCredits, false);
+    assert.match(content.description, /10 Cladly credits/);
   });
 
-  it("hides upgrade on Studio", () => {
+  it("offers credit pack on Studio when configured", () => {
     const content = getCreditsExhaustedModalContent({
       billingEnabled: true,
+      creditPackAvailable: true,
       tier: "business",
-      periodEnd: "2026-07-01T00:00:00.000Z",
     });
 
     assert.equal(content.showUpgrade, false);
-    assert.match(content.description, /300 Studio AI credits/);
+    assert.equal(content.showBuyCredits, true);
+    assert.match(content.description, /200 Cladly credits on Studio/);
+    assert.match(content.buyCreditsLabel, /Buy 10 Cladly credits/);
   });
 
-  it("offers Studio upgrade on Pro", () => {
+  it("offers Studio upgrade and credit pack on Pro", () => {
     const content = getCreditsExhaustedModalContent({
       billingEnabled: true,
+      creditPackAvailable: true,
       tier: "pro",
-      periodEnd: "2026-07-01T00:00:00.000Z",
     });
 
     assert.equal(content.showUpgrade, true);
+    assert.equal(content.showBuyCredits, true);
     assert.equal(content.upgradeLabel, "Upgrade to Studio");
-    assert.match(content.description, /75 Pro AI credits/);
-    assert.match(content.description, /300 credits per month/);
+    assert.match(content.description, /50 Cladly credits on Pro/);
+    assert.match(content.description, /200 total/);
   });
 
   it("offers plans on Launch", () => {
     const content = getCreditsExhaustedModalContent({
       billingEnabled: true,
+      creditPackAvailable: false,
       tier: "free",
-      periodEnd: "2026-07-01T00:00:00.000Z",
     });
 
     assert.equal(content.showUpgrade, true);
+    assert.equal(content.showBuyCredits, false);
     assert.equal(content.upgradeLabel, "View plans");
-    assert.match(content.description, /5 Launch AI credits/);
+    assert.match(content.description, /10 Cladly credits on Launch/);
   });
 });

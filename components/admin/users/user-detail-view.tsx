@@ -325,12 +325,12 @@ export function UserDetailView({ userId }: { userId: string }) {
               {user.aiCredits ? (
                 <>
                   <InfoRow
-                    label="AI credits used"
+                    label="Cladly credits used"
                     value={user.aiCredits.used.toLocaleString()}
                   />
                   <InfoRow
-                    label="Rollover credits"
-                    value={user.aiCredits.rollover.toLocaleString()}
+                    label="Purchased credits"
+                    value={user.aiCredits.purchased.toLocaleString()}
                   />
                 </>
               ) : null}

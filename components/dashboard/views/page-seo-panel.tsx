@@ -17,8 +17,6 @@ import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { ImageUploader } from "@/components/uploads/image-uploader";
 import { SeoGenerateModal } from "@/components/dashboard/seo/seo-generate-modal";
-import { usePlanGate } from "@/components/dashboard/plan-provider";
-import { usePlan } from "@/lib/hooks/use-plan";
 import {
   computeSeoPreview,
   type SeoPreviewData,
@@ -143,11 +141,7 @@ function ToggleRow({
         <p className="text-sm font-medium text-clad-ink">{label}</p>
         <p className="mt-0.5 text-xs text-clad-ink-muted">{description}</p>
       </div>
-      <Switch
-        checked={checked}
-        onCheckedChange={onChange}
-        aria-label={label}
-      />
+      <Switch checked={checked} onCheckedChange={onChange} aria-label={label} />
     </div>
   );
 }
@@ -186,18 +180,23 @@ const textareaClassName =
 
 export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
   const updateProfile = useUpdateProfile();
-  const { canUse } = usePlan();
-  const { requireFeature } = usePlanGate();
-  const canEditSeo = canUse("manualSeo");
   const [form, setForm] = useState<SeoFormState>(() => toFormState(profile));
   const [error, setError] = useState<string | null>(null);
   const [generateOpen, setGenerateOpen] = useState(false);
   const [pendingOgFile, setPendingOgFile] = useState<File | null>(null);
-  const [pendingTwitterFile, setPendingTwitterFile] = useState<File | null>(null);
-  const [pendingFaviconFile, setPendingFaviconFile] = useState<File | null>(null);
+  const [pendingTwitterFile, setPendingTwitterFile] = useState<File | null>(
+    null,
+  );
+  const [pendingFaviconFile, setPendingFaviconFile] = useState<File | null>(
+    null,
+  );
   const [pendingOgPreview, setPendingOgPreview] = useState<string | null>(null);
-  const [pendingTwitterPreview, setPendingTwitterPreview] = useState<string | null>(null);
-  const [pendingFaviconPreview, setPendingFaviconPreview] = useState<string | null>(null);
+  const [pendingTwitterPreview, setPendingTwitterPreview] = useState<
+    string | null
+  >(null);
+  const [pendingFaviconPreview, setPendingFaviconPreview] = useState<
+    string | null
+  >(null);
   const [removeOgImage, setRemoveOgImage] = useState(false);
   const [removeTwitterImage, setRemoveTwitterImage] = useState(false);
   const [removeFavicon, setRemoveFavicon] = useState(false);
@@ -228,14 +227,19 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
         seoDescription: form.seoDescription,
         ogTitle: form.ogTitle,
         ogDescription: form.ogDescription,
-        ogImageUrl: removeOgImage
-          ? ""
-          : pendingOgPreview || form.ogImageUrl,
+        ogImageUrl: removeOgImage ? "" : pendingOgPreview || form.ogImageUrl,
         twitterImageUrl: removeTwitterImage
           ? ""
           : pendingTwitterPreview || form.twitterImageUrl,
       }),
-    [form, profile, pendingOgPreview, pendingTwitterPreview, removeOgImage, removeTwitterImage],
+    [
+      form,
+      profile,
+      pendingOgPreview,
+      pendingTwitterPreview,
+      removeOgImage,
+      removeTwitterImage,
+    ],
   );
 
   useEffect(() => {
@@ -252,7 +256,6 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
   }
 
   async function handleSave() {
-    if (!requireFeature("manualSeo")) return;
     setError(null);
     setSaving(true);
 
@@ -364,341 +367,347 @@ export function PageSeoPanel({ profile, onPreviewChange }: PageSeoPanelProps) {
 
       <p className="text-sm text-clad-ink-muted">
         Control how search engines and social platforms describe your page.
-        {canEditSeo
-          ? " Leave fields blank to fall back to your profile name and bio."
-          : " Upgrade to Pro to customize SEO and social metadata."}
+        Leave fields blank to fall back to your profile name and bio.
       </p>
 
-      <div
-        className={cn(
-          "space-y-5",
-          !canEditSeo && "pointer-events-none opacity-60",
-        )}
-      >
-
-      <SectionCard
-        icon={<MagnifyingGlass className="h-5 w-5" weight="duotone" />}
-        title="Search appearance"
-        description="Title and description shown in Google and other search results."
-      >
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <FieldLabel
-              label="Page title"
-              hint={`Default: ${fallbackTitle}`}
-              count={{ value: form.seoTitle, max: 70 }}
-            />
-            <Input
-              value={form.seoTitle}
-              onChange={(event) => patch("seoTitle", event.target.value)}
-              placeholder={fallbackTitle}
-              maxLength={70}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <FieldLabel
-              label="Meta description"
-              hint={`Default: ${fallbackDescription}`}
-              count={{ value: form.seoDescription, max: 320 }}
-            />
-            <textarea
-              value={form.seoDescription}
-              onChange={(event) => patch("seoDescription", event.target.value)}
-              placeholder={fallbackDescription}
-              maxLength={320}
-              className={textareaClassName}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <FieldLabel
-              label="Keywords"
-              hint="Comma-separated. Optional — most search engines ignore these."
-              count={{ value: form.seoKeywords, max: 500 }}
-            />
-            <Input
-              value={form.seoKeywords}
-              onChange={(event) => patch("seoKeywords", event.target.value)}
-              placeholder="developer, portfolio, links"
-              maxLength={500}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <FieldLabel
-              label="Canonical URL"
-              hint="Tell search engines the preferred URL for this page."
-            />
-            <Input
-              value={form.seoCanonicalUrl}
-              onChange={(event) => patch("seoCanonicalUrl", event.target.value)}
-              placeholder={`https://cladly.bio/${profile.username}`}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <ToggleRow
-              label="Hide from search engines"
-              description="Adds a noindex directive — your page won't appear in search results."
-              checked={form.seoRobotsNoIndex}
-              onChange={(checked) => patch("seoRobotsNoIndex", checked)}
-            />
-            <ToggleRow
-              label="Don't follow links"
-              description="Adds a nofollow directive — crawlers won't follow links on your page."
-              checked={form.seoRobotsNoFollow}
-              onChange={(checked) => patch("seoRobotsNoFollow", checked)}
-            />
-          </div>
-        </div>
-      </SectionCard>
-
-      <SectionCard
-        icon={<ShareNetwork className="h-5 w-5" weight="duotone" />}
-        title="Open Graph"
-        description="How your page looks when shared on Facebook, LinkedIn, iMessage, and more."
-      >
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <FieldLabel
-              label="OG title"
-              hint="Falls back to page title or display name."
-              count={{ value: form.ogTitle, max: 95 }}
-            />
-            <Input
-              value={form.ogTitle}
-              onChange={(event) => patch("ogTitle", event.target.value)}
-              placeholder={displayName}
-              maxLength={95}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <FieldLabel
-              label="OG description"
-              count={{ value: form.ogDescription, max: 300 }}
-            />
-            <textarea
-              value={form.ogDescription}
-              onChange={(event) => patch("ogDescription", event.target.value)}
-              placeholder={fallbackDescription}
-              maxLength={300}
-              className={textareaClassName}
-            />
-          </div>
-
-          <ImageUploader
-            label="OG image"
-            hint="Used when your page is shared on social apps."
-            recommendedSize="Recommended 1200×630"
-            aspectClassName="aspect-[1200/630]"
-            disabled={!canEditSeo || saving}
-            value={removeOgImage ? null : form.ogImageUrl}
-            pendingPreview={pendingOgPreview}
-            onFileSelect={(file) => {
-              if (pendingOgPreview) URL.revokeObjectURL(pendingOgPreview);
-              setPendingOgFile(file);
-              setPendingOgPreview(URL.createObjectURL(file));
-              setRemoveOgImage(false);
-            }}
-            onRemove={() => {
-              if (pendingOgPreview) URL.revokeObjectURL(pendingOgPreview);
-              setPendingOgFile(null);
-              setPendingOgPreview(null);
-              setRemoveOgImage(true);
-              patch("ogImageUrl", "");
-            }}
-          />
-
-          <div className="grid gap-4 sm:grid-cols-2">
+      <div className="space-y-5">
+        <SectionCard
+          icon={<MagnifyingGlass className="h-5 w-5" weight="duotone" />}
+          title="Search appearance"
+          description="Title and description shown in Google and other search results."
+        >
+          <div className="space-y-4">
             <div className="space-y-2">
-              <FieldLabel label="OG type" />
-              <Select
-                value={form.ogType}
-                onChange={(event) =>
-                  patch("ogType", event.target.value as SeoFormState["ogType"])
-                }
-              >
-                <option value="website">Website</option>
-                <option value="profile">Profile</option>
-                <option value="article">Article</option>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <FieldLabel label="OG locale" />
+              <FieldLabel
+                label="Page title"
+                hint={`Default: ${fallbackTitle}`}
+                count={{ value: form.seoTitle, max: 70 }}
+              />
               <Input
-                value={form.ogLocale}
-                onChange={(event) => patch("ogLocale", event.target.value)}
-                placeholder="en_US"
-                maxLength={16}
+                value={form.seoTitle}
+                onChange={(event) => patch("seoTitle", event.target.value)}
+                placeholder={fallbackTitle}
+                maxLength={70}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <FieldLabel
+                label="Meta description"
+                hint={`Default: ${fallbackDescription}`}
+                count={{ value: form.seoDescription, max: 320 }}
+              />
+              <textarea
+                value={form.seoDescription}
+                onChange={(event) =>
+                  patch("seoDescription", event.target.value)
+                }
+                placeholder={fallbackDescription}
+                maxLength={320}
+                className={textareaClassName}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <FieldLabel
+                label="Keywords"
+                hint="Comma-separated. Optional — most search engines ignore these."
+                count={{ value: form.seoKeywords, max: 500 }}
+              />
+              <Input
+                value={form.seoKeywords}
+                onChange={(event) => patch("seoKeywords", event.target.value)}
+                placeholder="developer, portfolio, links"
+                maxLength={500}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <FieldLabel
+                label="Canonical URL"
+                hint="Tell search engines the preferred URL for this page."
+              />
+              <Input
+                value={form.seoCanonicalUrl}
+                onChange={(event) =>
+                  patch("seoCanonicalUrl", event.target.value)
+                }
+                placeholder={`https://cladly.bio/${profile.username}`}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <ToggleRow
+                label="Hide from search engines"
+                description="Adds a noindex directive — your page won't appear in search results."
+                checked={form.seoRobotsNoIndex}
+                onChange={(checked) => patch("seoRobotsNoIndex", checked)}
+              />
+              <ToggleRow
+                label="Don't follow links"
+                description="Adds a nofollow directive — crawlers won't follow links on your page."
+                checked={form.seoRobotsNoFollow}
+                onChange={(checked) => patch("seoRobotsNoFollow", checked)}
               />
             </div>
           </div>
-        </div>
-      </SectionCard>
+        </SectionCard>
 
-      <SectionCard
-        icon={<TwitterLogo className="h-5 w-5" weight="duotone" />}
-        title="Twitter / X card"
-        description="Overrides for X (Twitter) link previews."
-      >
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <FieldLabel label="Card type" />
-            <Select
-              value={form.twitterCard}
-              onChange={(event) =>
-                patch(
-                  "twitterCard",
-                  event.target.value as SeoFormState["twitterCard"],
-                )
-              }
-            >
-              <option value="summary_large_image">
-                Summary with large image
-              </option>
-              <option value="summary">Summary</option>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <FieldLabel
-              label="Twitter title"
-              count={{ value: form.twitterTitle, max: 70 }}
-            />
-            <Input
-              value={form.twitterTitle}
-              onChange={(event) => patch("twitterTitle", event.target.value)}
-              placeholder={displayName}
-              maxLength={70}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <FieldLabel
-              label="Twitter description"
-              count={{ value: form.twitterDescription, max: 200 }}
-            />
-            <textarea
-              value={form.twitterDescription}
-              onChange={(event) =>
-                patch("twitterDescription", event.target.value)
-              }
-              placeholder={fallbackDescription}
-              maxLength={200}
-              className={textareaClassName}
-            />
-          </div>
-
-          <ImageUploader
-            label="Twitter image"
-            hint="Falls back to OG image if empty."
-            recommendedSize="Recommended 1200×630"
-            aspectClassName="aspect-[1200/630]"
-            disabled={!canEditSeo || saving}
-            value={removeTwitterImage ? null : form.twitterImageUrl}
-            pendingPreview={pendingTwitterPreview}
-            onFileSelect={(file) => {
-              if (pendingTwitterPreview) URL.revokeObjectURL(pendingTwitterPreview);
-              setPendingTwitterFile(file);
-              setPendingTwitterPreview(URL.createObjectURL(file));
-              setRemoveTwitterImage(false);
-            }}
-            onRemove={() => {
-              if (pendingTwitterPreview) URL.revokeObjectURL(pendingTwitterPreview);
-              setPendingTwitterFile(null);
-              setPendingTwitterPreview(null);
-              setRemoveTwitterImage(true);
-              patch("twitterImageUrl", "");
-            }}
-          />
-
-          <div className="space-y-2">
-            <FieldLabel
-              label="Twitter @site"
-              hint="Your brand or personal handle."
-            />
-            <div className="flex overflow-hidden rounded-clad-md border border-clad-border-strong bg-clad-surface focus-within:border-clad-accent">
-              <span className="flex items-center border-r border-clad-border bg-clad-surface-2 px-3 text-sm text-clad-ink-muted">
-                @
-              </span>
+        <SectionCard
+          icon={<ShareNetwork className="h-5 w-5" weight="duotone" />}
+          title="Open Graph"
+          description="How your page looks when shared on Facebook, LinkedIn, iMessage, and more."
+        >
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <FieldLabel
+                label="OG title"
+                hint="Falls back to page title or display name."
+                count={{ value: form.ogTitle, max: 95 }}
+              />
               <Input
-                value={form.twitterSite}
+                value={form.ogTitle}
+                onChange={(event) => patch("ogTitle", event.target.value)}
+                placeholder={displayName}
+                maxLength={95}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <FieldLabel
+                label="OG description"
+                count={{ value: form.ogDescription, max: 300 }}
+              />
+              <textarea
+                value={form.ogDescription}
+                onChange={(event) => patch("ogDescription", event.target.value)}
+                placeholder={fallbackDescription}
+                maxLength={300}
+                className={textareaClassName}
+              />
+            </div>
+
+            <ImageUploader
+              label="OG image"
+              hint="Used when your page is shared on social apps."
+              recommendedSize="Recommended 1200×630"
+              aspectClassName="aspect-[1200/630]"
+              disabled={saving}
+              value={removeOgImage ? null : form.ogImageUrl}
+              pendingPreview={pendingOgPreview}
+              onFileSelect={(file) => {
+                if (pendingOgPreview) URL.revokeObjectURL(pendingOgPreview);
+                setPendingOgFile(file);
+                setPendingOgPreview(URL.createObjectURL(file));
+                setRemoveOgImage(false);
+              }}
+              onRemove={() => {
+                if (pendingOgPreview) URL.revokeObjectURL(pendingOgPreview);
+                setPendingOgFile(null);
+                setPendingOgPreview(null);
+                setRemoveOgImage(true);
+                patch("ogImageUrl", "");
+              }}
+            />
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <FieldLabel label="OG type" />
+                <Select
+                  value={form.ogType}
+                  onChange={(event) =>
+                    patch(
+                      "ogType",
+                      event.target.value as SeoFormState["ogType"],
+                    )
+                  }
+                >
+                  <option value="website">Website</option>
+                  <option value="profile">Profile</option>
+                  <option value="article">Article</option>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <FieldLabel label="OG locale" />
+                <Input
+                  value={form.ogLocale}
+                  onChange={(event) => patch("ogLocale", event.target.value)}
+                  placeholder="en_US"
+                  maxLength={16}
+                />
+              </div>
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          icon={<TwitterLogo className="h-5 w-5" weight="duotone" />}
+          title="Twitter / X card"
+          description="Overrides for X (Twitter) link previews."
+        >
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <FieldLabel label="Card type" />
+              <Select
+                value={form.twitterCard}
                 onChange={(event) =>
                   patch(
-                    "twitterSite",
-                    event.target.value.replace(/^@/, "").slice(0, 15),
+                    "twitterCard",
+                    event.target.value as SeoFormState["twitterCard"],
                   )
                 }
-                className="border-0 focus-visible:ring-0"
-                placeholder="yourhandle"
-                maxLength={15}
-              />
+              >
+                <option value="summary_large_image">
+                  Summary with large image
+                </option>
+                <option value="summary">Summary</option>
+              </Select>
             </div>
-          </div>
-        </div>
-      </SectionCard>
 
-      <SectionCard
-        icon={<Globe className="h-5 w-5" weight="duotone" />}
-        title="Browser"
-        description="Favicon and theme color for browser tabs and mobile home screens."
-      >
-        <div className="space-y-4">
-          <ImageUploader
-            label="Favicon"
-            hint="Shown in browser tabs and when saved to a home screen."
-            recommendedSize="Square, ideally 192×192"
-            aspectClassName="aspect-square max-w-40"
-            disabled={!canEditSeo || saving}
-            value={removeFavicon ? null : form.faviconUrl}
-            pendingPreview={pendingFaviconPreview}
-            onFileSelect={(file) => {
-              if (pendingFaviconPreview) URL.revokeObjectURL(pendingFaviconPreview);
-              setPendingFaviconFile(file);
-              setPendingFaviconPreview(URL.createObjectURL(file));
-              setRemoveFavicon(false);
-            }}
-            onRemove={() => {
-              if (pendingFaviconPreview) URL.revokeObjectURL(pendingFaviconPreview);
-              setPendingFaviconFile(null);
-              setPendingFaviconPreview(null);
-              setRemoveFavicon(true);
-              patch("faviconUrl", "");
-            }}
-          />
-
-          <div className="space-y-2">
-            <FieldLabel
-              label="Theme color"
-              hint="Hex color for mobile browser chrome."
-            />
-            <div className="flex items-center gap-3">
+            <div className="space-y-2">
+              <FieldLabel
+                label="Twitter title"
+                count={{ value: form.twitterTitle, max: 70 }}
+              />
               <Input
-                value={form.themeColor}
-                onChange={(event) => patch("themeColor", event.target.value)}
-                placeholder="#5B4FE8"
-                maxLength={7}
-                className="font-mono"
+                value={form.twitterTitle}
+                onChange={(event) => patch("twitterTitle", event.target.value)}
+                placeholder={displayName}
+                maxLength={70}
               />
-              {/^#[0-9a-fA-F]{6}$/.test(form.themeColor) ? (
-                <span
-                  className="h-10 w-10 shrink-0 rounded-clad-md border border-clad-border"
-                  style={{ backgroundColor: form.themeColor }}
-                  aria-hidden
+            </div>
+
+            <div className="space-y-2">
+              <FieldLabel
+                label="Twitter description"
+                count={{ value: form.twitterDescription, max: 200 }}
+              />
+              <textarea
+                value={form.twitterDescription}
+                onChange={(event) =>
+                  patch("twitterDescription", event.target.value)
+                }
+                placeholder={fallbackDescription}
+                maxLength={200}
+                className={textareaClassName}
+              />
+            </div>
+
+            <ImageUploader
+              label="Twitter image"
+              hint="Falls back to OG image if empty."
+              recommendedSize="Recommended 1200×630"
+              aspectClassName="aspect-[1200/630]"
+              disabled={saving}
+              value={removeTwitterImage ? null : form.twitterImageUrl}
+              pendingPreview={pendingTwitterPreview}
+              onFileSelect={(file) => {
+                if (pendingTwitterPreview)
+                  URL.revokeObjectURL(pendingTwitterPreview);
+                setPendingTwitterFile(file);
+                setPendingTwitterPreview(URL.createObjectURL(file));
+                setRemoveTwitterImage(false);
+              }}
+              onRemove={() => {
+                if (pendingTwitterPreview)
+                  URL.revokeObjectURL(pendingTwitterPreview);
+                setPendingTwitterFile(null);
+                setPendingTwitterPreview(null);
+                setRemoveTwitterImage(true);
+                patch("twitterImageUrl", "");
+              }}
+            />
+
+            <div className="space-y-2">
+              <FieldLabel
+                label="Twitter @site"
+                hint="Your brand or personal handle."
+              />
+              <div className="flex overflow-hidden rounded-clad-md border border-clad-border-strong bg-clad-surface focus-within:border-clad-accent">
+                <span className="flex items-center border-r border-clad-border bg-clad-surface-2 px-3 text-sm text-clad-ink-muted">
+                  @
+                </span>
+                <Input
+                  value={form.twitterSite}
+                  onChange={(event) =>
+                    patch(
+                      "twitterSite",
+                      event.target.value.replace(/^@/, "").slice(0, 15),
+                    )
+                  }
+                  className="border-0 focus-visible:ring-0"
+                  placeholder="yourhandle"
+                  maxLength={15}
                 />
-              ) : null}
+              </div>
             </div>
           </div>
-        </div>
-      </SectionCard>
+        </SectionCard>
+
+        <SectionCard
+          icon={<Globe className="h-5 w-5" weight="duotone" />}
+          title="Browser"
+          description="Favicon and theme color for browser tabs and mobile home screens."
+        >
+          <div className="space-y-4">
+            <ImageUploader
+              label="Favicon"
+              hint="Shown in browser tabs and when saved to a home screen."
+              recommendedSize="Square, ideally 192×192"
+              aspectClassName="aspect-square max-w-40"
+              disabled={saving}
+              value={removeFavicon ? null : form.faviconUrl}
+              pendingPreview={pendingFaviconPreview}
+              onFileSelect={(file) => {
+                if (pendingFaviconPreview)
+                  URL.revokeObjectURL(pendingFaviconPreview);
+                setPendingFaviconFile(file);
+                setPendingFaviconPreview(URL.createObjectURL(file));
+                setRemoveFavicon(false);
+              }}
+              onRemove={() => {
+                if (pendingFaviconPreview)
+                  URL.revokeObjectURL(pendingFaviconPreview);
+                setPendingFaviconFile(null);
+                setPendingFaviconPreview(null);
+                setRemoveFavicon(true);
+                patch("faviconUrl", "");
+              }}
+            />
+
+            <div className="space-y-2">
+              <FieldLabel
+                label="Theme color"
+                hint="Hex color for mobile browser chrome."
+              />
+              <div className="flex items-center gap-3">
+                <Input
+                  value={form.themeColor}
+                  onChange={(event) => patch("themeColor", event.target.value)}
+                  placeholder="#5B4FE8"
+                  maxLength={7}
+                  className="font-mono"
+                />
+                {/^#[0-9a-fA-F]{6}$/.test(form.themeColor) ? (
+                  <span
+                    className="h-10 w-10 shrink-0 rounded-clad-md border border-clad-border"
+                    style={{ backgroundColor: form.themeColor }}
+                    aria-hidden
+                  />
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </SectionCard>
       </div>
 
       {error ? <p className="text-sm text-clad-error">{error}</p> : null}
 
       <div className="flex items-center justify-end gap-3 max-lg:-mt-1 max-lg:pb-8 lg:pb-0">
-        <Button onClick={handleSave} disabled={!canEditSeo || saving || updateProfile.isPending}>
+        <Button
+          onClick={handleSave}
+          disabled={saving || updateProfile.isPending}
+        >
           {updateProfile.isPending ? (
             <CircleNotch className="h-4 w-4 animate-spin" />
           ) : (

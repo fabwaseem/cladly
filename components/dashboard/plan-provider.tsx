@@ -17,6 +17,7 @@ import type { FeatureKey } from "@/lib/billing/plans";
 import { minimumTierForFeature, planDisplayName } from "@/lib/billing/plans";
 import { getCreditsExhaustedModalContent } from "@/lib/billing/credits-modal-content";
 import type { PlanTier } from "@/lib/billing/tiers";
+import { useBuyCreditPack } from "@/lib/hooks/use-buy-credit-pack";
 import { usePlan } from "@/lib/hooks/use-plan";
 import { dashboardRoutes } from "@/lib/dashboard/nav";
 
@@ -43,6 +44,7 @@ const PlanUiContext = createContext<PlanUiContextValue | null>(null);
 
 export function PlanProvider({ children }: { children: React.ReactNode }) {
   const plan = usePlan();
+  const { purchaseCreditPack, buyingCredits } = useBuyCreditPack();
   const [modal, setModal] = useState<UpgradeModalState>({ open: false });
 
   const openUpgrade = useCallback(
@@ -79,10 +81,19 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
   const creditsContent = isCreditsModal
     ? getCreditsExhaustedModalContent({
         billingEnabled: plan.billingEnabled,
+        creditPackAvailable: plan.status?.creditPackAvailable,
         tier: plan.tier,
-        periodEnd: plan.aiCredits.periodEnd,
       })
     : null;
+
+  async function handleBuyCredits() {
+    try {
+      await purchaseCreditPack();
+      setModal((current) => ({ ...current, open: false }));
+    } catch {
+      // Toast handled in hook.
+    }
+  }
 
   return (
     <PlanUiContext.Provider value={value}>
@@ -93,7 +104,7 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
             <ModalTitle className="flex items-center gap-2">
               <Crown className="h-5 w-5 text-clad-accent" weight="duotone" />
               {isCreditsModal
-                ? (modal.title ?? creditsContent?.title ?? "AI credits used up")
+                ? (modal.title ?? creditsContent?.title ?? "Cladly credits used up")
                 : `Upgrade to ${tierLabel}`}
             </ModalTitle>
             <ModalDescription>
@@ -103,14 +114,21 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
                   : `This feature is available on the ${tierLabel} plan.`)}
             </ModalDescription>
           </ModalHeader>
-          <ModalFooter>
+          <ModalFooter className="flex-col gap-2 sm:flex-row sm:justify-end">
             <Button
               variant="secondary"
               size="sm"
               onClick={() => setModal((current) => ({ ...current, open: false }))}
             >
-              {isCreditsModal && !creditsContent?.showUpgrade ? "Got it" : "Not now"}
+              {isCreditsModal && !creditsContent?.showUpgrade && !creditsContent?.showBuyCredits
+                ? "Got it"
+                : "Not now"}
             </Button>
+            {isCreditsModal && creditsContent?.showBuyCredits ? (
+              <Button size="sm" disabled={buyingCredits} onClick={() => void handleBuyCredits()}>
+                {creditsContent.buyCreditsLabel}
+              </Button>
+            ) : null}
             {isCreditsModal ? (
               creditsContent?.showUpgrade ? (
                 <Button size="sm" asChild>

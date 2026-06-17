@@ -112,8 +112,7 @@ export type AdminUserDetail = {
   activity: AdminUserActivityItem[];
   aiCredits: {
     used: number;
-    rollover: number;
-    periodEnd: string | null;
+    purchased: number;
   } | null;
   aiUsage: AdminUserAiUsageSummary | null;
 };

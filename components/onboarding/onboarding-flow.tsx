@@ -36,11 +36,9 @@ const steps = ["Claim your link", "About you", "Pick a plan", "You're set"] as c
 export function OnboardingFlow({
   defaultName,
   showPricingStep,
-  trialDays = 0,
 }: {
   defaultName: string;
   showPricingStep: boolean;
-  trialDays?: number;
 }) {
   const router = useRouter();
   const createProfile = useCreateProfile();
@@ -373,7 +371,6 @@ export function OnboardingFlow({
                 transition={transitions.subtle}
               >
                 <OnboardingPricingStep
-                  trialDays={trialDays}
                   billingInterval={billingInterval}
                   checkoutPlan={checkoutPlan}
                   onIntervalChange={setBillingInterval}

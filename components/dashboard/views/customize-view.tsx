@@ -28,8 +28,9 @@ export function CustomizeView({
   onCustomizationChange,
 }: CustomizeViewProps) {
   const updateProfile = useUpdateProfile();
-  const { canUse } = usePlan();
-  const { requireFeature } = usePlanGate();
+  const { canUse, billingEnabled } = usePlan();
+  const { requireFeature, openUpgrade } = usePlanGate();
+  const canSave = canUse("customSkinPreset");
   const activeLabel = isCustomSkinId(profile.skinId)
     ? (profile.skinCustomization?.name ?? "Custom skin")
     : getSkinMeta(profile.baseSkinId).name;
@@ -57,9 +58,27 @@ export function CustomizeView({
   return (
     <div className="space-y-5">
       <p className="text-sm text-clad-ink-muted">
-        Customize colors, fonts, layout, and backgrounds. Save to create a named
-        custom skin that appears in your Skins tab.
+        {canSave
+          ? "Customize colors, fonts, layout, and backgrounds. Save to create a named custom skin that appears in your Skins tab."
+          : "Try colors, fonts, layout, and backgrounds in the live preview. Upgrade to Pro to save custom skins."}
       </p>
+
+      {!canSave && billingEnabled ? (
+        <Card className="flex flex-wrap items-center justify-between gap-4 border-clad-accent/20 bg-clad-accent-subtle/40 p-4">
+          <div>
+            <p className="text-sm font-medium text-clad-ink">Skin customization</p>
+            <p className="mt-1 text-xs text-clad-ink-muted">
+              Preview any look for free. Save custom skins and presets on Pro.
+            </p>
+          </div>
+          <Button
+            size="sm"
+            onClick={() => openUpgrade({ feature: "customSkinPreset" })}
+          >
+            Upgrade to Pro
+          </Button>
+        </Card>
+      ) : null}
 
       <Card className="flex flex-wrap items-center justify-between gap-4 p-4">
         <div className="flex items-center gap-3">

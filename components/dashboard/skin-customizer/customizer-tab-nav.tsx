@@ -10,8 +10,7 @@ export type CustomizerTabId =
   | "typography"
   | "layout"
   | "background"
-  | "skin"
-  | "ai";
+  | "skin";
 
 const TAB_LABELS: Record<CustomizerTabId, string> = {
   colors: "Colors",
@@ -19,7 +18,6 @@ const TAB_LABELS: Record<CustomizerTabId, string> = {
   layout: "Layout",
   background: "Background",
   skin: "Skin",
-  ai: "AI",
 };
 
 type CustomizerTabNavProps = {

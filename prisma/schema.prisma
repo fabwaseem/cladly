@@ -46,14 +46,12 @@ enum UserStatus {
 }
 
 model AiCreditBalance {
-  userId          String   @id
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  periodStart     DateTime
-  periodEnd       DateTime
-  creditsUsed     Int      @default(0)
-  rolloverCredits Int      @default(0)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  userId           String   @id
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  creditsUsed      Int      @default(0)
+  purchasedCredits Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   @@map("ai_credit_balance")
 }
@@ -62,6 +60,7 @@ enum AiCreditEventType {
   charge
   refund
   period_reset
+  top_up
 }
 
 enum AiApiUsageStatus {

@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { ProfileTypeField } from "@/components/dashboard/profile-type-field";
 import { PublishStatusBadge } from "@/components/dashboard/publish-status-badge";
+import { usePlanGate } from "@/components/dashboard/plan-provider";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -31,7 +32,6 @@ import {
   setActiveProfileId,
 } from "@/lib/api/profile-client";
 import type { ProfileDto } from "@/lib/api/types";
-import { MAX_TOTAL_PAGES } from "@/lib/billing/plans";
 import { PROFILE_QUERY_KEY } from "@/lib/hooks/use-profile";
 import { usePlan } from "@/lib/hooks/use-plan";
 import { PROFILE_TYPE_LABELS, type ProfileType } from "@/lib/profile/types";
@@ -46,7 +46,8 @@ type ProfileSwitcherProps = {
 export function ProfileSwitcher({ activeProfile }: ProfileSwitcherProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { limits } = usePlan();
+  const { limits, canUse, billingEnabled } = usePlan();
+  const { openUpgrade } = usePlanGate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [displayName, setDisplayName] = useState("");
@@ -60,8 +61,24 @@ export function ProfileSwitcher({ activeProfile }: ProfileSwitcherProps) {
   });
 
   const profiles = data?.profiles ?? [];
-  const maxTotalPages = limits?.maxTotalPages ?? MAX_TOTAL_PAGES;
-  const canAddPage = profiles.length < maxTotalPages;
+  const maxTotalPages = limits?.maxTotalPages ?? 1;
+  const atPageLimit = profiles.length >= maxTotalPages;
+  const canCreatePage = !atPageLimit;
+  const showAddPage =
+    canCreatePage || (billingEnabled && !canUse("additionalPages"));
+
+  function handleAddPageClick() {
+    setMenuOpen(false);
+    if (atPageLimit && billingEnabled && !canUse("additionalPages")) {
+      openUpgrade({ feature: "additionalPages" });
+      return;
+    }
+    if (!canCreatePage) {
+      toast.error(`You can only have ${maxTotalPages} pages on your account.`);
+      return;
+    }
+    setCreateOpen(true);
+  }
 
   function resetForm() {
     setDisplayName("");
@@ -78,7 +95,11 @@ export function ProfileSwitcher({ activeProfile }: ProfileSwitcherProps) {
   }
 
   async function handleCreatePage() {
-    if (!canAddPage) {
+    if (!canCreatePage) {
+      if (billingEnabled && !canUse("additionalPages")) {
+        openUpgrade({ feature: "additionalPages" });
+        return;
+      }
       toast.error(`You can only have ${maxTotalPages} pages on your account.`);
       return;
     }
@@ -174,15 +195,12 @@ export function ProfileSwitcher({ activeProfile }: ProfileSwitcherProps) {
             })}
           </DropdownMenuGroup>
 
-          {canAddPage ? (
+          {showAddPage ? (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuGroup className="p-1.5">
                 <DropdownMenuItem
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setCreateOpen(true);
-                  }}
+                  onClick={handleAddPageClick}
                   className="text-clad-accent focus:text-clad-accent data-[highlighted]:text-clad-accent"
                 >
                   <Plus className="h-4 w-4" weight="bold" />

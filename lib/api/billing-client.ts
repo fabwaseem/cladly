@@ -1,7 +1,8 @@
 import type { BillingInterval, FeatureKey, PaidPlanId } from "@/lib/billing/plans";
 import type { PlanTier } from "@/lib/billing/tiers";
 
-export type CheckoutSessionPayload = {
+export type SubscriptionCheckoutPayload = {
+  kind: "subscription";
   priceId: string;
   customerId: string | null;
   customerEmail: string;
@@ -18,13 +19,33 @@ export type CheckoutSessionPayload = {
   };
 };
 
+export type CreditPackCheckoutPayload = {
+  kind: "credit_pack";
+  priceId: string;
+  customerId: string | null;
+  customerEmail: string;
+  customData: {
+    userId: string;
+    type: "credit_pack";
+  };
+  successUrl: string;
+  settings: {
+    displayMode: "overlay";
+    theme: "light" | "dark";
+    allowDiscountRemoval: boolean;
+  };
+};
+
+export type CheckoutSessionPayload =
+  | SubscriptionCheckoutPayload
+  | CreditPackCheckoutPayload;
+
 export type BillingStatusDto = {
   billingEnabled: boolean;
   paddleConfigured: boolean;
+  creditPackAvailable: boolean;
   yearlyBillingAvailable: boolean;
   aiEnabled: boolean;
-  trialDays: number;
-  trialEligible: boolean;
   tier: PlanTier;
   limits: {
     tier: PlanTier;
@@ -32,7 +53,7 @@ export type BillingStatusDto = {
     maxPublishedPages: number;
     maxCustomPresets: number | null;
     maxAnalyticsDays: number | null;
-    aiCreditsMonthly: number;
+    cladlyCredits: number;
   };
   usage: {
     pages: number;
@@ -41,7 +62,8 @@ export type BillingStatusDto = {
     aiCreditsUsed: number;
     aiCreditsRemaining: number;
     aiCreditsAllowance: number;
-    aiCreditsPeriodEnd: string;
+    aiCreditsPurchased: number;
+    aiCreditsTierAllowance: number;
   };
   subscription: {
     plan: string;
@@ -95,9 +117,15 @@ export function fetchBillingStatus() {
 }
 
 export function startCheckout(plan: PaidPlanId, interval: BillingInterval = "monthly") {
-  return billingRequest<CheckoutSessionPayload>("/api/billing/checkout", {
+  return billingRequest<SubscriptionCheckoutPayload>("/api/billing/checkout", {
     method: "POST",
     body: JSON.stringify({ plan, interval }),
+  });
+}
+
+export function buyCreditPack() {
+  return billingRequest<CreditPackCheckoutPayload>("/api/billing/buy-credits", {
+    method: "POST",
   });
 }
 

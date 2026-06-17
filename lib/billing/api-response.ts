@@ -40,8 +40,7 @@ export function creditsExhaustedResponse(error: CreditsExhaustedError) {
       code: error.code,
       remaining: error.remaining,
       allowance: error.allowance,
-      periodEnd: error.periodEnd.toISOString(),
-      error: "AI credit limit reached for this billing period.",
+      error: "Cladly credit limit reached.",
     },
     { status: 429 },
   );

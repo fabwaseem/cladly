@@ -18,13 +18,11 @@ export class CreditsExhaustedError extends Error {
   readonly code = "credits_exhausted" as const;
   readonly remaining: number;
   readonly allowance: number;
-  readonly periodEnd: Date;
 
-  constructor(options: { remaining: number; allowance: number; periodEnd: Date }) {
-    super("AI credit limit reached for this billing period");
+  constructor(options: { remaining: number; allowance: number }) {
+    super("Cladly credit limit reached");
     this.name = "CreditsExhaustedError";
     this.remaining = options.remaining;
     this.allowance = options.allowance;
-    this.periodEnd = options.periodEnd;
   }
 }

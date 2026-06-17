@@ -11,8 +11,8 @@ import { getPaddle, isPaddleConfigured } from "@/lib/billing/paddle";
 import { prisma } from "@/lib/prisma";
 
 const PLAN_MRR_USD = {
-  pro: { monthly: 9, yearly: 86 / 12 },
-  business: { monthly: 24, yearly: 230 / 12 },
+  pro: { monthly: 7, yearly: 67 / 12 },
+  business: { monthly: 19, yearly: 182 / 12 },
 } as const;
 
 function centsToUsd(cents: number) {

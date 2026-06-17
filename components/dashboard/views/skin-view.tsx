@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { AiGenerateCta } from "@/components/dashboard/ai-generate-cta";
+import { AiSkinGenerateModal } from "@/components/dashboard/skin-customizer/ai-skin-generate-modal";
 import { usePlanGate } from "@/components/dashboard/plan-provider";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +20,6 @@ import {
   ModalTitle,
 } from "@/components/ui/modal";
 import type { ProfileDto } from "@/lib/api/types";
-import { customizeTabHref } from "@/lib/dashboard/mylink-tabs";
 import { PROFILE_QUERY_KEY, useUpdateProfile } from "@/lib/hooks/use-profile";
 import { usePlan } from "@/lib/hooks/use-plan";
 import { toCustomSkinId } from "@/lib/skins/custom-skin-id";
@@ -231,6 +231,7 @@ export function SkinPicker({ profile }: SkinViewProps) {
   const { canUseSkin } = usePlan();
   const { openUpgrade } = usePlanGate();
   const [applyingSkinId, setApplyingSkinId] = useState<string | null>(null);
+  const [aiSkinOpen, setAiSkinOpen] = useState(false);
 
   function wearSkin(skinId: string, successMessage: string) {
     if (skinId === profile.skinId || applyingSkinId) return;
@@ -262,7 +263,13 @@ export function SkinPicker({ profile }: SkinViewProps) {
       <AiGenerateCta
         feature="aiSkin"
         description="Describe your vibe — colors, fonts, layout, and background generated in seconds."
-        href={customizeTabHref("ai")}
+        onGenerate={() => setAiSkinOpen(true)}
+      />
+
+      <AiSkinGenerateModal
+        profile={profile}
+        open={aiSkinOpen}
+        onOpenChange={setAiSkinOpen}
       />
 
       {profile.customSkins.length > 0 ? (
@@ -352,7 +359,6 @@ export function SkinPicker({ profile }: SkinViewProps) {
                     disabled={
                       isActiveBuiltin ||
                       skin.comingSoon ||
-                      locked ||
                       isApplyingAnother ||
                       isApplying
                     }
@@ -365,7 +371,7 @@ export function SkinPicker({ profile }: SkinViewProps) {
                     ) : skin.comingSoon ? (
                       "Coming soon"
                     ) : locked ? (
-                      "Pro"
+                      `Unlock ${skin.name}`
                     ) : (
                       `Wear ${skin.name}`
                     )}

@@ -22,12 +22,21 @@ import { cn } from "@/lib/utils";
 type AiGeneratePanelProps = {
   skinId: string;
   disabled?: boolean;
-  onGenerated: (tokens: UserSkinCustomization, prompt: string) => void;
+  /** Hides the in-panel title and description (e.g. inside a modal). */
+  embedded?: boolean;
+  /** When true, copy reflects auto-save flow instead of manual save in Customize. */
+  autoApply?: boolean;
+  onGenerated: (
+    tokens: UserSkinCustomization,
+    prompt: string,
+  ) => void | Promise<void>;
 };
 
 export function AiGeneratePanel({
   skinId,
   disabled = false,
+  embedded = false,
+  autoApply = false,
   onGenerated,
 }: AiGeneratePanelProps) {
   const queryClient = useQueryClient();
@@ -47,12 +56,18 @@ export function AiGeneratePanel({
 
     try {
       const tokens = await generateSkinTokensClient(text, skinId);
-      onGenerated(tokens, text);
+      await onGenerated(tokens, text);
       await queryClient.invalidateQueries({ queryKey: PLAN_QUERY_KEY });
     } catch (err) {
       const code =
         err instanceof AiGenerateClientError ? err.code : "generation_failed";
-      setError(aiGenerateErrorMessage(code));
+      setError(
+        err instanceof AiGenerateClientError
+          ? aiGenerateErrorMessage(code)
+          : err instanceof Error && err.message
+            ? err.message
+            : aiGenerateErrorMessage(code),
+      );
     } finally {
       setGenerating(false);
     }
@@ -67,13 +82,18 @@ export function AiGeneratePanel({
 
   return (
     <div className="grid gap-4">
-      <div>
-        <p className="text-sm font-medium text-clad-ink">Describe your vibe</p>
-        <p className="mt-0.5 text-xs text-clad-ink-muted">
-          AI generates colors, typography, layout, and background from your
-          description. Preview updates instantly — save when you love it.
-        </p>
-      </div>
+      {!embedded ? (
+        <div>
+          <p className="text-sm font-medium text-clad-ink">Describe your vibe</p>
+          <p className="mt-0.5 text-xs text-clad-ink-muted">
+            AI generates colors, typography, layout, and background from your
+            description.
+            {autoApply
+              ? " Your page updates automatically when generation finishes."
+              : " Preview updates instantly — save when you love it."}
+          </p>
+        </div>
+      ) : null}
 
       <textarea
         className="min-h-28 resize-y rounded-clad-md border border-clad-border bg-clad-surface px-3 py-2.5 text-sm leading-relaxed text-clad-ink placeholder:text-clad-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clad-accent/40 disabled:cursor-not-allowed disabled:opacity-60"
@@ -158,7 +178,7 @@ export function AiGeneratePanel({
         ) : (
           <Sparkle className="h-4 w-4" weight="fill" />
         )}
-        {generating ? "Generating look…" : "Generate with AI"}
+        {generating ? "Generating look…" : autoApply ? "Generate & apply" : "Generate with AI"}
       </Button>
 
       {disabled ? (

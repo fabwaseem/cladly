@@ -50,11 +50,3 @@ export function planPriceForInterval(
     yearlyDiscount: null,
   };
 }
-
-export function formatTrialLabel(options: {
-  trialDays: number;
-  price: string;
-  period: string;
-}): string {
-  return `${options.trialDays}-day free trial, then ${options.price}/${options.period}`;
-}

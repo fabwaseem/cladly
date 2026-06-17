@@ -2,7 +2,9 @@ import "server-only";
 
 import type { EventEntity } from "@paddle/paddle-node-sdk";
 
-import { resetAiCreditsForUser } from "@/lib/billing/ai-credits";
+import { addPurchasedCredits } from "@/lib/billing/ai-credits";
+import { CREDIT_PACK_SIZE } from "@/lib/billing/plans";
+import { transactionIncludesCreditPack } from "@/lib/billing/credit-pack";
 import { getPaddle } from "@/lib/billing/paddle";
 import {
   resolveUserIdFromPaddleCustomer,
@@ -41,38 +43,40 @@ export async function storeBillingEvent(options: {
   });
 }
 
-export async function handleTransactionCompleted(
-  event: EventEntity,
-) {
+async function handleCreditPackPurchase(
+  transaction: Record<string, unknown>,
+): Promise<string | null> {
+  const customerId =
+    typeof transaction.customerId === "string" ? transaction.customerId : null;
+  if (!customerId) return null;
+
+  const userId = await resolveUserIdFromPaddleCustomer(customerId);
+  if (!userId) return null;
+
+  if (!transactionIncludesCreditPack(transaction)) return null;
+
+  await addPurchasedCredits(userId, CREDIT_PACK_SIZE);
+  return userId;
+}
+
+export async function handleTransactionCompleted(event: EventEntity) {
   const transaction = event.data;
-  if (transaction && typeof transaction === "object" && "subscriptionId" in transaction) {
-    const subscriptionId = transaction.subscriptionId as string | null | undefined;
-    if (!subscriptionId) return;
+  if (!transaction || typeof transaction !== "object") return;
 
-    const paddle = getPaddle();
-    const subscription = await paddle.subscriptions.get(subscriptionId);
-    const userId = await resolveUserIdFromSubscription(subscription);
-    if (!userId) return;
+  const tx = transaction as unknown as Record<string, unknown>;
+  const subscriptionId = tx.subscriptionId as string | null | undefined;
 
-    const previous = await prisma.subscription.findUnique({
-      where: { paddleSubscriptionId: subscriptionId },
-      select: { currentPeriodStart: true },
-    });
-
-    await syncSubscriptionFromPaddle(subscription, userId);
-
-    const periodStart = subscription.currentBillingPeriod?.startsAt
-      ? new Date(subscription.currentBillingPeriod.startsAt)
-      : null;
-    const isNewPeriod =
-      periodStart &&
-      (!previous ||
-        previous.currentPeriodStart.getTime() !== periodStart.getTime());
-
-    if (isNewPeriod) {
-      await resetAiCreditsForUser(userId);
-    }
+  if (!subscriptionId) {
+    await handleCreditPackPurchase(tx);
+    return;
   }
+
+  const paddle = getPaddle();
+  const subscription = await paddle.subscriptions.get(subscriptionId);
+  const userId = await resolveUserIdFromSubscription(subscription);
+  if (!userId) return;
+
+  await syncSubscriptionFromPaddle(subscription, userId);
 }
 
 export async function handleSubscriptionEvent(event: EventEntity) {
@@ -86,26 +90,7 @@ export async function handleSubscriptionEvent(event: EventEntity) {
   const userId = await resolveUserIdFromSubscription(fullSubscription);
   if (!userId) return;
 
-  const previous = await prisma.subscription.findUnique({
-    where: { paddleSubscriptionId: fullSubscription.id },
-    select: { currentPeriodStart: true },
-  });
-
   await syncSubscriptionFromPaddle(fullSubscription, userId);
-
-  if (event.eventType === "subscription.updated" || event.eventType === "subscription.resumed") {
-    const periodStart = fullSubscription.currentBillingPeriod?.startsAt
-      ? new Date(fullSubscription.currentBillingPeriod.startsAt)
-      : null;
-    const isNewPeriod =
-      periodStart &&
-      (!previous ||
-        previous.currentPeriodStart.getTime() !== periodStart.getTime());
-
-    if (isNewPeriod) {
-      await resetAiCreditsForUser(userId);
-    }
-  }
 }
 
 export async function handleCustomerUpdated(event: EventEntity) {
@@ -133,7 +118,7 @@ export async function processPaddleWebhookEvent(event: EventEntity) {
 
   switch (event.eventType) {
     case "transaction.completed":
-      await handleTransactionCompleted(event);
+      userId = await handleTransactionCompletedWithUser(event);
       break;
     case "subscription.created":
     case "subscription.updated":
@@ -149,20 +134,22 @@ export async function processPaddleWebhookEvent(event: EventEntity) {
       break;
   }
 
-  const data = event.data;
-  if (data && typeof data === "object") {
-    if ("customerId" in data && typeof data.customerId === "string") {
-      userId = await resolveUserIdFromPaddleCustomer(data.customerId);
-    }
-    if (!userId && "id" in data) {
-      try {
-        const paddle = getPaddle();
-        if (event.eventType.startsWith("subscription.")) {
-          const sub = await paddle.subscriptions.get(String(data.id));
-          userId = await resolveUserIdFromSubscription(sub);
+  if (!userId) {
+    const data = event.data;
+    if (data && typeof data === "object") {
+      if ("customerId" in data && typeof data.customerId === "string") {
+        userId = await resolveUserIdFromPaddleCustomer(data.customerId);
+      }
+      if (!userId && "id" in data) {
+        try {
+          const paddle = getPaddle();
+          if (event.eventType.startsWith("subscription.")) {
+            const sub = await paddle.subscriptions.get(String(data.id));
+            userId = await resolveUserIdFromSubscription(sub);
+          }
+        } catch {
+          // Best effort user resolution for audit log.
         }
-      } catch {
-        // Best effort user resolution for audit log.
       }
     }
   }
@@ -176,4 +163,24 @@ export async function processPaddleWebhookEvent(event: EventEntity) {
   });
 
   return { skipped: false as const };
+}
+
+async function handleTransactionCompletedWithUser(
+  event: EventEntity,
+): Promise<string | null> {
+  const transaction = event.data;
+  if (!transaction || typeof transaction !== "object") return null;
+
+  const tx = transaction as unknown as Record<string, unknown>;
+  const subscriptionId = tx.subscriptionId as string | null | undefined;
+
+  if (!subscriptionId) {
+    return handleCreditPackPurchase(tx);
+  }
+
+  await handleTransactionCompleted(event);
+
+  const paddle = getPaddle();
+  const subscription = await paddle.subscriptions.get(subscriptionId);
+  return resolveUserIdFromSubscription(subscription);
 }

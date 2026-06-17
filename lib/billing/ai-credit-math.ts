@@ -1,8 +1,11 @@
-import { aiCreditsMonthlyForTier } from "@/lib/billing/plans";
+import { cladlyCreditsForTier } from "@/lib/billing/plans";
 import type { PlanTier } from "@/lib/billing/tiers";
 
-export function computeAllowance(tier: PlanTier, rolloverCredits: number): number {
-  return aiCreditsMonthlyForTier(tier) + rolloverCredits;
+export function computeAllowance(
+  tier: PlanTier,
+  purchasedCredits: number,
+): number {
+  return cladlyCreditsForTier(tier) + purchasedCredits;
 }
 
 export function computeRemaining(allowance: number, creditsUsed: number): number {
@@ -21,7 +24,10 @@ export function canAffordCredits(
 export function remainingAfterPlanChange(
   newTier: PlanTier,
   creditsUsed: number,
-  rolloverCredits = 0,
+  purchasedCredits = 0,
 ): number {
-  return computeRemaining(computeAllowance(newTier, rolloverCredits), creditsUsed);
+  return computeRemaining(
+    computeAllowance(newTier, purchasedCredits),
+    creditsUsed,
+  );
 }

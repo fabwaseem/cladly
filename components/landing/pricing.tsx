@@ -1,10 +1,11 @@
 "use client";
 
-import { CheckCircle, Sparkle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { PlanFeatureList } from "@/components/billing/plan-feature-list";
+import { PlanPopularBadge } from "@/components/billing/plan-popular-badge";
 import { PricingIntervalToggle } from "@/components/billing/pricing-interval-toggle";
 import { FadeIn, Stagger, StaggerItem } from "@/components/common/motion";
 import { Badge } from "@/components/ui/badge";
@@ -12,26 +13,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import {
+  AI_CREDIT_COSTS,
   MARKETING_PLANS,
-  planFeaturesForDisplay,
   type BillingInterval,
 } from "@/lib/billing/plans";
-import {
-  formatTrialLabel,
-  planPriceForInterval,
-} from "@/lib/billing/pricing-display";
+import { planPriceForInterval } from "@/lib/billing/pricing-display";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-export function Pricing({
-  aiEnabled = true,
-  trialDays = 0,
-}: {
-  aiEnabled?: boolean;
-  trialDays?: number;
-}) {
+export function Pricing({ aiEnabled = true }: { aiEnabled?: boolean }) {
   const [billingInterval, setBillingInterval] = useState<BillingInterval>("monthly");
-  const showTrial = trialDays > 0;
 
   return (
     <section id="pricing" className="border-y border-clad-border bg-clad-surface-2/50 py-20 md:py-28">
@@ -44,9 +35,8 @@ export function Pricing({
             Start free. Upgrade when your audience grows.
           </h2>
           <p className="mt-4 text-clad-ink-muted">
-            {showTrial
-              ? `Try Pro free for ${trialDays} days. No credit card required to start on Launch.`
-              : "No credit card to start. No hidden fees. Cancel any time."}
+            No credit card to start on Launch. Cladly credits are a one-time bank
+            for building your page — not a monthly allowance that expires.
           </p>
         </FadeIn>
 
@@ -57,17 +47,13 @@ export function Pricing({
           />
         </FadeIn>
 
-        <Stagger className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
+        <Stagger className="mx-auto grid max-w-5xl gap-6 pt-4 md:grid-cols-3">
           {MARKETING_PLANS.map((plan) => {
             const { amount, period, yearlyDiscount } = planPriceForInterval(
               plan.price,
               plan.priceYearly,
               billingInterval,
             );
-            const trial =
-              showTrial && plan.id === "pro"
-                ? formatTrialLabel({ trialDays, price: amount, period })
-                : null;
 
             return (
               <StaggerItem key={plan.id} className="h-full">
@@ -78,18 +64,13 @@ export function Pricing({
                 >
                   <Card
                     className={cn(
-                      "relative flex h-full flex-col overflow-hidden p-0",
+                      "relative flex h-full flex-col overflow-visible p-0",
                       plan.highlighted && "border-clad-accent/30 ring-2 ring-clad-accent/25",
                     )}
                   >
-                    {plan.highlighted ? (
-                      <div className="flex items-center justify-center gap-1.5 border-b border-clad-accent/20 bg-clad-accent py-2.5 text-xs font-semibold tracking-wide text-white">
-                        <Sparkle className="h-3.5 w-3.5" weight="fill" />
-                        Most popular
-                      </div>
-                    ) : null}
+                    {plan.highlighted ? <PlanPopularBadge /> : null}
 
-                    <div className="relative flex h-full flex-col p-8">
+                    <div className="relative flex h-full flex-col overflow-hidden rounded-[inherit] p-8">
                       <div className="flex items-center justify-between gap-2">
                         <CardTitle>{plan.name}</CardTitle>
                       </div>
@@ -110,40 +91,23 @@ export function Pricing({
                         ) : null}
                       </div>
 
-                      {trial ? (
-                        <p className="mt-3 text-sm font-medium text-clad-accent">{trial}</p>
-                      ) : (
-                        <CardDescription className="mt-3">{plan.description}</CardDescription>
-                      )}
+                      <CardDescription className="mt-3">{plan.description}</CardDescription>
 
-                      <ul className="mt-8 flex-1 space-y-3">
-                        {planFeaturesForDisplay(plan.features, aiEnabled).map((feature) => (
-                          <li
-                            key={feature}
-                            className="flex items-center gap-2 text-sm text-clad-ink-muted"
-                          >
-                            <CheckCircle
-                              className={cn(
-                                "h-5 w-5 shrink-0",
-                                plan.highlighted ? "text-clad-accent" : "text-clad-success",
-                              )}
-                              weight="duotone"
-                            />
-                            {feature}
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="mt-8 flex-1">
+                        <PlanFeatureList
+                          tier={plan.id}
+                          aiEnabled={aiEnabled}
+                          variant="landing"
+                          highlighted={plan.highlighted}
+                        />
+                      </div>
 
                       <Button
                         className="mt-8 w-full"
                         variant={plan.highlighted ? "primary" : "secondary"}
                         asChild
                       >
-                        <Link href="/signup">
-                          {showTrial && plan.id === "pro"
-                            ? `Start ${trialDays}-day free trial`
-                            : (plan.cta ?? `Get ${plan.name}`)}
-                        </Link>
+                        <Link href="/signup">{plan.cta ?? `Get ${plan.name}`}</Link>
                       </Button>
                     </div>
                   </Card>
@@ -152,6 +116,23 @@ export function Pricing({
             );
           })}
         </Stagger>
+
+        {aiEnabled ? (
+          <FadeIn className="mx-auto mt-12 max-w-3xl rounded-clad-lg border border-clad-border bg-clad-surface p-6">
+            <h3 className="font-display text-lg font-bold text-clad-ink">
+              Cladly credits, not monthly pools
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
+              Use Cladly credits when you build or refresh your page. Switch skins for
+              free — AI generation only when you need a new custom look.
+            </p>
+            <ul className="mt-4 grid gap-2 text-sm text-clad-ink sm:grid-cols-3">
+              <li>Page enhance · {AI_CREDIT_COSTS.aiEnhance} Cladly credits</li>
+              <li>SEO generation · {AI_CREDIT_COSTS.aiSeo} Cladly credit</li>
+              <li>AI skin · {AI_CREDIT_COSTS.aiSkin} Cladly credits (Pro+)</li>
+            </ul>
+          </FadeIn>
+        ) : null}
       </Container>
     </section>
   );

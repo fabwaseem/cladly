@@ -8,7 +8,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { AiFeatureKey } from "@/lib/billing/plans";
-import { getCreditsExhaustedHint, getCreditsExhaustedModalContent } from "@/lib/billing/credits-modal-content";
+import {
+  getCreditsExhaustedHint,
+  getCreditsExhaustedModalContent,
+} from "@/lib/billing/credits-modal-content";
+import { minimumTierForFeature, planDisplayName } from "@/lib/billing/plans";
 import { usePlan } from "@/lib/hooks/use-plan";
 import { cn } from "@/lib/utils";
 
@@ -25,24 +29,32 @@ export function AiGenerateCta({
   href,
   onGenerate,
 }: AiGenerateCtaProps) {
-  const { aiEnabled, aiCredits, canAffordAi, isPending: tierLoading, billingEnabled, tier } = usePlan();
-  const { openUpgrade, requireAiCredits } = usePlanGate();
-  const canUseAi = aiEnabled && canAffordAi(feature);
+  const { aiEnabled, aiCredits, canUse, canAffordAi, isPending: tierLoading, billingEnabled, tier, status } = usePlan();
+  const { openUpgrade, requireFeature, requireAiCredits } = usePlanGate();
+
+  const hasFeatureAccess = canUse(feature);
+  const hasCredits = canAffordAi(feature);
+  const canGenerate = aiEnabled && hasFeatureAccess && hasCredits;
+  const requiredTier = minimumTierForFeature(feature);
+  const requiredPlanName = planDisplayName(requiredTier);
 
   const creditsExhausted = getCreditsExhaustedModalContent({
     billingEnabled,
+    creditPackAvailable: status?.creditPackAvailable,
     tier,
-    periodEnd: aiCredits.periodEnd,
   });
   const exhaustedHint = getCreditsExhaustedHint({
     billingEnabled,
+    creditPackAvailable: status?.creditPackAvailable,
     tier,
-    periodEnd: aiCredits.periodEnd,
   });
+
+  const featureLockedHint = `This feature is available on ${requiredPlanName}.`;
 
   if (!aiEnabled) return null;
 
   function handleGenerateClick() {
+    if (!requireFeature(feature)) return;
     if (!requireAiCredits(feature)) return;
     onGenerate?.();
   }
@@ -59,7 +71,7 @@ export function AiGenerateCta({
       <div
         className={cn(
           "flex flex-col gap-4 bg-gradient-to-br from-violet-500/20 via-fuchsia-500/10 to-amber-400/15 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6",
-          !canUseAi && !tierLoading && "opacity-95",
+          !canGenerate && !tierLoading && "opacity-95",
         )}
       >
         <div className="flex min-w-0 items-start gap-4 sm:items-center">
@@ -72,11 +84,15 @@ export function AiGenerateCta({
                 Generate with AI
               </h3>
               <Badge variant="pro" className="text-[10px]">
-                {aiCredits.remaining} credits
+                {aiCredits.remaining} Cladly credits
               </Badge>
             </div>
             <p className="mt-1 max-w-xl text-sm text-clad-ink-muted">
-              {canUseAi ? description : exhaustedHint}
+              {!hasFeatureAccess
+                ? featureLockedHint
+                : canGenerate
+                  ? description
+                  : exhaustedHint}
             </p>
           </div>
         </div>
@@ -86,7 +102,7 @@ export function AiGenerateCta({
             <CircleNotch className="h-4 w-4 animate-spin" />
             Loading…
           </Button>
-        ) : canUseAi ? (
+        ) : canGenerate ? (
           href ? (
             <Button size="sm" className="w-full shrink-0 sm:w-auto" asChild>
               <Link href={href} scroll={false} replace>
@@ -102,6 +118,15 @@ export function AiGenerateCta({
               {primaryButton}
             </Button>
           )
+        ) : !hasFeatureAccess ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-full shrink-0 sm:w-auto"
+            onClick={() => openUpgrade({ feature, variant: "upgrade" })}
+          >
+            Upgrade to {requiredPlanName}
+          </Button>
         ) : creditsExhausted.showUpgrade ? (
           <Button
             variant="secondary"

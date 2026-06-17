@@ -4,10 +4,7 @@ import type { UpdateProfileInput } from "@/lib/validations/profile";
 
 import { UpgradeRequiredError } from "@/lib/billing/errors";
 import type { FeatureKey } from "@/lib/billing/plans";
-import {
-  isSkinAllowedForTier,
-  profileUpdateRequiresManualSeo,
-} from "@/lib/billing/plans";
+import { isSkinAllowedForTier } from "@/lib/billing/plans";
 import { getUserPlanTier, checkFeatureAccess } from "@/lib/billing/access";
 import type { PlanTier } from "@/lib/billing/tiers";
 import { isBillingEnabled } from "@/lib/billing/config";
@@ -24,13 +21,6 @@ export async function validateProfileUpdateForTier(
 
   if (data.hideBranding === true && !checkFeatureAccess(tier, "hideBranding")) {
     return new UpgradeRequiredError("hideBranding", "pro");
-  }
-
-  if (
-    profileUpdateRequiresManualSeo(data as Record<string, unknown>) &&
-    !checkFeatureAccess(tier, "manualSeo")
-  ) {
-    return new UpgradeRequiredError("manualSeo", "pro");
   }
 
   if (data.skinId && !isSkinAllowedForTier(data.skinId, tier)) {

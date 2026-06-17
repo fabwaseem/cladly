@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
 import { isBillingEnabled } from "@/lib/billing/config";
-import { getTrialPeriodDays, isPaddleConfigured } from "@/lib/billing/paddle";
+import { isPaddleConfigured } from "@/lib/billing/paddle";
 import { requireUser } from "@/lib/auth-utils";
 import { getProfileForUser } from "@/lib/services/profile";
 
@@ -26,7 +26,6 @@ export default async function OnboardingPage() {
     <OnboardingFlow
       defaultName={session.user.name ?? ""}
       showPricingStep={isBillingEnabled() && isPaddleConfigured()}
-      trialDays={getTrialPeriodDays() ?? 0}
     />
   );
 }

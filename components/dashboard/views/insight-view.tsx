@@ -226,26 +226,26 @@ export function InsightView() {
             const locked =
               typeof range.days === "number" && range.days > (maxDays ?? 7);
             return (
-            <button
-              key={range.label}
-              type="button"
-              onClick={() => {
-                if (locked) {
-                  requireFeature("analyticsAdvanced");
-                  return;
-                }
-                setDays(range.days);
-              }}
-              className={cn(
-                "cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
-                days === range.days
-                  ? "bg-clad-surface text-clad-ink shadow-[0_2px_8px_var(--clad-shadow-layer)]"
-                  : "text-clad-ink-muted hover:text-clad-ink",
-                locked && "opacity-60",
-              )}
-            >
-              {range.label}
-            </button>
+              <button
+                key={range.label}
+                type="button"
+                onClick={() => {
+                  if (locked) {
+                    requireFeature("analyticsAdvanced");
+                    return;
+                  }
+                  setDays(range.days);
+                }}
+                className={cn(
+                  "cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
+                  days === range.days
+                    ? "bg-clad-surface text-clad-ink shadow-[0_2px_8px_var(--clad-shadow-layer)]"
+                    : "text-clad-ink-muted hover:text-clad-ink",
+                  locked && "opacity-60",
+                )}
+              >
+                {range.label}
+              </button>
             );
           })}
         </div>
@@ -312,26 +312,26 @@ export function InsightView() {
 
             {/* peak hours */}
             {showAdvanced ? (
-            <Card className="p-6">
-              <CardTitle>Peak hours</CardTitle>
-              <CardDescription>
-                When your audience is most active.
-              </CardDescription>
-              <div className="mt-6">
-                <PeakHoursChart hourly={insights.hourly} />
-              </div>
-              {peakWindow ? (
-                <div className="mt-6 rounded-clad-md border border-dashed border-clad-border-strong bg-clad-surface-2/50 p-4 text-center">
-                  <p className="text-xs leading-relaxed text-clad-ink-muted">
-                    Most views happen between{" "}
-                    <span className="font-semibold text-clad-ink">
-                      {peakWindow}
-                    </span>
-                    . Post around then for max reach.
-                  </p>
+              <Card className="p-6">
+                <CardTitle>Peak hours</CardTitle>
+                <CardDescription>
+                  When your audience is most active.
+                </CardDescription>
+                <div className="mt-6">
+                  <PeakHoursChart hourly={insights.hourly} />
                 </div>
-              ) : null}
-            </Card>
+                {peakWindow ? (
+                  <div className="mt-6 rounded-clad-md border border-dashed border-clad-border-strong bg-clad-surface-2/50 p-4 text-center">
+                    <p className="text-xs leading-relaxed text-clad-ink-muted">
+                      Most views happen between{" "}
+                      <span className="font-semibold text-clad-ink">
+                        {peakWindow}
+                      </span>
+                      . Post around then for max reach.
+                    </p>
+                  </div>
+                ) : null}
+              </Card>
             ) : null}
           </div>
 
@@ -394,33 +394,35 @@ export function InsightView() {
             </Card>
 
             {showAdvanced ? (
-            <Card className="p-6">
-              <CardTitle>Top referrers</CardTitle>
-              <CardDescription>Where your visitors come from.</CardDescription>
-              <div className="mt-5 space-y-3">
-                {insights.referrers.length === 0 ? (
-                  <EmptyHint>No referrer data yet.</EmptyHint>
-                ) : (
-                  insights.referrers.map((referrer) => (
-                    <div
-                      key={referrer.label}
-                      className="flex items-center justify-between gap-3 rounded-clad-md border border-clad-border bg-clad-surface-2/60 px-3.5 py-2.5"
-                    >
-                      <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-clad-ink">
-                        <ArrowSquareOut
-                          className="h-3.5 w-3.5 shrink-0 text-clad-ink-muted"
-                          weight="bold"
-                        />
-                        <span className="truncate">{referrer.label}</span>
-                      </span>
-                      <span className="shrink-0 font-mono text-xs text-clad-ink-muted">
-                        {referrer.count.toLocaleString()}
-                      </span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </Card>
+              <Card className="p-6">
+                <CardTitle>Top referrers</CardTitle>
+                <CardDescription>
+                  Where your visitors come from.
+                </CardDescription>
+                <div className="mt-5 space-y-3">
+                  {insights.referrers.length === 0 ? (
+                    <EmptyHint>No referrer data yet.</EmptyHint>
+                  ) : (
+                    insights.referrers.map((referrer) => (
+                      <div
+                        key={referrer.label}
+                        className="flex items-center justify-between gap-3 rounded-clad-md border border-clad-border bg-clad-surface-2/60 px-3.5 py-2.5"
+                      >
+                        <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-clad-ink">
+                          <ArrowSquareOut
+                            className="h-3.5 w-3.5 shrink-0 text-clad-ink-muted"
+                            weight="bold"
+                          />
+                          <span className="truncate">{referrer.label}</span>
+                        </span>
+                        <span className="shrink-0 font-mono text-xs text-clad-ink-muted">
+                          {referrer.count.toLocaleString()}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </Card>
             ) : null}
           </div>
 

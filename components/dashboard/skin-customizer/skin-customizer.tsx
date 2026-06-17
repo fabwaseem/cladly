@@ -22,13 +22,12 @@ import {
 } from "@/components/dashboard/skin-customizer/customizer-tab-nav";
 import { LayoutControls } from "@/components/dashboard/skin-customizer/layout-controls";
 import { FontSelect } from "@/components/dashboard/font-select";
+import { usePlanGate } from "@/components/dashboard/plan-provider";
 import type { ProfileDto } from "@/lib/api/types";
 import { PROFILE_QUERY_KEY } from "@/lib/hooks/use-profile";
 import type { ProfileFontId } from "@/lib/fonts/profile-font-meta";
-import { AiGeneratePanel } from "@/components/dashboard/skin-customizer/ai-generate-panel";
-import { canEditToken } from "@/lib/skins/access";
-import { usePlan } from "@/lib/hooks/use-plan";
 import { resolveCustomizerTab } from "@/lib/dashboard/mylink-tabs";
+import { usePlan } from "@/lib/hooks/use-plan";
 import {
   fontIdFromTypographyStack,
   TYPOGRAPHY_FONT_ROLES,
@@ -42,8 +41,18 @@ import { buildDraftPreviewUrl } from "@/lib/skins/draft-url";
 import { loadGoogleFont } from "@/lib/skins/font-loader";
 import { postSkinTokenPreview } from "@/lib/skins/hooks/use-skin-token-preview";
 import { draftCustomizationFromProfile } from "@/lib/skins/resolve-profile-skin";
-import { resolveTokens, skinShellBackgroundStyle, tokensToCladBridge } from "@/lib/skins/resolve-tokens";
-import type { SkinBackgroundTokens, SkinColorTokens, SkinCustomizationDto, SkinLayoutTokens, UserSkinCustomization } from "@/lib/skins/tokens";
+import {
+  resolveTokens,
+  skinShellBackgroundStyle,
+  tokensToCladBridge,
+} from "@/lib/skins/resolve-tokens";
+import type {
+  SkinBackgroundTokens,
+  SkinColorTokens,
+  SkinCustomizationDto,
+  SkinLayoutTokens,
+  UserSkinCustomization,
+} from "@/lib/skins/tokens";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
@@ -70,11 +79,13 @@ export function SkinCustomizer({
   const defaults = getSkinTokens(baseSkinId);
   const editingCustom = isCustomSkinId(profile.skinId);
   const showSkinTab = skinHasCustomFields(baseSkinId);
-  const { tier, aiEnabled, canAffordAi } = usePlan();
+  const { canUse } = usePlan();
+  const { requireFeature } = usePlanGate();
+  const canSave = canUse("customSkinPreset");
 
   const tab = useMemo(
-    () => resolveCustomizerTab(customizerTabParam, showSkinTab, aiEnabled),
-    [customizerTabParam, showSkinTab, aiEnabled],
+    () => resolveCustomizerTab(customizerTabParam, showSkinTab),
+    [customizerTabParam, showSkinTab],
   );
 
   const setCustomizerTab = useCallback(
@@ -154,7 +165,10 @@ export function SkinCustomizer({
   );
 
   const setBackgroundValue = useCallback(
-    <K extends keyof SkinBackgroundTokens>(key: K, value: SkinBackgroundTokens[K]) => {
+    <K extends keyof SkinBackgroundTokens>(
+      key: K,
+      value: SkinBackgroundTokens[K],
+    ) => {
       updateDraft({ background: { [key]: value } });
     },
     [updateDraft],
@@ -224,10 +238,10 @@ export function SkinCustomizer({
     pushPreview(draft);
     const hasCustomization = Boolean(
       draft.colors ||
-        draft.typography ||
-        draft.layout ||
-        draft.background ||
-        draft.custom,
+      draft.typography ||
+      draft.layout ||
+      draft.background ||
+      draft.custom,
     );
     if (!hasCustomization) {
       onCustomizationChange?.(null);
@@ -244,7 +258,14 @@ export function SkinCustomizer({
       background: draft.background,
       custom: draft.custom,
     });
-  }, [draft, pushPreview, onCustomizationChange, baseSkinId, profile.skinCustomization?.id, profile.skinCustomization?.name]);
+  }, [
+    draft,
+    pushPreview,
+    onCustomizationChange,
+    baseSkinId,
+    profile.skinCustomization?.id,
+    profile.skinCustomization?.name,
+  ]);
 
   async function persistCustomSkin(mode: "create" | "update") {
     setSaving(true);
@@ -292,6 +313,7 @@ export function SkinCustomizer({
   }
 
   function handleSave() {
+    if (!requireFeature("customSkinPreset")) return;
     if (editingCustom && profile.skinCustomization) {
       void persistCustomSkin("update");
       return;
@@ -300,17 +322,13 @@ export function SkinCustomizer({
   }
 
   function handleSaveAsNew() {
+    if (!requireFeature("customSkinPreset")) return;
     void persistCustomSkin("create");
   }
 
   function handleResetDraft() {
     setDraft(draftCustomizationFromProfile(profile));
     toast.success("Draft reset");
-  }
-
-  function handleAiGenerated(tokens: UserSkinCustomization, _prompt: string) {
-    updateDraft(tokens);
-    toast.success("AI look generated — preview updated");
   }
 
   function handlePreviewDraft() {
@@ -322,25 +340,16 @@ export function SkinCustomizer({
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
-  const canEditColors = canEditToken(tier, "colorEditing");
-  const canEditFonts = canEditToken(tier, "fontEditing");
-  const canEditLayout = canEditToken(tier, "layoutEditing");
-  const canEditBackground = canEditToken(tier, "backgroundType");
-  const canUseAi = aiEnabled && canAffordAi("aiSkin");
-
   const tabs = useMemo(
     () =>
-      (
-        [
-          "colors",
-          "typography",
-          "layout",
-          "background",
-          ...(showSkinTab ? (["skin"] as const) : []),
-          ...(aiEnabled ? (["ai"] as const) : []),
-        ] as TabId[]
-      ),
-    [showSkinTab, aiEnabled],
+      [
+        "colors",
+        "typography",
+        "layout",
+        "background",
+        ...(showSkinTab ? (["skin"] as const) : []),
+      ] as TabId[],
+    [showSkinTab],
   );
 
   return (
@@ -350,28 +359,27 @@ export function SkinCustomizer({
           Customize look
         </h3>
         <p className="text-sm text-clad-ink-muted">
-          Live preview updates as you edit. Save to add a custom skin (named automatically).
+          Live preview updates as you edit.
+          {canSave
+            ? " Save to add a custom skin (named automatically)."
+            : " Upgrade to Pro to save your custom skin."}
         </p>
       </div>
 
       <div className="mt-5 grid gap-5 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-6">
-        <CustomizerTabNav tabs={tabs} activeTab={tab} onChange={setCustomizerTab} />
+        <CustomizerTabNav
+          tabs={tabs}
+          activeTab={tab}
+          onChange={setCustomizerTab}
+        />
 
         <div className="min-w-0">
           {tab === "colors" ? (
-            <>
-              <ColorControls
-                colorOverrides={draft.colors}
-                defaultColors={defaults.colors}
-                onChange={setColorOverride}
-                disabled={!canEditColors}
-              />
-              {!canEditColors ? (
-                <p className="mt-3 text-xs text-clad-ink-muted">
-                  Free plan: limited color editing. Pro unlocks all color controls.
-                </p>
-              ) : null}
-            </>
+            <ColorControls
+              colorOverrides={draft.colors}
+              defaultColors={defaults.colors}
+              onChange={setColorOverride}
+            />
           ) : null}
 
           {tab === "typography" ? (
@@ -382,52 +390,30 @@ export function SkinCustomizer({
                   <FontSelect
                     value={typographyFontId(key)}
                     onChange={(fontId) => setTypographyFont(key, fontId)}
-                    disabled={!canEditFonts}
                   />
                 </label>
               ))}
-              {!canEditFonts ? (
-                <p className="text-xs text-clad-ink-muted">
-                  Free plan: limited font editing. Pro unlocks all typography controls.
-                </p>
-              ) : null}
             </div>
           ) : null}
 
           {tab === "layout" ? (
-            <>
-              <LayoutControls
-                skinId={baseSkinId}
-                values={merged.layout}
-                onChange={setLayoutValue}
-                disabled={!canEditLayout}
-              />
-              {!canEditLayout ? (
-                <p className="mt-2 text-xs text-clad-ink-muted">
-                  Free plan: limited layout editing. Pro unlocks all layout controls.
-                </p>
-              ) : null}
-            </>
+            <LayoutControls
+              skinId={baseSkinId}
+              values={merged.layout}
+              onChange={setLayoutValue}
+            />
           ) : null}
 
           {tab === "background" ? (
-            <>
-              <BackgroundControls
-                background={merged.background}
-                colors={merged.colors}
-                defaultColors={defaults.colors}
-                colorOverrides={draft.colors}
-                onBackgroundChange={setBackgroundValue}
-                onBackgroundPatch={setBackgroundPatch}
-                onColorChange={setColorOverride}
-                disabled={!canEditBackground}
-              />
-              {!canEditBackground ? (
-                <p className="mt-2 text-xs text-clad-ink-muted">
-                  Free plan: limited background editing. Pro unlocks all background controls.
-                </p>
-              ) : null}
-            </>
+            <BackgroundControls
+              background={merged.background}
+              colors={merged.colors}
+              defaultColors={defaults.colors}
+              colorOverrides={draft.colors}
+              onBackgroundChange={setBackgroundValue}
+              onBackgroundPatch={setBackgroundPatch}
+              onColorChange={setColorOverride}
+            />
           ) : null}
 
           {tab === "skin" && showSkinTab ? (
@@ -436,21 +422,19 @@ export function SkinCustomizer({
               customOverrides={draft.custom}
               defaultCustom={defaults.custom}
               onChange={setCustomOverride}
-              disabled={!canEditColors}
-            />
-          ) : null}
-
-          {tab === "ai" && aiEnabled ? (
-            <AiGeneratePanel
-              skinId={baseSkinId}
-              disabled={!canUseAi}
-              onGenerated={handleAiGenerated}
             />
           ) : null}
         </div>
       </div>
 
-      <div className="mt-6 flex flex-nowrap items-center justify-end gap-2 border-t border-clad-border pt-4 sm:flex-wrap">
+      <div className="mt-6 flex flex-col gap-3 border-t border-clad-border pt-4">
+        {!canSave ? (
+          <p className="text-xs text-clad-ink-muted">
+            Preview changes in the panel or a new tab. Upgrade to Pro to save
+            custom skins.
+          </p>
+        ) : null}
+        <div className="flex flex-nowrap items-center justify-end gap-2 sm:flex-wrap">
         <Button
           variant="secondary"
           size="sm"
@@ -503,6 +487,7 @@ export function SkinCustomizer({
             {editingCustom ? "Save changes" : "Save custom skin"}
           </span>
         </Button>
+        </div>
       </div>
     </Card>
   );

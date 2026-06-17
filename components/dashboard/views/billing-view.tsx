@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
   startCheckout,
+  buyCreditPack,
   openBillingPortal,
   confirmCheckout,
   syncBilling,
@@ -31,7 +32,7 @@ import {
 } from "@/lib/api/billing-client";
 import type { BillingInterval } from "@/lib/billing/plans";
 import type { PaidPlanId } from "@/lib/api/billing-client";
-import { planDisplayName } from "@/lib/billing/plans";
+import { CREDIT_PACK_PRICE_DISPLAY, CREDIT_PACK_SIZE, planDisplayName } from "@/lib/billing/plans";
 import { TIER_RANK, type PlanTier } from "@/lib/billing/tiers";
 import { PLAN_QUERY_KEY, usePlan } from "@/lib/hooks/use-plan";
 import { toast } from "@/lib/toast";
@@ -59,6 +60,7 @@ export function BillingView({
     useState<BillingInterval>("monthly");
   const [portalLoading, setPortalLoading] = useState(false);
   const [reactivating, setReactivating] = useState(false);
+  const [buyingCredits, setBuyingCredits] = useState(false);
 
   const invalidatePlan = () => {
     void queryClient.invalidateQueries({ queryKey: PLAN_QUERY_KEY });
@@ -80,6 +82,12 @@ export function BillingView({
   useEffect(() => {
     const checkout = searchParams.get("checkout");
     const portal = searchParams.get("portal");
+
+    if (checkout === "credits") {
+      toast.success("Cladly credits added to your account");
+      invalidatePlan();
+      return;
+    }
 
     if (checkout === "success") {
       void (async () => {
@@ -131,6 +139,20 @@ export function BillingView({
     }
   }
 
+  async function handleBuyCredits() {
+    setBuyingCredits(true);
+    try {
+      const payload = await buyCreditPack();
+      await openCheckout(payload);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not start credit checkout",
+      );
+    } finally {
+      setBuyingCredits(false);
+    }
+  }
+
   async function handleUpgrade(plan: PaidPlanId) {
     setUpgradingPlan(plan);
     try {
@@ -178,7 +200,7 @@ export function BillingView({
     {
       label: "Pages",
       used: status?.usage.pages ?? 0,
-      limit: status?.limits.maxTotalPages ?? 5,
+      limit: status?.limits.maxTotalPages ?? 1,
     },
     {
       label: "Links",
@@ -186,7 +208,7 @@ export function BillingView({
       limit: null as number | null,
     },
     {
-      label: "AI credits",
+      label: "Cladly credits",
       used: status?.usage.aiCreditsUsed ?? 0,
       limit: status?.usage.aiCreditsAllowance ?? 0,
     },
@@ -278,6 +300,30 @@ export function BillingView({
         }
       />
 
+      {billingEnabled && status?.creditPackAvailable ? (
+        <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+          <div>
+            <p className="font-medium text-clad-ink">Need more Cladly credits?</p>
+            <p className="mt-1 text-sm text-clad-ink-muted">
+              Buy {CREDIT_PACK_SIZE} Cladly credits for {CREDIT_PACK_PRICE_DISPLAY} — use them
+              anytime when building or refreshing pages.
+            </p>
+          </div>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={buyingCredits || checkoutPlan !== null}
+            onClick={() => void handleBuyCredits()}
+          >
+            {buyingCredits ? (
+              <CircleNotch className="h-4 w-4 animate-spin" />
+            ) : (
+              `Buy ${CREDIT_PACK_SIZE} Cladly credits`
+            )}
+          </Button>
+        </Card>
+      ) : null}
+
       <PricingTable
         tier={tier}
         billingEnabled={billingEnabled}
@@ -287,8 +333,6 @@ export function BillingView({
         upgradingPlan={upgradingPlan}
         portalLoading={portalLoading}
         isPending={isPending}
-        trialDays={status?.trialDays ?? 0}
-        trialEligible={status?.trialEligible ?? false}
         onIntervalChange={setBillingInterval}
         onSelectPlan={handlePlanSelect}
       />

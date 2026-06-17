@@ -274,8 +274,7 @@ export async function getAdminUserDetail(userId: string): Promise<AdminUserDetai
     aiCredits: user.aiCreditBalance
       ? {
           used: user.aiCreditBalance.creditsUsed,
-          rollover: user.aiCreditBalance.rolloverCredits,
-          periodEnd: user.aiCreditBalance.periodEnd.toISOString(),
+          purchased: user.aiCreditBalance.purchasedCredits,
         }
       : null,
     aiUsage: aiUsage.totalRequests > 0 ? aiUsage : null,

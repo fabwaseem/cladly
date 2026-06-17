@@ -13,7 +13,7 @@ You're absolutely right. Monthly AI credits make no sense for a link-in-bio prod
 - Monthly credits that expire create frustration ("I paid for 75 credits and used 4")
 - It's a terrible retention mechanic — users feel like they're wasting money
 
-The better model is a **setup credit bank** — a one-time pool that replenishes when it genuinely makes sense (major redesign, new profession skin). The credit costs stay the same, they just don't reset every month. A Pro user doing a full setup (enhance + SEO + skin gen) uses 6 credits out of 50. They have 44 left for future tweaks. That feels generous and fair, not stressful.
+The better model is a **Cladly credit bank** — a one-time pool that replenishes when it genuinely makes sense (major redesign, new profession skin). The credit costs stay the same, they just don't reset every month. A Pro user doing a full setup (enhance + SEO + skin gen) uses 6 Cladly credits out of 50. They have 44 left for future tweaks. That feels generous and fair, not stressful.
 
 **What I'd cut from the current system:**
 

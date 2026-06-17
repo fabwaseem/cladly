@@ -1,7 +1,9 @@
 "use client";
 
-import { Check, CircleNotch, Sparkle } from "@phosphor-icons/react";
+import { CircleNotch } from "@phosphor-icons/react";
 
+import { PlanFeatureList } from "@/components/billing/plan-feature-list";
+import { PlanPopularBadge } from "@/components/billing/plan-popular-badge";
 import { PricingIntervalToggle } from "@/components/billing/pricing-interval-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,13 +12,9 @@ import type { PaidPlanId } from "@/lib/billing/plans";
 import {
   MARKETING_PLANS,
   planDisplayName,
-  planFeaturesForDisplay,
   type BillingInterval,
 } from "@/lib/billing/plans";
-import {
-  formatTrialLabel,
-  planPriceForInterval,
-} from "@/lib/billing/pricing-display";
+import { planPriceForInterval } from "@/lib/billing/pricing-display";
 import { TIER_RANK, type PlanTier } from "@/lib/billing/tiers";
 import { cn } from "@/lib/utils";
 
@@ -30,8 +28,6 @@ type PricingTableProps = {
   portalLoading?: boolean;
   isPending?: boolean;
   showTitle?: boolean;
-  trialDays?: number;
-  trialEligible?: boolean;
   onContinueFree?: () => void;
   onIntervalChange: (interval: BillingInterval) => void;
   onSelectPlan: (plan: PaidPlanId) => void;
@@ -47,42 +43,20 @@ export function PricingTable({
   portalLoading = false,
   isPending = false,
   showTitle = true,
-  trialDays = 0,
-  trialEligible = false,
   onContinueFree,
   onIntervalChange,
   onSelectPlan,
 }: PricingTableProps) {
-  const showTrial = trialEligible && trialDays > 0 && tier === "free";
-
   function planActionLabel(planId: (typeof MARKETING_PLANS)[number]["id"]): string {
     if (planId === "free" && onContinueFree) return "Continue with free";
     if (planId === tier) return "Current plan";
     if (planId === "free") return "Free forever";
-    if (showTrial && planId === "pro") {
-      return `Start ${trialDays}-day free trial`;
-    }
     if (tier === "free") return `Get ${planDisplayName(planId)}`;
     const target = planId as PlanTier;
     if (TIER_RANK[target] < TIER_RANK[tier]) {
       return `Downgrade to ${planDisplayName(planId)}`;
     }
     return `Upgrade to ${planDisplayName(planId)}`;
-  }
-
-  function trialLabel(planId: (typeof MARKETING_PLANS)[number]["id"]): string | null {
-    if (!showTrial || planId !== "pro") return null;
-
-    const plan = MARKETING_PLANS.find((p) => p.id === "pro");
-    if (!plan) return null;
-
-    const { amount, period } = planPriceForInterval(
-      plan.price,
-      plan.priceYearly,
-      billingInterval,
-    );
-
-    return formatTrialLabel({ trialDays, price: amount, period });
   }
 
   return (
@@ -104,10 +78,10 @@ export function PricingTable({
         />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 pt-4 md:grid-cols-3">
         {MARKETING_PLANS.map((plan) => {
-          const isCurrent = plan.id === tier;
-          const trial = trialLabel(plan.id);
+          const isOnboardingFree = plan.id === "free" && Boolean(onContinueFree);
+          const isCurrent = plan.id === tier && !isOnboardingFree;
           const { amount, period, yearlyDiscount } = planPriceForInterval(
             plan.price,
             plan.priceYearly,
@@ -118,18 +92,13 @@ export function PricingTable({
             <Card
               key={plan.id}
               className={cn(
-                "relative flex flex-col overflow-hidden p-0",
+                "relative flex flex-col overflow-visible p-0",
                 plan.highlighted && "ring-2 ring-clad-accent/35",
               )}
             >
-              {plan.highlighted ? (
-                <div className="flex items-center justify-center gap-1.5 border-b border-clad-accent/20 bg-clad-accent py-2 text-xs font-semibold tracking-wide text-white">
-                  <Sparkle className="h-3.5 w-3.5" weight="fill" />
-                  Most popular
-                </div>
-              ) : null}
+              {plan.highlighted ? <PlanPopularBadge /> : null}
 
-              <div className="flex flex-1 flex-col p-6">
+              <div className="flex flex-1 flex-col overflow-hidden rounded-[inherit] p-6">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-display text-xl font-bold text-clad-ink">
                     {plan.name}
@@ -153,26 +122,11 @@ export function PricingTable({
                   ) : null}
                 </div>
 
-                {trial ? (
-                  <p className="mt-2 text-sm font-medium text-clad-accent">{trial}</p>
-                ) : (
-                  <p className="mt-2 text-sm text-clad-ink-muted">{plan.description}</p>
-                )}
+                <p className="mt-2 text-sm text-clad-ink-muted">{plan.description}</p>
 
-                <ul className="mt-5 flex-1 space-y-2.5">
-                  {planFeaturesForDisplay(plan.features, aiEnabled).map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-2 text-sm text-clad-ink"
-                    >
-                      <Check
-                        className="mt-0.5 h-4 w-4 shrink-0 text-clad-success"
-                        weight="bold"
-                      />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-5 flex-1">
+                  <PlanFeatureList tier={plan.id} aiEnabled={aiEnabled} />
+                </div>
 
                 <Button
                   variant={plan.highlighted ? "primary" : "secondary"}
@@ -180,7 +134,7 @@ export function PricingTable({
                   className="mt-6 w-full"
                   disabled={
                     isCurrent ||
-                    !billingEnabled ||
+                    (!billingEnabled && plan.id !== "free") ||
                     (plan.id === "free" && !onContinueFree) ||
                     checkoutPlan !== null ||
                     upgradingPlan !== null ||

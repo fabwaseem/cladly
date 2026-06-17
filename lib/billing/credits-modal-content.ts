@@ -1,84 +1,86 @@
-import { AI_CREDITS_MONTHLY, planDisplayName } from "@/lib/billing/plans";
+import {
+  CLADLY_CREDITS,
+  CREDIT_PACK_PRICE_DISPLAY,
+  CREDIT_PACK_SIZE,
+  planDisplayName,
+} from "@/lib/billing/plans";
 import type { PlanTier } from "@/lib/billing/tiers";
-import { formatShortDate } from "@/lib/format/date";
 
 export type CreditsExhaustedModalContent = {
   title: string;
   description: string;
   showUpgrade: boolean;
+  showBuyCredits: boolean;
   upgradeLabel: string;
+  buyCreditsLabel: string;
   upgradeTier: PlanTier | null;
 };
-
-function resetOnPhrase(periodEnd?: string): string {
-  if (periodEnd) {
-    return `on ${formatShortDate(periodEnd)}`;
-  }
-  return "at the start of your next billing period";
-}
-
-function resetSentence(periodEnd?: string): string {
-  return `Credits reset ${resetOnPhrase(periodEnd)}.`;
-}
 
 /** Copy + CTA for the AI credits exhausted modal and inline hints. */
 export function getCreditsExhaustedModalContent(options: {
   billingEnabled: boolean;
+  creditPackAvailable?: boolean;
   tier: PlanTier;
-  periodEnd?: string;
 }): CreditsExhaustedModalContent {
-  const { billingEnabled, tier, periodEnd } = options;
-  const title = "AI credits used up";
-  const reset = resetSentence(periodEnd);
-  const orWait = `or wait until credits reset ${resetOnPhrase(periodEnd)}`;
+  const { billingEnabled, creditPackAvailable = false, tier } = options;
+  const title = "Cladly credits used up";
+  const buyCreditsLabel = `Buy ${CREDIT_PACK_SIZE} Cladly credits (${CREDIT_PACK_PRICE_DISPLAY})`;
 
   if (!billingEnabled) {
-    const allowance = AI_CREDITS_MONTHLY.free;
+    const allowance = CLADLY_CREDITS.free;
     return {
       title,
-      description: `You've used all ${allowance} AI credits for this month. ${reset}`,
+      description: `You've used all ${allowance} Cladly credits on Launch. Enable billing to upgrade or buy more credits.`,
       showUpgrade: false,
+      showBuyCredits: false,
       upgradeLabel: "",
+      buyCreditsLabel,
       upgradeTier: null,
     };
   }
 
   if (tier === "business") {
-    const allowance = AI_CREDITS_MONTHLY.business;
+    const allowance = CLADLY_CREDITS.business;
     return {
       title,
-      description: `You've used all ${allowance} Studio AI credits for this billing period. ${reset}`,
+      description: `You've used all ${allowance} Cladly credits on Studio. Buy a credit pack to keep building and refreshing your pages.`,
       showUpgrade: false,
+      showBuyCredits: creditPackAvailable,
       upgradeLabel: "",
+      buyCreditsLabel,
       upgradeTier: null,
     };
   }
 
   if (tier === "pro") {
     const studioName = planDisplayName("business");
-    const studioCredits = AI_CREDITS_MONTHLY.business;
+    const studioCredits = CLADLY_CREDITS.business;
     return {
       title,
-      description: `You've used all ${AI_CREDITS_MONTHLY.pro} Pro AI credits for this billing period. Upgrade to ${studioName} for ${studioCredits} credits per month, ${orWait}.`,
+      description: `You've used all ${CLADLY_CREDITS.pro} Cladly credits on Pro. Upgrade to ${studioName} for ${studioCredits} total, buy a credit pack, or switch skins for free without AI.`,
       showUpgrade: true,
+      showBuyCredits: creditPackAvailable,
       upgradeLabel: `Upgrade to ${studioName}`,
+      buyCreditsLabel,
       upgradeTier: "business",
     };
   }
 
   return {
     title,
-    description: `You've used all ${AI_CREDITS_MONTHLY.free} Launch AI credits for this billing period. Upgrade for more monthly credits, ${orWait}.`,
+    description: `You've used all ${CLADLY_CREDITS.free} Cladly credits on Launch. Upgrade for more Cladly credits or buy a credit pack when available.`,
     showUpgrade: true,
+    showBuyCredits: creditPackAvailable,
     upgradeLabel: "View plans",
+    buyCreditsLabel,
     upgradeTier: "pro",
   };
 }
 
 export function getCreditsExhaustedHint(options: {
   billingEnabled: boolean;
+  creditPackAvailable?: boolean;
   tier: PlanTier;
-  periodEnd?: string;
 }): string {
   return getCreditsExhaustedModalContent(options).description;
 }

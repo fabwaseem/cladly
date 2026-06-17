@@ -37,11 +37,9 @@ const Cta = dynamic(() =>
 export function LandingPage({
   aiEnabled = true,
   billingEnabled = true,
-  trialDays = 0,
 }: {
   aiEnabled?: boolean;
   billingEnabled?: boolean;
-  trialDays?: number;
 }) {
   return (
     <>
@@ -51,7 +49,7 @@ export function LandingPage({
       <SkinsPreview />
       <HowItWorks />
       <InsightsShowcase />
-      {billingEnabled ? <Pricing aiEnabled={aiEnabled} trialDays={trialDays} /> : null}
+      {billingEnabled ? <Pricing aiEnabled={aiEnabled} /> : null}
       <Faq aiEnabled={aiEnabled} />
       <Cta />
     </>

@@ -4,7 +4,7 @@ import { isBillingEnabled } from "@/lib/billing/config";
 import { UpgradeRequiredError } from "@/lib/billing/errors";
 import type { FeatureKey } from "@/lib/billing/plans";
 import {
-  aiCreditsMonthlyForTier,
+  cladlyCreditsForTier,
   hasFeature,
   maxAnalyticsDaysForTier,
   maxCustomPresetsForTier,
@@ -86,7 +86,7 @@ export async function getBillingLimits(userId: string) {
     maxPublishedPages: maxPublishedPagesForTier(tier),
     maxCustomPresets: maxCustomPresetsForTier(tier),
     maxAnalyticsDays: maxAnalyticsDaysForTier(tier),
-    aiCreditsMonthly: aiCreditsMonthlyForTier(aiTier),
+    cladlyCredits: cladlyCreditsForTier(aiTier),
   };
 }
 
