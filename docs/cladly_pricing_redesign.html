@@ -1,0 +1,190 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.wrap { padding: 1.5rem 0; }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 2rem; }
+.plan { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; position: relative; }
+.plan.featured { border: 2px solid var(--color-border-info); }
+.badge { display: inline-block; background: var(--color-background-info); color: var(--color-text-info); font-size: 11px; padding: 3px 10px; border-radius: var(--border-radius-md); margin-bottom: 10px; font-weight: 500; }
+.plan-name { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; }
+.plan-target { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 12px; }
+.price-row { display: flex; align-items: baseline; gap: 4px; margin-bottom: 4px; }
+.price-main { font-size: 26px; font-weight: 500; color: var(--color-text-primary); }
+.price-unit { font-size: 13px; color: var(--color-text-secondary); }
+.price-annual { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 14px; }
+.price-annual span { color: var(--color-text-success); font-weight: 500; }
+.divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 12px 0; }
+.feat-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+.feat { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; font-size: 13px; color: var(--color-text-primary); }
+.feat i { margin-top: 1px; color: var(--color-text-success); font-size: 15px; flex-shrink: 0; }
+.feat i.off { color: var(--color-text-tertiary); }
+.ai-section { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 2rem; }
+.ai-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; color: var(--color-text-primary); }
+.ai-sub { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1rem; }
+.ai-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ai-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 12px 14px; }
+.ai-card-name { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.ai-card-model { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; }
+.ai-card-detail { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+.ai-card-detail b { color: var(--color-text-primary); font-weight: 500; }
+.compare { width: 100%; border-collapse: collapse; font-size: 13px; }
+.compare th { text-align: left; padding: 8px 10px; font-weight: 500; font-size: 12px; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+.compare th:first-child { min-width: 160px; }
+.compare td { padding: 8px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+.compare td:first-child { color: var(--color-text-secondary); }
+.compare tr:last-child td { border-bottom: none; }
+.check { color: var(--color-text-success); }
+.dash { color: var(--color-text-tertiary); }
+.section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 10px; letter-spacing: 0.02em; }
+</style>
+
+<div class="wrap">
+<h2 class="sr-only">Cladly pricing redesign proposal — three tiers with one-time AI setup credits</h2>
+
+<div class="plans">
+
+<div class="plan">
+  <div class="plan-name">Launch</div>
+  <div class="plan-target">Try the platform</div>
+  <div class="price-row"><span class="price-main">$0</span><span class="price-unit">/mo</span></div>
+  <div class="price-annual" style="height:16px;"></div>
+  <hr class="divider">
+  <div class="feat-label">Pages & skins</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>1 page</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>5 starter skins</div>
+  <div class="feat"><i class="ti ti-x off" aria-hidden="true"></i>Custom accent colors</div>
+  <div class="feat"><i class="ti ti-x off" aria-hidden="true"></i>Custom skin presets</div>
+  <hr class="divider">
+  <div class="feat-label">Analytics</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>7-day history</div>
+  <div class="feat"><i class="ti ti-x off" aria-hidden="true"></i>Advanced analytics</div>
+  <hr class="divider">
+  <div class="feat-label">AI setup</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i><span><b>10 one-time setup credits</b> — for initial page generation only</span></div>
+  <div class="feat"><i class="ti ti-x off" aria-hidden="true"></i>AI skin generation</div>
+  <hr class="divider">
+  <div class="feat"><i class="ti ti-x off" aria-hidden="true"></i>Remove Cladly badge</div>
+  <div class="feat"><i class="ti ti-x off" aria-hidden="true"></i>Newsletter + contact blocks</div>
+  <div class="feat"><i class="ti ti-x off" aria-hidden="true"></i>Audience dashboard</div>
+</div>
+
+<div class="plan featured">
+  <div class="badge">Most popular</div>
+  <div class="plan-name">Pro</div>
+  <div class="plan-target">Creators growing an audience</div>
+  <div class="price-row"><span class="price-main">$7</span><span class="price-unit">/mo</span></div>
+  <div class="price-annual">or $67/yr — <span>save 20%</span></div>
+  <hr class="divider">
+  <div class="feat-label">Pages & skins</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>1 page</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>All 15+ skins</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>Custom accent colors</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>1 saved skin preset</div>
+  <hr class="divider">
+  <div class="feat-label">Analytics</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>90-day history</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>Advanced analytics</div>
+  <hr class="divider">
+  <div class="feat-label">AI setup</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i><span><b>50 one-time setup credits</b> — refreshed on major version edits</span></div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>AI skin generation</div>
+  <hr class="divider">
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>Remove Cladly badge</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>Newsletter + contact blocks</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>Audience dashboard + CSV</div>
+</div>
+
+<div class="plan">
+  <div class="plan-name">Studio</div>
+  <div class="plan-target">Agencies & multi-brand</div>
+  <div class="price-row"><span class="price-main">$19</span><span class="price-unit">/mo</span></div>
+  <div class="price-annual">or $182/yr — <span>save 20%</span></div>
+  <hr class="divider">
+  <div class="feat-label">Pages & skins</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>5 pages</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>All 15+ skins</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>Custom accent colors</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>Unlimited skin presets</div>
+  <hr class="divider">
+  <div class="feat-label">Analytics</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>All-time history</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>Advanced analytics</div>
+  <hr class="divider">
+  <div class="feat-label">AI setup</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i><span><b>200 one-time setup credits</b> — across all 5 pages, always available for refreshes</span></div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>AI skin generation + priority</div>
+  <hr class="divider">
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>Remove Cladly badge</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>Newsletter + contact blocks</div>
+  <div class="feat"><i class="ti ti-check" aria-hidden="true"></i>Audience dashboard + CSV</div>
+</div>
+
+</div>
+
+<div class="ai-section">
+  <div class="ai-title">AI credit model — from monthly pool to setup bank</div>
+  <div class="ai-sub">Credits are no longer monthly. They're a one-time setup bank you draw from when building or refreshing your page. Most users will never run out.</div>
+  <div class="ai-grid">
+    <div class="ai-card">
+      <div class="ai-card-name">AI page enhance</div>
+      <div class="ai-card-model">3 credits</div>
+      <div class="ai-card-detail">Run once on setup. Re-run only when you overhaul your content. <b>Not monthly.</b></div>
+    </div>
+    <div class="ai-card">
+      <div class="ai-card-name">AI SEO generation</div>
+      <div class="ai-card-model">1 credit</div>
+      <div class="ai-card-detail">Done once. Re-trigger on profession change or major rebrand. <b>Not monthly.</b></div>
+    </div>
+    <div class="ai-card">
+      <div class="ai-card-name">AI skin generation</div>
+      <div class="ai-card-model">2 credits</div>
+      <div class="ai-card-detail">Explore styles on setup. Switch skin later for free — AI gen only when building new custom look.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-title">Competitor context (2026 pricing)</div>
+<table class="compare">
+  <thead>
+    <tr>
+      <th>Tool</th>
+      <th>Free</th>
+      <th>Mid tier</th>
+      <th>Top tier</th>
+      <th>Differentiator</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Linktree</td>
+      <td>$0 (12% fee)</td>
+      <td>$8/mo</td>
+      <td>$35/mo</td>
+      <td>Brand recognition</td>
+    </tr>
+    <tr>
+      <td>Beacons</td>
+      <td>$0 (9% fee)</td>
+      <td>$10/mo</td>
+      <td>$30/mo</td>
+      <td>Creator commerce</td>
+    </tr>
+    <tr>
+      <td>Lnk.bio</td>
+      <td>$0</td>
+      <td>$0.99/mo</td>
+      <td>$24.99 lifetime</td>
+      <td>Cheapest, lifetime option</td>
+    </tr>
+    <tr style="background: var(--color-background-info);">
+      <td style="color: var(--color-text-info); font-weight: 500;">Cladly (proposed)</td>
+      <td style="color: var(--color-text-info);">$0</td>
+      <td style="color: var(--color-text-info);">$7/mo</td>
+      <td style="color: var(--color-text-info);">$19/mo</td>
+      <td style="color: var(--color-text-info);">Profession-native skins + AI setup</td>
+    </tr>
+  </tbody>
+</table>
+
+</div>

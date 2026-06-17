@@ -13,7 +13,9 @@ import {
 import { initializePaddle, type Paddle } from "@paddle/paddle-js";
 import { useTheme } from "next-themes";
 
+import { PaddleCheckoutModal } from "@/components/billing/paddle-checkout-modal";
 import type { CheckoutSessionPayload } from "@/lib/api/billing-client";
+import { toast } from "@/lib/toast";
 
 type PaddleContextValue = {
   paddle: Paddle | null;
@@ -41,9 +43,26 @@ export function PaddleProvider({ children }: { children: ReactNode }) {
   const [paddle, setPaddle] = useState<Paddle | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [activeCheckout, setActiveCheckout] =
+    useState<CheckoutSessionPayload | null>(null);
   const { resolvedTheme } = useTheme();
   const initRef = useRef(false);
   const paddleRef = useRef<Paddle | null>(null);
+  const ignoreCheckoutClosedRef = useRef(false);
+
+  const markProgrammaticClose = useCallback(() => {
+    ignoreCheckoutClosedRef.current = true;
+  }, []);
+
+  const closeCheckout = useCallback(() => {
+    markProgrammaticClose();
+    try {
+      paddleRef.current?.Checkout.close();
+    } catch {
+      // Checkout may already be closed.
+    }
+    setActiveCheckout(null);
+  }, [markProgrammaticClose]);
 
   useEffect(() => {
     const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN?.trim();
@@ -58,7 +77,32 @@ export function PaddleProvider({ children }: { children: ReactNode }) {
       environment: paddleEnvironment(),
       token,
       eventCallback: (event) => {
+        if (event.name === "checkout.loaded") {
+          window.dispatchEvent(
+            new CustomEvent("paddle:checkout-loaded", { detail: event }),
+          );
+        }
+
+        if (event.name === "checkout.error") {
+          const message =
+            "detail" in event && event.detail && typeof event.detail === "object"
+              ? String(
+                  (event.detail as { message?: string }).message ??
+                    "Checkout failed",
+                )
+              : "Checkout failed";
+          toast.error(message);
+        }
+
+        if (event.name === "checkout.closed") {
+          if (ignoreCheckoutClosedRef.current) {
+            ignoreCheckoutClosedRef.current = false;
+            return;
+          }
+        }
+
         if (event.name === "checkout.completed") {
+          setActiveCheckout(null);
           window.dispatchEvent(
             new CustomEvent("paddle:checkout-completed", { detail: event }),
           );
@@ -82,36 +126,41 @@ export function PaddleProvider({ children }: { children: ReactNode }) {
   const openCheckout = useCallback(
     async (checkout: CheckoutSessionPayload) => {
       const instance = paddleRef.current;
-      if (!instance || !isReady) {
+      if (!instance) {
         throw new Error(
           error ??
             "Payment system is still loading. Wait a moment and try again.",
         );
       }
 
-      instance.Checkout.open({
-        items: [{ priceId: checkout.priceId, quantity: 1 }],
-        customer: checkout.customerId
-          ? { id: checkout.customerId }
-          : { email: checkout.customerEmail },
-        customData: checkout.customData,
-        settings: {
-          displayMode: "overlay",
-          theme: resolvedTheme === "dark" ? "dark" : "light",
-          allowDiscountRemoval: checkout.settings.allowDiscountRemoval,
-          successUrl: checkout.successUrl,
-        },
-      });
+      setActiveCheckout(checkout);
     },
-    [error, isReady, resolvedTheme],
+    [error],
   );
+
+  const checkoutTheme = resolvedTheme === "dark" ? "dark" : "light";
+  const activePaddle = paddleRef.current;
 
   const value = useMemo(
     () => ({ paddle, isReady, error, openCheckout }),
     [paddle, isReady, error, openCheckout],
   );
 
-  return <PaddleContext.Provider value={value}>{children}</PaddleContext.Provider>;
+  return (
+    <PaddleContext.Provider value={value}>
+      {children}
+      {activeCheckout && activePaddle ? (
+        <PaddleCheckoutModal
+          checkout={activeCheckout}
+          paddle={activePaddle}
+          theme={checkoutTheme}
+          onClose={closeCheckout}
+          onBeforeProgrammaticClose={markProgrammaticClose}
+          onOpenError={(message) => toast.error(message)}
+        />
+      ) : null}
+    </PaddleContext.Provider>
+  );
 }
 
 export function usePaddle() {

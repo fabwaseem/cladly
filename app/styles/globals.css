@@ -348,4 +348,17 @@
 
   /* Plate & Brief — layout in skin-shells.css */
 
+  /* Paddle inline checkout — embedded in Cladly modal */
+  .cladly-paddle-checkout {
+    min-height: 420px;
+  }
+
+  .cladly-paddle-checkout iframe {
+    display: block;
+    width: 100% !important;
+    min-height: 420px;
+    border: none;
+    background: transparent;
+  }
+
 }

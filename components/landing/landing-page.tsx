@@ -4,7 +4,9 @@ import { Hero } from "@/components/landing/hero";
 import { PlatformMarquee } from "@/components/landing/platform-marquee";
 
 const Features = dynamic(() =>
-  import("@/components/landing/features").then((m) => ({ default: m.Features })),
+  import("@/components/landing/features").then((m) => ({
+    default: m.Features,
+  })),
 );
 const SkinsPreview = dynamic(() =>
   import("@/components/landing/skins-preview").then((m) => ({
@@ -21,11 +23,7 @@ const InsightsShowcase = dynamic(() =>
     default: m.InsightsShowcase,
   })),
 );
-const Testimonials = dynamic(() =>
-  import("@/components/landing/testimonials").then((m) => ({
-    default: m.Testimonials,
-  })),
-);
+
 const Pricing = dynamic(() =>
   import("@/components/landing/pricing").then((m) => ({ default: m.Pricing })),
 );
@@ -39,9 +37,11 @@ const Cta = dynamic(() =>
 export function LandingPage({
   aiEnabled = true,
   billingEnabled = true,
+  trialDays = 0,
 }: {
   aiEnabled?: boolean;
   billingEnabled?: boolean;
+  trialDays?: number;
 }) {
   return (
     <>
@@ -51,8 +51,7 @@ export function LandingPage({
       <SkinsPreview />
       <HowItWorks />
       <InsightsShowcase />
-      <Testimonials />
-      {billingEnabled ? <Pricing aiEnabled={aiEnabled} /> : null}
+      {billingEnabled ? <Pricing aiEnabled={aiEnabled} trialDays={trialDays} /> : null}
       <Faq aiEnabled={aiEnabled} />
       <Cta />
     </>

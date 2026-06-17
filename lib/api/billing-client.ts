@@ -23,6 +23,8 @@ export type BillingStatusDto = {
   paddleConfigured: boolean;
   yearlyBillingAvailable: boolean;
   aiEnabled: boolean;
+  trialDays: number;
+  trialEligible: boolean;
   tier: PlanTier;
   limits: {
     tier: PlanTier;

@@ -8,7 +8,7 @@ import {
 import { getAiCreditStatus } from "@/lib/billing/ai-credits";
 import { isAiEnabled } from "@/lib/ai/config";
 import { isBillingEnabled } from "@/lib/billing/config";
-import { isPaddleConfigured, isYearlyBillingAvailable } from "@/lib/billing/paddle";
+import { isPaddleConfigured, isYearlyBillingAvailable, getTrialPeriodDays } from "@/lib/billing/paddle";
 import { prisma } from "@/lib/prisma";
 
 export async function getBillingStatus(userId: string) {
@@ -43,11 +43,19 @@ export async function getBillingStatus(userId: string) {
     select: { paddleCustomerId: true },
   });
 
+  const priorSubscriptions = await prisma.subscription.count({
+    where: { userId },
+  });
+
+  const trialDays = getTrialPeriodDays() ?? 0;
+
   return {
     billingEnabled: isBillingEnabled(),
     paddleConfigured: isPaddleConfigured(),
     yearlyBillingAvailable: isYearlyBillingAvailable(),
     aiEnabled: isAiEnabled(),
+    trialDays,
+    trialEligible: priorSubscriptions === 0 && trialDays > 0,
     tier,
     limits,
     usage: {

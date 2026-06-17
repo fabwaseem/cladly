@@ -22,7 +22,7 @@ export function OnboardingPricingStep({
   onSelectPlan,
   onContinueFree,
 }: OnboardingPricingStepProps) {
-  const { aiEnabled, status } = usePlan();
+  const { aiEnabled } = usePlan();
 
   return (
     <div>
@@ -40,11 +40,11 @@ export function OnboardingPricingStep({
           tier="free"
           billingEnabled
           billingInterval={billingInterval}
-          yearlyBillingAvailable={status?.yearlyBillingAvailable}
           aiEnabled={aiEnabled}
           checkoutPlan={checkoutPlan}
           showTitle={false}
           trialDays={trialDays}
+          trialEligible={trialDays > 0}
           onContinueFree={onContinueFree}
           onIntervalChange={onIntervalChange}
           onSelectPlan={onSelectPlan}

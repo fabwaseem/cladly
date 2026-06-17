@@ -282,12 +282,13 @@ export function BillingView({
         tier={tier}
         billingEnabled={billingEnabled}
         billingInterval={billingInterval}
-        yearlyBillingAvailable={status?.yearlyBillingAvailable}
         aiEnabled={aiEnabled}
         checkoutPlan={checkoutPlan}
         upgradingPlan={upgradingPlan}
         portalLoading={portalLoading}
         isPending={isPending}
+        trialDays={status?.trialDays ?? 0}
+        trialEligible={status?.trialEligible ?? false}
         onIntervalChange={setBillingInterval}
         onSelectPlan={handlePlanSelect}
       />

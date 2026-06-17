@@ -5,6 +5,7 @@ import { LandingPage } from "@/components/landing/landing-page";
 import { JsonLd } from "@/components/seo/json-ld";
 import { isAiEnabled } from "@/lib/ai/config";
 import { isBillingEnabled } from "@/lib/billing/config";
+import { getTrialPeriodDays } from "@/lib/billing/paddle";
 import { siteConfig } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
@@ -62,6 +63,7 @@ export default function MarketingHomePage() {
       <LandingPage
         aiEnabled={aiEnabled}
         billingEnabled={isBillingEnabled()}
+        trialDays={getTrialPeriodDays() ?? 0}
       />
     </>
   );

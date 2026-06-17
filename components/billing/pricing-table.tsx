@@ -2,6 +2,7 @@
 
 import { Check, CircleNotch, Sparkle } from "@phosphor-icons/react";
 
+import { PricingIntervalToggle } from "@/components/billing/pricing-interval-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -12,6 +13,10 @@ import {
   planFeaturesForDisplay,
   type BillingInterval,
 } from "@/lib/billing/plans";
+import {
+  formatTrialLabel,
+  planPriceForInterval,
+} from "@/lib/billing/pricing-display";
 import { TIER_RANK, type PlanTier } from "@/lib/billing/tiers";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +24,6 @@ type PricingTableProps = {
   tier: PlanTier;
   billingEnabled: boolean;
   billingInterval: BillingInterval;
-  yearlyBillingAvailable?: boolean;
   aiEnabled?: boolean;
   checkoutPlan?: PaidPlanId | null;
   upgradingPlan?: PaidPlanId | null;
@@ -27,6 +31,7 @@ type PricingTableProps = {
   isPending?: boolean;
   showTitle?: boolean;
   trialDays?: number;
+  trialEligible?: boolean;
   onContinueFree?: () => void;
   onIntervalChange: (interval: BillingInterval) => void;
   onSelectPlan: (plan: PaidPlanId) => void;
@@ -36,7 +41,6 @@ export function PricingTable({
   tier,
   billingEnabled,
   billingInterval,
-  yearlyBillingAvailable = false,
   aiEnabled = true,
   checkoutPlan = null,
   upgradingPlan = null,
@@ -44,15 +48,18 @@ export function PricingTable({
   isPending = false,
   showTitle = true,
   trialDays = 0,
+  trialEligible = false,
   onContinueFree,
   onIntervalChange,
   onSelectPlan,
 }: PricingTableProps) {
+  const showTrial = trialEligible && trialDays > 0 && tier === "free";
+
   function planActionLabel(planId: (typeof MARKETING_PLANS)[number]["id"]): string {
     if (planId === "free" && onContinueFree) return "Continue with free";
     if (planId === tier) return "Current plan";
     if (planId === "free") return "Free forever";
-    if (tier === "free" && planId === "pro" && trialDays > 0) {
+    if (showTrial && planId === "pro") {
       return `Start ${trialDays}-day free trial`;
     }
     if (tier === "free") return `Get ${planDisplayName(planId)}`;
@@ -64,16 +71,18 @@ export function PricingTable({
   }
 
   function trialLabel(planId: (typeof MARKETING_PLANS)[number]["id"]): string | null {
-    if (planId !== "pro" || trialDays <= 0 || tier !== "free") return null;
+    if (!showTrial || planId !== "pro") return null;
+
     const plan = MARKETING_PLANS.find((p) => p.id === "pro");
     if (!plan) return null;
-    const price =
-      billingInterval === "yearly" && plan.priceYearly ? plan.priceYearly : plan.price;
-    const period =
-      billingInterval === "yearly" && plan.priceYearly
-        ? "year"
-        : plan.period.replace("per ", "");
-    return `${trialDays}-day free trial, then ${price}/${period}`;
+
+    const { amount, period } = planPriceForInterval(
+      plan.price,
+      plan.priceYearly,
+      billingInterval,
+    );
+
+    return formatTrialLabel({ trialDays, price: amount, period });
   }
 
   return (
@@ -89,40 +98,21 @@ export function PricingTable({
             Plans
           </h2>
         ) : null}
-        {billingEnabled && yearlyBillingAvailable ? (
-          <div className="flex items-center rounded-full border border-clad-border bg-clad-surface-2/80 p-1">
-            <button
-              type="button"
-              className={cn(
-                "rounded-full px-3 py-1 text-xs font-medium transition-colors",
-                billingInterval === "monthly"
-                  ? "bg-clad-surface text-clad-ink shadow-sm"
-                  : "text-clad-ink-muted",
-              )}
-              onClick={() => onIntervalChange("monthly")}
-            >
-              Monthly
-            </button>
-            <button
-              type="button"
-              className={cn(
-                "rounded-full px-3 py-1 text-xs font-medium transition-colors",
-                billingInterval === "yearly"
-                  ? "bg-clad-surface text-clad-ink shadow-sm"
-                  : "text-clad-ink-muted",
-              )}
-              onClick={() => onIntervalChange("yearly")}
-            >
-              Yearly · save ~20%
-            </button>
-          </div>
-        ) : null}
+        <PricingIntervalToggle
+          billingInterval={billingInterval}
+          onIntervalChange={onIntervalChange}
+        />
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
         {MARKETING_PLANS.map((plan) => {
           const isCurrent = plan.id === tier;
           const trial = trialLabel(plan.id);
+          const { amount, period, yearlyDiscount } = planPriceForInterval(
+            plan.price,
+            plan.priceYearly,
+            billingInterval,
+          );
 
           return (
             <Card
@@ -147,19 +137,22 @@ export function PricingTable({
                   {isCurrent ? <Badge variant="neutral">Current</Badge> : null}
                 </div>
 
-                <div className="mt-3 flex items-baseline gap-1.5">
+                <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <span className="font-display text-3xl font-bold text-clad-ink">
-                    {billingInterval === "yearly" && plan.priceYearly
-                      ? plan.priceYearly
-                      : plan.price}
+                    {plan.id === "free" ? plan.price : amount}
                   </span>
                   <span className="text-sm text-clad-ink-muted">
-                    /{" "}
-                    {billingInterval === "yearly" && plan.priceYearly
-                      ? "year"
-                      : plan.period.replace("per ", "")}
+                    / {plan.id === "free" ? plan.period.replace("per ", "") : period}
                   </span>
+                  {plan.id !== "free" &&
+                  billingInterval === "yearly" &&
+                  yearlyDiscount ? (
+                    <Badge variant="pro" className="ml-0.5 normal-case tracking-normal">
+                      Save {yearlyDiscount}%
+                    </Badge>
+                  ) : null}
                 </div>
+
                 {trial ? (
                   <p className="mt-2 text-sm font-medium text-clad-accent">{trial}</p>
                 ) : (
