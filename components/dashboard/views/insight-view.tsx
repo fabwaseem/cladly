@@ -19,18 +19,34 @@ import { useState } from "react";
 
 import { StatCard } from "@/components/dashboard/stat-card";
 import { PlatformIcon } from "@/components/icons/platform-icon";
+import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import type { DailyPoint } from "@/lib/analytics/types";
 import { countryName } from "@/lib/analytics/track";
 import { usePlanGate } from "@/components/dashboard/plan-provider";
 import { useInsights, type InsightsDays } from "@/lib/hooks/use-analytics";
 import { usePlan } from "@/lib/hooks/use-plan";
+import { planDisplayName } from "@/lib/billing/plans";
 import { cn } from "@/lib/utils";
 
-const BASE_RANGES: { label: string; days: InsightsDays }[] = [
+const DATE_RANGES: { label: string; days: InsightsDays }[] = [
   { label: "7D", days: 7 },
   { label: "30D", days: 30 },
   { label: "90D", days: 90 },
+  { label: "All", days: "all" },
+];
+
+const DEMO_HOURLY = Array.from({ length: 24 }, (_, hour) => {
+  if (hour >= 18 && hour <= 21) return 14;
+  if (hour >= 12 && hour <= 17) return 9;
+  if (hour >= 9 && hour <= 11) return 5;
+  return 2;
+});
+const DEMO_REFERRERS = [
+  { label: "Instagram", count: 84 },
+  { label: "Direct", count: 52 },
+  { label: "Google", count: 31 },
+  { label: "X / Twitter", count: 18 },
 ];
 
 const HOUR_BUCKETS = ["12a", "3a", "6a", "9a", "12p", "3p", "6p", "9p"];
@@ -44,6 +60,72 @@ function EmptyHint({ children }: { children: React.ReactNode }) {
   return (
     <div className="rounded-clad-md border border-dashed border-clad-border-strong bg-clad-surface-2/50 p-5 text-center">
       <p className="text-xs leading-relaxed text-clad-ink-muted">{children}</p>
+    </div>
+  );
+}
+
+function InsightUpgradeGate({
+  locked,
+  title,
+  description,
+  upgradeLabel,
+  onUpgrade,
+  children,
+  className,
+}: {
+  locked: boolean;
+  title: string;
+  description: string;
+  upgradeLabel: string;
+  onUpgrade: () => void;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("relative", className)}>
+      <div
+        className={cn(
+          locked && "pointer-events-none select-none blur-[3px] opacity-45",
+        )}
+        aria-hidden={locked}
+      >
+        {children}
+      </div>
+      {locked ? (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-clad-md bg-gradient-to-b from-clad-surface/55 to-clad-surface/92 px-5 py-6 text-center">
+          <p className="text-sm font-semibold text-clad-ink">{title}</p>
+          <p className="max-w-[240px] text-xs leading-relaxed text-clad-ink-muted">
+            {description}
+          </p>
+          <Button size="sm" className="mt-1" onClick={onUpgrade}>
+            {upgradeLabel}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function DemoReferrersList() {
+  return (
+    <div className="space-y-3">
+      {DEMO_REFERRERS.map((referrer) => (
+        <div
+          key={referrer.label}
+          className="flex items-center justify-between gap-3 rounded-clad-md border border-clad-border bg-clad-surface-2/60 px-3.5 py-2.5"
+        >
+          <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-clad-ink">
+            <ArrowSquareOut
+              className="h-3.5 w-3.5 shrink-0 text-clad-ink-muted"
+              weight="bold"
+            />
+            <span className="truncate">{referrer.label}</span>
+          </span>
+          <span className="shrink-0 font-mono text-xs text-clad-ink-muted">
+            {referrer.count.toLocaleString()}
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -189,22 +271,50 @@ function peakWindowLabel(hourly: number[]): string | null {
 /* ── Insight view ── */
 
 export function InsightView() {
-  const { limits, canUse } = usePlan();
-  const { requireFeature } = usePlanGate();
+  const { limits, canUse, billingEnabled } = usePlan();
+  const { openUpgrade } = usePlanGate();
   const maxDays = limits?.maxAnalyticsDays ?? 7;
-  const ranges =
-    maxDays === null
-      ? [...BASE_RANGES, { label: "All", days: "all" as const }]
-      : BASE_RANGES.filter((range) =>
-          typeof range.days === "number" ? range.days <= maxDays : false,
-        );
+  const showAdvanced = canUse("analyticsAdvanced");
   const [days, setDays] = useState<InsightsDays>(
     maxDays === null || maxDays >= 30 ? 30 : 7,
   );
   const { data: insights, isPending, isError } = useInsights(days);
-  const showAdvanced = canUse("analyticsAdvanced");
+
+  function isRangeLocked(range: InsightsDays): boolean {
+    if (!billingEnabled) return false;
+    if (range === "all") return maxDays !== null;
+    if (range !== 7 && !canUse("analyticsAdvanced")) return true;
+    if (
+      typeof range === "number" &&
+      maxDays !== null &&
+      range > maxDays
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  function handleRangeClick(range: InsightsDays) {
+    if (isRangeLocked(range)) {
+      if (range === "all") {
+        openUpgrade({
+          minimumTier: "business",
+          title: "All-time analytics",
+          description: `See your full traffic history on ${planDisplayName("business")}.`,
+        });
+        return;
+      }
+      openUpgrade({
+        feature: "analyticsAdvanced",
+        description: "Longer ranges, peak hours, and referrer breakdowns are on Pro.",
+      });
+      return;
+    }
+    setDays(range);
+  }
 
   const peakWindow = insights ? peakWindowLabel(insights.hourly) : null;
+  const demoPeakWindow = peakWindowLabel(DEMO_HOURLY);
   const hasTraffic = insights
     ? insights.views.value > 0 || insights.clicks.value > 0
     : false;
@@ -222,26 +332,19 @@ export function InsightView() {
         </div>
 
         <div className="flex items-center rounded-full border border-clad-border bg-clad-surface-2/80 p-1">
-          {ranges.map((range) => {
-            const locked =
-              typeof range.days === "number" && range.days > (maxDays ?? 7);
+          {DATE_RANGES.map((range) => {
+            const locked = isRangeLocked(range.days);
             return (
               <button
                 key={range.label}
                 type="button"
-                onClick={() => {
-                  if (locked) {
-                    requireFeature("analyticsAdvanced");
-                    return;
-                  }
-                  setDays(range.days);
-                }}
+                onClick={() => handleRangeClick(range.days)}
                 className={cn(
                   "cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
                   days === range.days
                     ? "bg-clad-surface text-clad-ink shadow-[0_2px_8px_var(--clad-shadow-layer)]"
                     : "text-clad-ink-muted hover:text-clad-ink",
-                  locked && "opacity-60",
+                  locked && days !== range.days && "opacity-60",
                 )}
               >
                 {range.label}
@@ -311,28 +414,41 @@ export function InsightView() {
             </Card>
 
             {/* peak hours */}
-            {showAdvanced ? (
-              <Card className="p-6">
-                <CardTitle>Peak hours</CardTitle>
-                <CardDescription>
-                  When your audience is most active.
-                </CardDescription>
-                <div className="mt-6">
-                  <PeakHoursChart hourly={insights.hourly} />
-                </div>
-                {peakWindow ? (
+            <Card className="p-6">
+              <CardTitle>Peak hours</CardTitle>
+              <CardDescription>
+                When your audience is most active.
+              </CardDescription>
+              <InsightUpgradeGate
+                locked={billingEnabled && !showAdvanced}
+                title="Peak hours"
+                description="See when visitors engage most so you can post at the right time."
+                upgradeLabel={`Upgrade to ${planDisplayName("pro")}`}
+                onUpgrade={() =>
+                  openUpgrade({
+                    feature: "analyticsAdvanced",
+                    description:
+                      "Peak hours and referrer breakdowns are available on Pro.",
+                  })
+                }
+                className="mt-6"
+              >
+                <PeakHoursChart
+                  hourly={showAdvanced ? insights.hourly : DEMO_HOURLY}
+                />
+                {(showAdvanced ? peakWindow : demoPeakWindow) ? (
                   <div className="mt-6 rounded-clad-md border border-dashed border-clad-border-strong bg-clad-surface-2/50 p-4 text-center">
                     <p className="text-xs leading-relaxed text-clad-ink-muted">
                       Most views happen between{" "}
                       <span className="font-semibold text-clad-ink">
-                        {peakWindow}
+                        {showAdvanced ? peakWindow : demoPeakWindow}
                       </span>
                       . Post around then for max reach.
                     </p>
                   </div>
                 ) : null}
-              </Card>
-            ) : null}
+              </InsightUpgradeGate>
+            </Card>
           </div>
 
           <div className="grid gap-4 lg:grid-cols-3">
@@ -393,37 +509,54 @@ export function InsightView() {
               )}
             </Card>
 
-            {showAdvanced ? (
-              <Card className="p-6">
-                <CardTitle>Top referrers</CardTitle>
-                <CardDescription>
-                  Where your visitors come from.
-                </CardDescription>
-                <div className="mt-5 space-y-3">
-                  {insights.referrers.length === 0 ? (
+            <Card className="p-6">
+              <CardTitle>Top referrers</CardTitle>
+              <CardDescription>
+                Where your visitors come from.
+              </CardDescription>
+              <InsightUpgradeGate
+                locked={billingEnabled && !showAdvanced}
+                title="Top referrers"
+                description="Track which platforms and sites send traffic to your page."
+                upgradeLabel={`Upgrade to ${planDisplayName("pro")}`}
+                onUpgrade={() =>
+                  openUpgrade({
+                    feature: "analyticsAdvanced",
+                    description:
+                      "Referrer breakdowns and longer date ranges are available on Pro.",
+                  })
+                }
+                className="mt-5"
+              >
+                {showAdvanced ? (
+                  insights.referrers.length === 0 ? (
                     <EmptyHint>No referrer data yet.</EmptyHint>
                   ) : (
-                    insights.referrers.map((referrer) => (
-                      <div
-                        key={referrer.label}
-                        className="flex items-center justify-between gap-3 rounded-clad-md border border-clad-border bg-clad-surface-2/60 px-3.5 py-2.5"
-                      >
-                        <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-clad-ink">
-                          <ArrowSquareOut
-                            className="h-3.5 w-3.5 shrink-0 text-clad-ink-muted"
-                            weight="bold"
-                          />
-                          <span className="truncate">{referrer.label}</span>
-                        </span>
-                        <span className="shrink-0 font-mono text-xs text-clad-ink-muted">
-                          {referrer.count.toLocaleString()}
-                        </span>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </Card>
-            ) : null}
+                    <div className="space-y-3">
+                      {insights.referrers.map((referrer) => (
+                        <div
+                          key={referrer.label}
+                          className="flex items-center justify-between gap-3 rounded-clad-md border border-clad-border bg-clad-surface-2/60 px-3.5 py-2.5"
+                        >
+                          <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-clad-ink">
+                            <ArrowSquareOut
+                              className="h-3.5 w-3.5 shrink-0 text-clad-ink-muted"
+                              weight="bold"
+                            />
+                            <span className="truncate">{referrer.label}</span>
+                          </span>
+                          <span className="shrink-0 font-mono text-xs text-clad-ink-muted">
+                            {referrer.count.toLocaleString()}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                ) : (
+                  <DemoReferrersList />
+                )}
+              </InsightUpgradeGate>
+            </Card>
           </div>
 
           {/* activity feed */}
