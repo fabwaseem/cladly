@@ -1,11 +1,13 @@
 import { cladlyCreditsForTier } from "@/lib/billing/plans";
+import type { BillingInterval } from "@/lib/billing/plans";
 import type { PlanTier } from "@/lib/billing/tiers";
 
 export function computeAllowance(
   tier: PlanTier,
   purchasedCredits: number,
+  interval: BillingInterval = "monthly",
 ): number {
-  return cladlyCreditsForTier(tier) + purchasedCredits;
+  return cladlyCreditsForTier(tier, interval) + purchasedCredits;
 }
 
 export function computeRemaining(allowance: number, creditsUsed: number): number {
@@ -25,9 +27,10 @@ export function remainingAfterPlanChange(
   newTier: PlanTier,
   creditsUsed: number,
   purchasedCredits = 0,
+  interval: BillingInterval = "monthly",
 ): number {
   return computeRemaining(
-    computeAllowance(newTier, purchasedCredits),
+    computeAllowance(newTier, purchasedCredits, interval),
     creditsUsed,
   );
 }

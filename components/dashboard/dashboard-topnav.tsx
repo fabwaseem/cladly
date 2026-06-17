@@ -67,7 +67,7 @@ export function DashboardTopnav({
             <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-clad-error" />
           </button> */}
           <ThemeToggle />
-          <CladlyCreditsHeader compact />
+          <CladlyCreditsHeader />
           <UserMenu />
         </div>
       </div>

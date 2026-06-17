@@ -56,8 +56,9 @@ export function OnboardingFlow({
   const [checkoutPlan, setCheckoutPlan] = useState<PaidPlanId | null>(null);
   const [billingInterval, setBillingInterval] = useState<BillingInterval>("monthly");
 
-  usePaddleCheckoutCompleted(() => {
+  usePaddleCheckoutCompleted(({ kind }) => {
     setCheckoutPlan(null);
+    if (kind === "credit_pack") return;
     void (async () => {
       try {
         await confirmCheckout();

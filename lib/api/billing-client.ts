@@ -1,4 +1,5 @@
 import type { BillingInterval, FeatureKey, PaidPlanId } from "@/lib/billing/plans";
+import type { CreditPackConfig } from "@/lib/billing/credit-pack-config";
 import type { PlanTier } from "@/lib/billing/tiers";
 
 export type SubscriptionCheckoutPayload = {
@@ -44,6 +45,7 @@ export type BillingStatusDto = {
   billingEnabled: boolean;
   paddleConfigured: boolean;
   creditPackAvailable: boolean;
+  creditPack: CreditPackConfig;
   yearlyBillingAvailable: boolean;
   aiEnabled: boolean;
   tier: PlanTier;
@@ -134,6 +136,16 @@ export function confirmCheckout() {
     method: "POST",
     body: JSON.stringify({}),
   });
+}
+
+export function confirmCreditPurchase(transactionId: string) {
+  return billingRequest<{ ok: true; granted: boolean }>(
+    "/api/billing/confirm-credits",
+    {
+      method: "POST",
+      body: JSON.stringify({ transactionId }),
+    },
+  );
 }
 
 export function syncBilling() {

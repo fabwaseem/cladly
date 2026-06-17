@@ -1,7 +1,7 @@
+import type { CreditPackConfig } from "@/lib/billing/credit-pack-config";
+import { getCreditPackConfig } from "@/lib/billing/credit-pack-config";
 import {
   CLADLY_CREDITS,
-  CREDIT_PACK_PRICE_DISPLAY,
-  CREDIT_PACK_SIZE,
   planDisplayName,
 } from "@/lib/billing/plans";
 import type { PlanTier } from "@/lib/billing/tiers";
@@ -21,10 +21,12 @@ export function getCreditsExhaustedModalContent(options: {
   billingEnabled: boolean;
   creditPackAvailable?: boolean;
   tier: PlanTier;
+  creditPack?: CreditPackConfig;
 }): CreditsExhaustedModalContent {
   const { billingEnabled, creditPackAvailable = false, tier } = options;
+  const pack = options.creditPack ?? getCreditPackConfig();
   const title = "Cladly credits used up";
-  const buyCreditsLabel = `Buy ${CREDIT_PACK_SIZE} Cladly credits (${CREDIT_PACK_PRICE_DISPLAY})`;
+  const buyCreditsLabel = `Buy ${pack.quantity} Cladly credits (${pack.priceDisplay})`;
 
   if (!billingEnabled) {
     const allowance = CLADLY_CREDITS.free;
@@ -81,6 +83,7 @@ export function getCreditsExhaustedHint(options: {
   billingEnabled: boolean;
   creditPackAvailable?: boolean;
   tier: PlanTier;
+  creditPack?: CreditPackConfig;
 }): string {
   return getCreditsExhaustedModalContent(options).description;
 }

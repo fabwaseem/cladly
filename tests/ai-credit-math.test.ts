@@ -19,6 +19,12 @@ describe("computeAllowance", () => {
     assert.equal(computeAllowance("pro", 0), 50);
     assert.equal(computeAllowance("business", 10), 210);
   });
+
+  it("uses higher yearly tier allowances for Pro and Studio", () => {
+    assert.equal(computeAllowance("pro", 0, "yearly"), 100);
+    assert.equal(computeAllowance("business", 0, "yearly"), 400);
+    assert.equal(computeAllowance("free", 0, "yearly"), 10);
+  });
 });
 
 describe("computeRemaining", () => {

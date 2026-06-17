@@ -9,6 +9,7 @@ import { getAiCreditStatus } from "@/lib/billing/ai-credits";
 import { isAiEnabled } from "@/lib/ai/config";
 import { isBillingEnabled } from "@/lib/billing/config";
 import { isCreditPackConfigured } from "@/lib/billing/credit-pack";
+import { getCreditPackConfig } from "@/lib/billing/credit-pack-config";
 import { isPaddleConfigured, isYearlyBillingAvailable } from "@/lib/billing/paddle";
 import { prisma } from "@/lib/prisma";
 
@@ -48,6 +49,7 @@ export async function getBillingStatus(userId: string) {
     billingEnabled: isBillingEnabled(),
     paddleConfigured: isPaddleConfigured(),
     creditPackAvailable: isCreditPackConfigured(),
+    creditPack: getCreditPackConfig(),
     yearlyBillingAvailable: isYearlyBillingAvailable(),
     aiEnabled: isAiEnabled(),
     tier,

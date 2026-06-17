@@ -15,6 +15,7 @@ import { useTheme } from "next-themes";
 
 import { PaddleCheckoutModal } from "@/components/billing/paddle-checkout-modal";
 import type { CheckoutSessionPayload } from "@/lib/api/billing-client";
+import { transactionIdFromCheckoutEvent } from "@/lib/billing/paddle-checkout-events";
 import { toast } from "@/lib/toast";
 
 type PaddleContextValue = {
@@ -48,6 +49,7 @@ export function PaddleProvider({ children }: { children: ReactNode }) {
   const { resolvedTheme } = useTheme();
   const initRef = useRef(false);
   const paddleRef = useRef<Paddle | null>(null);
+  const activeCheckoutRef = useRef<CheckoutSessionPayload | null>(null);
   const ignoreCheckoutClosedRef = useRef(false);
 
   const markProgrammaticClose = useCallback(() => {
@@ -62,6 +64,7 @@ export function PaddleProvider({ children }: { children: ReactNode }) {
       // Checkout may already be closed.
     }
     setActiveCheckout(null);
+    activeCheckoutRef.current = null;
   }, [markProgrammaticClose]);
 
   useEffect(() => {
@@ -102,9 +105,14 @@ export function PaddleProvider({ children }: { children: ReactNode }) {
         }
 
         if (event.name === "checkout.completed") {
+          const checkoutKind = activeCheckoutRef.current?.kind;
+          const transactionId = transactionIdFromCheckoutEvent(event.data);
+          activeCheckoutRef.current = null;
           setActiveCheckout(null);
           window.dispatchEvent(
-            new CustomEvent("paddle:checkout-completed", { detail: event }),
+            new CustomEvent("paddle:checkout-completed", {
+              detail: { kind: checkoutKind, transactionId },
+            }),
           );
         }
       },
@@ -134,6 +142,7 @@ export function PaddleProvider({ children }: { children: ReactNode }) {
       }
 
       setActiveCheckout(checkout);
+      activeCheckoutRef.current = checkout;
     },
     [error],
   );
@@ -167,13 +176,5 @@ export function usePaddle() {
   return useContext(PaddleContext);
 }
 
-export function usePaddleCheckoutCompleted(onComplete: () => void) {
-  const handler = useCallback(() => {
-    onComplete();
-  }, [onComplete]);
-
-  useEffect(() => {
-    window.addEventListener("paddle:checkout-completed", handler);
-    return () => window.removeEventListener("paddle:checkout-completed", handler);
-  }, [handler]);
-}
+export { usePaddleCheckoutCompleted } from "@/lib/billing/paddle-checkout-events";
+export type { PaddleCheckoutCompletedDetail } from "@/lib/billing/paddle-checkout-events";

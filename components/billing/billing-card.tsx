@@ -13,11 +13,6 @@ type BillingCardProps = {
   cancelAtPeriodEnd?: boolean;
   periodEndLabel?: string | null;
   aiEnabled?: boolean;
-  usageItems?: Array<{
-    label: string;
-    used: number;
-    limit: number | null;
-  }>;
   action?: React.ReactNode;
   manageBilling?: React.ReactNode;
   className?: string;
@@ -28,7 +23,6 @@ export function BillingCard({
   cancelAtPeriodEnd = false,
   periodEndLabel,
   aiEnabled = true,
-  usageItems = [],
   action,
   manageBilling,
   className,
@@ -64,44 +58,7 @@ export function BillingCard({
         </div>
       </div>
 
-      {usageItems.length > 0 ? (
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          {usageItems.map((item) => {
-            const percent =
-              item.limit !== null
-                ? Math.min((item.used / item.limit) * 100, 100)
-                : 100;
 
-            return (
-              <div
-                key={item.label}
-                className="rounded-clad-md border border-clad-border bg-clad-surface-2/60 p-4"
-              >
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-sm font-medium text-clad-ink">{item.label}</p>
-                  <p className="font-mono text-xs text-clad-ink-muted">
-                    {item.used.toLocaleString()}
-                    {item.limit !== null
-                      ? ` / ${item.limit.toLocaleString()}`
-                      : " · unlimited"}
-                  </p>
-                </div>
-                <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-clad-surface">
-                  <div
-                    className={cn(
-                      "h-full rounded-full",
-                      item.limit !== null
-                        ? "bg-gradient-to-r from-clad-accent to-clad-accent-mid"
-                        : "bg-clad-success/40",
-                    )}
-                    style={{ width: `${percent}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : null}
     </Card>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Crown, Sparkle } from "@phosphor-icons/react";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
@@ -16,7 +17,9 @@ import {
 import type { FeatureKey } from "@/lib/billing/plans";
 import { minimumTierForFeature, planDisplayName } from "@/lib/billing/plans";
 import { getCreditsExhaustedModalContent } from "@/lib/billing/credits-modal-content";
+import { refreshBillingAfterCheckout } from "@/lib/billing/refresh-after-checkout";
 import type { PlanTier } from "@/lib/billing/tiers";
+import { usePaddleCheckoutCompleted } from "@/components/billing/paddle-provider";
 import { useBuyCreditPack } from "@/lib/hooks/use-buy-credit-pack";
 import { usePlan } from "@/lib/hooks/use-plan";
 import { dashboardRoutes } from "@/lib/dashboard/nav";
@@ -44,8 +47,13 @@ const PlanUiContext = createContext<PlanUiContextValue | null>(null);
 
 export function PlanProvider({ children }: { children: React.ReactNode }) {
   const plan = usePlan();
+  const queryClient = useQueryClient();
   const { purchaseCreditPack, buyingCredits } = useBuyCreditPack();
   const [modal, setModal] = useState<UpgradeModalState>({ open: false });
+
+  usePaddleCheckoutCompleted((detail) => {
+    void refreshBillingAfterCheckout(queryClient, detail);
+  });
 
   const openUpgrade = useCallback(
     (options?: {
@@ -82,6 +90,7 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
     ? getCreditsExhaustedModalContent({
         billingEnabled: plan.billingEnabled,
         creditPackAvailable: plan.status?.creditPackAvailable,
+        creditPack: plan.creditPack,
         tier: plan.tier,
       })
     : null;

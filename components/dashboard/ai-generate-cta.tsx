@@ -41,11 +41,13 @@ export function AiGenerateCta({
   const creditsExhausted = getCreditsExhaustedModalContent({
     billingEnabled,
     creditPackAvailable: status?.creditPackAvailable,
+    creditPack: status?.creditPack,
     tier,
   });
   const exhaustedHint = getCreditsExhaustedHint({
     billingEnabled,
     creditPackAvailable: status?.creditPackAvailable,
+    creditPack: status?.creditPack,
     tier,
   });
 

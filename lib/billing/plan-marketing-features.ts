@@ -1,5 +1,7 @@
-import { CLADLY_CREDITS } from "@/lib/billing/plans";
+import { CLADLY_CREDITS, cladlyCreditsForTier } from "@/lib/billing/plans";
+import type { BillingInterval } from "@/lib/billing/plans";
 import type { PlanTier } from "@/lib/billing/tiers";
+import { SKINS } from "../skins/registry";
 
 export type PlanMarketingFeatureItem = {
   id: string;
@@ -144,4 +146,58 @@ export function getPlanMarketingFeatures(
       items: section.items.filter((feature) => !feature.aiOnly),
     }))
     .filter((section) => section.items.length > 0);
+}
+
+/** Short included-only highlights for compact pricing cards (max ~8 per tier). */
+export function getCompactPlanFeatures(
+  tier: PlanTier,
+  aiEnabled = true,
+  billingInterval: BillingInterval = "monthly",
+): string[] {
+  if (tier === "free") {
+    return [
+      "1 bio page",
+      "Unlimited links",
+      "5 starter skins",
+      "Preview skin customization",
+      "7-day analytics",
+      "SEO settings",
+      ...(aiEnabled ? [`${CLADLY_CREDITS.free} Cladly credits`] : []),
+      "Free forever — no card required",
+    ];
+  }
+
+  if (tier === "pro") {
+    const credits = cladlyCreditsForTier("pro", billingInterval);
+    return [
+      "1 bio page",
+      "Unlimited links",
+      `All skins & customization`,
+      "90-day analytics & SEO",
+      ...(aiEnabled
+        ? [
+            `${credits} Cladly credits`,
+            "AI skin generation",
+          ]
+        : ["Advanced analytics"]),
+      "Remove Cladly badge",
+      "Audience, newsletter & contact",
+    ];
+  }
+
+  const credits = cladlyCreditsForTier("business", billingInterval);
+  return [
+    "5 bio pages",
+    "Unlimited links",
+    `All skins & unlimited presets`,
+    "All-time analytics",
+    "Advanced analytics & SEO",
+    ...(aiEnabled
+      ? [
+          `${credits} Cladly credits`,
+          "AI skin generation",
+        ]
+      : []),
+    "Everything in Pro",
+  ];
 }

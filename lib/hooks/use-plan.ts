@@ -11,6 +11,7 @@ import {
   hasFeature,
   isSkinAllowedForTier,
 } from "@/lib/billing/plans";
+import { DEFAULT_CREDIT_PACK_CONFIG } from "@/lib/billing/credit-pack-config";
 import type { PlanTier } from "@/lib/billing/tiers";
 
 export const PLAN_QUERY_KEY = ["billing", "status"] as const;
@@ -64,6 +65,7 @@ export function usePlan() {
     aiCredits,
     limits: status?.limits,
     usage: status?.usage,
+    creditPack: status?.creditPack ?? DEFAULT_CREDIT_PACK_CONFIG,
   };
 }
 

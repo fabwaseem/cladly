@@ -27,6 +27,10 @@ export const dashboardRoutes: Record<DashboardTab, string> = {
   settings: "/dashboard/settings",
 };
 
+export const CLADLY_CREDITS_SECTION_ID = "cladly-credits";
+
+export const cladlyCreditsBillingHref = `${dashboardRoutes.billing}#${CLADLY_CREDITS_SECTION_ID}`;
+
 export function getDashboardTabFromPath(pathname: string): DashboardTab {
   if (pathname.startsWith("/dashboard/audience")) return "audience";
   if (pathname.startsWith("/dashboard/insight")) return "insight";

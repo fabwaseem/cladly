@@ -26,7 +26,7 @@ During beta, set `BILLING_ENABLED=false` — all **feature gates** unlock (treat
 | Built-in skins | 5 starter | All 15+ | All 15+ |
 | Custom skin presets | — | 1 | Unlimited |
 | Skin accent editing | — | Yes | Yes |
-| Cladly credits (lifetime) | **10** | **50** | **200** |
+| Cladly credits (lifetime) | **10** | **50** (monthly) · **100** (yearly) | **200** (monthly) · **400** (yearly) |
 | AI skin generation | — | Yes | Yes (priority) |
 | SEO settings | Yes | Yes | Yes |
 | Hide Cladly badge | — | Yes | Yes |
@@ -61,7 +61,7 @@ Credits are **not monthly**. Each tier includes a lifetime Cladly credit bank. P
 ### Credit top-ups
 
 - Env: `PADDLE_PRICE_CREDIT_PACK=pri_...` (one-time Paddle price)
-- Pack size: **10 Cladly credits** (`CREDIT_PACK_SIZE`, ~$2.99 display)
+- Pack sizing: `CREDIT_PRICE` (USD per credit) × `CREDIT_PACK_QUANTITY` (default **10**) → display total (default **$2.99**)
 - Checkout: `POST /api/billing/buy-credits`
 - Webhook: `transaction.completed` without subscription → adds purchased credits
 
@@ -89,6 +89,8 @@ PADDLE_PRICE_PRO_YEARLY=pri_...
 PADDLE_PRICE_BUSINESS_MONTHLY=pri_...
 PADDLE_PRICE_BUSINESS_YEARLY=pri_...
 PADDLE_PRICE_CREDIT_PACK=pri_...
+CREDIT_PRICE=0.299
+CREDIT_PACK_QUANTITY=10
 ```
 
 Internal plan ID `business` maps to marketing name **Studio**.

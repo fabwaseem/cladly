@@ -1,10 +1,9 @@
 "use client";
 
-import { CaretDown, Gear, SignOut, Sparkle, User } from "@phosphor-icons/react";
+import { CaretDown, Gear, SignOut, User } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 
 import { Avatar } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,25 +15,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/lib/auth-client";
 import { dashboardRoutes } from "@/lib/dashboard/nav";
-import { useBuyCreditPack } from "@/lib/hooks/use-buy-credit-pack";
 import { useAuth } from "@/lib/hooks/use-auth";
-import { usePlan } from "@/lib/hooks/use-plan";
 import { cn } from "@/lib/utils";
 
 export function UserMenu() {
   const router = useRouter();
   const { user, isPending } = useAuth();
-  const {
-    aiEnabled,
-    aiCredits,
-    billingEnabled,
-    isPending: planPending,
-    status,
-  } = usePlan();
-  const { purchaseCreditPack, buyingCredits } = useBuyCreditPack();
-
-  const creditPackAvailable = status?.creditPackAvailable ?? false;
-  const canBuyCredits = billingEnabled && creditPackAvailable;
 
   async function handleSignOut() {
     await signOut();
@@ -76,46 +62,6 @@ export function UserMenu() {
             </div>
           </div>
         </DropdownMenuHeader>
-
-        {aiEnabled ? (
-          <>
-            <div className="px-3 py-2.5">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-sm text-clad-ink">
-                  <Sparkle className="h-4 w-4 text-clad-accent" weight="duotone" />
-                  <span className="font-medium">Cladly credits</span>
-                </div>
-                <span className="font-mono text-sm font-semibold tabular-nums text-clad-ink">
-                  {planPending
-                    ? "—"
-                    : `${aiCredits.remaining} / ${aiCredits.allowance}`}
-                </span>
-              </div>
-              {canBuyCredits ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="mt-2.5 w-full"
-                  disabled={buyingCredits || planPending}
-                  onClick={() => void purchaseCreditPack()}
-                >
-                  Buy more credits
-                </Button>
-              ) : billingEnabled ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="mt-2.5 w-full"
-                  onClick={() => router.push(dashboardRoutes.billing)}
-                >
-                  View billing
-                </Button>
-              ) : null}
-            </div>
-            <DropdownMenuSeparator />
-          </>
-        ) : null}
 
         <DropdownMenuGroup>
           <DropdownMenuItem onClick={() => router.push(dashboardRoutes.mylink)}>

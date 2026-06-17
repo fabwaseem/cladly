@@ -22,10 +22,14 @@ import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export function Pricing({ aiEnabled = true }: { aiEnabled?: boolean }) {
-  const [billingInterval, setBillingInterval] = useState<BillingInterval>("monthly");
+  const [billingInterval, setBillingInterval] =
+    useState<BillingInterval>("monthly");
 
   return (
-    <section id="pricing" className="border-y border-clad-border bg-clad-surface-2/50 py-20 md:py-28">
+    <section
+      id="pricing"
+      className="border-y border-clad-border bg-clad-surface-2/50 py-20 md:py-28"
+    >
       <Container>
         <FadeIn className="mx-auto mb-14 max-w-2xl text-center">
           <p className="font-mono text-xs uppercase tracking-widest text-clad-copper">
@@ -35,8 +39,8 @@ export function Pricing({ aiEnabled = true }: { aiEnabled?: boolean }) {
             Start free. Upgrade when your audience grows.
           </h2>
           <p className="mt-4 text-clad-ink-muted">
-            No credit card to start on Launch. Cladly credits are a one-time bank
-            for building your page — not a monthly allowance that expires.
+            No credit card to start on Launch. Cladly credits are a one-time
+            bank for building your page — not a monthly allowance that expires.
           </p>
         </FadeIn>
 
@@ -65,49 +69,62 @@ export function Pricing({ aiEnabled = true }: { aiEnabled?: boolean }) {
                   <Card
                     className={cn(
                       "relative flex h-full flex-col overflow-visible p-0",
-                      plan.highlighted && "border-clad-accent/30 ring-2 ring-clad-accent/25",
+                      plan.highlighted &&
+                        "border-clad-accent/30 ring-2 ring-clad-accent/25",
                     )}
                   >
                     {plan.highlighted ? <PlanPopularBadge /> : null}
 
-                    <div className="relative flex h-full flex-col overflow-hidden rounded-[inherit] p-8">
+                    <div className="relative flex h-full flex-col overflow-hidden rounded-[inherit] p-6 md:p-7">
                       <div className="flex items-center justify-between gap-2">
-                        <CardTitle>{plan.name}</CardTitle>
+                        <CardTitle className="text-lg">{plan.name}</CardTitle>
                       </div>
 
-                      <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                        <span className="font-display text-4xl font-extrabold text-clad-ink">
+                      <div className="mt-3 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                        <span className="font-display text-3xl font-extrabold tracking-tight text-clad-ink">
                           {plan.id === "free" ? plan.price : amount}
                         </span>
-                        <span className="text-base font-medium text-clad-ink-muted">
-                          / {plan.id === "free" ? plan.period.replace("per ", "") : period}
+                        <span className="text-sm font-medium text-clad-ink-muted">
+                          /{" "}
+                          {plan.id === "free"
+                            ? plan.period.replace("per ", "")
+                            : period}
                         </span>
                         {plan.id !== "free" &&
                         billingInterval === "yearly" &&
                         yearlyDiscount ? (
-                          <Badge variant="pro" className="normal-case tracking-normal">
+                          <Badge
+                            variant="pro"
+                            className="text-[10px] normal-case tracking-normal"
+                          >
                             Save {yearlyDiscount}%
                           </Badge>
                         ) : null}
                       </div>
 
-                      <CardDescription className="mt-3">{plan.description}</CardDescription>
+                      <CardDescription className="mt-2 text-xs leading-snug">
+                        {plan.description}
+                      </CardDescription>
 
-                      <div className="mt-8 flex-1">
+                      <div className="mt-5 flex-1 border-t border-clad-border/80 pt-4">
                         <PlanFeatureList
                           tier={plan.id}
                           aiEnabled={aiEnabled}
                           variant="landing"
+                          billingInterval={billingInterval}
+                          compact
                           highlighted={plan.highlighted}
                         />
                       </div>
 
                       <Button
-                        className="mt-8 w-full"
+                        className="mt-5 w-full"
                         variant={plan.highlighted ? "primary" : "secondary"}
                         asChild
                       >
-                        <Link href="/signup">{plan.cta ?? `Get ${plan.name}`}</Link>
+                        <Link href="/signup">
+                          {plan.cta ?? `Get ${plan.name}`}
+                        </Link>
                       </Button>
                     </div>
                   </Card>
@@ -116,23 +133,6 @@ export function Pricing({ aiEnabled = true }: { aiEnabled?: boolean }) {
             );
           })}
         </Stagger>
-
-        {aiEnabled ? (
-          <FadeIn className="mx-auto mt-12 max-w-3xl rounded-clad-lg border border-clad-border bg-clad-surface p-6">
-            <h3 className="font-display text-lg font-bold text-clad-ink">
-              Cladly credits, not monthly pools
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
-              Use Cladly credits when you build or refresh your page. Switch skins for
-              free — AI generation only when you need a new custom look.
-            </p>
-            <ul className="mt-4 grid gap-2 text-sm text-clad-ink sm:grid-cols-3">
-              <li>Page enhance · {AI_CREDIT_COSTS.aiEnhance} Cladly credits</li>
-              <li>SEO generation · {AI_CREDIT_COSTS.aiSeo} Cladly credit</li>
-              <li>AI skin · {AI_CREDIT_COSTS.aiSkin} Cladly credits (Pro+)</li>
-            </ul>
-          </FadeIn>
-        ) : null}
       </Container>
     </section>
   );

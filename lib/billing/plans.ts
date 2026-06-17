@@ -61,8 +61,11 @@ export const CLADLY_CREDITS: Record<PlanTier, number> = {
   business: 200,
 };
 
-export const CREDIT_PACK_SIZE = 10;
-export const CREDIT_PACK_PRICE_DISPLAY = "$2.99";
+/** Extra Cladly credits when subscribed on a yearly billing cycle. */
+export const CLADLY_CREDITS_YEARLY: Partial<Record<PlanTier, number>> = {
+  pro: 100,
+  business: 400,
+};
 
 export const AI_BURST_PER_HOUR = 10;
 
@@ -153,7 +156,14 @@ export function maxPagesForTier(tier: PlanTier): number {
   return maxPublishedPagesForTier(tier);
 }
 
-export function cladlyCreditsForTier(tier: PlanTier): number {
+export function cladlyCreditsForTier(
+  tier: PlanTier,
+  interval: BillingInterval = "monthly",
+): number {
+  if (interval === "yearly") {
+    const yearly = CLADLY_CREDITS_YEARLY[tier];
+    if (yearly !== undefined) return yearly;
+  }
   return CLADLY_CREDITS[tier];
 }
 

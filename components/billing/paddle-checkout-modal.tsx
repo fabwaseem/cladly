@@ -13,7 +13,9 @@ import {
 } from "@/components/ui/modal";
 import type { CheckoutSessionPayload } from "@/lib/api/billing-client";
 import { buildPaddleCheckoutOpenOptions } from "@/lib/billing/paddle-checkout-utils";
-import { CREDIT_PACK_PRICE_DISPLAY, CREDIT_PACK_SIZE, planDisplayName } from "@/lib/billing/plans";
+import { planDisplayName } from "@/lib/billing/plans";
+import { DEFAULT_CREDIT_PACK_CONFIG } from "@/lib/billing/credit-pack-config";
+import { usePlan } from "@/lib/hooks/use-plan";
 import {
   CLADLY_PADDLE_FRAME_TARGET,
   type PaddleCheckoutTheme,
@@ -37,6 +39,8 @@ export function PaddleCheckoutModal({
   onBeforeProgrammaticClose,
   onOpenError,
 }: PaddleCheckoutModalProps) {
+  const { creditPack } = usePlan();
+  const pack = creditPack ?? DEFAULT_CREDIT_PACK_CONFIG;
   const [loaded, setLoaded] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const openedRef = useRef(false);
@@ -94,7 +98,7 @@ export function PaddleCheckoutModal({
       : planDisplayName(checkout.customData.plan);
   const intervalLabel =
     checkout.kind === "credit_pack"
-      ? `${CREDIT_PACK_SIZE} Cladly credits · ${CREDIT_PACK_PRICE_DISPLAY}`
+      ? `${pack.quantity} Cladly credits · ${pack.priceDisplay}`
       : checkout.customData.interval === "yearly"
         ? "Billed yearly"
         : "Billed monthly";

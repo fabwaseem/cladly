@@ -2,9 +2,12 @@ import "server-only";
 
 import type { EventEntity } from "@paddle/paddle-node-sdk";
 
-import { addPurchasedCredits } from "@/lib/billing/ai-credits";
-import { CREDIT_PACK_SIZE } from "@/lib/billing/plans";
+import { grantCreditPackFromWebhookTransaction } from "@/lib/billing/credit-pack-grant";
 import { transactionIncludesCreditPack } from "@/lib/billing/credit-pack";
+import {
+  isBillingEventProcessed,
+  storeBillingEvent,
+} from "@/lib/billing/billing-events";
 import { getPaddle } from "@/lib/billing/paddle";
 import {
   resolveUserIdFromPaddleCustomer,
@@ -12,36 +15,6 @@ import {
   syncSubscriptionFromPaddle,
 } from "@/lib/billing/sync-subscription";
 import { prisma } from "@/lib/prisma";
-
-export async function isBillingEventProcessed(paddleEventId: string): Promise<boolean> {
-  const existing = await prisma.billingEvent.findUnique({
-    where: { paddleEventId },
-    select: { id: true },
-  });
-  return Boolean(existing);
-}
-
-export async function storeBillingEvent(options: {
-  paddleEventId: string;
-  type: string;
-  payload: unknown;
-  userId?: string | null;
-  processedAt?: Date | null;
-}) {
-  await prisma.billingEvent.upsert({
-    where: { paddleEventId: options.paddleEventId },
-    create: {
-      paddleEventId: options.paddleEventId,
-      type: options.type,
-      payload: options.payload as object,
-      userId: options.userId ?? null,
-      processedAt: options.processedAt ?? null,
-    },
-    update: {
-      processedAt: options.processedAt ?? undefined,
-    },
-  });
-}
 
 async function handleCreditPackPurchase(
   transaction: Record<string, unknown>,
@@ -55,7 +28,7 @@ async function handleCreditPackPurchase(
 
   if (!transactionIncludesCreditPack(transaction)) return null;
 
-  await addPurchasedCredits(userId, CREDIT_PACK_SIZE);
+  await grantCreditPackFromWebhookTransaction(userId, transaction);
   return userId;
 }
 

@@ -47,7 +47,9 @@ export function PricingTable({
   onIntervalChange,
   onSelectPlan,
 }: PricingTableProps) {
-  function planActionLabel(planId: (typeof MARKETING_PLANS)[number]["id"]): string {
+  function planActionLabel(
+    planId: (typeof MARKETING_PLANS)[number]["id"],
+  ): string {
     if (planId === "free" && onContinueFree) return "Continue with free";
     if (planId === tier) return "Current plan";
     if (planId === "free") return "Free forever";
@@ -78,9 +80,10 @@ export function PricingTable({
         />
       </div>
 
-      <div className="grid gap-4 pt-4 md:grid-cols-3">
+      <div className="grid gap-3 pt-3 md:grid-cols-3">
         {MARKETING_PLANS.map((plan) => {
-          const isOnboardingFree = plan.id === "free" && Boolean(onContinueFree);
+          const isOnboardingFree =
+            plan.id === "free" && Boolean(onContinueFree);
           const isCurrent = plan.id === tier && !isOnboardingFree;
           const { amount, period, yearlyDiscount } = planPriceForInterval(
             plan.price,
@@ -98,40 +101,57 @@ export function PricingTable({
             >
               {plan.highlighted ? <PlanPopularBadge /> : null}
 
-              <div className="flex flex-1 flex-col overflow-hidden rounded-[inherit] p-6">
+              <div className="flex flex-1 flex-col overflow-hidden rounded-[inherit] p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-xl font-bold text-clad-ink">
+                  <h3 className="font-display text-lg font-bold text-clad-ink">
                     {plan.name}
                   </h3>
-                  {isCurrent ? <Badge variant="neutral">Current</Badge> : null}
+                  {isCurrent ? (
+                    <Badge variant="neutral" className="text-[10px]">
+                      Current
+                    </Badge>
+                  ) : null}
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <span className="font-display text-3xl font-bold text-clad-ink">
+                <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                  <span className="font-display text-2xl font-bold tracking-tight text-clad-ink">
                     {plan.id === "free" ? plan.price : amount}
                   </span>
-                  <span className="text-sm text-clad-ink-muted">
-                    / {plan.id === "free" ? plan.period.replace("per ", "") : period}
+                  <span className="text-xs text-clad-ink-muted">
+                    /{" "}
+                    {plan.id === "free"
+                      ? plan.period.replace("per ", "")
+                      : period}
                   </span>
                   {plan.id !== "free" &&
                   billingInterval === "yearly" &&
                   yearlyDiscount ? (
-                    <Badge variant="pro" className="ml-0.5 normal-case tracking-normal">
+                    <Badge
+                      variant="pro"
+                      className="ml-0.5 text-[10px] normal-case tracking-normal"
+                    >
                       Save {yearlyDiscount}%
                     </Badge>
                   ) : null}
                 </div>
 
-                <p className="mt-2 text-sm text-clad-ink-muted">{plan.description}</p>
+                <p className="mt-1.5 text-xs leading-snug text-clad-ink-muted">
+                  {plan.description}
+                </p>
 
-                <div className="mt-5 flex-1">
-                  <PlanFeatureList tier={plan.id} aiEnabled={aiEnabled} />
+                <div className="mt-3 flex-1 border-t border-clad-border/80 pt-3">
+                  <PlanFeatureList
+                    tier={plan.id}
+                    aiEnabled={aiEnabled}
+                    billingInterval={billingInterval}
+                    compact
+                  />
                 </div>
 
                 <Button
                   variant={plan.highlighted ? "primary" : "secondary"}
                   size="sm"
-                  className="mt-6 w-full"
+                  className="mt-4 w-full"
                   disabled={
                     isCurrent ||
                     (!billingEnabled && plan.id !== "free") ||

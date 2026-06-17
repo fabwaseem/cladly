@@ -1,21 +1,14 @@
 "use client";
 
-import {
-  WarningCircle,
-  CircleNotch,
-  Gift,
-  Sparkle,
-} from "@phosphor-icons/react";
+import { WarningCircle, CircleNotch } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { BillingCard } from "@/components/billing/billing-card";
+import { CladlyCreditsCard } from "@/components/billing/cladly-credits-card";
 import { ManageSubscriptionButton } from "@/components/billing/manage-subscription-button";
-import {
-  usePaddle,
-  usePaddleCheckoutCompleted,
-} from "@/components/billing/paddle-provider";
+import { usePaddle } from "@/components/billing/paddle-provider";
 import { PricingTable } from "@/components/billing/pricing-table";
 import { UpgradeButton } from "@/components/billing/upgrade-button";
 import { Badge } from "@/components/ui/badge";
@@ -25,16 +18,18 @@ import {
   startCheckout,
   buyCreditPack,
   openBillingPortal,
-  confirmCheckout,
   syncBilling,
   upgradePlan,
   reactivateSubscription,
 } from "@/lib/api/billing-client";
 import type { BillingInterval } from "@/lib/billing/plans";
 import type { PaidPlanId } from "@/lib/api/billing-client";
-import { CREDIT_PACK_PRICE_DISPLAY, CREDIT_PACK_SIZE, planDisplayName } from "@/lib/billing/plans";
-import { TIER_RANK, type PlanTier } from "@/lib/billing/tiers";
+import { planDisplayName } from "@/lib/billing/plans";
+import { TIER_RANK } from "@/lib/billing/tiers";
+import { refreshBillingAfterCheckout } from "@/lib/billing/refresh-after-checkout";
 import { PLAN_QUERY_KEY, usePlan } from "@/lib/hooks/use-plan";
+import { CLADLY_CREDITS_SECTION_ID } from "@/lib/dashboard/nav";
+import { scrollToCladlyCreditsSection } from "@/lib/dashboard/scroll-to-cladly-credits";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -44,6 +39,7 @@ export function BillingView({
   billingEnabledFromServer: boolean;
 }) {
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const {
     status,
@@ -66,38 +62,28 @@ export function BillingView({
     void queryClient.invalidateQueries({ queryKey: PLAN_QUERY_KEY });
   };
 
-  usePaddleCheckoutCompleted(() => {
-    setCheckoutPlan(null);
-    toast.success("Subscription updated");
-    void (async () => {
-      try {
-        await confirmCheckout();
-      } catch {
-        // Webhook may have already synced.
-      }
-      invalidatePlan();
-    })();
-  });
-
   useEffect(() => {
     const checkout = searchParams.get("checkout");
     const portal = searchParams.get("portal");
 
     if (checkout === "credits") {
       toast.success("Cladly credits added to your account");
-      invalidatePlan();
+      void refreshBillingAfterCheckout(
+        queryClient,
+        { kind: "credit_pack" },
+        { showToast: false },
+      );
       return;
     }
 
     if (checkout === "success") {
       void (async () => {
-        try {
-          await confirmCheckout();
-        } catch {
-          // Webhook may have already synced.
-        }
+        await refreshBillingAfterCheckout(
+          queryClient,
+          { kind: "subscription" },
+          { showToast: false },
+        );
         toast.success("Subscription updated");
-        invalidatePlan();
       })();
       return;
     }
@@ -113,6 +99,24 @@ export function BillingView({
       })();
     }
   }, [searchParams, billingEnabled]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    function scrollToCredits() {
+      if (window.location.hash !== `#${CLADLY_CREDITS_SECTION_ID}`) return;
+      scrollToCladlyCreditsSection("smooth");
+    }
+
+    const delay = isPending ? 200 : 80;
+    const timer = window.setTimeout(scrollToCredits, delay);
+    window.addEventListener("hashchange", scrollToCredits);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("hashchange", scrollToCredits);
+    };
+  }, [pathname, isPending, aiEnabled]);
 
   async function handlePortal() {
     setPortalLoading(true);
@@ -196,24 +200,6 @@ export function BillingView({
     await handleUpgrade(plan);
   }
 
-  const usageItems = [
-    {
-      label: "Pages",
-      used: status?.usage.pages ?? 0,
-      limit: status?.limits.maxTotalPages ?? 1,
-    },
-    {
-      label: "Links",
-      used: status?.usage.links ?? 0,
-      limit: null as number | null,
-    },
-    {
-      label: "Cladly credits",
-      used: status?.usage.aiCreditsUsed ?? 0,
-      limit: status?.usage.aiCreditsAllowance ?? 0,
-    },
-  ];
-
   const currentPlanName = planDisplayName(tier);
   const cancelAtPeriodEnd = status?.subscription?.cancelAtPeriodEnd ?? false;
   const periodEndDate = status?.subscription?.currentPeriodEnd
@@ -272,7 +258,6 @@ export function BillingView({
         cancelAtPeriodEnd={cancelAtPeriodEnd}
         periodEndLabel={periodEndLabel}
         aiEnabled={aiEnabled}
-        usageItems={usageItems}
         manageBilling={
           billingEnabled && status?.hasPaymentMethod ? (
             <ManageSubscriptionButton
@@ -300,30 +285,6 @@ export function BillingView({
         }
       />
 
-      {billingEnabled && status?.creditPackAvailable ? (
-        <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
-          <div>
-            <p className="font-medium text-clad-ink">Need more Cladly credits?</p>
-            <p className="mt-1 text-sm text-clad-ink-muted">
-              Buy {CREDIT_PACK_SIZE} Cladly credits for {CREDIT_PACK_PRICE_DISPLAY} — use them
-              anytime when building or refreshing pages.
-            </p>
-          </div>
-          <Button
-            size="sm"
-            variant="secondary"
-            disabled={buyingCredits || checkoutPlan !== null}
-            onClick={() => void handleBuyCredits()}
-          >
-            {buyingCredits ? (
-              <CircleNotch className="h-4 w-4 animate-spin" />
-            ) : (
-              `Buy ${CREDIT_PACK_SIZE} Cladly credits`
-            )}
-          </Button>
-        </Card>
-      ) : null}
-
       <PricingTable
         tier={tier}
         billingEnabled={billingEnabled}
@@ -336,6 +297,24 @@ export function BillingView({
         onIntervalChange={setBillingInterval}
         onSelectPlan={handlePlanSelect}
       />
+
+      {aiEnabled ? (
+        <div id={CLADLY_CREDITS_SECTION_ID} className="scroll-mt-24">
+          <CladlyCreditsCard
+            remaining={status?.usage.aiCreditsRemaining ?? 0}
+            allowance={status?.usage.aiCreditsAllowance ?? 0}
+            used={status?.usage.aiCreditsUsed ?? 0}
+            tierAllowance={status?.usage.aiCreditsTierAllowance ?? 0}
+            purchased={status?.usage.aiCreditsPurchased ?? 0}
+            creditPackAvailable={Boolean(
+              billingEnabled && status?.creditPackAvailable,
+            )}
+            creditPack={status?.creditPack}
+            buyingCredits={buyingCredits}
+            onBuyCredits={() => void handleBuyCredits()}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -9,7 +9,7 @@ import {
   computeRemaining,
 } from "@/lib/billing/ai-credit-math";
 import type { AiFeatureKey } from "@/lib/billing/plans";
-import { getAiCreditTier } from "@/lib/billing/access";
+import { getAiCreditTier, getUserBillingInterval } from "@/lib/billing/access";
 import type { PlanTier } from "@/lib/billing/tiers";
 import { prisma } from "@/lib/prisma";
 
@@ -54,9 +54,12 @@ async function syncBalance(userId: string): Promise<CreditBalanceRow> {
 }
 
 export async function getAiCreditStatus(userId: string): Promise<AiCreditStatus> {
-  const tier = await getAiCreditTier(userId);
+  const [tier, interval] = await Promise.all([
+    getAiCreditTier(userId),
+    getUserBillingInterval(userId),
+  ]);
   const balance = await syncBalance(userId);
-  const allowance = computeAllowance(tier, balance.purchasedCredits);
+  const allowance = computeAllowance(tier, balance.purchasedCredits, interval);
   const remaining = computeRemaining(allowance, balance.creditsUsed);
 
   return {
@@ -97,7 +100,12 @@ export async function reserveAiCredits(
 
   return prisma.$transaction(async (tx) => {
     const balance = await ensureCreditBalanceInTransaction(tx, userId);
-    const allowance = computeAllowance(tier, balance.purchasedCredits);
+    const interval = await getUserBillingInterval(userId);
+    const allowance = computeAllowance(
+      tier,
+      balance.purchasedCredits,
+      interval,
+    );
 
     if (!canAffordCredits(allowance, balance.creditsUsed, cost)) {
       throw new CreditsExhaustedError({

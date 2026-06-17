@@ -11,6 +11,7 @@ import {
   maxPublishedPagesForTier,
   maxTotalPagesForTier,
   minimumTierForFeature,
+  type BillingInterval,
 } from "@/lib/billing/plans";
 import { planTierFromString, type PlanTier } from "@/lib/billing/tiers";
 import { prisma } from "@/lib/prisma";
@@ -47,6 +48,25 @@ export async function getUserPlanTier(userId: string): Promise<PlanTier> {
   return user ? (planTierFromString(user.plan) ?? "free") : "free";
 }
 
+export async function getUserBillingInterval(
+  userId: string,
+): Promise<BillingInterval> {
+  if (!isBillingEnabled()) {
+    return "monthly";
+  }
+
+  const subscription = await prisma.subscription.findFirst({
+    where: {
+      userId,
+      status: { in: [...ACTIVE_SUBSCRIPTION_STATUSES] },
+    },
+    orderBy: { currentPeriodEnd: "desc" },
+    select: { billingCycle: true },
+  });
+
+  return subscription?.billingCycle === "yearly" ? "yearly" : "monthly";
+}
+
 /** AI credits follow the real plan when billing is on; Launch limits when billing is off. */
 export async function getAiCreditTier(userId: string): Promise<PlanTier> {
   if (!isBillingEnabled()) {
@@ -80,13 +100,15 @@ export async function requireFeature(userId: string, feature: FeatureKey) {
 export async function getBillingLimits(userId: string) {
   const tier = await getUserPlanTier(userId);
   const aiTier = await getAiCreditTier(userId);
+  const billingInterval = await getUserBillingInterval(userId);
   return {
     tier,
     maxTotalPages: maxTotalPagesForTier(tier),
     maxPublishedPages: maxPublishedPagesForTier(tier),
     maxCustomPresets: maxCustomPresetsForTier(tier),
     maxAnalyticsDays: maxAnalyticsDaysForTier(tier),
-    cladlyCredits: cladlyCreditsForTier(aiTier),
+    cladlyCredits: cladlyCreditsForTier(aiTier, billingInterval),
+    billingInterval,
   };
 }
 
