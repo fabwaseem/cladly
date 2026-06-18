@@ -11,7 +11,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Logo } from "@/components/common/logo";
-import { usePaddle, usePaddleCheckoutCompleted } from "@/components/billing/paddle-provider";
+import {
+  usePaddle,
+  usePaddleCheckoutCompleted,
+} from "@/components/billing/paddle-provider";
+import { OnboardingPolishStep } from "@/components/onboarding/onboarding-polish-step";
 import { OnboardingPricingStep } from "@/components/onboarding/onboarding-pricing-step";
 import { ProfileTypeField } from "@/components/dashboard/profile-type-field";
 import { ProfessionField } from "@/components/dashboard/profession-field";
@@ -29,9 +33,22 @@ import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { createProfileSchema, usernameSchema } from "@/lib/validations/profile";
 
-type Step = 0 | 1 | 2 | 3;
+type Step = 0 | 1 | 2 | 3 | 4;
 
-const steps = ["Claim your link", "About you", "Pick a plan", "You're set"] as const;
+const stepsWithPricing = [
+  "Claim your link",
+  "About you",
+  "Pick a plan",
+  "Polish your page",
+  "You're set",
+] as const;
+
+const stepsWithoutPricing = [
+  "Claim your link",
+  "About you",
+  "Polish your page",
+  "You're set",
+] as const;
 
 export function OnboardingFlow({
   defaultName,
@@ -51,10 +68,28 @@ export function OnboardingFlow({
   const [bio, setBio] = useState("");
   const [profession, setProfession] = useState<ProfessionId | "">("");
   const [professionOther, setProfessionOther] = useState("");
+  const [profileId, setProfileId] = useState<string | null>(null);
+  const [baseSkinId, setBaseSkinId] = useState("skin.base");
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [checkoutPlan, setCheckoutPlan] = useState<PaidPlanId | null>(null);
-  const [billingInterval, setBillingInterval] = useState<BillingInterval>("monthly");
+  const [billingInterval, setBillingInterval] =
+    useState<BillingInterval>("monthly");
+  const [pagePolished, setPagePolished] = useState(false);
+
+  const stepLabels = showPricingStep ? stepsWithPricing : stepsWithoutPricing;
+
+  function polishStep(): Step {
+    return showPricingStep ? 3 : 2;
+  }
+
+  function doneStep(): Step {
+    return showPricingStep ? 4 : 3;
+  }
+
+  function displayStepIndex(current: Step): number {
+    return current;
+  }
 
   usePaddleCheckoutCompleted(({ kind }) => {
     setCheckoutPlan(null);
@@ -65,23 +100,9 @@ export function OnboardingFlow({
       } catch {
         // Webhook may have already synced.
       }
-      setStep(3);
+      setStep(polishStep());
     })();
   });
-
-  const stepLabels =
-    showPricingStep ? steps : (["Claim your link", "About you", "You're set"] as const);
-
-  function displayStepIndex(current: Step): number {
-    if (!showPricingStep && current >= 2) {
-      return current - 1;
-    }
-    return current;
-  }
-
-  function goToPostCreateStep() {
-    setStep(showPricingStep ? 2 : 3);
-  }
 
   async function handleUsernameNext() {
     setError(null);
@@ -126,9 +147,13 @@ export function OnboardingFlow({
     }
 
     try {
-      await createProfile.mutateAsync(parsed.data);
+      const result = await createProfile.mutateAsync(parsed.data);
+      if (result.profile) {
+        setProfileId(result.profile.id);
+        setBaseSkinId(result.profile.baseSkinId);
+      }
       toast.success("Your page is ready");
-      goToPostCreateStep();
+      setStep(showPricingStep ? 2 : polishStep());
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Could not create your page";
@@ -154,7 +179,13 @@ export function OnboardingFlow({
     router.refresh();
   }
 
+  function handleDoneAction() {
+    finishOnboarding();
+  }
+
   const currentDisplayIndex = displayStepIndex(step);
+  const polishActive = step === polishStep();
+  const doneActive = step === doneStep();
 
   return (
     <div className="relative flex min-h-dvh flex-col items-center px-6 py-12">
@@ -196,7 +227,9 @@ export function OnboardingFlow({
                 <div
                   className={cn(
                     "h-px w-8 transition-colors",
-                    index < currentDisplayIndex ? "bg-clad-success" : "bg-clad-border",
+                    index < currentDisplayIndex
+                      ? "bg-clad-success"
+                      : "bg-clad-border",
                   )}
                 />
               ) : null}
@@ -218,8 +251,8 @@ export function OnboardingFlow({
                   Claim your link
                 </h1>
                 <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
-                  This is the link you&apos;ll paste in every bio. You can change
-                  it later in settings.
+                  This is the link you&apos;ll paste in every bio. You can
+                  change it later in settings.
                 </p>
 
                 <div className="mt-6 space-y-4">
@@ -349,8 +382,7 @@ export function OnboardingFlow({
                     className="flex-1"
                     onClick={handleCreate}
                     disabled={
-                      createProfile.isPending ||
-                      displayName.trim().length < 2
+                      createProfile.isPending || displayName.trim().length < 2
                     }
                   >
                     {createProfile.isPending ? (
@@ -376,12 +408,37 @@ export function OnboardingFlow({
                   checkoutPlan={checkoutPlan}
                   onIntervalChange={setBillingInterval}
                   onSelectPlan={(plan) => void handleCheckout(plan)}
-                  onContinueFree={() => setStep(3)}
+                  onContinueFree={() => setStep(polishStep())}
                 />
               </motion.div>
             ) : null}
 
-            {step === 3 ? (
+            {polishActive && profileId ? (
+              <motion.div
+                key="step-polish"
+                initial={{ opacity: 0, x: 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -24 }}
+                transition={transitions.subtle}
+              >
+                <OnboardingPolishStep
+                  profileId={profileId}
+                  baseSkinId={baseSkinId}
+                  displayName={displayName}
+                  bio={bio}
+                  profession={profession}
+                  professionOther={professionOther}
+                  profileType={profileType}
+                  onComplete={() => {
+                    setPagePolished(true);
+                    setStep(doneStep());
+                  }}
+                  onSkip={() => setStep(doneStep())}
+                />
+              </motion.div>
+            ) : null}
+
+            {doneActive ? (
               <motion.div
                 key="step-done"
                 initial={{ opacity: 0, scale: 0.96 }}
@@ -408,10 +465,17 @@ export function OnboardingFlow({
                   </a>
                 </p>
 
-                <Button className="mt-8 w-full" onClick={finishOnboarding}>
-                  Customize your page
-                  <ArrowRight className="h-4 w-4" weight="bold" />
-                </Button>
+                {pagePolished ? (
+                  <Button className="mt-8 w-full" onClick={handleDoneAction}>
+                    Continue to my page
+                    <ArrowRight className="h-4 w-4" weight="bold" />
+                  </Button>
+                ) : (
+                  <Button className="mt-8 w-full" onClick={handleDoneAction}>
+                    Customize your page
+                    <ArrowRight className="h-4 w-4" weight="bold" />
+                  </Button>
+                )}
               </motion.div>
             ) : null}
           </AnimatePresence>
