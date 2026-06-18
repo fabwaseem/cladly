@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { fadeInUp, heroStagger, transitions } from "@/lib/motion";
+import { siteConfig } from "@/lib/seo/site";
 
 const HeroScene = dynamic(() => import("@/components/landing/hero-scene"), {
   ssr: false,
@@ -15,7 +16,7 @@ const HeroScene = dynamic(() => import("@/components/landing/hero-scene"), {
 
 const stats = [
   { value: "10k+", label: "Pages created" },
-  { value: "14+", label: "Profession skins" },
+  { value: "14+", label: "Skins" },
   { value: "∞", label: "Links per page" },
   { value: "<3 min", label: "To publish" },
 ];
@@ -50,7 +51,7 @@ export function Hero() {
             className="mb-6 inline-flex items-center gap-2 rounded-full border border-clad-copper/30 bg-clad-copper/10 px-4 py-1.5 font-mono text-[11px] uppercase tracking-widest text-clad-copper"
           >
             <Sparkle className="h-4 w-4" weight="duotone" />
-            Link-in-bio, by profession
+            One link. Your whole presence.
           </motion.div>
 
           <motion.h1
@@ -58,8 +59,8 @@ export function Hero() {
             transition={transitions.smooth}
             className="mx-auto max-w-4xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-clad-ink sm:text-5xl md:text-6xl lg:text-7xl"
           >
-            Your bio link deserves better than a{" "}
-            <span className="clad-text-gradient">generic list</span>.
+            Your audience is growing.{" "}
+            <span className="clad-text-gradient">Your bio link should too.</span>
           </motion.h1>
 
           <motion.p
@@ -67,8 +68,7 @@ export function Hero() {
             transition={transitions.smooth}
             className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-clad-ink-muted md:text-xl"
           >
-            Pick a skin built for your craft. Add your links. Publish at
-            cladly.bio/yourname — live in under 3 minutes.
+            {siteConfig.description}
           </motion.p>
 
           <motion.div
@@ -96,7 +96,7 @@ export function Hero() {
             transition={transitions.smooth}
             className="mt-12 font-display text-sm font-semibold tracking-wide text-clad-accent"
           >
-            Pick your profession. Wear your link.
+            {siteConfig.tagline}
           </motion.p>
 
           {/* stats */}

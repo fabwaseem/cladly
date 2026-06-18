@@ -14,6 +14,7 @@ import { Logo } from "@/components/common/logo";
 import { Container } from "@/components/ui/container";
 import { legalRoutes } from "@/lib/legal/config";
 import { transitions } from "@/lib/motion";
+import { siteConfig } from "@/lib/seo/site";
 
 const allFooterLinks = [
   { href: "/#skins", label: "Skins" },
@@ -144,7 +145,7 @@ function FooterWordmark() {
         </motion.div>
 
         <p className="mx-auto mt-5 max-w-xs px-2 text-center font-display text-xs font-semibold leading-relaxed tracking-wide text-clad-ink-muted transition-colors duration-300 group-hover:text-clad-accent sm:mt-6 sm:max-w-none sm:text-sm">
-          Pick your profession. Wear your link.
+          {siteConfig.tagline}
         </p>
       </Link>
     </div>

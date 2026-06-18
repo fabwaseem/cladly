@@ -10,7 +10,7 @@ import { getProfileForUser } from "@/lib/services/profile";
 export const metadata: Metadata = {
   title: "Set up your page",
   description:
-    "Claim your cladly.bio link, pick your profession, and publish your link-in-bio page.",
+    "Claim your cladly.bio link, add your profiles, and publish your page.",
   robots: { index: false, follow: false },
 };
 

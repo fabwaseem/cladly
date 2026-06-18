@@ -36,15 +36,11 @@ That’s the problem we built Cladly to fix.
 
 **Tweet 2:**
 ```
-Cladly asks your profession first — designer, developer, musician, doctor, and more.
+Cladly brings all your social profiles, content, and links together in one beautiful page.
 
-Then gives you a page built for that craft.
+Grow your presence. Own your audience.
 
-Not a theme. A Skin.
-
-→ Terminal for devs
-→ Atelier for designers
-→ Encore for musicians
+One link for Instagram, TikTok, YouTube, LinkedIn — everywhere people find you.
 ```
 
 **Tweet 3:**
@@ -53,7 +49,7 @@ Free to start. Live at cladly.bio/yourname in under 3 minutes.
 
 https://www.cladly.bio/signup
 
-What profession should we skin next? Reply below 👇
+What's the one link you'd put above everything else? Reply below 👇
 ```
 
 **Asset:** Before/after screenshot (generic list vs Terminal skin)
@@ -63,21 +59,17 @@ What profession should we skin next? Reply below 👇
 ### LinkedIn — single post
 
 ```
-Most professionals still send traffic to a link list that looks identical to every influencer's page.
+Your audience is scattered across platforms — but your bio link sends everyone to the same generic list.
 
-Designers deserve portfolio-first layouts.
-Developers deserve something that doesn't look like a Canva template.
-Musicians need cover art and listen buttons — not a bullet list.
+Cladly brings all your profiles, content, and links together in one beautiful page. Grow your presence. Own your audience.
 
-We built Cladly around that idea: pick your profession first, get a page that fits your job.
-
-14+ profession Skins. Unlimited links. Built-in analytics. Free to publish.
+14+ skins. Unlimited links. Built-in analytics. Free to publish.
 
 If your bio link hasn't changed in 2 years, this is your sign.
 
 Try it: https://www.cladly.bio/signup
 
-#linkinbio #freelance #design #developers #creators
+#linkinbio #creators #audiencegrowth #cladly
 ```
 
 **Asset:** Hero screenshot from cladly.bio homepage
@@ -87,16 +79,16 @@ Try it: https://www.cladly.bio/signup
 ### Instagram — carousel (5 slides)
 
 **Slide 1 caption headline:** Your bio link is too generic.  
-**Slide 2:** Same list layout for designers, devs, and doctors.  
-**Slide 3:** Cladly = profession-first setup.  
-**Slide 4:** Skins, not themes. Terminal · Atelier · Encore · Rounds  
+**Slide 2:** Your audience lives on 5 platforms. Your bio link is one.  
+**Slide 3:** Cladly = one beautiful page for your whole presence.  
+**Slide 4:** Profiles + content + links — all in one place  
 **Slide 5:** Free → cladly.bio/signup  
 
 **Caption:**
 ```
 Stop sending people to a link list that looks like everyone else's.
 
-Cladly picks your profession first — then builds a page that fits your craft.
+Cladly brings all your profiles, content, and links together in one page — so you can grow your presence and own your audience.
 
 Free. Live in under 3 minutes. Link in bio 👆
 
@@ -113,10 +105,10 @@ Free. Live in under 3 minutes. Link in bio 👆
 
 [Screen record: pick Developer → Terminal skin → add GitHub + portfolio → publish]
 
-"Cladly. Pick your profession. Wear your link. Free at cladly.bio."
+"Cladly. Grow Your Presence. Own Your Audience. Free at cladly.bio."
 ```
 
-**On-screen text:** POV: your bio link matches your job
+**On-screen text:** POV: one link for your whole presence
 
 ---
 
@@ -125,9 +117,7 @@ Free. Live in under 3 minutes. Link in bio 👆
 ```
 Hot take: link-in-bio tools didn't evolve — they just added more gradient backgrounds.
 
-We built Cladly so a developer's page doesn't look like a musician's page.
-
-Pick your profession → get a Skin built for it.
+We built Cladly so you can grow your presence and own your audience from one beautiful page.
 
 Free: cladly.bio
 ```
@@ -201,7 +191,7 @@ Free at cladly.bio — link in bio
 
 [Split screen scroll through both demos]
 
-"Cladly — pick your profession first"
+"Cladly — grow your presence from one link"
 ```
 
 ---
@@ -221,9 +211,9 @@ Use Day 2 visual as `03-launch-platforms-playbook.md` Reddit template with Termi
 ```
 We're live 🚀
 
-Cladly — link-in-bio built for your profession, not a generic list.
+Cladly — grow your presence and own your audience from one link.
 
-✓ 14+ profession Skins
+✓ 14+ skins
 ✓ Unlimited links
 ✓ Analytics built in
 ✓ Free to start — live in under 3 minutes
@@ -242,7 +232,7 @@ Or jump straight in: https://www.cladly.bio/signup
 ```
 Today we're sharing Cladly with the world.
 
-It's the link-in-bio we wished existed: you tell us your profession, we give you a page that looks like it was made for your job — because it was.
+It's the link-in-bio we wished existed: one beautiful page for all your profiles, content, and links — so you can grow your presence and own your audience.
 
 Free at cladly.bio. No credit card.
 
@@ -329,7 +319,7 @@ https://www.cladly.bio/signup
 ```
 "I swapped my old bio link the same day."
 
-Cladly pages are built for your profession — not a template with a new font.
+Cladly pages help you grow your presence — not a template with a new font.
 
 Start free → link in bio
 
@@ -488,7 +478,7 @@ Freelancers: one link goes in your email signature, LinkedIn, proposals, and Ins
 
 Make it look like you mean business.
 
-Cladly builds profession-specific pages — portfolio, booking, socials — in one place.
+Cladly builds one beautiful page for your portfolio, booking, and socials — in one place.
 
 Free: https://www.cladly.bio/signup
 ```
@@ -568,7 +558,7 @@ Grateful for every comment and DM this week.
 ```
 Launch week ✅
 
-Pick your profession. Wear your link.
+Grow Your Presence. Own Your Audience.
 
 Free forever to start → cladly.bio (link in bio)
 
@@ -596,7 +586,7 @@ Thank you 🙏
 ```
 Week 1 done.
 
-Cladly = link-in-bio that asks what you do before what color you like.
+Cladly = link-in-bio that helps you grow your presence and own your audience.
 
 If you tried it — thank you.
 If you didn't — cladly.bio/signup takes 3 min.
@@ -651,12 +641,12 @@ What profession skin should we add next?
 
 **Short:**
 ```
-Pick your profession. Wear your link. Free at cladly.bio
+Grow Your Presence. Own Your Audience. Free at cladly.bio
 ```
 
 **Medium:**
 ```
-Cladly — link-in-bio built for your craft. 14+ profession Skins. Free to start.
+Cladly — link-in-bio to grow and own your audience. 14+ skins. Free to start.
 ```
 
 **With CTA:**

@@ -65,7 +65,7 @@ export const metadata: Metadata = {
     default: `${siteConfig.name} — ${siteConfig.tagline}`,
     template: `%s | ${siteConfig.name}`,
   },
-  description: siteConfig.description,
+  description: siteConfig.metaDescription,
   keywords: [...siteConfig.keywords],
   applicationName: siteConfig.name,
   authors: [{ name: siteConfig.name, url: siteConfig.url }],
@@ -98,7 +98,7 @@ export const metadata: Metadata = {
     url: siteConfig.url,
     siteName: siteConfig.name,
     title: siteConfig.title,
-    description: siteConfig.description,
+    description: siteConfig.metaDescription,
     images: [
       {
         url: siteConfig.ogImage,
@@ -113,7 +113,7 @@ export const metadata: Metadata = {
     site: siteConfig.twitterHandle,
     creator: siteConfig.twitterHandle,
     title: siteConfig.title,
-    description: siteConfig.description,
+    description: siteConfig.metaDescription,
     images: [siteConfig.ogImage],
   },
   alternates: {

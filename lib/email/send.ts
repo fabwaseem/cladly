@@ -91,7 +91,7 @@ export async function sendWelcomeEmail({
   name: string;
 }) {
   const html = renderWelcomeEmail({ name });
-  const text = `Welcome to Cladly, ${name}. Pick your profession and wear your link.`;
+  const text = `Welcome to Cladly, ${name}. Grow your presence. Own your audience.`;
 
   return deliverEmail({
     to: email,

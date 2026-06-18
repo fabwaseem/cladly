@@ -10,7 +10,7 @@ import { Container } from "@/components/ui/container";
 const testimonials = [
   {
     quote:
-      "I swapped my Linktree the same day. Terminal looks like it shipped with my stack — because it was built for devs.",
+      "I swapped my Linktree the same day. One link for my GitHub, blog, and socials — and it actually looks like me.",
     name: "Hamza Iqbal",
     role: "Full-stack developer",
   },
@@ -52,10 +52,10 @@ export function Testimonials() {
       <Container>
         <FadeIn className="mx-auto mb-14 max-w-2xl text-center">
           <p className="font-mono text-xs uppercase tracking-widest text-clad-copper">
-            05 — Loved by professionals
+            05 — Trusted by creators
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-clad-ink md:text-4xl">
-            Professionals who stopped settling for generic.
+            People who stopped settling for a generic bio link.
           </h2>
         </FadeIn>
 

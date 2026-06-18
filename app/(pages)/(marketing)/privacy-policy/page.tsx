@@ -7,7 +7,7 @@ import { siteConfig } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: `How ${siteConfig.name} collects, uses, and protects your personal information when you use our link-in-bio platform.`,
+  description: `How ${siteConfig.name} collects, uses, and protects your personal information when you use our platform to grow and connect with your audience.`,
   alternates: {
     canonical: "/privacy-policy",
   },

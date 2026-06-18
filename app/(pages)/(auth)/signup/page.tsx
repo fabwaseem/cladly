@@ -7,7 +7,7 @@ import { SignupForm } from "@/components/auth/signup-form";
 export const metadata: Metadata = {
   title: "Create your page — free",
   description:
-    "Sign up for Cladly and publish a profession-native link-in-bio at cladly.bio/yourname. Pick your skin, add your links, go live in under 3 minutes.",
+    "Sign up for Cladly — one beautiful page for all your links, content, and social profiles. Free at cladly.bio/yourname.",
   alternates: { canonical: "/signup" },
 };
 
@@ -15,7 +15,7 @@ export default function SignupPage() {
   return (
     <AuthCard
       title="Create your page"
-      description="Pick your profession. Your link-in-bio goes live in minutes."
+      description="Claim your link, add your profiles, and publish in minutes."
       footer={
         <>
           Already have an account?{" "}

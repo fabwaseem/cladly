@@ -55,7 +55,7 @@
 
 ### One-liner
 
-> **Pick your profession. Get a link-in-bio that already knows what you do.**
+> **Grow Your Presence. Own Your Audience.**
 
 ### Product principles
 
@@ -589,7 +589,7 @@ Landing pages per skin:
 
 | Layer | Value |
 |-------|-------|
-| **Master tagline** | Pick your profession. Wear your link. |
+| **Master tagline** | Grow Your Presence. Own Your Audience. |
 | **Descriptor** | Profession-native link-in-bio |
 | **URL pattern** | `cladly.bio/{username}` |
 | **Pro custom domain** | `links.yourdomain.com` (CNAME to Cladly) |

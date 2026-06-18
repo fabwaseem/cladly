@@ -8,7 +8,7 @@ import { LoginForm } from "@/components/auth/login-form";
 export const metadata: Metadata = {
   title: "Log in",
   description:
-    "Sign in to Cladly to edit your link-in-bio page, manage links, and track views and clicks.",
+    "Sign in to Cladly to edit your page, manage links, and track views and clicks across your audience.",
   alternates: { canonical: "/login" },
 };
 

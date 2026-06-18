@@ -7,7 +7,7 @@ import { siteConfig } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: `Terms of Service for ${siteConfig.name} — rules for using our link-in-bio platform, subscriptions, and hosted pages.`,
+  description: `Terms of Service for ${siteConfig.name} — rules for using our platform, subscriptions, and hosted pages.`,
   alternates: {
     canonical: "/terms-of-service",
   },

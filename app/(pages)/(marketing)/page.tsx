@@ -8,8 +8,8 @@ import { isBillingEnabled } from "@/lib/billing/config";
 import { siteConfig } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
-  title: `${siteConfig.name} — ${siteConfig.tagline}`,
-  description: siteConfig.description,
+  title: siteConfig.title,
+  description: siteConfig.metaDescription,
   alternates: {
     canonical: "/",
   },
@@ -30,7 +30,7 @@ const softwareApplicationSchema = {
     priceCurrency: "USD",
   },
   featureList: [
-    "Profession-native skins for designers, developers, musicians, and doctors",
+    "One beautiful page for all your social profiles, links, and content",
     "Unlimited links on every page",
     "Built-in views, clicks, and CTR analytics",
     "Email subscriber collection on Pro",

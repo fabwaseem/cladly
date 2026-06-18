@@ -17,7 +17,7 @@ export const termsOfServiceSections: LegalSection[] = [
     id: "service",
     title: "2. The Service",
     paragraphs: [
-      `${productName} is an online software platform that lets you create and publish profession-themed link-in-bio pages, manage links and content blocks, view analytics, and use optional AI-assisted tools on paid plans.`,
+      `${productName} is an online software platform that lets you create and publish link-in-bio pages for your social profiles, content, and links, manage content blocks, view analytics, and use optional AI-assisted tools on paid plans.`,
       "We may update, improve, or discontinue features at any time. During beta periods, features may be offered at no charge or with different limits than published pricing.",
     ],
   },

@@ -3,7 +3,7 @@
 Copy-paste fields for your Product Hunt listing. Adjust names/dates before submit.
 
 **Product URL:** https://www.cladly.bio/  
-**Tagline (max ~60 chars):** Pick your profession. Wear your link.
+**Tagline (max ~60 chars):** Grow Your Presence. Own Your Audience.
 
 ---
 
@@ -16,21 +16,21 @@ Cladly
 
 ### Tagline (one line, ~60 characters)
 ```
-Link-in-bio built for your profession — not a generic list
+Grow your presence. Own your audience — one beautiful link page.
 ```
 
 **Alternates if the above is taken or too long:**
-- `Profession-native link-in-bio — live in under 3 minutes`
-- `The link-in-bio that already knows what you do`
+- `One link for all your profiles, content, and socials`
+- `The link-in-bio built to grow your audience`
 
 ### Description (short — appears under tagline)
 
 ```
-Cladly is a link-in-bio platform where you pick your profession first — designer, developer, musician, doctor, and more — and get a full page experience built for that craft.
+Cladly brings all your social profiles, content, and important links together in one beautiful page.
 
-Not a theme with new colors. A skin: layout, typography, motion, and starter links tuned to how that job shows up online.
+Make it easier for people to discover, follow, and connect with you — wherever they find you online. Beautiful skins, built-in analytics, live in under 3 minutes.
 
-Free to start. Publish at cladly.bio/yourname in under 3 minutes.
+Free to start. Publish at cladly.bio/yourname.
 ```
 
 ### Description (long — main body)
@@ -38,33 +38,28 @@ Free to start. Publish at cladly.bio/yourname in under 3 minutes.
 Use this as the full Product Hunt description. Break into paragraphs on PH.
 
 ```
-Most link-in-bio tools give everyone the same list and let you change the background color. Your portfolio, GitHub, Spotify, and booking link deserve better than that.
+Your audience is scattered across Instagram, TikTok, YouTube, LinkedIn, and a dozen other places. Your bio link shouldn't look like everyone else's generic list.
 
-Cladly flips the setup: we ask what you do before we ask what color you like. Each Skin is a complete experience for a profession — layout, type, motion, and default link slots included.
-
-🎨 Atelier — editorial, portfolio-first (designers)
-💻 Terminal — dark, monospace, dev-native (developers)
-🎵 Encore — cover art, listen CTAs, stage energy (musicians)
-🩺 Rounds — trust-first, booking-ready (doctors)
-…plus skins for photographers, chefs, lawyers, educators, creators, and more.
+Cladly gives you one beautiful page — all your profiles, content, and links in one place. Pick a skin, add your links, and publish at cladly.bio/yourname.
 
 What you get
 • Live at cladly.bio/yourname — free, no credit card
 • Unlimited links with smart platform URLs (type your @handle, we build the link)
+• 14+ skins — each rebuilds layout, typography, and motion from scratch
 • Built-in analytics: views, clicks, CTR, top links, peak hours
 • Mobile-first — because almost all bio traffic is on a phone
-• Switch skins anytime — your links stay
+• Switch looks anytime — your links stay
 
 Plans
 • Launch (Free) — 1 live page, 5 starter skins, 7-day analytics
 • Pro ($9/mo) — all skins, 90-day analytics, email collection, remove badge
 • Studio ($24/mo) — 5 live pages, all-time analytics, unlimited custom presets
 
-We built Cladly because we were tired of sending people to a link list that made every profession look the same. Your bio is often the first impression — it should look like you mean business.
+We built Cladly for creators and professionals who want to own their audience beyond any single platform. Your bio link is often the first impression — make it count.
 
 Try it free: https://www.cladly.bio/signup
 
-We’d love your feedback — especially which profession skin we should build next.
+We'd love your feedback — especially what would help you grow your presence from one link.
 ```
 
 ### Topics / categories (select on PH)
@@ -87,11 +82,11 @@ Hey Product Hunt 👋
 
 I'm [Your Name], maker of Cladly.
 
-I built this because every link-in-bio tool I tried treated a designer, a developer, and a musician the same — same layout, same vibe, swap the hex code.
+I built this because every link-in-bio tool gives you the same generic list — and your audience deserves better. Instagram, TikTok, YouTube, LinkedIn — you're everywhere, but your bio link looks like everyone else's.
 
-Cladly asks your profession first. Each Skin is a full experience: Terminal for devs looks nothing like Atelier for designers. Setup takes under 3 minutes.
+Cladly brings all your profiles, content, and links together in one beautiful page. Pick a skin, add your links, publish in under 3 minutes. Built-in analytics show you what's working so you can grow what matters.
 
-🎁 PH exclusive: Reply with your profession + Cladly username and I'll personally review your page layout and suggest improvements today.
+🎁 PH exclusive: Reply with your Cladly username and I'll personally review your page and skin and suggest improvements today.
 
 Free to try — no card: https://www.cladly.bio/signup
 
@@ -183,7 +178,7 @@ Upload to YouTube unlisted and embed, or upload directly to Product Hunt.
 ## FAQ — pre-written answers for PH comments
 
 **How is this different from Linktree?**  
-Linktree gives everyone the same list layout. Cladly gives you a profession-specific Skin — different structure, typography, and defaults — not just a color change.
+Linktree stacks your links in the same generic list everyone uses. Cladly gives you a beautiful page built to help people discover, follow, and connect with you — with skins, analytics, and design that grow with your audience.
 
 **Is it really free?**  
 Yes. Launch plan is free forever: one live page, unlimited links, five starter skins, 7-day analytics. No credit card.
@@ -207,7 +202,7 @@ Yes. Links stay; layout defaults may change per skin.
 | Field | Value |
 |-------|-------|
 | **Name** | Cladly |
-| **Tagline** | Link-in-bio built for your profession — not a generic list |
+| **Tagline** | Grow your presence. Own your audience — one beautiful link page. |
 | **Website** | https://www.cladly.bio/ |
 | **Pricing** | Free / Paid ($9 Pro, $24 Studio) |
 | **Platforms** | Web |

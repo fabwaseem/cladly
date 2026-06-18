@@ -17,11 +17,11 @@ export function Cta() {
             <div className="pointer-events-none absolute inset-0 clad-hero-glow" aria-hidden />
             <div className="relative">
               <h2 className="font-display text-3xl font-bold tracking-tight text-clad-ink md:text-4xl">
-                Your profession has a page waiting.
+                Your audience is one link away.
               </h2>
               <p className="mx-auto mt-4 max-w-lg text-clad-ink-muted">
-                Stop sending people to a link list that looks like everyone
-                else&apos;s. Build a page that looks like you mean business.
+                Bring every profile, post, and link together in one page people
+                actually want to click. Free to start — live in minutes.
               </p>
               <motion.div
                 className="mt-8 inline-block"

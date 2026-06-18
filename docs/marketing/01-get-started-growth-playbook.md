@@ -1,7 +1,7 @@
 # Cladly — Get Started & Growth Playbook
 
 **Live site:** [https://www.cladly.bio/](https://www.cladly.bio/)  
-**Tagline:** Pick your profession. Wear your link.  
+**Tagline:** Grow Your Presence. Own Your Audience.  
 **Last updated:** June 2026
 
 This is your operating manual for turning a live product into a growing user base. Work through it in order the first time; then treat each section as an ongoing loop.
@@ -36,7 +36,7 @@ This is your operating manual for turning a live product into a growing user bas
 
 Use the **same avatar** (fold mark) and **same bio** on every platform:
 
-> Profession-native link-in-bio. Pick your craft, get a page that fits — live in under 3 minutes. Free at cladly.bio
+> Grow your presence. Own your audience. One beautiful page for all your links — live in under 3 minutes. Free at cladly.bio
 
 ### 3. Build your “proof stack”
 
@@ -74,7 +74,7 @@ Message people who **already have a “link in bio” pain**:
 
 **DM template:**
 
-> Hey [name] — I built something for people who hate generic link-in-bio pages. You pick your profession and get a page that actually looks like your job (not a template with a color swap). Free at cladly.bio — would love your honest take if you have 3 minutes.
+> Hey [name] — I built Cladly for people who want one beautiful page for all their social profiles and links — so they can grow their presence and own their audience beyond any single platform. Free at cladly.bio — would love your honest take if you have 3 minutes.
 
 Do **not** mass-blast. 10 thoughtful messages beat 200 copy-pastes.
 
@@ -278,12 +278,12 @@ Do not scale paid until signup → publish rate is healthy (>40%).
 
 | Audience         | Lead with                                                           |
 | ---------------- | ------------------------------------------------------------------- |
-| Designers        | “Your bio link should feel like your portfolio, not a bullet list.” |
-| Developers       | “Terminal skin. Monospace. Dark mode. Ship your links.”             |
-| Musicians        | “Cover art, listen buttons, tour hierarchy — not a generic stack.”  |
-| Doctors          | “Trust-first layout. Booking-ready. Sober and credible.”            |
-| Generic creators | “Pick your profession. Get a page that fits in 3 minutes.”          |
-| Linktree users   | “Same one link. A page that looks like your job.”                   |
+| Creators         | “One link for everywhere your audience finds you.”                  |
+| Designers        | “Your bio link should look as good as your portfolio.”              |
+| Developers       | “One hub for GitHub, blog, and every social — not a generic list.”  |
+| Musicians        | “Cover art, listen buttons, tour links — one page your fans click.” |
+| Freelancers      | “Email signature, LinkedIn, Instagram — one link, one presence.”  |
+| Linktree users   | “Same one link. A page people actually want to click.”              |
 
 
 **Always include:** free to start, no credit card, live at `cladly.bio/yourname`.
@@ -325,4 +325,4 @@ Add to site footer when ready:
 
 ---
 
-*Pick your profession. Wear your link.*
+*Grow Your Presence. Own Your Audience.*

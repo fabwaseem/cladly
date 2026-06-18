@@ -71,8 +71,7 @@ export default function OpengraphImage() {
               maxWidth: 880,
             }}
           >
-            Create a link-in-bio built for your profession — designers,
-            developers, musicians, doctors, and more.
+            {siteConfig.metaDescription}
           </div>
         </div>
 

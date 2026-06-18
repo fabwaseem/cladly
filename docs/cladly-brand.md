@@ -1,8 +1,8 @@
 # Cladly — Brand Guidelines
 
-> **Product:** Profession-native link-in-bio  
+> **Product:** Link-in-bio for growing and owning your audience  
 > **Domain:** `cladly.bio`  
-> **Last updated:** June 10, 2026  
+> **Last updated:** June 2026  
 > **Companion doc:** `link-in-bio-exploration.md` (product strategy & skin specs)
 
 ---
@@ -20,27 +20,27 @@
 
 ### One-liner
 
-> **Pick your profession. Wear your link.**
+> **Grow Your Presence. Own Your Audience.**
 
 ### Elevator pitch
 
-Cladly is a link-in-bio platform where you don't pick a template — you pick your **profession**. Each **Skin** is a fully designed experience for how that role presents online: the right links, layout, and credibility signals out of the box.
+Cladly brings all your social profiles, content, and important links together in one beautiful page. Make it easier for people to discover, follow, and connect with you — wherever they find you online. Built for creators and professionals who want to own their audience beyond any single platform.
 
 ### Brand metaphor
 
 ```
-Profession  →  Skin (codename)  →  Public page
-"What I do"     "How I look"       cladly.bio/you
+Your presence  →  One page  →  Your audience
+Everywhere        cladly.bio     Owned, not rented
 ```
 
-Users are **clad** in a profession-appropriate skin — like putting on the uniform of your trade before you meet the world.
+Users **grow from one link** — a hub that looks as good as their content and works across every platform they show up on.
 
 ### Hierarchy
 
 | Layer       | What it is                  | Example                           |
 | ----------- | --------------------------- | --------------------------------- |
 | **Cladly**  | Company + product brand     | "Built with Cladly"               |
-| **Skin**    | Profession theme (codename) | Atelier, Terminal, Encore, Rounds |
+| **Skin**    | Profession skin (codename)  | Atelier, Terminal, Encore, Rounds |
 | **Profile** | User's public page          | `cladly.bio/alex`                 |
 
 **Rule:** Marketing says **Cladly**. Users say **"I'm on Atelier"** or **"My Terminal page"** — never "Cladly designer theme."
@@ -51,44 +51,44 @@ Users are **clad** in a profession-appropriate skin — like putting on the unif
 
 ### Positioning statement
 
-For **professionals** who promote themselves on social media, **Cladly** is the link-in-bio platform that **looks like it was made for their job** — unlike Linktree and Beacons, which give everyone the same generic list.
+For **creators and professionals** who promote themselves across social media, **Cladly** is the link-in-bio platform that helps them **grow their presence and own their audience** — unlike Linktree and Beacons, which give everyone the same generic list.
 
 ### Audience
 
-| Primary                  | Skin     | Pain                              |
-| ------------------------ | -------- | --------------------------------- |
-| Freelance designers      | Atelier  | Portfolio buried in a link list   |
-| Indie developers         | Terminal | GitHub profile ≠ bio landing page |
-| Independent musicians    | Encore   | No release / tour hierarchy       |
-| Private-practice doctors | Rounds   | Trust signals missing             |
+| Primary                  | Skin     | Pain                                      |
+| ------------------------ | -------- | ----------------------------------------- |
+| Content creators         | Encore   | Audience scattered across platforms       |
+| Freelance designers      | Atelier  | Portfolio buried in a generic link list   |
+| Indie developers         | Terminal | No single hub for socials + work          |
+| Consultants & freelancers | Base     | One link for email, LinkedIn, and bios    |
 
 ### Message pillars
 
-| Pillar               | Copy direction                               |
-| -------------------- | -------------------------------------------- |
-| **Profession-first** | "What do you do?" not "Pick a color"         |
-| **Opinionated**      | Pre-filled slots, widgets, and copy per role |
-| **Credible**         | Looks like a mini site, not a link dump      |
-| **Fast**             | Live in under 3 minutes                      |
+| Pillar                | Copy direction                                      |
+| --------------------- | --------------------------------------------------- |
+| **Audience ownership** | Own your link, your data, your first impression    |
+| **One hub**           | Every profile, post, and link in one beautiful page |
+| **Credible**          | Looks like a mini site, not a link dump             |
+| **Fast**              | Live in under 3 minutes                             |
 
 ### Taglines (use by context)
 
-| Context           | Line                                            |
-| ----------------- | ----------------------------------------------- |
-| **Master**        | Pick your profession. Wear your link.           |
-| **Homepage hero** | The link-in-bio that already knows what you do. |
-| **vs Linktree**   | Same one link. A page that fits your job.       |
-| **Signup**        | What do you do? We'll handle the rest.          |
-| **Pro upsell**    | Your link. Your domain. Your analytics.         |
+| Context           | Line                                              |
+| ----------------- | ------------------------------------------------- |
+| **Master**        | Grow Your Presence. Own Your Audience.            |
+| **Homepage hero** | Your audience is growing. Your bio link should too.   |
+| **vs Linktree**   | Same one link. A page people actually want to click. |
+| **Signup**        | Claim your link. Add your profiles. Go live.      |
+| **Pro upsell**    | Your link. Your analytics. Your audience.         |
 
 ### Words we use / avoid
 
 | Use                        | Avoid                                         |
 | -------------------------- | --------------------------------------------- |
-| Skin, codename, profession | Template, theme (in user-facing UI)           |
+| Skin, page, presence       | Template, theme (in user-facing UI)           |
+| Audience, grow, connect    | Influencer (unless specific context)          |
 | Page, profile              | Site, website (overpromises)                  |
-| Clad, wear, fit            | Retro, nostalgic, MySpace                     |
-| Professional, credible     | Influencer, creator (unless musician context) |
+| Beautiful, credible        | Generic, list, bullet points                  |
 
 ---
 
@@ -454,7 +454,7 @@ Show four cards:
 | Field            | Value                                  |
 | ---------------- | -------------------------------------- |
 | `og:title`       | Cladly — Profession-native link-in-bio |
-| `og:description` | Pick your profession. Wear your link.  |
+| `og:description` | Grow Your Presence. Own Your Audience.  |
 | `og:image`       | 1200×630 — wordmark + 4 skin swatches  |
 | Theme color      | `#2563EB`                              |
 
@@ -626,7 +626,7 @@ User accent overrides `--user-accent` only.
 ```
 BRAND     Cladly
 DOMAIN    cladly.bio/{username}
-TAGLINE   Pick your profession. Wear your link.
+TAGLINE   Grow Your Presence. Own Your Audience.
 SKINS     Atelier · Terminal · Encore · Rounds
 ACCENT    #2563EB (app) — per-skin on profiles
 FONTS     Instrument Sans + Inter (app)

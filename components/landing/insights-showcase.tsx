@@ -47,7 +47,8 @@ export function InsightsShowcase() {
             <p className="mt-5 max-w-lg leading-relaxed text-clad-ink-muted">
               Every page ships with analytics — views, clicks, click-through
               rate, top links, referrers, devices, and the hours your audience
-              is actually online. No pixels. No setup. No extra tab to check.
+              is actually online. Know what&apos;s working so you can grow what
+              matters. No pixels. No setup. No extra tab to check.
             </p>
 
             <ul className="mt-7 space-y-3">

@@ -18,15 +18,15 @@ import { transitions } from "@/lib/motion";
 const features = [
   {
     icon: UserFocus,
-    title: "Profession-first setup",
+    title: "One page, every platform",
     description:
-      "We ask what you do before we ask what color you like. Your page starts with the right layout for your job.",
+      "Instagram, TikTok, YouTube, LinkedIn, email signature — one link ties them all together.",
   },
   {
     icon: Stack,
-    title: "Defaults that get it",
+    title: "Links that build themselves",
     description:
-      "Pre-built link slots and starter copy tuned to how designers, developers, and musicians actually show up online.",
+      "Type your @handle and Cladly builds the URL. Drag to reorder, toggle to hide.",
   },
   {
     icon: Clock,
@@ -38,7 +38,7 @@ const features = [
     icon: PaintBrush,
     title: "Skins, not themes",
     description:
-      "A theme swaps colors. A skin rebuilds layout, typography, and motion — designed for your profession from scratch.",
+      "A theme swaps colors. A skin rebuilds layout, typography, and motion from scratch.",
   },
   {
     icon: ChartLineUp,
@@ -63,7 +63,7 @@ export function Features() {
             01 — Why Cladly
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-clad-ink md:text-4xl">
-            Everything a generic link-in-bio can&apos;t give you.
+            Everything you need to grow from one link.
           </h2>
         </FadeIn>
 

@@ -11,7 +11,7 @@ const steps = [
     step: "Step 1",
     title: "Claim your link",
     description:
-      "Sign up, tell us your profession, and grab cladly.bio/yourname before someone else does.",
+      "Sign up and claim cladly.bio/yourname before someone else does.",
   },
   {
     icon: LinkSimple,
