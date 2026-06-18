@@ -56,6 +56,7 @@ export function UserDetailView({ userId }: { userId: string }) {
   const [acting, setActing] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [transferTargetId, setTransferTargetId] = useState("");
+  const [creditAmount, setCreditAmount] = useState("");
   const [suspendOpen, setSuspendOpen] = useState(false);
 
   async function impersonate() {
@@ -83,6 +84,35 @@ export function UserDetailView({ userId }: { userId: string }) {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Action failed.");
       throw error;
+    } finally {
+      setActing(false);
+    }
+  }
+
+  async function adjustCredits(delta: number) {
+    const amount = Math.abs(Math.trunc(delta));
+    if (amount <= 0) {
+      toast.error("Enter a valid credit amount.");
+      return;
+    }
+
+    const label = delta > 0 ? "add" : "remove";
+    if (
+      !window.confirm(
+        `${delta > 0 ? "Add" : "Remove"} ${amount} Cladly credit${amount === 1 ? "" : "s"} for ${user?.name ?? "this user"}?`,
+      )
+    ) {
+      return;
+    }
+
+    setActing(true);
+    try {
+      await runAdminUserAction(userId, "adjust_ai_credits", { creditDelta: delta });
+      toast.success(`Credits ${label === "add" ? "added" : "removed"}.`);
+      setCreditAmount("");
+      void refetch();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Action failed.");
     } finally {
       setActing(false);
     }
@@ -325,6 +355,10 @@ export function UserDetailView({ userId }: { userId: string }) {
               {user.aiCredits ? (
                 <>
                   <InfoRow
+                    label="Cladly credits remaining"
+                    value={`${user.aiCredits.remaining.toLocaleString()} / ${user.aiCredits.allowance.toLocaleString()}`}
+                  />
+                  <InfoRow
                     label="Cladly credits used"
                     value={user.aiCredits.used.toLocaleString()}
                   />
@@ -492,6 +526,56 @@ export function UserDetailView({ userId }: { userId: string }) {
         </Card>
 
         <div className="space-y-4">
+          <Card className="space-y-3 p-5">
+            <h3 className="font-display text-base font-bold">Cladly credits</h3>
+            <p className="text-xs text-clad-ink-muted">
+              {user.aiCredits
+                ? `${user.aiCredits.remaining.toLocaleString()} remaining of ${user.aiCredits.allowance.toLocaleString()} total`
+                : "No credit balance yet."}
+            </p>
+            <Input
+              type="number"
+              min={1}
+              step={1}
+              placeholder="Amount"
+              value={creditAmount}
+              onChange={(e) => setCreditAmount(e.target.value)}
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                className="w-full"
+                size="sm"
+                disabled={acting || !creditAmount.trim()}
+                onClick={() => {
+                  const amount = Number.parseInt(creditAmount, 10);
+                  if (!Number.isFinite(amount) || amount <= 0) {
+                    toast.error("Enter a valid credit amount.");
+                    return;
+                  }
+                  void adjustCredits(amount);
+                }}
+              >
+                Add
+              </Button>
+              <Button
+                className="w-full"
+                size="sm"
+                variant="secondary"
+                disabled={acting || !creditAmount.trim()}
+                onClick={() => {
+                  const amount = Number.parseInt(creditAmount, 10);
+                  if (!Number.isFinite(amount) || amount <= 0) {
+                    toast.error("Enter a valid credit amount.");
+                    return;
+                  }
+                  void adjustCredits(-amount);
+                }}
+              >
+                Remove
+              </Button>
+            </div>
+          </Card>
+
           <Card className="space-y-3 p-5">
             <h3 className="font-display text-base font-bold">Reset password</h3>
             <PasswordInput

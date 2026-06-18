@@ -102,6 +102,7 @@ export async function runAdminUserAction(
     banExpiresIn?: number;
     newPassword?: string;
     targetUserId?: string;
+    creditDelta?: number;
   },
 ) {
   const response = await fetch(`/api/admin/users/${userId}/actions`, {

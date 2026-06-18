@@ -15,11 +15,13 @@ const actionSchema = z.object({
     "delete",
     "revoke_sessions",
     "transfer",
+    "adjust_ai_credits",
   ]),
   banReason: z.string().optional(),
   banExpiresIn: z.number().optional(),
   newPassword: z.string().optional(),
   targetUserId: z.string().optional(),
+  creditDelta: z.number().int().optional(),
 });
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -42,6 +44,7 @@ export async function POST(request: Request, context: RouteContext) {
         banExpiresIn: body.banExpiresIn,
         newPassword: body.newPassword,
         targetUserId: body.targetUserId,
+        creditDelta: body.creditDelta,
       },
     );
 

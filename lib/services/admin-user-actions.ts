@@ -8,6 +8,7 @@ import type { AdminBulkAction, AdminUserAction } from "@/lib/admin/user-types";
 import { runEmailInBackground } from "@/lib/email";
 import { getEmailTransporter } from "@/lib/email/client";
 import { prisma } from "@/lib/prisma";
+import { adjustAdminAiCredits } from "@/lib/billing/ai-credits";
 import { transferUserProfiles } from "@/lib/services/admin-users";
 import {
   banUserRecord,
@@ -22,6 +23,7 @@ type ActionPayload = {
   targetUserId?: string;
   emailSubject?: string;
   emailBody?: string;
+  creditDelta?: number;
 };
 
 export async function executeAdminUserAction(
@@ -93,6 +95,20 @@ export async function executeAdminUserAction(
         throw new Error("Target user is required.");
       }
       return executeTransferOwnership(userId, payload.targetUserId, adminUserId);
+    }
+
+    case "adjust_ai_credits": {
+      if (
+        payload.creditDelta === undefined ||
+        !Number.isFinite(payload.creditDelta) ||
+        payload.creditDelta === 0
+      ) {
+        throw new Error("Credit amount must be a non-zero number.");
+      }
+      if (!Number.isInteger(payload.creditDelta)) {
+        throw new Error("Credit amount must be a whole number.");
+      }
+      return adjustAdminAiCredits(userId, payload.creditDelta);
     }
 
     default:

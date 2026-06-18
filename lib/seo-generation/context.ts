@@ -1,8 +1,10 @@
 import type { ProfileDto } from "@/lib/api/types";
-import { sanitizePublicUrl } from "@/lib/links/url";
 import { getProfessionLabel } from "@/lib/professions";
-import { absoluteUrl } from "@/lib/seo/site";
+import { PROFILE_TYPE_LABELS } from "@/lib/profile/types";
+import { sanitizePublicUrl } from "@/lib/links/url";
+import { absoluteUrl, siteConfig } from "@/lib/seo/site";
 import { getSkinTokens } from "@/lib/skins/definitions";
+import { getSkinMeta } from "@/lib/skins/registry";
 import { resolveTokens } from "@/lib/skins/resolve-tokens";
 
 import { serializeBlocksForSeo } from "./block-context";
@@ -40,6 +42,7 @@ export function buildSeoGenerationContext(profile: ProfileDto) {
     getSkinTokens(profile.baseSkinId),
     profile.skinCustomization ?? undefined,
   );
+  const skin = getSkinMeta(profile.baseSkinId);
 
   return {
     profileId: profile.id,
@@ -50,10 +53,17 @@ export function buildSeoGenerationContext(profile: ProfileDto) {
       profile.profession,
       profile.professionOther,
     ),
+    profileType: PROFILE_TYPE_LABELS[profile.profileType],
+    skinId: profile.baseSkinId,
+    skinName: skin.name,
     publicUrl: sanitizePublicUrl(absoluteUrl(`/${profile.username}`)),
     published: profile.published,
+    hasAvatar: Boolean(profile.avatarUrl?.trim()),
+    brandTagline: siteConfig.tagline,
     brandColors: {
       accent: tokens.colors.accent,
+      canvas: tokens.colors.canvas,
+      ink: tokens.colors.ink,
     },
     blocks: serializeBlocksForSeo(profile.blocks),
     currentSeo: compactCurrentSeo(profile),

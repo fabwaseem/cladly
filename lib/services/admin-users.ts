@@ -10,6 +10,7 @@ import type {
   AdminUserSortField,
   AdminUserStatusFilter,
 } from "@/lib/admin/user-types";
+import { getAiCreditStatus } from "@/lib/billing/ai-credits";
 import { prisma } from "@/lib/prisma";
 import { getUserAiUsageSummary } from "@/lib/services/admin-ai-usage";
 
@@ -205,6 +206,7 @@ export async function getAdminUserDetail(userId: string): Promise<AdminUserDetai
   });
 
   const aiUsage = await getUserAiUsageSummary(userId);
+  const aiCreditStatus = await getAiCreditStatus(userId);
 
   const now = new Date();
   const activity: AdminUserActivityItem[] = [
@@ -271,12 +273,12 @@ export async function getAdminUserDetail(userId: string): Promise<AdminUserDetai
       active: s.expiresAt > now,
     })),
     activity,
-    aiCredits: user.aiCreditBalance
-      ? {
-          used: user.aiCreditBalance.creditsUsed,
-          purchased: user.aiCreditBalance.purchasedCredits,
-        }
-      : null,
+    aiCredits: {
+      used: aiCreditStatus.used,
+      purchased: aiCreditStatus.purchased,
+      remaining: aiCreditStatus.remaining,
+      allowance: aiCreditStatus.allowance,
+    },
     aiUsage: aiUsage.totalRequests > 0 ? aiUsage : null,
   };
 }

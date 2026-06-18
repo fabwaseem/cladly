@@ -20,8 +20,8 @@ function stripUndefined<T extends Record<string, unknown>>(value: T): T {
 
 export type EnhanceBlockSnippet = {
   type: AiEnhanceBlockType;
+  config: Record<string, unknown>;
   enabled?: boolean;
-  [key: string]: unknown;
 };
 
 export function serializeBlockForEnhancement(
@@ -37,28 +37,29 @@ export function serializeBlockForEnhancement(
   switch (block.type) {
     case "text":
       return {
-        ...stripUndefined({
-          enabled,
+        type,
+        enabled,
+        config: stripUndefined({
           content: truncate(block.config.content, 600),
           style: block.config.style,
           align: block.config.align,
         }),
-        type,
       };
     case "link":
       return {
-        ...stripUndefined({
-          enabled,
+        type,
+        enabled,
+        config: stripUndefined({
           title: block.config.title || undefined,
           url: block.config.url || undefined,
           platform: block.config.platform,
         }),
-        type,
       };
     case "linkGroup":
       return {
-        ...stripUndefined({
-          enabled,
+        type,
+        enabled,
+        config: stripUndefined({
           title: block.config.title || undefined,
           description: truncate(block.config.description ?? "", 240) || undefined,
           items: block.config.items.map((item) =>
@@ -69,23 +70,23 @@ export function serializeBlockForEnhancement(
             }),
           ),
         }),
-        type,
       };
     case "button":
       return {
-        ...stripUndefined({
-          enabled,
+        type,
+        enabled,
+        config: stripUndefined({
           label: block.config.label || undefined,
           url: block.config.url || undefined,
           variant: block.config.variant,
           size: block.config.size,
         }),
-        type,
       };
     case "buttonGroup":
       return {
-        ...stripUndefined({
-          enabled,
+        type,
+        enabled,
+        config: stripUndefined({
           title: block.config.title || undefined,
           variant: block.config.variant,
           size: block.config.size,
@@ -97,66 +98,66 @@ export function serializeBlockForEnhancement(
             }),
           ),
         }),
-        type,
       };
     case "divider":
       return {
-        ...stripUndefined({
-          enabled,
+        type,
+        enabled,
+        config: stripUndefined({
           style: block.config.style,
           spacing: block.config.spacing,
         }),
-        type,
       };
     case "banner":
       return {
-        ...stripUndefined({
-          enabled,
+        type,
+        enabled,
+        config: stripUndefined({
           title: block.config.title || undefined,
           message: truncate(block.config.message ?? "", 240) || undefined,
           url: block.config.url || undefined,
           buttonLabel: block.config.buttonLabel || undefined,
           style: block.config.style,
         }),
-        type,
       };
     case "quote":
       return {
-        ...stripUndefined({
-          enabled,
+        type,
+        enabled,
+        config: stripUndefined({
           quote: truncate(block.config.quote, 320),
           author: block.config.author || undefined,
           role: block.config.role || undefined,
           align: block.config.align,
         }),
-        type,
       };
     case "newsletter":
       return {
-        ...stripUndefined({
-          enabled,
+        type,
+        enabled,
+        config: stripUndefined({
           title: block.config.title || undefined,
           description: truncate(block.config.description ?? "", 200) || undefined,
           buttonLabel: block.config.buttonLabel || undefined,
         }),
-        type,
       };
     case "contact":
       return {
-        ...stripUndefined({
-          enabled,
+        type,
+        enabled,
+        config: stripUndefined({
           title: block.config.title || undefined,
           description: truncate(block.config.description ?? "", 200) || undefined,
           collectName: block.config.collectName,
           collectPhone: block.config.collectPhone,
           buttonLabel: block.config.buttonLabel || undefined,
         }),
-        type,
       };
     case "social":
       return {
-        ...stripUndefined({
-          enabled,
+        type,
+        enabled,
+        config: stripUndefined({
           items: block.config.items.map((item) =>
             stripUndefined({
               platform: item.platform,
@@ -164,28 +165,27 @@ export function serializeBlockForEnhancement(
             }),
           ),
         }),
-        type,
       };
     case "faq":
       return {
-        ...stripUndefined({
-          enabled,
+        type,
+        enabled,
+        config: stripUndefined({
           title: block.config.title || undefined,
           items: block.config.items.map((item) => ({
             question: truncate(item.question, 200),
             answer: truncate(item.answer, 400),
           })),
         }),
-        type,
       };
     case "stats":
       return {
-        ...stripUndefined({
-          enabled,
+        type,
+        enabled,
+        config: stripUndefined({
           title: block.config.title || undefined,
           items: block.config.items,
         }),
-        type,
       };
     default:
       return null;
@@ -195,7 +195,36 @@ export function serializeBlockForEnhancement(
 export type NonEnhanceableBlockRef = {
   type: BlockType;
   title: string;
+  /** Compact context so AI can write around media/commerce blocks. */
+  hint?: string;
 };
+
+function nonEnhanceableHint(block: BlockDto): string | undefined {
+  switch (block.type) {
+    case "image":
+      return block.config.alt || block.config.caption || undefined;
+    case "gallery":
+      return `${block.config.items.length} image${block.config.items.length === 1 ? "" : "s"}`;
+    case "video":
+      return block.config.title || "YouTube/Vimeo embed";
+    case "music":
+      return "Spotify/SoundCloud/Apple Music embed";
+    case "map":
+      return block.config.label || block.config.address || undefined;
+    case "product":
+      return block.config.title
+        ? `${block.config.title} — ${block.config.currency} ${block.config.price}`
+        : undefined;
+    case "embed":
+      return block.config.title || "iframe embed";
+    case "countdown":
+      return block.config.title || block.config.targetDate || undefined;
+    case "download":
+      return block.config.title || block.config.description || undefined;
+    default:
+      return undefined;
+  }
+}
 
 export function serializeBlocksForEnhancement(blocks: BlockDto[]): {
   blocks: EnhanceBlockSnippet[];
@@ -216,6 +245,7 @@ export function serializeBlocksForEnhancement(blocks: BlockDto[]): {
     nonEnhanceable.push({
       type: block.type,
       title: blockDisplayTitle(block),
+      hint: nonEnhanceableHint(block),
     });
   }
 

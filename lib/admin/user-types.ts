@@ -113,6 +113,8 @@ export type AdminUserDetail = {
   aiCredits: {
     used: number;
     purchased: number;
+    remaining: number;
+    allowance: number;
   } | null;
   aiUsage: AdminUserAiUsageSummary | null;
 };
@@ -125,6 +127,7 @@ export type AdminUserAction =
   | "reset_password"
   | "delete"
   | "revoke_sessions"
-  | "transfer";
+  | "transfer"
+  | "adjust_ai_credits";
 
 export type AdminBulkAction = "delete" | "ban" | "verify" | "email";

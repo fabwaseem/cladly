@@ -96,7 +96,7 @@ export async function generateSeoFromProfile(
       feature: "aiSeo",
       creditCost: AI_CREDIT_COSTS.aiSeo,
       temperature: 0.65,
-      maxCompletionTokens: 2048,
+      maxCompletionTokens: 4096,
       metadata: {
         profileId: context.profileId,
         username: context.username,

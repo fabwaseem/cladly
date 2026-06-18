@@ -705,7 +705,7 @@ export async function POST(req: Request) {
 
   const message = await anthropic.messages.create({
     model: "claude-sonnet-4-6",
-    max_completion_tokens: 1024,
+    max_completion_tokens: 2048,
     system: GENERATE_SYSTEM_PROMPT,
     messages: [{ role: "user", content: description }],
   });

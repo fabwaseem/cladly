@@ -17,7 +17,12 @@ const aiBlockDraftSchema = z.object({
 });
 
 export const pageEnhancementAiResponseSchema = z.object({
-  bio: z.string().trim().max(180).nullish().transform((value) => value ?? null),
+  bio: z
+    .string()
+    .trim()
+    .max(180)
+    .nullish()
+    .transform((value) => value ?? null),
   blocks: z.array(aiBlockDraftSchema).min(1).max(MAX_BLOCKS),
 });
 
@@ -110,7 +115,8 @@ export function normalizeEnhancementBlocks(
 
   if (blocks.length === 0) {
     throw new Error(
-      errors[0] ?? "AI returned no valid blocks. Try regenerating with clearer instructions.",
+      errors[0] ??
+        "AI returned no valid blocks. Try regenerating with clearer instructions.",
     );
   }
 

@@ -72,7 +72,8 @@ function parseJsonContent(raw: string): unknown {
   try {
     return JSON.parse(candidate);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "JSON.parse failed";
+    const message =
+      error instanceof Error ? error.message : "JSON.parse failed";
     throw new AiGenerationError("invalid_json", message);
   }
 }
@@ -94,8 +95,8 @@ export async function generatePageEnhancement(
       userId,
       feature: "aiEnhance",
       creditCost: AI_CREDIT_COSTS.aiEnhance,
-      temperature: 0.7,
-      maxCompletionTokens: 4096,
+      temperature: 0.88,
+      maxCompletionTokens: 8192,
       metadata: {
         profileId: context.profileId,
         username: context.username,
@@ -111,7 +112,10 @@ export async function generatePageEnhancement(
         try {
           parsed = parseJsonContent(content);
         } catch (error) {
-          if (error instanceof AiGenerationError && error.code === "invalid_json") {
+          if (
+            error instanceof AiGenerationError &&
+            error.code === "invalid_json"
+          ) {
             void logGenerationFailure("json_parse", logContext, {
               parseError: error.message,
             });
@@ -138,7 +142,8 @@ export async function generatePageEnhancement(
           }
 
           void logGenerationFailure("empty_blocks", logContext, {
-            parseError: error instanceof Error ? error.message : "No valid blocks",
+            parseError:
+              error instanceof Error ? error.message : "No valid blocks",
           });
           throw error;
         }

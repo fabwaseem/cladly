@@ -167,6 +167,7 @@ export async function refundAiCredits(
 export async function addPurchasedCredits(
   userId: string,
   amount: number,
+  feature = "credit_pack",
 ): Promise<void> {
   if (amount <= 0) return;
 
@@ -181,12 +182,68 @@ export async function addPurchasedCredits(
     await tx.aiCreditEvent.create({
       data: {
         userId,
-        feature: "credit_pack",
+        feature,
         cost: amount,
         type: "top_up",
       },
     });
   });
+}
+
+export async function adjustAdminAiCredits(
+  userId: string,
+  delta: number,
+): Promise<AiCreditStatus> {
+  if (!Number.isFinite(delta) || delta === 0) {
+    return getAiCreditStatus(userId);
+  }
+
+  if (delta > 0) {
+    await addPurchasedCredits(userId, delta, "admin_grant");
+    return getAiCreditStatus(userId);
+  }
+
+  const remove = Math.abs(Math.trunc(delta));
+
+  await prisma.$transaction(async (tx) => {
+    const balance = await ensureCreditBalanceInTransaction(tx, userId);
+    const tier = await getAiCreditTier(userId);
+    const interval = await getUserBillingInterval(userId);
+    const allowance = computeAllowance(
+      tier,
+      balance.purchasedCredits,
+      interval,
+    );
+    const remaining = computeRemaining(allowance, balance.creditsUsed);
+
+    if (remove > remaining) {
+      throw new Error(
+        `Cannot remove ${remove} credits. User only has ${remaining} remaining.`,
+      );
+    }
+
+    const purchasedReduction = Math.min(remove, balance.purchasedCredits);
+    const usedIncrease = remove - purchasedReduction;
+
+    await tx.aiCreditBalance.update({
+      where: { userId },
+      data: {
+        purchasedCredits: balance.purchasedCredits - purchasedReduction,
+        creditsUsed: balance.creditsUsed + usedIncrease,
+      },
+    });
+
+    await tx.aiCreditEvent.create({
+      data: {
+        userId,
+        feature: "admin_revoke",
+        cost: remove,
+        type: "charge",
+      },
+    });
+  });
+
+  return getAiCreditStatus(userId);
 }
 
 /** @deprecated Use reserveAiCredits via runAiChatCompletion */

@@ -361,7 +361,7 @@ export async function POST(req: Request) {
   try {
     const message = await client.messages.create({
       model: "claude-sonnet-4-6",
-      max_completion_tokens: 1024,
+      max_completion_tokens: 2048,
       system: SKIN_GEN_SYSTEM_PROMPT,
       messages: [
         {

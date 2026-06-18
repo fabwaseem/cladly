@@ -43,7 +43,7 @@ export async function runAiChatCompletion<T>(
     messages,
     metadata,
     temperature = 0.7,
-    maxCompletionTokens = 2048,
+    maxCompletionTokens = 4096,
     responseFormat = { type: "json_object" },
     parse,
   } = options;

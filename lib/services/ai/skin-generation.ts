@@ -95,7 +95,7 @@ export async function generateSkinTokensFromDescription(
       feature: "aiSkin",
       creditCost: AI_CREDIT_COSTS.aiSkin,
       temperature: 0.75,
-      maxCompletionTokens: 2048,
+      maxCompletionTokens: 4096,
       metadata: {
         skinId: baseSkin.id,
         description,
