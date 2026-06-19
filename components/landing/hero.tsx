@@ -1,18 +1,9 @@
-"use client";
-
-import { ArrowRight, Sparkle } from "@phosphor-icons/react";
-import { motion } from "motion/react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 
+import { HeroEffects } from "@/components/landing/hero-effects";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { fadeInUp, heroStagger, transitions } from "@/lib/motion";
 import { siteConfig } from "@/lib/seo/site";
-
-const HeroScene = dynamic(() => import("@/components/landing/hero-scene"), {
-  ssr: false,
-});
 
 const stats = [
   { value: "10k+", label: "Pages created" },
@@ -21,90 +12,70 @@ const stats = [
   { value: "<3 min", label: "To publish" },
 ];
 
+function SparkleIcon() {
+  return (
+    <svg
+      className="h-4 w-4"
+      viewBox="0 0 256 256"
+      fill="currentColor"
+      aria-hidden
+    >
+      <path d="M248,56a8,8,0,0,1-8,8H192v48a8,8,0,0,1-16,0V64H128a8,8,0,0,1,0-16h48V0a8,8,0,0,1,16,0V48h48A8,8,0,0,1,248,56Z" />
+    </svg>
+  );
+}
+
+function ArrowRightIcon() {
+  return (
+    <svg
+      className="h-4 w-4"
+      viewBox="0 0 256 256"
+      fill="currentColor"
+      aria-hidden
+    >
+      <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+    </svg>
+  );
+}
+
 export function Hero() {
   return (
     <section className="relative overflow-hidden pb-20 pt-16 md:pb-28 md:pt-24">
-      <motion.div
-        className="pointer-events-none absolute inset-0 clad-hero-glow"
-        aria-hidden
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-      />
-
-      {/* 3D scene */}
-      <motion.div
-        className="pointer-events-none absolute inset-0 hidden opacity-[0.42] mask-[radial-gradient(ellipse_70%_60%_at_50%_45%,transparent_20%,black_75%)] sm:block"
-        aria-hidden
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.42 }}
-        transition={{ duration: 1.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <HeroScene />
-      </motion.div>
+      <HeroEffects />
 
       <Container className="relative text-center">
-        <motion.div initial="hidden" animate="visible" variants={heroStagger}>
-          <motion.div
-            variants={fadeInUp}
-            transition={transitions.smooth}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-clad-copper/30 bg-clad-copper/10 px-4 py-1.5 font-mono text-[11px] uppercase tracking-widest text-clad-copper"
-          >
-            <Sparkle className="h-4 w-4" weight="duotone" />
+        <div className="hero-stagger">
+          <div className="hero-stagger-item mb-6 inline-flex items-center gap-2 rounded-full border border-clad-copper/30 bg-clad-copper/10 px-4 py-1.5 font-mono text-[11px] uppercase tracking-widest text-clad-copper">
+            <SparkleIcon />
             One link. Your whole presence.
-          </motion.div>
+          </div>
 
-          <motion.h1
-            variants={fadeInUp}
-            transition={transitions.smooth}
-            className="mx-auto max-w-4xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-clad-ink sm:text-5xl md:text-6xl lg:text-7xl"
-          >
+          <h1 className="mx-auto max-w-4xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-clad-ink sm:text-5xl md:text-6xl lg:text-7xl">
             Your audience is growing.{" "}
             <span className="clad-text-gradient">Your bio link should too.</span>
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            variants={fadeInUp}
-            transition={transitions.smooth}
-            className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-clad-ink-muted md:text-xl"
-          >
+          <p className="hero-stagger-item mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-clad-ink-muted md:text-xl">
             {siteConfig.description}
-          </motion.p>
+          </p>
 
-          <motion.div
-            variants={fadeInUp}
-            transition={transitions.smooth}
-            className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row"
-          >
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Button size="lg" asChild>
-                <Link href="/signup">
-                  Create your page — free
-                  <ArrowRight className="h-4 w-4" weight="duotone" />
-                </Link>
-              </Button>
-            </motion.div>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Button variant="secondary" size="lg" asChild>
-                <Link href="#how-it-works">See how it works</Link>
-              </Button>
-            </motion.div>
-          </motion.div>
+          <div className="hero-stagger-item mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button size="lg" asChild>
+              <Link href="/signup">
+                Create your page — free
+                <ArrowRightIcon />
+              </Link>
+            </Button>
+            <Button variant="secondary" size="lg" asChild>
+              <Link href="#how-it-works">See how it works</Link>
+            </Button>
+          </div>
 
-          <motion.p
-            variants={fadeInUp}
-            transition={transitions.smooth}
-            className="mt-12 font-display text-sm font-semibold tracking-wide text-clad-accent"
-          >
+          <p className="hero-stagger-item mt-12 font-display text-sm font-bold tracking-wide text-clad-accent">
             {siteConfig.tagline}
-          </motion.p>
+          </p>
 
-          {/* stats */}
-          <motion.dl
-            variants={fadeInUp}
-            transition={transitions.smooth}
-            className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-clad-lg border border-clad-border bg-clad-border sm:grid-cols-4"
-          >
+          <dl className="hero-stagger-item mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-clad-lg border border-clad-border bg-clad-border sm:grid-cols-4">
             {stats.map((stat) => (
               <div
                 key={stat.label}
@@ -118,8 +89,8 @@ export function Hero() {
                 </dd>
               </div>
             ))}
-          </motion.dl>
-        </motion.div>
+          </dl>
+        </div>
       </Container>
     </section>
   );

@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { PaddleProvider } from "@/components/billing/paddle-provider";
 import { DashboardMobileNav } from "@/components/dashboard/dashboard-mobile-nav";
 import { DashboardStatusBanner } from "@/components/dashboard/dashboard-status-banner";
 import { DashboardProfileProvider } from "@/components/dashboard/dashboard-profile-context";
@@ -37,6 +38,7 @@ export function DashboardShell({
   }, [isPending, profile, router]);
 
   return (
+    <PaddleProvider>
     <div className="flex min-h-dvh flex-col bg-clad-canvas">
       <div className="sticky top-0 z-50">
         <DashboardStatusBanner />
@@ -57,5 +59,6 @@ export function DashboardShell({
 
       <DashboardMobileNav activeTab={activeTab} billingEnabled={billingEnabled} />
     </div>
+    </PaddleProvider>
   );
 }

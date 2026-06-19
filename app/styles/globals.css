@@ -261,6 +261,74 @@
     );
   }
 
+  @keyframes hero-glow-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  .hero-glow {
+    background:
+      radial-gradient(
+        ellipse 80% 60% at 50% -10%,
+        var(--clad-accent-glow),
+        transparent 55%
+      ),
+      radial-gradient(
+        ellipse 50% 40% at 90% 20%,
+        var(--clad-copper-glow),
+        transparent 50%
+      );
+    animation: hero-glow-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes hero-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .hero-stagger-item {
+    animation: hero-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-stagger > .hero-stagger-item:nth-child(1) {
+    animation-delay: 0.12s;
+  }
+
+  .hero-stagger > .hero-stagger-item:nth-child(3) {
+    animation-delay: 0.22s;
+  }
+
+  .hero-stagger > .hero-stagger-item:nth-child(4) {
+    animation-delay: 0.32s;
+  }
+
+  .hero-stagger > .hero-stagger-item:nth-child(5) {
+    animation-delay: 0.42s;
+  }
+
+  .hero-stagger > .hero-stagger-item:nth-child(6) {
+    animation-delay: 0.52s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-stagger-item,
+    .hero-glow {
+      animation: none;
+    }
+  }
+
   /* ── Skin block layout (stack) ── */
 
   .skin-blocks-grid {

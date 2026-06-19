@@ -1,7 +1,12 @@
 import dynamic from "next/dynamic";
 
 import { Hero } from "@/components/landing/hero";
-import { PlatformMarquee } from "@/components/landing/platform-marquee";
+
+const PlatformMarquee = dynamic(() =>
+  import("@/components/landing/platform-marquee").then((m) => ({
+    default: m.PlatformMarquee,
+  })),
+);
 
 const Features = dynamic(() =>
   import("@/components/landing/features").then((m) => ({

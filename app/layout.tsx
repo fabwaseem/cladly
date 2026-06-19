@@ -1,14 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Inter, JetBrains_Mono, Playfair_Display, Syne } from "next/font/google";
+import { DM_Sans, JetBrains_Mono, Syne } from "next/font/google";
 
+import {
+  DeferredSiteBodyAnalytics,
+  DeferredSiteTagManager,
+} from "@/components/analytics/deferred-site-analytics";
 import { Providers } from "@/components/common/providers";
 import { ThemeProvider } from "@/components/common/theme-provider";
-import { PaddleProvider } from "@/components/billing/paddle-provider";
-import {
-  SiteGoogleAnalytics,
-  SiteTagManager,
-  SiteTagManagerPageViews,
-} from "@/components/analytics/site-analytics";
 import { JsonLd } from "@/components/seo/json-ld";
 import { absoluteUrl, siteConfig } from "@/lib/seo/site";
 
@@ -17,7 +15,7 @@ import "./styles/globals.css";
 const syne = Syne({
   variable: "--font-syne",
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: ["700", "800"],
   display: "swap",
 });
 
@@ -32,19 +30,6 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
   weight: ["400", "500"],
-  display: "swap",
-});
-
-const playfairDisplay = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
   display: "swap",
 });
 
@@ -167,21 +152,18 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${syne.variable} ${dmSans.variable} ${jetbrainsMono.variable} ${playfairDisplay.variable} ${inter.variable} h-full`}
+      className={`${syne.variable} ${dmSans.variable} ${jetbrainsMono.variable} h-full`}
       suppressHydrationWarning
       data-scroll-behavior="smooth"
     >
-      <SiteTagManager />
+      <DeferredSiteTagManager />
       <body className="min-h-full">
         <JsonLd data={websiteSchema} />
         <JsonLd data={organizationSchema} />
         <Providers>
-          <ThemeProvider>
-            <PaddleProvider>{children}</PaddleProvider>
-          </ThemeProvider>
+          <ThemeProvider>{children}</ThemeProvider>
         </Providers>
-        <SiteGoogleAnalytics />
-        <SiteTagManagerPageViews />
+        <DeferredSiteBodyAnalytics />
       </body>
     </html>
   );

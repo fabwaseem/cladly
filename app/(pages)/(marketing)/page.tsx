@@ -7,6 +7,8 @@ import { isAiEnabled } from "@/lib/ai/config";
 import { isBillingEnabled } from "@/lib/billing/config";
 import { siteConfig } from "@/lib/seo/site";
 
+export const dynamic = "force-static";
+
 export const metadata: Metadata = {
   title: siteConfig.title,
   description: siteConfig.metaDescription,
