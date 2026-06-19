@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, JetBrains_Mono, Syne } from "next/font/google";
 
-import {
-  DeferredSiteBodyAnalytics,
-  DeferredSiteTagManager,
-} from "@/components/analytics/deferred-site-analytics";
+import { DeferredSiteAnalytics } from "@/components/analytics/deferred-site-analytics";
 import { Providers } from "@/components/common/providers";
 import { ThemeProvider } from "@/components/common/theme-provider";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -160,14 +157,13 @@ export default function RootLayout({
       suppressHydrationWarning
       data-scroll-behavior="smooth"
     >
-      <DeferredSiteTagManager />
       <body className="min-h-full">
         <JsonLd data={websiteSchema} />
         <JsonLd data={organizationSchema} />
         <Providers>
           <ThemeProvider>{children}</ThemeProvider>
         </Providers>
-        <DeferredSiteBodyAnalytics />
+        <DeferredSiteAnalytics />
       </body>
     </html>
   );

@@ -2,11 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import {
-  SiteGoogleAnalytics,
-  SiteTagManager,
-  SiteTagManagerPageViews,
-} from "@/components/analytics/site-analytics";
+import { SiteGoogleAnalytics } from "@/components/analytics/site-analytics";
 
 function useDeferredAnalytics(delayMs = 3500) {
   const [ready, setReady] = useState(false);
@@ -34,20 +30,8 @@ function useDeferredAnalytics(delayMs = 3500) {
   return ready;
 }
 
-export function DeferredSiteTagManager() {
+export function DeferredSiteAnalytics() {
   const ready = useDeferredAnalytics();
   if (!ready) return null;
-  return <SiteTagManager />;
-}
-
-export function DeferredSiteBodyAnalytics() {
-  const ready = useDeferredAnalytics();
-  if (!ready) return null;
-
-  return (
-    <>
-      <SiteGoogleAnalytics />
-      <SiteTagManagerPageViews />
-    </>
-  );
+  return <SiteGoogleAnalytics />;
 }

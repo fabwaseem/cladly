@@ -6,7 +6,7 @@ const isDev = process.env.NODE_ENV === "development";
 
 /**
  * CSP allows self + Google Tag Manager / GA4 + Paddle checkout. `unsafe-inline` for
- * scripts is required by Next.js bootstrap inline scripts and GTM; `unsafe-eval` is
+ * scripts is required by Next.js bootstrap inline scripts and GA4; `unsafe-eval` is
  * dev-only (React Refresh).
  */
 const contentSecurityPolicy = [
