@@ -1,6 +1,7 @@
 import {
   resolveProfileFontStack,
   uniqueResolvedProfileFonts,
+  type ResolvedProfileFont,
 } from "@/lib/skins/resolve-profile-fonts";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +19,10 @@ export function ProfileThemeShell({
   children,
   className,
 }: ProfileThemeShellProps) {
-  const fonts = uniqueResolvedProfileFonts([fontDisplay, fontBody]);
+  const fonts: ResolvedProfileFont[] = uniqueResolvedProfileFonts([
+    fontDisplay,
+    fontBody,
+  ]);
   const bodyFont =
     resolveProfileFontStack(fontBody) ??
     resolveProfileFontStack(fontDisplay);
