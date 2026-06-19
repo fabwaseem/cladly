@@ -6,6 +6,18 @@
     flex-direction: column;
   }
 
+  [data-skin-shell] .skin-profile-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: inherit;
+  }
+
+  [data-skin-shell] .skin-profile-identity-main {
+    display: flex;
+    flex-direction: column;
+    align-items: inherit;
+  }
+
   [data-skin-shell][data-header-layout="centered"] .skin-profile-header {
     align-items: center;
     text-align: center;
@@ -17,11 +29,23 @@
   }
 
   [data-skin-shell][data-header-layout="split"] .skin-profile-header {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  [data-skin-shell][data-header-layout="split"] .skin-profile-identity-main {
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
     gap: 1rem;
-    text-align: left;
+  }
+
+  [data-skin-shell][data-header-layout="split"] .skin-profile-identity-text h1,
+  [data-skin-shell][data-header-layout="split"] .skin-profile-identity-text h1 + p {
+    margin-top: 0;
+  }
+
+  [data-skin-shell][data-header-layout="split"] .skin-profile-identity-text h1 + p {
+    margin-top: 0.375rem;
   }
 
   [data-skin-shell] .skin-profile-avatar {

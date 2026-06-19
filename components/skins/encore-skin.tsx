@@ -39,39 +39,45 @@ export function EncoreSkin({ profile }: SkinProps) {
         className="relative mx-auto w-full"
         style={{ maxWidth: "var(--skin-content-width)" }}
       >
-        <div className="skin-profile-header flex flex-col items-center text-center">
-          {/* gradient ring avatar + radial spotlight */}
-          <div
-            className="skin-shell-encore-spotlight rounded-full p-[3px]"
-            style={{
-              background:
-                "linear-gradient(135deg, var(--skin-accent), rgba(255,73,148,0.9), rgba(56,89,255,0.9))",
-              boxShadow:
-                "0 0 48px color-mix(in srgb, var(--skin-accent) 35%, transparent)",
-            }}
-          >
-            <SkinProfileAvatarFace
-              profile={profile}
-              className="skin-profile-avatar flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-[#140d20] font-display text-2xl font-bold text-white"
-            />
+        <div className="skin-profile-header">
+          <div className="skin-profile-identity">
+            <div className="skin-profile-identity-main">
+              {/* gradient ring avatar + radial spotlight */}
+              <div
+                className="skin-shell-encore-spotlight rounded-full p-[3px]"
+                style={{
+                  background:
+                    "linear-gradient(135deg, var(--skin-accent), rgba(255,73,148,0.9), rgba(56,89,255,0.9))",
+                  boxShadow:
+                    "0 0 48px color-mix(in srgb, var(--skin-accent) 35%, transparent)",
+                }}
+              >
+                <SkinProfileAvatarFace
+                  profile={profile}
+                  className="skin-profile-avatar flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-[#140d20] font-display text-2xl font-bold text-white"
+                />
+              </div>
+
+              <div className="skin-profile-identity-text">
+                <h1 className="mt-6 font-display text-3xl font-bold tracking-tight text-white">
+                  {profile.displayName}
+                </h1>
+
+                <p
+                  className="mt-1.5 font-mono text-xs uppercase tracking-[0.25em]"
+                  style={{ color: "var(--skin-accent)" }}
+                >
+                  @{profile.username}
+                </p>
+              </div>
+            </div>
+
+            {profile.bio ? (
+              <p className="skin-profile-bio mt-4 max-w-sm text-sm leading-relaxed text-[#b3abc4]">
+                {profile.bio}
+              </p>
+            ) : null}
           </div>
-
-          <h1 className="mt-6 font-display text-3xl font-bold tracking-tight text-white">
-            {profile.displayName}
-          </h1>
-
-          <p
-            className="mt-1.5 font-mono text-xs uppercase tracking-[0.25em]"
-            style={{ color: "var(--skin-accent)" }}
-          >
-            @{profile.username}
-          </p>
-
-          {profile.bio ? (
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#b3abc4]">
-              {profile.bio}
-            </p>
-          ) : null}
         </div>
 
         <SkinBlocks
