@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import "@/app/styles/skins.css";
 import { requireUser } from "@/lib/auth-utils";
 import { getProfileForUser } from "@/lib/services/profile";
 

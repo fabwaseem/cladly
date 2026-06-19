@@ -41,6 +41,7 @@ export function Marquee({
 }: MarqueeProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const state = useRef({ offset: 0, velocity: 0, hovered: false, scrollDir: 1 });
+  const halfWidthRef = useRef(0);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -49,6 +50,15 @@ export function Marquee({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
+
+    const measure = () => {
+      halfWidthRef.current = track.scrollWidth / 2;
+    };
+
+    measure();
+
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(track);
 
     let lastScrollY = window.scrollY;
     function onScroll() {
@@ -64,7 +74,6 @@ export function Marquee({
     let lastTime = performance.now();
 
     function tick(now: number) {
-      // Clamp dt so background tabs don't cause huge jumps.
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
@@ -76,10 +85,9 @@ export function Marquee({
           : speed * (s.hovered ? hoverBoost : 1) * direction;
       s.velocity += (target - s.velocity) * Math.min(dt * 5, 1);
 
-      const half = track!.scrollWidth / 2;
+      const half = halfWidthRef.current;
       if (half > 0) {
         s.offset -= s.velocity * dt;
-        // Keep offset within (-half, 0] so the duplicated content loops seamlessly.
         s.offset = ((s.offset % half) - half) % half;
         track!.style.transform = `translate3d(${s.offset}px, 0, 0)`;
       }
@@ -92,6 +100,7 @@ export function Marquee({
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
+      resizeObserver.disconnect();
     };
   }, [reverse, speed, hoverBoost, pauseOnHover]);
 

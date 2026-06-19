@@ -61,7 +61,13 @@ function NavLink({ href, label, isActive, onClick, className }: NavLinkProps) {
   );
 }
 
-export function Navbar({ showPricing = true }: { showPricing?: boolean }) {
+export function Navbar({
+  showPricing = true,
+  isLoggedIn = false,
+}: {
+  showPricing?: boolean;
+  isLoggedIn?: boolean;
+}) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const links = getNavLinks(showPricing);
@@ -94,7 +100,7 @@ export function Navbar({ showPricing = true }: { showPricing?: boolean }) {
     <>
       <motion.header
         className="fixed inset-x-0 top-0 z-50 border-b border-clad-border bg-clad-glass backdrop-blur-xl backdrop-saturate-150"
-        initial={{ y: -16, opacity: 0 }}
+        initial={false}
         animate={{
           y: showNavbar ? 0 : "-100%",
           opacity: showNavbar ? 1 : 0,
@@ -117,7 +123,7 @@ export function Navbar({ showPricing = true }: { showPricing?: boolean }) {
 
           <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle />
-            <NavbarAuthActions />
+            <NavbarAuthActions isLoggedIn={isLoggedIn} />
             <Button
               type="button"
               variant="ghost"
@@ -172,7 +178,11 @@ export function Navbar({ showPricing = true }: { showPricing?: boolean }) {
                 ))}
 
                 <div className="mt-3 border-t border-clad-border pt-4">
-                  <NavbarAuthActions mobile onNavigate={closeMobileMenu} />
+                  <NavbarAuthActions
+                    mobile
+                    isLoggedIn={isLoggedIn}
+                    onNavigate={closeMobileMenu}
+                  />
                 </div>
               </Container>
             </motion.nav>

@@ -8,20 +8,14 @@ import { useAuth } from "@/lib/hooks/use-auth";
 type NavbarAuthActionsProps = {
   onNavigate?: () => void;
   mobile?: boolean;
+  isLoggedIn?: boolean;
 };
 
-export function NavbarAuthActions({ onNavigate, mobile = false }: NavbarAuthActionsProps) {
-  const { isLoggedIn, isPending } = useAuth();
-
-  if (isPending) {
-    return (
-      <div
-        className={mobile ? "h-11 w-full rounded-full bg-clad-surface-2" : "h-9 w-24 rounded-full bg-clad-surface-2"}
-        aria-hidden
-      />
-    );
-  }
-
+function NavbarAuthActionsResolved({
+  onNavigate,
+  mobile = false,
+  isLoggedIn,
+}: NavbarAuthActionsProps & { isLoggedIn: boolean }) {
   if (isLoggedIn) {
     return (
       <Button
@@ -63,4 +57,50 @@ export function NavbarAuthActions({ onNavigate, mobile = false }: NavbarAuthActi
       </Button>
     </>
   );
+}
+
+function NavbarAuthActionsClient({
+  onNavigate,
+  mobile = false,
+}: Omit<NavbarAuthActionsProps, "isLoggedIn">) {
+  const { isLoggedIn, isPending } = useAuth();
+
+  if (isPending) {
+    return (
+      <div
+        className={
+          mobile
+            ? "h-11 w-full rounded-full bg-clad-surface-2"
+            : "h-9 w-24 rounded-full bg-clad-surface-2"
+        }
+        aria-hidden
+      />
+    );
+  }
+
+  return (
+    <NavbarAuthActionsResolved
+      onNavigate={onNavigate}
+      mobile={mobile}
+      isLoggedIn={isLoggedIn}
+    />
+  );
+}
+
+export function NavbarAuthActions({
+  onNavigate,
+  mobile = false,
+  isLoggedIn,
+}: NavbarAuthActionsProps) {
+  if (isLoggedIn !== undefined) {
+    return (
+      <NavbarAuthActionsResolved
+        onNavigate={onNavigate}
+        mobile={mobile}
+        isLoggedIn={isLoggedIn}
+      />
+    );
+  }
+
+  return <NavbarAuthActionsClient onNavigate={onNavigate} mobile={mobile} />;
 }

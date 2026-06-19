@@ -1,5 +1,7 @@
 import { Inter, Playfair_Display } from "next/font/google";
 
+import "@/app/styles/skins.css";
+
 const playfairDisplay = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],

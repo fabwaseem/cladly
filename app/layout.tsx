@@ -17,6 +17,8 @@ const syne = Syne({
   subsets: ["latin"],
   weight: ["700", "800"],
   display: "swap",
+  preload: true,
+  adjustFontFallback: true,
 });
 
 const dmSans = DM_Sans({
@@ -24,6 +26,7 @@ const dmSans = DM_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   display: "swap",
+  preload: false,
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -31,6 +34,7 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
+  preload: false,
 });
 
 export const viewport: Viewport = {

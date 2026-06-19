@@ -42,6 +42,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ["@phosphor-icons/react", "motion"],
+  },
   images: {
     remotePatterns: [
       {

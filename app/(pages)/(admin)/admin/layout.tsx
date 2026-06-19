@@ -1,6 +1,8 @@
 import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin/require-admin";
 
+import "@/app/styles/skins.css";
+
 export default async function AdminLayout({
   children,
 }: {

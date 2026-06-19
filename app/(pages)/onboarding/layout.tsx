@@ -1,5 +1,7 @@
 import { PaddleProvider } from "@/components/billing/paddle-provider";
 
+import "@/app/styles/skins.css";
+
 export default function OnboardingLayout({
   children,
 }: {
