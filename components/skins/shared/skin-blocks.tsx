@@ -42,6 +42,7 @@ export function SkinBlocks({
   const blockGap = blockSpacingToGap(tokens.layout.blockSpacing);
   const exclude = new Set(excludeBlockIds);
   const blocks = profile.blocks.filter((block) => !exclude.has(block.id));
+  const lcpImageBlockId = blocks.find((block) => block.type === "image")?.id;
 
   if (blocks.length === 0) {
     return empty ? <>{empty}</> : null;
@@ -82,6 +83,7 @@ export function SkinBlocks({
                 preview={profile.preview}
                 skinId={profile.skinId}
                 blockIndex={index}
+                imagePriority={block.id === lcpImageBlockId}
               />
             </div>
           </div>

@@ -38,6 +38,8 @@ export type BlockRendererProps = {
   username: string;
   skinId?: string;
   blockIndex?: number;
+  /** Eager-load the first above-the-fold image for LCP. */
+  imagePriority?: boolean;
   /** Phone-preview mode — capture forms simulate success. */
   preview?: boolean;
 };
@@ -73,6 +75,7 @@ export function BlockRenderer({
   username,
   skinId = DEFAULT_SKIN_ID,
   blockIndex = 0,
+  imagePriority = false,
   preview,
 }: BlockRendererProps) {
   const variant = getBlockVariant(skinId, block.type);
@@ -115,7 +118,11 @@ export function BlockRenderer({
     case "image":
       return (
         <BioBlockShell block={block} skinId={skinId}>
-          <ImageBlock config={block.config} variant={variant} />
+          <ImageBlock
+            config={block.config}
+            variant={variant}
+            priority={imagePriority}
+          />
         </BioBlockShell>
       );
     case "divider":

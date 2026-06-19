@@ -11,6 +11,7 @@ import type {
   SocialBlockConfig,
 } from "@/lib/blocks/types";
 import { getPlatform } from "@/lib/links/platforms";
+import { deliverImageUrl, IMAGE_DELIVERY } from "@/lib/images/optimize-remote-image";
 import type { BlockVariant } from "@/lib/skins/block-variants";
 import { cn } from "@/lib/utils";
 
@@ -717,9 +718,12 @@ export function ProductBlock({
       {config.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- user-supplied remote URLs
         <img
-          src={config.imageUrl}
+          src={deliverImageUrl(config.imageUrl, IMAGE_DELIVERY.product)}
           alt={config.title}
+          width={112}
+          height={112}
           loading="lazy"
+          decoding="async"
           className="h-14 w-14 shrink-0 rounded-clad-md border border-clad-border object-cover"
         />
       ) : null}

@@ -1,4 +1,7 @@
-import { extractFontFamilyName } from "@/lib/skins/font-loader";
+import {
+  resolveProfileFontStack,
+  uniqueResolvedProfileFonts,
+} from "@/lib/skins/resolve-profile-fonts";
 import { cn } from "@/lib/utils";
 
 type ProfileThemeShellProps = {
@@ -15,31 +18,29 @@ export function ProfileThemeShell({
   children,
   className,
 }: ProfileThemeShellProps) {
-  const displayFamily = fontDisplay
-    ? extractFontFamilyName(fontDisplay) ?? fontDisplay
-    : undefined;
-  const bodyFamily = fontBody
-    ? extractFontFamilyName(fontBody) ?? fontBody
-    : displayFamily;
-
-  const families = [displayFamily, bodyFamily]
-    .filter((value, index, array): value is string => {
-      return Boolean(value) && array.indexOf(value) === index;
-    })
-    .map((family) => family.replace(/ /g, "+"));
+  const fonts = uniqueResolvedProfileFonts([fontDisplay, fontBody]);
+  const bodyFont =
+    resolveProfileFontStack(fontBody) ??
+    resolveProfileFontStack(fontDisplay);
 
   return (
     <>
-      {families.map((family) => (
-        <link
-          key={family}
-          rel="stylesheet"
-          href={`https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@300;400;500;600;700;800&display=swap`}
-        />
-      ))}
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+      <link rel="preconnect" href="https://images.unsplash.com" />
+      <link rel="preconnect" href="https://res.cloudinary.com" />
+      {fonts.map((font) =>
+        font.googleStylesheetHref ? (
+          <link
+            key={font.googleStylesheetHref}
+            rel="stylesheet"
+            href={font.googleStylesheetHref}
+          />
+        ) : null,
+      )}
       <div
         className={cn("profile-skin-root", className)}
-        style={bodyFamily ? { fontFamily: `'${bodyFamily.split(",")[0]?.trim() ?? bodyFamily}', sans-serif` } : undefined}
+        style={bodyFont ? { fontFamily: bodyFont.cssStack } : undefined}
       >
         {children}
       </div>

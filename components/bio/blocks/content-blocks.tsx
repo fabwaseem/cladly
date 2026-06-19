@@ -10,6 +10,12 @@ import type {
   StatsBlockConfig,
   TextBlockConfig,
 } from "@/lib/blocks/types";
+import {
+  deliverImageSrcSet,
+  deliverImageSizes,
+  deliverImageUrl,
+  IMAGE_DELIVERY,
+} from "@/lib/images/optimize-remote-image";
 import type { BlockVariant } from "@/lib/skins/block-variants";
 import { cn } from "@/lib/utils";
 
@@ -91,20 +97,26 @@ export function DividerBlock({ config }: { config: DividerBlockConfig }) {
 export function ImageBlock({
   config,
   variant = "default",
+  priority = false,
 }: {
   config: ImageBlockConfig;
   variant?: BlockVariant;
+  priority?: boolean;
 }) {
   const edgeBleed = variant === "edge-bleed";
   const thumbnailInline = variant === "thumbnail-inline";
 
   if (thumbnailInline) {
+    const thumbSrc = deliverImageUrl(config.url, IMAGE_DELIVERY.thumbInline);
     const thumb = (
       // eslint-disable-next-line @next/next/no-img-element -- user-supplied remote URLs
       <img
-        src={config.url}
+        src={thumbSrc}
         alt={config.alt}
+        width={48}
+        height={48}
         loading="lazy"
+        decoding="async"
         className="h-12 w-12 shrink-0 rounded border border-clad-border object-cover"
       />
     );
@@ -140,14 +152,24 @@ export function ImageBlock({
 
   const radiusClass = edgeBleed ? "rounded-sm" : undefined;
 
+  const delivery = priority ? IMAGE_DELIVERY.hero : IMAGE_DELIVERY.content;
+  const srcSet = priority ? deliverImageSrcSet(config.url) : undefined;
+  const src = deliverImageUrl(config.url, delivery);
+
   const imageEl = (
     // eslint-disable-next-line @next/next/no-img-element -- user-supplied remote URLs
     <img
-      src={config.url}
+      src={src}
+      srcSet={srcSet}
+      sizes={srcSet ? deliverImageSizes() : undefined}
       alt={config.alt}
-      loading="lazy"
+      width={1200}
+      height={900}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      decoding={priority ? "sync" : "async"}
       className={cn(
-        "block w-full object-cover",
+        "block aspect-[4/3] w-full object-cover",
         edgeBleed && "max-h-72 sm:max-h-96",
       )}
     />
@@ -201,13 +223,17 @@ export function GalleryBlock({
           <p className="mb-2 text-xs text-clad-ink-muted">./{config.title}</p>
         ) : null}
         {config.items.map((item, index) => {
+          const thumbSrc = deliverImageUrl(item.imageUrl, IMAGE_DELIVERY.thumbInline);
           const row = (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element -- user-supplied remote URLs */}
               <img
-                src={item.imageUrl}
+                src={thumbSrc}
                 alt={item.title ?? ""}
+                width={48}
+                height={48}
                 loading="lazy"
+                decoding="async"
                 className="h-10 w-10 shrink-0 rounded object-cover"
               />
               <span className="truncate text-clad-ink">
@@ -261,6 +287,7 @@ export function GalleryBlock({
         data-gallery-columns={config.columns}
       >
         {config.items.map((item, index) => {
+          const tileSrc = deliverImageUrl(item.imageUrl, IMAGE_DELIVERY.gallery);
           const tile = (
             <div
               className={cn(
@@ -272,9 +299,12 @@ export function GalleryBlock({
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- user-supplied remote URLs */}
               <img
-                src={item.imageUrl}
+                src={tileSrc}
                 alt={item.title ?? ""}
+                width={400}
+                height={400}
                 loading="lazy"
+                decoding="async"
                 className="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
               />
               {item.title ? (

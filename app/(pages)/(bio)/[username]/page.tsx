@@ -10,6 +10,11 @@ import { resolveSkinComponent } from "@/components/skins/registry";
 import { ProfileThemeShell } from "@/components/skins/profile-theme-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { createTrackingToken } from "@/lib/analytics/guard";
+import { findFirstImageBlockUrl } from "@/lib/blocks/lcp-image";
+import {
+  deliverImageUrl,
+  IMAGE_DELIVERY,
+} from "@/lib/images/optimize-remote-image";
 import { isAdminUser } from "@/lib/admin/require-admin";
 import { bioLinksFromBlocks } from "@/lib/blocks/derive";
 import { blockTrackedUrls, isBlockType, type BlockConfig } from "@/lib/blocks/types";
@@ -119,6 +124,7 @@ export default async function BioPage({ params, searchParams }: BioPageProps) {
   const trackingToken = isDraftPreview || profile.adminDisabled
     ? null
     : createTrackingToken(profile.username);
+  const lcpImageUrl = findFirstImageBlockUrl(blocks);
 
   const pageUrl = absoluteUrl(`/${profile.username}`);
   const schemaType =
@@ -142,25 +148,35 @@ export default async function BioPage({ params, searchParams }: BioPageProps) {
   };
 
   return (
-    <ProfileThemeShell
-      fontDisplay={resolvedSkin.tokens.typography.fontDisplay}
-      fontBody={resolvedSkin.tokens.typography.fontBody}
-    >
-      {isDraftPreview ? <BioDraftBanner username={profile.username} /> : null}
-      {trackingToken ? (
-        <BioViewTracker username={profile.username} token={trackingToken} />
-      ) : null}
-      <JsonLd data={profilePageSchema} />
-      <Skin profile={bioProfile} />
-      {trackingToken ? (
-        <BioClickTracker
-          username={profile.username}
-          token={trackingToken}
-          urls={blocks.flatMap((block) =>
-            blockTrackedUrls(block).map(({ url }) => ({ blockId: block.id, url })),
-          )}
+    <>
+      {lcpImageUrl ? (
+        <link
+          rel="preload"
+          as="image"
+          href={deliverImageUrl(lcpImageUrl, IMAGE_DELIVERY.hero)}
+          fetchPriority="high"
         />
       ) : null}
-    </ProfileThemeShell>
+      <ProfileThemeShell
+        fontDisplay={resolvedSkin.tokens.typography.fontDisplay}
+        fontBody={resolvedSkin.tokens.typography.fontBody}
+      >
+        {isDraftPreview ? <BioDraftBanner username={profile.username} /> : null}
+        {trackingToken ? (
+          <BioViewTracker username={profile.username} token={trackingToken} />
+        ) : null}
+        <JsonLd data={profilePageSchema} />
+        <Skin profile={bioProfile} />
+        {trackingToken ? (
+          <BioClickTracker
+            username={profile.username}
+            token={trackingToken}
+            urls={blocks.flatMap((block) =>
+              blockTrackedUrls(block).map(({ url }) => ({ blockId: block.id, url })),
+            )}
+          />
+        ) : null}
+      </ProfileThemeShell>
+    </>
   );
 }

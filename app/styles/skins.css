@@ -29,6 +29,10 @@
     font-family: inherit;
   }
 
+  .profile-skin-root :where([data-block-type="buttonGroup"]) {
+    min-height: 3.25rem;
+  }
+
   /*
    * Skins use sm: breakpoints, but those follow the browser viewport — not the
    * phone frame. On desktop dashboards sm: would blow up type inside the bezel.
