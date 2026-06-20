@@ -19,7 +19,7 @@ export const blogGenerationExistingPostSchema = z.object({
 export const blogGenerationRequestSchema = z
   .object({
     topic: z.string().trim().min(3).max(500).optional(),
-    instructions: z.string().trim().max(3000).optional(),
+    instructions: z.string().trim().max(30000).optional(),
     existingPost: blogGenerationExistingPostSchema.optional(),
   })
   .superRefine((data, ctx) => {
