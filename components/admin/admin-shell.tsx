@@ -17,6 +17,8 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { Logo } from "@/components/common/logo";
+import { ThemeToggle } from "@/components/common/theme-toggle";
+import { UserMenu } from "@/components/dashboard/user-menu";
 import { cn } from "@/lib/utils";
 
 const SIDEBAR_WIDTH = "260px";
@@ -203,13 +205,10 @@ export function AdminShell({ children }: AdminShellProps) {
               </div>
             </div>
 
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-clad-full border border-clad-border-strong bg-clad-surface px-3.5 py-2 text-sm font-medium text-clad-ink-muted transition-colors hover:border-clad-accent/30 hover:text-clad-accent sm:hidden"
-            >
-              <ArrowLeft className="size-4" />
-              App
-            </Link>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <ThemeToggle />
+              <UserMenu />
+            </div>
           </div>
         </header>
 
