@@ -11,6 +11,7 @@ import {
   blogGenerateErrorMessage,
   generateAdminBlogPostClient,
   resolveBlogGenerationTaxonomy,
+  suggestAdminBlogTopicClient,
 } from "@/lib/api/admin-blog-generate-client";
 import {
   useAdminBlogCategories,
@@ -59,6 +60,7 @@ export function BlogGenerateModal({
   );
   const [error, setError] = useState<string | null>(null);
   const [isApplying, setIsApplying] = useState(false);
+  const [isSuggesting, setIsSuggesting] = useState(false);
 
   const resetState = useCallback(() => {
     setStep("input");
@@ -67,6 +69,7 @@ export function BlogGenerateModal({
     setSuggestion(null);
     setError(null);
     setIsApplying(false);
+    setIsSuggesting(false);
   }, [existingPost?.title]);
 
   useEffect(() => {
@@ -76,6 +79,34 @@ export function BlogGenerateModal({
     }
     setTopic(existingPost?.title ?? "");
   }, [open, existingPost?.title, resetState]);
+
+  async function runTopicSuggestion() {
+    setIsSuggesting(true);
+    setError(null);
+
+    try {
+      const result = await suggestAdminBlogTopicClient({
+        topic: topic.trim() || undefined,
+        instructions: instructions.trim() || undefined,
+        existingPost,
+      });
+      setTopic(result.topic);
+      setInstructions(result.instructions);
+    } catch (err) {
+      const code =
+        err instanceof AdminBlogGenerateError
+          ? err.code
+          : "generation_failed";
+      setError(
+        blogGenerateErrorMessage(
+          code,
+          err instanceof AdminBlogGenerateError ? err.message : undefined,
+        ),
+      );
+    } finally {
+      setIsSuggesting(false);
+    }
+  }
 
   async function runGeneration() {
     if (!isRevision && !topic.trim()) {
@@ -161,6 +192,28 @@ export function BlogGenerateModal({
 
         {step === "input" && (
           <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-clad-ink-muted">
+                {isRevision
+                  ? "Describe changes, or let AI suggest a revision brief."
+                  : "Enter a topic, or let AI suggest one based on existing posts."}
+              </p>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={isSuggesting}
+                onClick={() => void runTopicSuggestion()}
+              >
+                {isSuggesting ? (
+                  <CircleNotch className="size-4 animate-spin" />
+                ) : (
+                  <Sparkle className="size-4" weight="fill" />
+                )}
+                {isSuggesting ? "Suggesting…" : "Suggest with AI"}
+              </Button>
+            </div>
+
             <div className="space-y-2">
               <label className="text-sm font-medium text-clad-ink" htmlFor="blog-ai-topic">
                 {isRevision ? "Revision angle (optional)" : "Topic"}
@@ -169,6 +222,7 @@ export function BlogGenerateModal({
                 id="blog-ai-topic"
                 value={topic}
                 onChange={(event) => setTopic(event.target.value)}
+                disabled={isSuggesting}
                 placeholder={
                   isRevision
                     ? "e.g. Expand the Instagram section and add a comparison table"
@@ -189,6 +243,7 @@ export function BlogGenerateModal({
                 id="blog-ai-instructions"
                 value={instructions}
                 onChange={(event) => setInstructions(event.target.value)}
+                disabled={isSuggesting}
                 rows={5}
                 placeholder={
                   isRevision
@@ -275,7 +330,10 @@ export function BlogGenerateModal({
               <Button variant="secondary" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button onClick={() => void runGeneration()}>
+              <Button
+                onClick={() => void runGeneration()}
+                disabled={isSuggesting}
+              >
                 <Sparkle className="size-4" weight="fill" />
                 {isRevision ? "Rewrite" : "Generate"}
               </Button>

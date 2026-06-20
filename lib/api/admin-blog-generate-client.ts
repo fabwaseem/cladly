@@ -3,7 +3,10 @@ import type {
   AdminBlogTagItem,
 } from "@/lib/admin/blog-types";
 import type { BlogGenerationExistingPost } from "@/lib/admin/blog-generation-types";
-import type { BlogGenerationSuggestion } from "@/lib/admin/blog-generation-types";
+import type {
+  BlogGenerationSuggestion,
+  BlogTopicSuggestion,
+} from "@/lib/admin/blog-generation-types";
 import { slugifyCategory, slugifyTag } from "@/lib/blog/utils";
 
 import {
@@ -34,6 +37,38 @@ export async function generateAdminBlogPostClient(input: {
 
   const data = (await response.json()) as {
     suggestion?: BlogGenerationSuggestion;
+    error?: string;
+    code?: string;
+    message?: string;
+  };
+
+  if (!response.ok) {
+    throw new AdminBlogGenerateError(
+      data.code ?? data.error ?? "generation_failed",
+      data.message ?? data.error,
+    );
+  }
+
+  if (!data.suggestion) {
+    throw new AdminBlogGenerateError("generation_failed");
+  }
+
+  return data.suggestion;
+}
+
+export async function suggestAdminBlogTopicClient(input: {
+  topic?: string;
+  instructions?: string;
+  existingPost?: BlogGenerationExistingPost;
+}): Promise<BlogTopicSuggestion> {
+  const response = await fetch("/api/admin/blog/suggest-topic", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+  const data = (await response.json()) as {
+    suggestion?: BlogTopicSuggestion;
     error?: string;
     code?: string;
     message?: string;

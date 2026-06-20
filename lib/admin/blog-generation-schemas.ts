@@ -63,3 +63,14 @@ export const blogGenerationAiResponseSchema = z.object({
 export type BlogGenerationExistingPostInput = z.infer<
   typeof blogGenerationExistingPostSchema
 >;
+
+export const blogTopicSuggestionRequestSchema = z.object({
+  topic: z.string().trim().max(500).optional(),
+  instructions: z.string().trim().max(3000).optional(),
+  existingPost: blogGenerationExistingPostSchema.optional(),
+});
+
+export const blogTopicSuggestionResponseSchema = z.object({
+  topic: z.string().trim().min(3).max(500),
+  instructions: z.string().trim().min(10).max(3000),
+});

@@ -31,6 +31,7 @@ const RANGES: { label: string; days: AdminAiUsageRange }[] = [
 const FEATURE_LABELS: Record<string, string> = {
   aiSeo: "SEO",
   adminBlog: "Blog (admin)",
+  adminBlogTopicSuggest: "Blog topic suggest",
   aiSkin: "Skin",
   aiEnhance: "Enhance",
 };

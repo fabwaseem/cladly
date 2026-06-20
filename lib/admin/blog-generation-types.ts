@@ -26,3 +26,8 @@ export type BlogGenerationRequest = {
   instructions?: string;
   existingPost?: BlogGenerationExistingPost;
 };
+
+export type BlogTopicSuggestion = {
+  topic: string;
+  instructions: string;
+};
