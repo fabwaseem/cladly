@@ -27,6 +27,7 @@ const STYLE_RULES = [
   "links:internal=0-6/allowlist-only;format=[anchor](/blog/slug);never-invent-slugs",
   "length:1400-2400w;desc:150-160c-with-cta;author:Cladly Team",
   "seo:primary-kw-in-title+h2+first-100w;semantic-related-terms;no-keyword-stuffing",
+  "taxonomy:derive-category+tags-from-content;reuse-existing-only-when-strong-fit",
 ] as const;
 
 function stripMarkdown(text: string) {

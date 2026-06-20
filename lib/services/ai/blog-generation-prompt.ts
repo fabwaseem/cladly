@@ -18,8 +18,8 @@ Return ONLY raw JSON with this shape:
   "slug": string (lowercase kebab-case, unique vs corpus),
   "description": string (meta description, 150-160 chars),
   "content": string (GFM markdown body — no frontmatter, no JSX),
-  "categoryName": string (match an existing category when possible),
-  "tagNames": string[] (4-6 relevant tags; reuse existing tag names when possible),
+  "categoryName": string (one primary category — create a new SEO-friendly name from the article topic when no existing category fits),
+  "tagNames": string[] (4-6 tags derived from the article's keywords and sections; create new tags when needed),
   "author": "Cladly Team",
   "featured": boolean,
   "readingTime": number | null (estimated minutes)
@@ -34,6 +34,14 @@ Return ONLY raw JSON with this shape:
 6. **Heading hierarchy** — One H1 equivalent via title field only; body uses ## for main sections and ### for subsections. Headings should be scannable and keyword-aware without repetition.
 7. **Content depth** — 1,400-2,400 words; specific tactics, examples, and numbers over generic advice. Use lists and tables when they aid scanning.
 8. **Featured-snippet friendly** — Where useful, include concise definition paragraphs, numbered steps, or comparison tables under relevant H2s.
+
+# Category & tag requirements (SEO taxonomy)
+1. **Derive from content first** — After writing the article, choose \`categoryName\` and \`tagNames\` from what the post is actually about (primary keyword, platform, intent, audience angle).
+2. **Create new when better** — Default to a **new, specific** category or tag if existing labels are too broad, off-topic, or weak for SEO (e.g. prefer "Instagram Bio Links" over reusing a generic "Social Media" when the post is Instagram-specific).
+3. **Reuse existing only when relevant** — Use an existing category or tag ONLY when it is a strong semantic match (same topic cluster, same search intent). Do not force-fit legacy taxonomy.
+4. **Category** — Exactly one; Title Case; 2-5 words; describes the post's main theme (not "Blog" or "General").
+5. **Tags** — 4-6 items; lowercase or Title Case consistently; mix primary keyword + platform + intent tags (e.g. "link in bio", "instagram", "conversion", "bio page design").
+6. **On revision** — Re-evaluate category/tags for the updated content; change them if the article scope shifted. Keep current taxonomy only if still the best fit.
 
 # Internal linking requirements (mandatory)
 You may add **up to 6 contextual internal backlinks** using ONLY slugs listed in INTERNAL LINK TARGETS in the user message.
@@ -66,6 +74,7 @@ Rules:
 - Replace removed dead links with valid ones from INTERNAL LINK TARGETS only when contextually appropriate; never invent slugs.
 - Preserve strong SEO structure; add or improve valid backlinks per rules above.
 - Improve meta description and headings if they are weak; do not drastically shorten unless asked.
+- Re-evaluate categoryName and tagNames for the revised content; prefer new specific labels over weak legacy fits.
 
 ${JSON_OUTPUT_FOOTER}`;
 
@@ -74,6 +83,8 @@ export function buildBlogGenerationUserMessage(input: {
   instructions?: string;
   corpusLines: string;
   linkTargets: string;
+  existingCategories?: string[];
+  existingTags?: string[];
   existingPost?: {
     title: string;
     slug: string;
@@ -92,6 +103,18 @@ export function buildBlogGenerationUserMessage(input: {
     "",
     "Use format [anchor text](/blog/slug) in content. Add 3-6 links only when enough targets exist.",
     "Never guess or invent a slug. Never link to a slug not listed above.",
+  ].join("\n");
+
+  const taxonomySection = [
+    "## EXISTING CATEGORIES (optional — reuse only if this post fits; otherwise create a new categoryName)",
+    input.existingCategories?.length
+      ? input.existingCategories.join(", ")
+      : "(none yet — create the best category for this post)",
+    "",
+    "## EXISTING TAGS (optional — reuse only when relevant; otherwise create new tagNames from the article)",
+    input.existingTags?.length
+      ? input.existingTags.join(", ")
+      : "(none yet — create 4-6 tags from the article keywords)",
   ].join("\n");
 
   if (input.existingPost) {
@@ -125,6 +148,8 @@ export function buildBlogGenerationUserMessage(input: {
 
     parts.push(
       "",
+      taxonomySection,
+      "",
       linkSection,
       "",
       "## OTHER POSTS (compact corpus — style reference; do not duplicate these slugs)",
@@ -133,6 +158,7 @@ export function buildBlogGenerationUserMessage(input: {
       "## TASK CHECKLIST",
       "- Apply custom instructions while preserving what already works.",
       "- Strengthen title, meta description, headings, and keyword coverage.",
+      "- Set categoryName and tagNames from the revised content; create new taxonomy when existing labels are not a strong fit.",
       "- Remove all /blog/ links to slugs not in INTERNAL LINK TARGETS (keep anchor text only).",
       "- Add or improve internal backlinks using ONLY slugs from INTERNAL LINK TARGETS (never link to current slug).",
       "- Return the full revised post as JSON.",
@@ -149,6 +175,8 @@ export function buildBlogGenerationUserMessage(input: {
     "",
     linkSection,
     "",
+    taxonomySection,
+    "",
     "## EXISTING BLOG CORPUS (compact — match style; avoid duplicate slugs/titles)",
     input.corpusLines,
   ];
@@ -164,7 +192,8 @@ export function buildBlogGenerationUserMessage(input: {
     "- Meta description 150-160 chars with keyword + benefit + CTA.",
     "- Add up to 6 contextual internal backlinks using ONLY slugs from INTERNAL LINK TARGETS.",
     "- If no INTERNAL LINK TARGETS are listed, include zero /blog/ internal links.",
-    "- Pick the best existing category and 4-6 tags from the corpus.",
+    "- Derive categoryName and 4-6 tagNames from the article content and SEO keywords.",
+    "- Create new category/tags when existing ones are not a strong fit; reuse only when clearly relevant.",
     "- Return the JSON object only.",
   );
 

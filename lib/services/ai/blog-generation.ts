@@ -98,6 +98,8 @@ async function buildBlogCorpusContext(excludeSlug?: string) {
     corpusLines: serializeCorpusToEmbeddingLines(snapshot),
     linkTargets: buildInternalLinkTargets(snapshot.posts, excludeSlug),
     allowedSlugs,
+    existingCategories: snapshot.categories.map((category) => category.name),
+    existingTags: snapshot.tags.map((tag) => tag.name),
   };
 }
 
@@ -110,7 +112,7 @@ export async function generateAdminBlogPost(input: {
   const topic =
     input.topic?.trim() ||
     (input.existingPost ? input.existingPost.title : undefined);
-  const { corpusLines, linkTargets, allowedSlugs } =
+  const { corpusLines, linkTargets, allowedSlugs, existingCategories, existingTags } =
     await buildBlogCorpusContext(input.existingPost?.slug);
 
   return runAdminAiChatCompletion({
@@ -133,6 +135,8 @@ export async function generateAdminBlogPost(input: {
           instructions: input.instructions,
           corpusLines,
           linkTargets,
+          existingCategories,
+          existingTags,
           existingPost: input.existingPost,
         }),
       },

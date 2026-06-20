@@ -92,8 +92,8 @@ export function buildBlogTopicSuggestionUserMessage(input: {
     "Format: slug | title | category | description",
     input.existingPostsIndex,
     "",
-    `## CATEGORIES IN USE: ${input.categories.join(", ") || "none yet"}`,
-    `## TAGS IN USE: ${input.tags.slice(0, 30).join(", ") || "none yet"}`,
+    `## EXISTING CATEGORIES (reference only — suggest new ones in instructions when a better fit exists): ${input.categories.join(", ") || "none yet"}`,
+    `## EXISTING TAGS (reference only — suggest new ones when relevant): ${input.tags.slice(0, 30).join(", ") || "none yet"}`,
   ];
 
   if (input.existingPost) {
