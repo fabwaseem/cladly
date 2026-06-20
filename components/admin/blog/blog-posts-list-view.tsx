@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   Article,
@@ -8,9 +9,14 @@ import {
   CaretRight,
   MagnifyingGlass,
   Plus,
+  Sparkle,
   Star,
 } from "@phosphor-icons/react";
 
+import {
+  BlogGenerateModal,
+  type BlogGenerateApplyPayload,
+} from "@/components/admin/blog/blog-generate-modal";
 import { BlogStatusBadge } from "@/components/admin/blog/blog-status-badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -20,18 +26,22 @@ import type {
   AdminBlogSortField,
   AdminBlogStatusFilter,
 } from "@/lib/admin/blog-types";
+import { createAdminBlogPost } from "@/lib/api/admin-blog-client";
 import { formatShortDate } from "@/lib/format/date";
 import { useAdminBlogPosts } from "@/lib/hooks/use-admin-blog";
+import toast from "react-hot-toast";
 
 const PAGE_SIZE = 20;
 
 export function BlogPostsListView() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [status, setStatus] = useState<AdminBlogStatusFilter>("all");
   const [sortBy, setSortBy] = useState<AdminBlogSortField>("updatedAt");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(1);
+  const [generateOpen, setGenerateOpen] = useState(false);
 
   const query = useMemo(
     () => ({
@@ -53,8 +63,31 @@ export function BlogPostsListView() {
     setPage(1);
   }
 
+  async function handleApplyGenerated(payload: BlogGenerateApplyPayload) {
+    const saved = await createAdminBlogPost({
+      title: payload.title,
+      slug: payload.slug,
+      description: payload.description,
+      content: payload.content,
+      categoryId: payload.categoryId,
+      tagIds: payload.tagIds,
+      author: payload.author,
+      featured: payload.featured,
+      status: "draft",
+      readingTime: payload.readingTime,
+    });
+
+    toast.success("Draft created from AI.");
+    router.push(`/admin/blog/${saved.id}`);
+  }
+
   return (
     <div className="space-y-6">
+      <BlogGenerateModal
+        open={generateOpen}
+        onOpenChange={setGenerateOpen}
+        onApply={handleApplyGenerated}
+      />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold text-clad-ink">Blog</h1>
@@ -62,12 +95,18 @@ export function BlogPostsListView() {
             Create, edit, and publish blog posts.
           </p>
         </div>
-        <Button asChild>
-          <Link href="/admin/blog/new">
-            <Plus className="size-4" />
-            New post
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => setGenerateOpen(true)}>
+            <Sparkle className="size-4" weight="fill" />
+            Generate with AI
+          </Button>
+          <Button asChild>
+            <Link href="/admin/blog/new">
+              <Plus className="size-4" />
+              New post
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <Card className="overflow-hidden p-0">

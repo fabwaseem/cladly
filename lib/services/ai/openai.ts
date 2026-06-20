@@ -39,6 +39,8 @@ export function getOpenAIClient(): OpenAI | null {
   return new OpenAI({
     apiKey,
     ...(baseURL ? { baseURL } : {}),
+    timeout: 120_000,
+    maxRetries: 2,
   });
 }
 

@@ -1,19 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import { Sparkle } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
+import { BlogGenerateModal } from "@/components/admin/blog/blog-generate-modal";
+import type { BlogGenerateApplyPayload } from "@/components/admin/blog/blog-generate-modal";
 import { BlogMdxEditor } from "@/components/admin/blog/blog-mdx-editor";
 import { BlogTaxonomyPicker } from "@/components/admin/blog/blog-taxonomy-picker";
 import { useBlogImageUploads } from "@/components/admin/blog/use-blog-image-uploads";
 import type { AdminBlogDetail } from "@/lib/admin/blog-types";
 import { slugifyCategory } from "@/lib/blog/utils";
 import {
+  useAdminBlogCategories,
   useCreateAdminBlogPost,
   useDeleteAdminBlogPost,
   useUpdateAdminBlogPost,
+  useAdminBlogTags,
 } from "@/lib/hooks/use-admin-blog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,6 +49,8 @@ export function BlogPostFormView({ post }: BlogPostFormViewProps) {
   const createMutation = useCreateAdminBlogPost();
   const updateMutation = useUpdateAdminBlogPost(post?.id ?? "");
   const deleteMutation = useDeleteAdminBlogPost();
+  const { data: categories = [] } = useAdminBlogCategories();
+  const { data: allTags = [] } = useAdminBlogTags();
 
   const [title, setTitle] = useState(post?.title ?? defaultValues.title);
   const [slug, setSlug] = useState(post?.slug ?? defaultValues.slug);
@@ -67,6 +74,7 @@ export function BlogPostFormView({ post }: BlogPostFormViewProps) {
   );
   const [ogImage, setOgImage] = useState(post?.ogImage ?? defaultValues.ogImage);
   const [slugTouched, setSlugTouched] = useState(isEditing);
+  const [generateOpen, setGenerateOpen] = useState(false);
 
   const { createUploadHandler, cleanupAfterSave, cleanupOnCancel } =
     useBlogImageUploads(post?.content ?? "", post?.ogImage);
@@ -149,10 +157,58 @@ export function BlogPostFormView({ post }: BlogPostFormViewProps) {
     }
   }
 
+  async function handleApplyGenerated(payload: BlogGenerateApplyPayload) {
+    setTitle(payload.title);
+    setSlug(payload.slug);
+    setSlugTouched(true);
+    setDescription(payload.description);
+    setContent(payload.content);
+    setCategoryId(payload.categoryId);
+    setTagIds(payload.tagIds);
+    setAuthor(payload.author);
+    setFeatured(payload.featured);
+    if (!isEditing) {
+      setStatus("draft");
+    }
+    toast.success(
+      isEditing
+        ? "AI revision applied — review and save."
+        : "Generated draft loaded — review and save.",
+    );
+  }
+
+  const existingPostForAi = {
+    title,
+    slug,
+    description,
+    content,
+    categoryName:
+      categories.find((item) => item.id === categoryId)?.name ??
+      post?.categoryName,
+    tagNames: allTags
+      .filter((tag) => tagIds.includes(tag.id))
+      .map((tag) => tag.name),
+    author,
+    featured,
+  };
+
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
   return (
     <div className="space-y-6">
+      <div className="flex justify-end">
+        <Button variant="secondary" onClick={() => setGenerateOpen(true)}>
+          <Sparkle className="size-4" weight="fill" />
+          {isEditing ? "Rewrite with AI" : "Generate with AI"}
+        </Button>
+      </div>
+
+      <BlogGenerateModal
+        open={generateOpen}
+        onOpenChange={setGenerateOpen}
+        onApply={handleApplyGenerated}
+        existingPost={isEditing ? existingPostForAi : undefined}
+      />
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <label className="text-sm font-medium text-clad-ink" htmlFor="blog-title">

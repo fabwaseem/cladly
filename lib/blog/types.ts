@@ -36,4 +36,4 @@ export type CompiledBlogPost = BlogPostMeta & {
   toc: TocItem[];
 };
 
-export const POSTS_PER_PAGE = 12;
+export const POSTS_PER_PAGE = 10;

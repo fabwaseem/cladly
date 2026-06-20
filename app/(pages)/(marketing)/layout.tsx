@@ -1,3 +1,4 @@
+import { ScrollToTop } from "@/components/common/scroll-to-top";
 import { MarketingShell } from "@/components/landing/marketing-shell";
 import { isBillingEnabled } from "@/lib/billing/config";
 
@@ -9,6 +10,7 @@ export default function MarketingLayout({
   return (
     <MarketingShell showPricing={isBillingEnabled()}>
       {children}
+      <ScrollToTop />
     </MarketingShell>
   );
 }
