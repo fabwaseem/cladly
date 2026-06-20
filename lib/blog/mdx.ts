@@ -3,7 +3,6 @@ import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 
 import { getMdxComponents } from "@/components/blog/mdx-components";
-import { rehypeInternalLinks } from "@/lib/blog/rehype-internal-links";
 import { extractTocFromMarkdown } from "@/lib/blog/toc";
 import type { BlogPost, CompiledBlogPost } from "@/lib/blog/types";
 
@@ -17,7 +16,7 @@ export async function compileBlogPost(post: BlogPost): Promise<CompiledBlogPost>
       parseFrontmatter: false,
       mdxOptions: {
         remarkPlugins: [remarkGfm],
-        rehypePlugins: [rehypeSlug, rehypeInternalLinks],
+        rehypePlugins: [rehypeSlug],
       },
     },
   });
