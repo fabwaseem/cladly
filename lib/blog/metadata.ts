@@ -7,6 +7,14 @@ export function getBlogPostUrl(slug: string): string {
   return absoluteUrl(`/blog/${slug}`);
 }
 
+export function getBlogIndexOgImagePath(): string {
+  return "/api/og/blog";
+}
+
+export function getBlogPostOgImagePath(slug: string): string {
+  return `/api/og/blog/${slug}`;
+}
+
 export function getBlogCategoryUrl(categorySlug: string): string {
   return absoluteUrl(`/blog/category/${categorySlug}`);
 }
@@ -15,7 +23,7 @@ export function buildBlogPostMetadata(post: BlogPostMeta): Metadata {
   const url = getBlogPostUrl(post.slug);
   const ogImage = post.ogImage
     ? absoluteUrl(post.ogImage)
-    : absoluteUrl(siteConfig.ogImage);
+    : absoluteUrl(getBlogPostOgImagePath(post.slug));
 
   return {
     title: { absolute: `${post.title} | Cladly Blog` },
@@ -45,6 +53,7 @@ export function buildBlogIndexMetadata(): Metadata {
   const title = "Cladly Blog | Link in Bio Tips & Guides";
   const description =
     "Expert guides on link-in-bio tools, Instagram bio links, audience growth, and conversion tips for creators and freelancers.";
+  const ogImage = absoluteUrl(getBlogIndexOgImagePath());
 
   return {
     title: { absolute: title },
@@ -56,11 +65,13 @@ export function buildBlogIndexMetadata(): Metadata {
       url: absoluteUrl("/blog"),
       type: "website",
       siteName: siteConfig.name,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [ogImage],
     },
   };
 }
@@ -69,7 +80,7 @@ export function buildBlogPostingJsonLd(post: BlogPostMeta) {
   const url = getBlogPostUrl(post.slug);
   const image = post.ogImage
     ? absoluteUrl(post.ogImage)
-    : absoluteUrl(siteConfig.ogImage);
+    : absoluteUrl(getBlogPostOgImagePath(post.slug));
 
   return {
     "@context": "https://schema.org",
@@ -152,6 +163,7 @@ export function buildBlogCategoryMetadata(
 ): Metadata {
   const title = `${categoryName} | Cladly Blog`;
   const description = `Browse ${categoryName.toLowerCase()} articles on link-in-bio tools, Instagram growth, and creator marketing from the Cladly Blog.`;
+  const ogImage = absoluteUrl(getBlogIndexOgImagePath());
 
   return {
     title: { absolute: title },
@@ -162,6 +174,14 @@ export function buildBlogCategoryMetadata(
       description,
       url: getBlogCategoryUrl(categorySlug),
       type: "website",
+      siteName: siteConfig.name,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
     },
   };
 }
