@@ -2,6 +2,7 @@
 
 import {
   ArrowLeft,
+  Article,
   ChartLineUp,
   CreditCard,
   FileText,
@@ -50,6 +51,12 @@ const NAV_ITEMS = [
     label: "Bio pages",
     icon: FileText,
     description: "Pages & analytics",
+  },
+  {
+    href: "/admin/blog",
+    label: "Blog",
+    icon: Article,
+    description: "Posts & taxonomy",
   },
 ] as const;
 

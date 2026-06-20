@@ -22,6 +22,7 @@ const allLinks = [
   { href: "/#insights", label: "Insight", id: "insights" },
   { href: "/#pricing", label: "Pricing", id: "pricing" },
   { href: "/#faq", label: "FAQ", id: "faq" },
+  { href: "/blog", label: "Blog", id: "blog" },
 ] as const;
 
 function getNavLinks(showPricing: boolean) {
@@ -70,6 +71,7 @@ export function Navbar({
 }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const isBlog = pathname.startsWith("/blog");
   const links = getNavLinks(showPricing);
   const sectionIds = links.map((link) => link.id);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -116,7 +118,11 @@ export function Navbar({
                 key={link.href}
                 href={link.href}
                 label={link.label}
-                isActive={isHome && activeSection === link.id}
+                isActive={
+                  link.id === "blog"
+                    ? isBlog
+                    : isHome && activeSection === link.id
+                }
               />
             ))}
           </nav>
@@ -167,9 +173,13 @@ export function Navbar({
                       onClick={closeMobileMenu}
                       className={cn(
                         "flex items-center rounded-clad-md px-3 py-3 text-base font-medium transition-colors",
-                        isHome && activeSection === link.id
-                          ? "bg-clad-accent-subtle text-clad-accent"
-                          : "text-clad-ink-muted hover:bg-clad-surface-2 hover:text-clad-ink",
+                        link.id === "blog"
+                          ? isBlog
+                            ? "bg-clad-accent-subtle text-clad-accent"
+                            : "text-clad-ink-muted hover:bg-clad-surface-2 hover:text-clad-ink"
+                          : isHome && activeSection === link.id
+                            ? "bg-clad-accent-subtle text-clad-accent"
+                            : "text-clad-ink-muted hover:bg-clad-surface-2 hover:text-clad-ink",
                       )}
                     >
                       {link.label}

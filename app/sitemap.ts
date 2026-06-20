@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
 
+import { getBlogPostUrl, getBlogCategoryUrl } from "@/lib/blog/metadata";
+import { getAllCategories, getAllPosts } from "@/lib/blog/posts";
 import { prisma } from "@/lib/prisma";
-import { siteConfig } from "@/lib/seo/site";
+import { absoluteUrl, siteConfig } from "@/lib/seo/site";
 
 // Regenerate hourly so newly published profiles show up
 export const revalidate = 3600;
@@ -46,6 +48,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly",
       priority: 0.4,
     },
+    {
+      url: absoluteUrl("/blog"),
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+  ];
+
+  const blogPosts = await getAllPosts();
+  const blogCategories = await getAllCategories();
+
+  const blogRoutes: MetadataRoute.Sitemap = [
+    ...blogPosts.map((post) => ({
+      url: getBlogPostUrl(post.slug),
+      lastModified: new Date(post.updatedAt),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+    ...blogCategories.map((category) => ({
+      url: getBlogCategoryUrl(category.slug),
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
   ];
 
   const profiles = await prisma.profile.findMany({
@@ -62,5 +88,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...profileRoutes];
+  return [...staticRoutes, ...blogRoutes, ...profileRoutes];
 }

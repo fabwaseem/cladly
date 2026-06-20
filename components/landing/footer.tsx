@@ -20,6 +20,7 @@ const allFooterLinks = [
   { href: "/#skins", label: "Skins" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#pricing", label: "Pricing" },
+  { href: "/blog", label: "Blog" },
 ];
 
 function getFooterLinks(showPricing: boolean) {

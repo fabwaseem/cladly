@@ -443,3 +443,69 @@ model BillingEvent {
   @@index([type, createdAt])
   @@map("billing_event")
 }
+
+enum BlogPostStatus {
+  draft
+  published
+}
+
+model BlogCategory {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  posts       BlogPost[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([slug])
+  @@map("blog_category")
+}
+
+model BlogTag {
+  id        String        @id @default(cuid())
+  name      String
+  slug      String        @unique
+  posts     BlogPostTag[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([slug])
+  @@map("blog_tag")
+}
+
+model BlogPost {
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  title       String
+  description String         @db.VarChar(160)
+  content     String         @db.Text
+  categoryId  String
+  category    BlogCategory   @relation(fields: [categoryId], references: [id])
+  tags        BlogPostTag[]
+  author      String
+  featured    Boolean        @default(false)
+  status      BlogPostStatus @default(draft)
+  readingTime Int?
+  ogImage     String?
+  publishedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@index([featured])
+  @@map("blog_post")
+}
+
+model BlogPostTag {
+  postId    String
+  tagId     String
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag       BlogTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([postId, tagId])
+  @@index([tagId])
+  @@map("blog_post_tag")
+}
