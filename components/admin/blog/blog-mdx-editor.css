@@ -7,11 +7,24 @@
   --baseBgSubtle: var(--clad-surface-2);
   --baseBorder: var(--clad-border);
   --baseBorderHover: var(--clad-border-strong);
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .cladly-mdx-editor-root .mdxeditor-toolbar {
+  flex-shrink: 0;
   border-bottom: 1px solid var(--clad-border);
   background: var(--clad-surface-2);
+}
+
+.cladly-mdx-editor-root .mdxeditor-diff-source-wrapper,
+.cladly-mdx-editor-root .mdxeditor-rich-text-editor {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
 }
 
 .cladly-mdx-editor-content {

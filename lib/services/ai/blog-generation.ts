@@ -12,8 +12,9 @@ import {
   buildInternalLinkTargets,
   serializeCorpusToEmbeddingLines,
 } from "@/lib/blog/ai-corpus";
+import { sanitizeBlogInternalLinks } from "@/lib/blog/internal-links";
 import { calculateReadingTime } from "@/lib/blog/reading-time";
-import { blogPostInclude } from "@/lib/blog/serialize";
+import { blogPostInclude, publishedWhere } from "@/lib/blog/serialize";
 import { prisma } from "@/lib/prisma";
 import { siteConfig } from "@/lib/seo/site";
 
@@ -53,8 +54,9 @@ function parseJsonContent(raw: string): unknown {
 async function buildBlogCorpusContext(excludeSlug?: string) {
   const [posts, categories, tags] = await Promise.all([
     prisma.blogPost.findMany({
+      where: publishedWhere,
       include: blogPostInclude,
-      orderBy: { updatedAt: "desc" },
+      orderBy: { publishedAt: "desc" },
     }),
     prisma.blogCategory.findMany({
       include: { _count: { select: { posts: true } } },
@@ -90,9 +92,12 @@ async function buildBlogCorpusContext(excludeSlug?: string) {
     })),
   });
 
+  const allowedSlugs = new Set(snapshot.posts.map((post) => post.slug));
+
   return {
     corpusLines: serializeCorpusToEmbeddingLines(snapshot),
     linkTargets: buildInternalLinkTargets(snapshot.posts, excludeSlug),
+    allowedSlugs,
   };
 }
 
@@ -105,9 +110,8 @@ export async function generateAdminBlogPost(input: {
   const topic =
     input.topic?.trim() ||
     (input.existingPost ? input.existingPost.title : undefined);
-  const { corpusLines, linkTargets } = await buildBlogCorpusContext(
-    input.existingPost?.slug,
-  );
+  const { corpusLines, linkTargets, allowedSlugs } =
+    await buildBlogCorpusContext(input.existingPost?.slug);
 
   return runAdminAiChatCompletion({
     adminUserId: input.adminUserId,
@@ -144,18 +148,24 @@ export async function generateAdminBlogPost(input: {
 
       try {
         const validated = blogGenerationAiResponseSchema.parse(parsed);
+        const sanitizedContent = sanitizeBlogInternalLinks(
+          validated.content.trim(),
+          allowedSlugs,
+          { excludeSlug: input.existingPost?.slug ?? validated.slug },
+        );
+
         return {
           title: validated.title,
           slug: validated.slug,
           description: validated.description.slice(0, 160),
-          content: validated.content.trim(),
+          content: sanitizedContent,
           categoryName: validated.categoryName,
           tagNames: validated.tagNames,
           author: validated.author?.trim() || "Cladly Team",
           featured: validated.featured ?? false,
           readingTime:
             validated.readingTime ??
-            calculateReadingTime(validated.content),
+            calculateReadingTime(sanitizedContent),
         };
       } catch (error) {
         if (error instanceof ZodError) {

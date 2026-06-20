@@ -35,15 +35,17 @@ Return ONLY raw JSON with this shape:
 8. **Featured-snippet friendly** — Where useful, include concise definition paragraphs, numbered steps, or comparison tables under relevant H2s.
 
 # Internal linking requirements (mandatory)
-You MUST add **3-6 contextual internal backlinks** to other Cladly blog posts using ONLY slugs from INTERNAL LINK TARGETS in the user message.
+You may add **up to 6 contextual internal backlinks** using ONLY slugs listed in INTERNAL LINK TARGETS in the user message.
 
 Rules:
-- Format: \`[descriptive anchor text](/blog/exact-slug)\` — never bare URLs, never wrong slugs.
+- INTERNAL LINK TARGETS is the complete allowlist of real, existing blog posts. If a slug is not listed, that post does not exist — never link to it.
+- Format: \`[descriptive anchor text](/blog/exact-slug)\` — never bare URLs, never invented slugs, never placeholder slugs.
 - Anchors must describe the destination (e.g. "link-in-bio design tips", not "click here").
-- Spread links across the article: at least one in the first third, one in the middle, one in the later sections.
+- Spread links across the article when you include multiple links.
 - Link only to posts that are genuinely related to the sentence context.
 - Do NOT link to the current post's own slug when revising.
-- Do NOT invent slugs — if no target fits, use fewer links rather than guessing.
+- If INTERNAL LINK TARGETS is empty or has fewer than 3 entries, use fewer links — even zero — rather than inventing targets.
+- Never link to homepage, product pages, or external Cladly URLs disguised as blog links.
 - Prefer linking to posts in the same or adjacent category/tags when relevant.
 
 # Content & format rules
@@ -59,7 +61,9 @@ Rules:
 # Edit mode (when CURRENT POST is provided)
 - Revise per custom instructions; return the complete updated JSON.
 - Keep slug unless instructions explicitly require changing it.
-- Preserve strong SEO structure and working internal links; add or improve backlinks per rules above.
+- **Remove every internal blog link** (\`/blog/...\`) whose slug is NOT in INTERNAL LINK TARGETS — convert those to plain text (keep the anchor words, drop the link).
+- Replace removed dead links with valid ones from INTERNAL LINK TARGETS only when contextually appropriate; never invent slugs.
+- Preserve strong SEO structure; add or improve valid backlinks per rules above.
 - Improve meta description and headings if they are weak; do not drastically shorten unless asked.
 
 ${JSON_OUTPUT_FOOTER}`;
@@ -81,11 +85,12 @@ export function buildBlogGenerationUserMessage(input: {
   };
 }) {
   const linkSection = [
-    "## INTERNAL LINK TARGETS (backlink ONLY to these slugs)",
+    "## INTERNAL LINK TARGETS (ONLY these slugs exist — backlink to these and nothing else)",
     "Each line: slug :: title :: category :: tags",
-    input.linkTargets || "(none available)",
+    input.linkTargets || "(none — do not add any /blog/ internal links)",
     "",
-    "Use format [anchor text](/blog/slug) in content. Minimum 3 links when targets exist.",
+    "Use format [anchor text](/blog/slug) in content. Add 3-6 links only when enough targets exist.",
+    "Never guess or invent a slug. Never link to a slug not listed above.",
   ].join("\n");
 
   if (input.existingPost) {
@@ -127,7 +132,8 @@ export function buildBlogGenerationUserMessage(input: {
       "## TASK CHECKLIST",
       "- Apply custom instructions while preserving what already works.",
       "- Strengthen title, meta description, headings, and keyword coverage.",
-      "- Add or improve 3-6 internal backlinks from INTERNAL LINK TARGETS (never link to current slug).",
+      "- Remove all /blog/ links to slugs not in INTERNAL LINK TARGETS (keep anchor text only).",
+      "- Add or improve internal backlinks using ONLY slugs from INTERNAL LINK TARGETS (never link to current slug).",
       "- Return the full revised post as JSON.",
     );
 
@@ -155,7 +161,8 @@ export function buildBlogGenerationUserMessage(input: {
     "## TASK CHECKLIST",
     "- Write for search intent with primary + semantic keywords woven naturally.",
     "- Meta description 150-160 chars with keyword + benefit + CTA.",
-    "- Include 3-6 contextual internal backlinks from INTERNAL LINK TARGETS only.",
+    "- Add up to 6 contextual internal backlinks using ONLY slugs from INTERNAL LINK TARGETS.",
+    "- If no INTERNAL LINK TARGETS are listed, include zero /blog/ internal links.",
     "- Pick the best existing category and 4-6 tags from the corpus.",
     "- Return the JSON object only.",
   );

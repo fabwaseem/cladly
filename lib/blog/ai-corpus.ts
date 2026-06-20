@@ -24,7 +24,7 @@ const STYLE_RULES = [
   "voice:clear,confident,actionable;audience=creators,freelancers,small-business",
   "format:gfm-md;components:none;no-jsx;no-BlogCta",
   "structure:h2=sections,h3=subsections;intro=search-intent-first-paragraph",
-  "links:internal=3-6/backlink-corpus;format=[anchor](/blog/slug);anchors=descriptive",
+  "links:internal=0-6/allowlist-only;format=[anchor](/blog/slug);never-invent-slugs",
   "length:1400-2400w;desc:150-160c-with-cta;author:Cladly Team",
   "seo:primary-kw-in-title+h2+first-100w;semantic-related-terms;no-keyword-stuffing",
 ] as const;
@@ -99,13 +99,17 @@ export function serializeCorpusToEmbeddingLines(corpus: BlogCorpusSnapshot) {
   return lines.join("\n");
 }
 
-/** Compact index of posts the model may backlink to (slug is authoritative). */
+/** Compact index of existing posts the model may backlink to (slug is authoritative). */
 export function buildInternalLinkTargets(
   posts: CompactBlogPostRecord[],
   excludeSlug?: string,
 ) {
-  return posts
-    .filter((post) => post.slug !== excludeSlug)
+  const eligible = posts.filter((post) => post.slug !== excludeSlug);
+  if (eligible.length === 0) {
+    return "";
+  }
+
+  return eligible
     .map(
       (post) =>
         `${post.slug} :: ${post.title} :: ${post.category} :: ${post.tags.slice(0, 4).join(", ") || "general"}`,

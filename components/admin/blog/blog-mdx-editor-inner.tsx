@@ -96,7 +96,7 @@ export function BlogMdxEditorInner({
   return (
     <div
       className={cn(
-        "cladly-mdx-editor overflow-hidden rounded-clad-md border border-clad-border bg-clad-surface",
+        "cladly-mdx-editor flex max-h-[min(70vh,720px)] flex-col overflow-hidden rounded-clad-md border border-clad-border bg-clad-surface",
         themeClass,
       )}
     >
@@ -105,7 +105,7 @@ export function BlogMdxEditorInner({
         onChange={onChange}
         plugins={plugins}
         className="cladly-mdx-editor-root"
-        contentEditableClassName="cladly-mdx-editor-content min-h-[480px] px-4 py-3 text-clad-ink"
+        contentEditableClassName="cladly-mdx-editor-content min-h-[320px] px-4 py-3 text-clad-ink"
       />
     </div>
   );
