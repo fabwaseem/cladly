@@ -19,6 +19,7 @@ import type {
 import { calculateReadingTime } from "@/lib/blog/reading-time";
 import { blogPostInclude } from "@/lib/blog/serialize";
 import { slugifyCategory, slugifyTag } from "@/lib/blog/utils";
+import { cleanupRemovedBlogImages, deleteBlogImagesFromContent } from "@/lib/cloudinary/cleanup-blog-images";
 import { prisma } from "@/lib/prisma";
 
 export type ListAdminBlogPostsParams = {
@@ -247,6 +248,14 @@ export async function updateAdminBlogPost(
   });
 
   await syncPostTags(id, input.tagIds);
+
+  await cleanupRemovedBlogImages({
+    previousContent: existing.content,
+    nextContent: input.content,
+    previousOgImage: existing.ogImage,
+    nextOgImage: input.ogImage ?? null,
+  });
+
   revalidateBlogPaths(input.slug);
   if (existing.slug !== input.slug) {
     revalidateBlogPaths(existing.slug);
@@ -261,6 +270,7 @@ export async function deleteAdminBlogPost(id: string): Promise<void> {
   const post = await prisma.blogPost.findUnique({ where: { id } });
   if (!post) throw new Error("Post not found.");
 
+  await deleteBlogImagesFromContent(post.content, post.ogImage);
   await prisma.blogPost.delete({ where: { id } });
   revalidateBlogPaths(post.slug);
 }

@@ -1,5 +1,6 @@
 import { compileMDX } from "next-mdx-remote/rsc";
 import rehypeSlug from "rehype-slug";
+import remarkGfm from "remark-gfm";
 
 import { getMdxComponents } from "@/components/blog/mdx-components";
 import { rehypeInternalLinks } from "@/lib/blog/rehype-internal-links";
@@ -15,6 +16,7 @@ export async function compileBlogPost(post: BlogPost): Promise<CompiledBlogPost>
     options: {
       parseFrontmatter: false,
       mdxOptions: {
+        remarkPlugins: [remarkGfm],
         rehypePlugins: [rehypeSlug, rehypeInternalLinks],
       },
     },

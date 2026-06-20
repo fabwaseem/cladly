@@ -1,13 +1,11 @@
 import type { MDXComponents } from "mdx/types";
 
-import { BlogCta } from "@/components/blog/blog-cta";
 import { BlogProse } from "@/components/blog/prose";
 import { cn } from "@/lib/utils";
 
 export function getMdxComponents(): MDXComponents {
   return {
     wrapper: ({ children }) => <BlogProse>{children}</BlogProse>,
-    BlogCta,
     table: ({ className, ...props }) => (
       <div className="my-6 overflow-x-auto rounded-clad-md border border-clad-border">
         <table
@@ -39,6 +37,19 @@ export function getMdxComponents(): MDXComponents {
         href={href}
         className={cn(
           "font-medium text-clad-accent underline decoration-clad-accent/30 underline-offset-2 transition-colors hover:decoration-clad-accent",
+          className,
+        )}
+        {...props}
+      />
+    ),
+    img: ({ className, src, alt, ...props }) => (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={src}
+        alt={alt ?? ""}
+        loading="lazy"
+        className={cn(
+          "my-6 w-full rounded-clad-md border border-clad-border",
           className,
         )}
         {...props}

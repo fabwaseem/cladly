@@ -1,0 +1,29 @@
+.cladly-mdx-editor-root {
+  --accentSolid: var(--clad-accent);
+  --accentSolidHover: var(--clad-accent-hover);
+  --baseTextContrast: var(--clad-ink);
+  --baseText: var(--clad-ink-muted);
+  --baseBg: var(--clad-surface);
+  --baseBgSubtle: var(--clad-surface-2);
+  --baseBorder: var(--clad-border);
+  --baseBorderHover: var(--clad-border-strong);
+}
+
+.cladly-mdx-editor-root .mdxeditor-toolbar {
+  border-bottom: 1px solid var(--clad-border);
+  background: var(--clad-surface-2);
+}
+
+.cladly-mdx-editor-content {
+  font-family: inherit;
+}
+
+.cladly-mdx-editor-content img {
+  max-width: 100%;
+  border-radius: 0.5rem;
+}
+
+.cladly-mdx-editor-content pre {
+  border-radius: 0.5rem;
+  background: var(--clad-surface-2);
+}

@@ -50,6 +50,53 @@ export function signUpload({ publicId }: SignUploadParams) {
   };
 }
 
+export type CloudinaryUploadResult = {
+  public_id: string;
+  secure_url: string;
+  url: string;
+  width?: number;
+  height?: number;
+  bytes?: number;
+  format?: string;
+};
+
+export async function uploadImageBuffer(
+  buffer: Buffer,
+  options: { folder: string; publicId: string },
+): Promise<CloudinaryUploadResult> {
+  ensureConfigured();
+
+  return new Promise((resolve, reject) => {
+    const upload = cloudinary.uploader.upload_stream(
+      {
+        folder: options.folder,
+        public_id: options.publicId,
+        resource_type: "image",
+        overwrite: false,
+        invalidate: true,
+      },
+      (error, result) => {
+        if (error || !result) {
+          reject(error ?? new Error("Cloudinary upload failed"));
+          return;
+        }
+
+        resolve({
+          public_id: result.public_id,
+          secure_url: result.secure_url,
+          url: result.url,
+          width: result.width,
+          height: result.height,
+          bytes: result.bytes,
+          format: result.format,
+        });
+      },
+    );
+
+    upload.end(buffer);
+  });
+}
+
 export async function destroyImage(publicId: string) {
   ensureConfigured();
 

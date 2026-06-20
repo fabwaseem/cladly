@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
+import { BlogMdxEditor } from "@/components/admin/blog/blog-mdx-editor";
 import { BlogTaxonomyPicker } from "@/components/admin/blog/blog-taxonomy-picker";
+import { useBlogImageUploads } from "@/components/admin/blog/use-blog-image-uploads";
 import type { AdminBlogDetail } from "@/lib/admin/blog-types";
 import { slugifyCategory } from "@/lib/blog/utils";
 import {
@@ -66,6 +68,24 @@ export function BlogPostFormView({ post }: BlogPostFormViewProps) {
   const [ogImage, setOgImage] = useState(post?.ogImage ?? defaultValues.ogImage);
   const [slugTouched, setSlugTouched] = useState(isEditing);
 
+  const { createUploadHandler, cleanupAfterSave, cleanupOnCancel } =
+    useBlogImageUploads(post?.content ?? "", post?.ogImage);
+  const uploadImage = useCallback(
+    (file: File) => createUploadHandler(slug)(file),
+    [createUploadHandler, slug],
+  );
+
+  const contentRef = useRef(content);
+  const ogImageRef = useRef(ogImage);
+  contentRef.current = content;
+  ogImageRef.current = ogImage;
+
+  useEffect(() => {
+    return () => {
+      void cleanupOnCancel(contentRef.current, ogImageRef.current || null);
+    };
+  }, [cleanupOnCancel]);
+
   useEffect(() => {
     if (!slugTouched && title) {
       setSlug(slugifyCategory(title));
@@ -99,6 +119,8 @@ export function BlogPostFormView({ post }: BlogPostFormViewProps) {
       const saved = isEditing
         ? await updateMutation.mutateAsync(payload)
         : await createMutation.mutateAsync(payload);
+
+      await cleanupAfterSave(payload.content, payload.ogImage);
 
       toast.success(isEditing ? "Post updated." : "Post created.");
 
@@ -241,12 +263,11 @@ export function BlogPostFormView({ post }: BlogPostFormViewProps) {
         <label className="text-sm font-medium text-clad-ink" htmlFor="blog-content">
           MDX content
         </label>
-        <textarea
-          id="blog-content"
+        <BlogMdxEditor
+          key={post?.id ?? "new"}
           value={content}
-          onChange={(event) => setContent(event.target.value)}
-          rows={24}
-          className="w-full rounded-clad-md border border-clad-border bg-clad-surface px-4 py-3 font-mono text-sm text-clad-ink focus:border-clad-accent focus:outline-none focus:ring-2 focus:ring-clad-accent/20"
+          onChange={setContent}
+          onUploadImage={uploadImage}
         />
       </div>
 
