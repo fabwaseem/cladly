@@ -226,7 +226,7 @@ export function BlogGenerateModal({
                 placeholder={
                   isRevision
                     ? "e.g. Expand the Instagram section and add a comparison table"
-                    : "e.g. How musicians should structure their link-in-bio"
+                    : "e.g. How to make your bio link stand out when you're starting from zero"
                 }
                 className="flex h-12 w-full rounded-clad-md border border-clad-border-strong bg-clad-surface px-4 text-sm text-clad-ink transition-colors placeholder:text-clad-ink-muted focus-visible:border-clad-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clad-accent/15"
               />

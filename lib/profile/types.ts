@@ -8,8 +8,8 @@ export const PROFILE_TYPE_LABELS: Record<ProfileType, string> = {
 };
 
 export const PROFILE_TYPE_DESCRIPTIONS: Record<ProfileType, string> = {
-  personal: "For creators, freelancers, and individuals",
-  business: "For brands, teams, and companies",
+  personal: "For you — your page, your links, your audience",
+  business: "For brands, teams, and organizations",
 };
 
 export function isProfileType(value: string): value is ProfileType {

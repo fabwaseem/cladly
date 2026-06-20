@@ -8,7 +8,7 @@ type BusinessBrandPatch = {
 /** SEO & bio copy layered onto each skin demo — display name is derived from skin meta. */
 export const BUSINESS_BRAND: Record<string, BusinessBrandPatch> = {
   cladly: {
-    bio: "Beautiful link-in-bio pages with profession-tailored skins, rich blocks, and analytics — built for creators, clinics, studios, and brands.",
+    bio: "Beautiful link-in-bio pages with profession-tailored skins, rich blocks, and analytics — Cladly is for everyone.",
     seoTitle: "Cladly — Link-in-bio platform & skin gallery",
     seoDescription:
       "Explore live Cladly demo pages: tailored skins, rich blocks, and analytics for every profession.",
@@ -79,7 +79,7 @@ export const BUSINESS_BRAND: Record<string, BusinessBrandPatch> = {
     seoKeywords: "chalk skin, education, cladly demo, link in bio",
   },
   stage: {
-    bio: "Live demo of the Stage skin — streamer-grade neon, hype banners, and oversized CTAs for creators.",
+    bio: "Live demo of the Stage skin — streamer-grade neon, hype banners, and oversized CTAs.",
     seoTitle: "Stage Skin — Cladly demo page",
     seoDescription:
       "Preview the Stage skin on Cladly with live banners, stats, video, and merch links.",

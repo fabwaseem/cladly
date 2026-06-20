@@ -52,7 +52,7 @@ export function Testimonials() {
       <Container>
         <FadeIn className="mx-auto mb-14 max-w-2xl text-center">
           <p className="font-mono text-xs uppercase tracking-widest text-clad-copper">
-            05 — Trusted by creators
+            05 — Trusted by people building online
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-clad-ink md:text-4xl">
             People who stopped settling for a generic bio link.

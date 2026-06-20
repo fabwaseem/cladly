@@ -46,13 +46,13 @@ const CLADLY_RAW: Omit<DemoProfileSpec, "profileType" | "seoKeywords"> & {
   username: "cladly",
   skinId: DEFAULT_SKIN_ID,
   displayName: "Cladly",
-  bio: "Beautiful link-in-bio pages with profession-tailored skins, rich blocks, and analytics — built for creators, clinics, studios, and everyone in between.",
+  bio: "Beautiful link-in-bio pages with profession-tailored skins, rich blocks, and analytics — Cladly is for everyone.",
   profession: "entrepreneur",
   accentColor: "#5B4FE8",
   fontId: "syne",
   seoTitle: "Cladly — Link-in-bio pages with skins for every profession",
   seoDescription:
-    "Explore Cladly demo pages: tailored skins, rich blocks, and analytics for creators, doctors, architects, and more.",
+    "Explore Cladly demo pages: tailored skins, rich blocks, and analytics — for anyone who wants one link that works everywhere.",
   themeColor: "#5B4FE8",
   blocks: [
     b("banner", {

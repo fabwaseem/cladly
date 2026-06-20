@@ -90,8 +90,8 @@ export function BlogIndex({
           Link in bio tips & guides
         </h1>
         <p className="mt-4 text-base leading-relaxed text-clad-ink-muted">
-          Comparisons, tutorials, and growth strategies for creators,
-          freelancers, and professionals building their audience online.
+          Comparisons, tutorials, and growth strategies for anyone who wants to
+          get discovered and grow online.
         </p>
       </header>
 

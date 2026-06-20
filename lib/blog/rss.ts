@@ -10,7 +10,7 @@ export async function buildBlogRssFeed(): Promise<string> {
   const feed = new Feed({
     title: "Cladly Blog",
     description:
-      "Link in bio tips, tool comparisons, and audience growth guides for creators and freelancers.",
+      "Link in bio tips, tool comparisons, and audience growth guides for everyone building online.",
     id: `${siteConfig.url}/blog`,
     link: `${siteConfig.url}/blog`,
     language: "en",

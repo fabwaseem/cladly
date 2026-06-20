@@ -10,7 +10,7 @@ export async function GET() {
     (
       <BlogIndexOgContent
         title="Link in Bio Tips & Guides"
-        description="Expert guides on link-in-bio tools, Instagram bio links, audience growth, and conversion tips for creators and freelancers."
+        description="Expert guides on link-in-bio tools, Instagram bio links, audience growth, and conversion tips for anyone building their presence online."
       />
     ),
     {

@@ -52,7 +52,7 @@ export function buildBlogPostMetadata(post: BlogPostMeta): Metadata {
 export function buildBlogIndexMetadata(): Metadata {
   const title = "Cladly Blog | Link in Bio Tips & Guides";
   const description =
-    "Expert guides on link-in-bio tools, Instagram bio links, audience growth, and conversion tips for creators and freelancers.";
+    "Expert guides on link-in-bio tools, Instagram bio links, audience growth, and conversion tips for anyone building their presence online.";
   const ogImage = absoluteUrl(getBlogIndexOgImagePath());
 
   return {
@@ -162,7 +162,7 @@ export function buildBlogCategoryMetadata(
   categorySlug: string,
 ): Metadata {
   const title = `${categoryName} | Cladly Blog`;
-  const description = `Browse ${categoryName.toLowerCase()} articles on link-in-bio tools, Instagram growth, and creator marketing from the Cladly Blog.`;
+  const description = `Browse ${categoryName.toLowerCase()} articles on link-in-bio tools, social growth, and getting discovered online from the Cladly Blog.`;
   const ogImage = absoluteUrl(getBlogIndexOgImagePath());
 
   return {

@@ -24,7 +24,7 @@
 
 ### Elevator pitch
 
-Cladly brings all your social profiles, content, and important links together in one beautiful page. Make it easier for people to discover, follow, and connect with you — wherever they find you online. Built for creators and professionals who want to own their audience beyond any single platform.
+Cladly brings all your social profiles, content, and important links together in one beautiful page. Make it easier for people to discover, follow, and connect with you — wherever they find you online. **Cladly is for everyone** — whether you want to go viral, grow a side project, or simply own one link that works everywhere.
 
 ### Brand metaphor
 
@@ -51,16 +51,21 @@ Users **grow from one link** — a hub that looks as good as their content and w
 
 ### Positioning statement
 
-For **creators and professionals** who promote themselves across social media, **Cladly** is the link-in-bio platform that helps them **grow their presence and own their audience** — unlike Linktree and Beacons, which give everyone the same generic list.
+For **anyone** who wants to grow online and own their audience, **Cladly** is the link-in-bio platform that helps them **get discovered and look credible** — unlike Linktree and Beacons, which give everyone the same generic list.
 
 ### Audience
 
-| Primary                  | Skin     | Pain                                      |
-| ------------------------ | -------- | ----------------------------------------- |
-| Content creators         | Encore   | Audience scattered across platforms       |
-| Freelance designers      | Atelier  | Portfolio buried in a generic link list   |
-| Indie developers         | Terminal | No single hub for socials + work          |
-| Consultants & freelancers | Base     | One link for email, LinkedIn, and bios    |
+**Cladly is for everyone.** No single “type” of user — students, hobbyists, professionals, brands, and people chasing their first million followers all share the same product.
+
+Skins let you *look* the part. Examples:
+
+| Who might use it | Skin     | Why it fits                               |
+| ---------------- | -------- | ----------------------------------------- |
+| Anyone starting out | Base     | Clean default for any link-in-bio          |
+| People going viral  | Stage    | Bold CTAs and drop-ready layout            |
+| Portfolio showcase  | Atelier  | Editorial, gallery-grade presentation      |
+| Tech & projects     | Terminal | Dev-friendly monospace aesthetic           |
+| Booking & trust     | Rounds   | Calm, professional, appointment-ready      |
 
 ### Message pillars
 

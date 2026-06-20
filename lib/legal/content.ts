@@ -117,7 +117,7 @@ export const privacyPolicySections: LegalSection[] = [
     title: "1. Overview",
     paragraphs: [
       `This Privacy Policy explains how ${companyName} ("we", "us") collects, uses, and shares information when you use ${productName} (${websiteUrl}).`,
-      "We build tools for creators and professionals to publish link-in-bio pages. We only collect information needed to run the Service, improve it, and support paying customers.",
+      "We build tools for anyone to publish link-in-bio pages and grow online. We only collect information needed to run the Service, improve it, and support paying customers.",
     ],
   },
   {

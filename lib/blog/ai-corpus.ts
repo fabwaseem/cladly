@@ -21,7 +21,7 @@ export type BlogCorpusSnapshot = {
 };
 
 const STYLE_RULES = [
-  "voice:clear,confident,actionable;audience=creators,freelancers,small-business",
+  "voice:clear,confident,actionable;audience=everyone;presence=link-in-bio,growth,discovery",
   "format:gfm-md;components:none;no-jsx;no-BlogCta",
   "structure:h2=sections,h3=subsections;intro=search-intent-first-paragraph",
   "links:internal=0-6/allowlist-only;format=[anchor](/blog/slug);never-invent-slugs",

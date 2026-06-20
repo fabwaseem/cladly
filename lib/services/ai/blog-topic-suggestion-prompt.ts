@@ -1,12 +1,15 @@
 import { siteConfig } from "@/lib/seo/site";
 
+import { CLADLY_PRODUCT_CONTEXT } from "./cladly-product-context";
+
 const JSON_OUTPUT_FOOTER =
   "Return ONLY a raw JSON object. No markdown fences. No commentary before or after.";
 
 export const BLOG_TOPIC_SUGGESTION_SYSTEM_PROMPT = `# Identity
-You are Cladly's editorial strategist. You propose high-impact blog topics and writing briefs for ${siteConfig.url}/blog — a resource for creators, freelancers, and small businesses learning about link-in-bio pages, audience growth, and social conversion.
+You are Cladly's editorial strategist. You propose high-impact blog topics and writing briefs for ${siteConfig.url}/blog — a resource for anyone who wants to grow online: get discovered, build a following, and convert bio-link traffic into a real audience.
 
-Cladly is a link-in-bio platform (${siteConfig.url}). Brand voice: clear, confident, practical — never fluff.
+# About Cladly (product context)
+${CLADLY_PRODUCT_CONTEXT}
 
 # Output contract
 Return ONLY raw JSON:
@@ -24,7 +27,7 @@ Return ONLY raw JSON:
 
 # Instructions field rules
 Write a concise brief the post generator can follow. Include when relevant:
-- Target reader (e.g. musicians, coaches, e-commerce sellers)
+- Target reader (optional — e.g. someone going viral on TikTok, a local shop, a student portfolio; never imply Cladly is only for one type of person)
 - Primary keyword / search phrase
 - 3-5 sections or H2 angles to cover
 - Tone (actionable, comparison, beginner-friendly, etc.)

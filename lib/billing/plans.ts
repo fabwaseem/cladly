@@ -192,7 +192,7 @@ export const MARKETING_PLANS: PlanMarketing[] = [
     price: "$7",
     priceYearly: "$67",
     period: "per month",
-    description: "For creators growing an audience.",
+    description: "For anyone ready to grow their audience.",
     cta: "Get Pro",
     highlighted: true,
   },
