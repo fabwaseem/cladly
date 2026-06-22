@@ -6,16 +6,19 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { AuthAlert } from "@/components/auth/auth-alert";
 import { AuthDivider } from "@/components/auth/auth-divider";
 import { FormField } from "@/components/auth/form-field";
 import { GoogleButton } from "@/components/auth/google-button";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/landing/cinematic/ui/primitives";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
 import { restrictionRedirectPath } from "@/lib/auth/restriction-messages";
 import { safeCallbackUrl } from "@/lib/safe-redirect";
 import { loginSchema, type LoginInput } from "@/lib/validations/auth";
+
+const inputClassName = "cinema-auth-input";
 
 export function LoginForm() {
   const router = useRouter();
@@ -74,7 +77,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="cinema-auth-form">
       <GoogleButton label="Sign in with Google" callbackURL={callbackUrl} />
 
       <AuthDivider />
@@ -84,6 +87,7 @@ export function LoginForm() {
           type="email"
           autoComplete="email"
           placeholder="you@studio.com"
+          className={inputClassName}
           {...register("email")}
         />
       </FormField>
@@ -92,28 +96,22 @@ export function LoginForm() {
         <PasswordInput
           autoComplete="current-password"
           placeholder="••••••••"
+          className={inputClassName}
           {...register("password")}
         />
       </FormField>
 
-      <div className="flex justify-end">
-        <Link
-          href="/forgot-password"
-          className="text-sm font-medium text-clad-accent hover:underline"
-        >
+      <div className="cinema-auth-form__row">
+        <Link href="/forgot-password" className="cinema-auth-link">
           Forgot password?
         </Link>
       </div>
 
-      {formError ? (
-        <p className="rounded-clad-md border border-clad-error/20 bg-clad-error/5 px-4 py-3 text-sm text-clad-error">
-          {formError}
-        </p>
-      ) : null}
+      {formError ? <AuthAlert variant="error">{formError}</AuthAlert> : null}
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <PillButton type="submit" variant="dark" arrow="right" disabled={isSubmitting} className="w-full">
         {isSubmitting ? "Signing in..." : "Sign in"}
-      </Button>
+      </PillButton>
     </form>
   );
 }

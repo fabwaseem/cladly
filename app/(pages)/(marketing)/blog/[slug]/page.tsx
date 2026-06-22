@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { BlogPost } from "@/components/blog/blog-post";
+import { CinematicBlogPost } from "@/components/landing/cinematic/cinematic-blog-post";
 import { JsonLd } from "@/components/seo/json-ld";
 import { compileBlogPost } from "@/lib/blog/mdx";
 import {
@@ -44,7 +44,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     <>
       <JsonLd data={buildBlogPostingJsonLd(post)} />
       <JsonLd data={buildBlogBreadcrumbJsonLd(post)} />
-      <BlogPost post={compiled} relatedPosts={relatedPosts} />
+      <CinematicBlogPost post={compiled} relatedPosts={relatedPosts}>
+        {compiled.content}
+      </CinematicBlogPost>
     </>
   );
 }

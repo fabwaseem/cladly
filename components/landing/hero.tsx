@@ -6,7 +6,6 @@ import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/lib/seo/site";
 
 const stats = [
-  { value: "10k+", label: "Pages created" },
   { value: "14+", label: "Skins" },
   { value: "∞", label: "Links per page" },
   { value: "<3 min", label: "To publish" },
@@ -75,7 +74,7 @@ export function Hero() {
             {siteConfig.tagline}
           </p>
 
-          <dl className="hero-stagger-item mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-clad-lg border border-clad-border bg-clad-border sm:grid-cols-4">
+          <dl className="hero-stagger-item mx-auto mt-14 grid max-w-3xl grid-cols-1 gap-px overflow-hidden rounded-clad-lg border border-clad-border bg-clad-border sm:grid-cols-3">
             {stats.map((stat) => (
               <div
                 key={stat.label}

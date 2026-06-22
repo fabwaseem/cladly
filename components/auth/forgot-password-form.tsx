@@ -5,14 +5,17 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { AuthAlert } from "@/components/auth/auth-alert";
 import { FormField } from "@/components/auth/form-field";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/landing/cinematic/ui/primitives";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import {
   forgotPasswordSchema,
   type ForgotPasswordInput,
 } from "@/lib/validations/auth";
+
+const inputClassName = "cinema-auth-input";
 
 export function ForgotPasswordForm() {
   const router = useRouter();
@@ -45,31 +48,28 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="cinema-auth-form">
       <FormField label="Email" error={errors.email?.message}>
         <Input
           type="email"
           autoComplete="email"
           placeholder="you@studio.com"
+          className={inputClassName}
           {...register("email")}
         />
       </FormField>
 
       {sent ? (
-        <p className="rounded-clad-md border border-clad-success/20 bg-clad-success/5 px-4 py-3 text-sm text-clad-success">
+        <AuthAlert variant="success">
           If an account exists for that email, a reset code has been sent.
-        </p>
+        </AuthAlert>
       ) : null}
 
-      {formError ? (
-        <p className="rounded-clad-md border border-clad-error/20 bg-clad-error/5 px-4 py-3 text-sm text-clad-error">
-          {formError}
-        </p>
-      ) : null}
+      {formError ? <AuthAlert variant="error">{formError}</AuthAlert> : null}
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <PillButton type="submit" variant="dark" arrow="right" disabled={isSubmitting} className="w-full">
         Send reset code
-      </Button>
+      </PillButton>
     </form>
   );
 }

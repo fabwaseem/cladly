@@ -1,12 +1,11 @@
 "use client";
 
 import { Prohibit } from "@phosphor-icons/react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { AuthCard } from "@/components/auth/auth-card";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/landing/cinematic/ui/primitives";
 
 type RestrictionLookup = {
   restricted: boolean;
@@ -41,33 +40,30 @@ export function AccountBannedCard() {
       footer={
         <>
           Need help?{" "}
-          <a
-            href="mailto:support@cladly.bio"
-            className="font-medium text-clad-accent hover:underline"
-          >
+          <a href="mailto:support@cladly.bio" className="cinema-auth-link">
             Contact support
           </a>
         </>
       }
     >
-      <div className="flex flex-col items-center gap-6 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full border border-clad-error/20 bg-clad-error/5 text-clad-error">
+      <div className="cinema-auth-status">
+        <div className="cinema-auth-status__icon cinema-auth-status__icon--error">
           <Prohibit className="size-7" weight="duotone" />
         </div>
 
         {banReason ? (
-          <p className="text-sm text-clad-ink-muted">
-            Reason: <span className="text-clad-ink">{banReason}</span>
+          <p className="cinema-auth-status__copy">
+            Reason: <span>{banReason}</span>
           </p>
         ) : (
-          <p className="text-sm text-clad-ink-muted">
+          <p className="cinema-auth-status__copy">
             If you believe this is a mistake, contact support.
           </p>
         )}
 
-        <Button asChild className="w-full">
-          <Link href="/login">Back to sign in</Link>
-        </Button>
+        <PillButton href="/login" variant="dark" className="w-full">
+          Back to sign in
+        </PillButton>
       </div>
     </AuthCard>
   );

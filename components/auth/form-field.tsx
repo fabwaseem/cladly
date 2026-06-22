@@ -5,14 +5,17 @@ type FormFieldProps = {
   error?: string;
   children: React.ReactNode;
   className?: string;
+  htmlFor?: string;
 };
 
-export function FormField({ label, error, children, className }: FormFieldProps) {
+export function FormField({ label, error, children, className, htmlFor }: FormFieldProps) {
   return (
-    <div className={cn("space-y-2", className)}>
-      <label className="text-sm font-medium text-clad-ink">{label}</label>
+    <div className={cn("cinema-auth-field", className)}>
+      <label className="cinema-auth-field__label" htmlFor={htmlFor}>
+        {label}
+      </label>
       {children}
-      {error ? <p className="text-xs text-clad-error">{error}</p> : null}
+      {error ? <p className="cinema-auth-field__error">{error}</p> : null}
     </div>
   );
 }

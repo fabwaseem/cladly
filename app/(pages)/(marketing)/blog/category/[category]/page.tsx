@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { CategoryPage } from "@/components/blog/category-page";
+import { CinematicCategoryPage } from "@/components/landing/cinematic/cinematic-category-page";
 import { buildBlogCategoryMetadata } from "@/lib/blog/metadata";
 import { getAllCategories, getPostsByCategory } from "@/lib/blog/posts";
 
@@ -36,5 +36,5 @@ export default async function BlogCategoryPage({ params }: CategoryPageProps) {
 
   const posts = await getPostsByCategory(categorySlug);
 
-  return <CategoryPage categoryName={category.name} posts={posts} />;
+  return <CinematicCategoryPage categoryName={category.name} posts={posts} />;
 }

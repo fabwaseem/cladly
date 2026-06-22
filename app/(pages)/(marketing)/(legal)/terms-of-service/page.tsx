@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { LegalDocument } from "@/components/legal/legal-document";
+import { CinematicLegalDocument } from "@/components/landing/cinematic/cinematic-legal-document";
 import { termsOfServiceSections } from "@/lib/legal/content";
 import { legalConfig } from "@/lib/legal/config";
 import { siteConfig } from "@/lib/seo/site";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function TermsOfServicePage() {
   return (
-    <LegalDocument
+    <CinematicLegalDocument
       title="Terms of Service"
       description={`Please read these terms carefully before using ${legalConfig.productName}. They explain your rights, responsibilities, and how our service works.`}
       sections={termsOfServiceSections}

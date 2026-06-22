@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { LegalDocument } from "@/components/legal/legal-document";
+import { CinematicLegalDocument } from "@/components/landing/cinematic/cinematic-legal-document";
 import { privacyPolicySections } from "@/lib/legal/content";
 import { legalConfig } from "@/lib/legal/config";
 import { siteConfig } from "@/lib/seo/site";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <LegalDocument
+    <CinematicLegalDocument
       title="Privacy Policy"
       description={`This policy describes what data ${legalConfig.productName} collects, why we collect it, and the choices you have.`}
       sections={privacyPolicySections}

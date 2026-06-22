@@ -2,20 +2,28 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { AuthAlert } from "@/components/auth/auth-alert";
 import { AuthDivider } from "@/components/auth/auth-divider";
 import { FormField } from "@/components/auth/form-field";
 import { GoogleButton } from "@/components/auth/google-button";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/landing/cinematic/ui/primitives";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
+import { storePendingUsername } from "@/lib/auth/pending-username";
 import { toast } from "@/lib/toast";
 import { signupSchema, type SignupInput } from "@/lib/validations/auth";
 
-export function SignupForm() {
+const inputClassName = "cinema-auth-input";
+
+type SignupFormProps = {
+  defaultUsername?: string;
+};
+
+export function SignupForm({ defaultUsername = "" }: SignupFormProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -25,7 +33,17 @@ export function SignupForm() {
     formState: { errors, isSubmitting },
   } = useForm<SignupInput>({
     resolver: zodResolver(signupSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
   });
+
+  useEffect(() => {
+    storePendingUsername(defaultUsername);
+  }, [defaultUsername]);
 
   async function onSubmit(values: SignupInput) {
     setFormError(null);
@@ -94,7 +112,7 @@ export function SignupForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="cinema-auth-form">
       <GoogleButton label="Sign up with Google" />
 
       <AuthDivider />
@@ -104,6 +122,7 @@ export function SignupForm() {
           type="text"
           autoComplete="name"
           placeholder="Alex Rivera"
+          className={inputClassName}
           {...register("name")}
         />
       </FormField>
@@ -113,6 +132,7 @@ export function SignupForm() {
           type="email"
           autoComplete="email"
           placeholder="you@studio.com"
+          className={inputClassName}
           {...register("email")}
         />
       </FormField>
@@ -122,6 +142,7 @@ export function SignupForm() {
           autoComplete="new-password"
           placeholder="At least 8 characters"
           showStrength
+          className={inputClassName}
           {...register("password")}
         />
       </FormField>
@@ -130,19 +151,16 @@ export function SignupForm() {
         <PasswordInput
           autoComplete="new-password"
           placeholder="Repeat your password"
+          className={inputClassName}
           {...register("confirmPassword")}
         />
       </FormField>
 
-      {formError ? (
-        <p className="rounded-clad-md border border-clad-error/20 bg-clad-error/5 px-4 py-3 text-sm text-clad-error">
-          {formError}
-        </p>
-      ) : null}
+      {formError ? <AuthAlert variant="error">{formError}</AuthAlert> : null}
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <PillButton type="submit" variant="dark" arrow="right" disabled={isSubmitting} className="w-full">
         {isSubmitting ? "Creating account..." : "Create account"}
-      </Button>
+      </PillButton>
     </form>
   );
 }

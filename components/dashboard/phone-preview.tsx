@@ -146,7 +146,8 @@ export function PhonePreview({ profile, className }: PhonePreviewProps) {
           {/* live page — rendered at 390px then scaled to fit the bezel */}
           <div
             ref={screenRef}
-            className="phone-preview-screen h-full overflow-y-auto overflow-x-hidden scrollbar-none"
+            data-lenis-prevent
+            className="phone-preview-screen h-full overflow-y-auto overflow-x-hidden overscroll-y-contain scrollbar-none"
           >
             <div
               className={cn(

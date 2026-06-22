@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { AuthCard } from "@/components/auth/auth-card";
+import { AuthLink } from "@/components/auth/auth-link";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 
 export const metadata: Metadata = {
@@ -16,10 +16,7 @@ export default function ForgotPasswordPage() {
       description="We'll send a one-time code to reset your password."
       footer={
         <>
-          Remembered it?{" "}
-          <Link href="/login" className="font-medium text-clad-accent hover:underline">
-            Back to sign in
-          </Link>
+          Remembered it? <AuthLink href="/login">Back to sign in</AuthLink>
         </>
       }
     >

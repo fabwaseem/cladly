@@ -1,5 +1,4 @@
-import { ScrollToTop } from "@/components/common/scroll-to-top";
-import { MarketingShell } from "@/components/landing/marketing-shell";
+import { MarketingLayoutWrapper } from "@/components/landing/marketing-layout-wrapper";
 import { isBillingEnabled } from "@/lib/billing/config";
 
 export default function MarketingLayout({
@@ -8,9 +7,8 @@ export default function MarketingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <MarketingShell showPricing={isBillingEnabled()}>
+    <MarketingLayoutWrapper showPricing={isBillingEnabled()}>
       {children}
-      <ScrollToTop />
-    </MarketingShell>
+    </MarketingLayoutWrapper>
   );
 }

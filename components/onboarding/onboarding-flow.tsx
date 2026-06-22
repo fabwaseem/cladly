@@ -7,8 +7,8 @@ import {
   CircleNotch,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { Logo } from "@/components/common/logo";
 import {
@@ -31,6 +31,12 @@ import { type ProfileType } from "@/lib/profile/types";
 import { toast } from "@/lib/toast";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import {
+  clearStoredPendingUsername,
+  readStoredPendingUsername,
+  readUsernameParam,
+  storePendingUsername,
+} from "@/lib/auth/pending-username";
 import { createProfileSchema, usernameSchema } from "@/lib/validations/profile";
 
 type Step = 0 | 1 | 2 | 3 | 4;
@@ -58,6 +64,7 @@ export function OnboardingFlow({
   showPricingStep: boolean;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const createProfile = useCreateProfile();
   const { openCheckout } = usePaddle();
 
@@ -76,6 +83,16 @@ export function OnboardingFlow({
   const [billingInterval, setBillingInterval] =
     useState<BillingInterval>("monthly");
   const [pagePolished, setPagePolished] = useState(false);
+
+  useEffect(() => {
+    const fromUrl = readUsernameParam(searchParams);
+    const fromStorage = readStoredPendingUsername();
+    const initial = fromUrl || fromStorage || "";
+
+    if (initial) {
+      setUsername(initial);
+    }
+  }, [searchParams]);
 
   const stepLabels = showPricingStep ? stepsWithPricing : stepsWithoutPricing;
 
@@ -121,6 +138,7 @@ export function OnboardingFlow({
         return;
       }
       setUsername(parsed.data);
+      storePendingUsername(parsed.data);
       setStep(1);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not check username");
@@ -151,6 +169,7 @@ export function OnboardingFlow({
       if (result.profile) {
         setProfileId(result.profile.id);
         setBaseSkinId(result.profile.baseSkinId);
+        clearStoredPendingUsername();
       }
       toast.success("Your page is ready");
       setStep(showPricingStep ? 2 : polishStep());

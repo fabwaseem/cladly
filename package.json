@@ -50,6 +50,7 @@
     "feed": "^5.2.1",
     "fuse.js": "^7.4.2",
     "gray-matter": "^4.0.3",
+    "lenis": "^1.3.23",
     "motion": "^12.40.0",
     "next": "16.2.9",
     "next-mdx-remote": "^6.0.0",

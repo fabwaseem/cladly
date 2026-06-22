@@ -5,8 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { AuthAlert } from "@/components/auth/auth-alert";
 import { FormField } from "@/components/auth/form-field";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/landing/cinematic/ui/primitives";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
@@ -14,6 +15,8 @@ import {
   resetPasswordSchema,
   type ResetPasswordInput,
 } from "@/lib/validations/auth";
+
+const inputClassName = "cinema-auth-input";
 
 export function ResetPasswordForm() {
   const router = useRouter();
@@ -71,12 +74,13 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="cinema-auth-form">
       <FormField label="Email" error={errors.email?.message}>
         <Input
           type="email"
           autoComplete="email"
           placeholder="you@studio.com"
+          className={inputClassName}
           {...register("email")}
         />
       </FormField>
@@ -87,7 +91,7 @@ export function ResetPasswordForm() {
           autoComplete="one-time-code"
           placeholder="6-digit code"
           maxLength={6}
-          className="text-center font-mono text-lg tracking-[0.35em]"
+          className={`${inputClassName} cinema-auth-input--otp`}
           {...register("otp")}
         />
       </FormField>
@@ -97,6 +101,7 @@ export function ResetPasswordForm() {
           autoComplete="new-password"
           placeholder="At least 8 characters"
           showStrength
+          className={inputClassName}
           {...register("password")}
         />
       </FormField>
@@ -105,23 +110,20 @@ export function ResetPasswordForm() {
         <PasswordInput
           autoComplete="new-password"
           placeholder="Repeat your password"
+          className={inputClassName}
           {...register("confirmPassword")}
         />
       </FormField>
 
-      {formError ? (
-        <p className="rounded-clad-md border border-clad-error/20 bg-clad-error/5 px-4 py-3 text-sm text-clad-error">
-          {formError}
-        </p>
-      ) : null}
+      {formError ? <AuthAlert variant="error">{formError}</AuthAlert> : null}
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <PillButton type="submit" variant="dark" arrow="right" disabled={isSubmitting} className="w-full">
         {isSubmitting ? "Updating password..." : "Reset password"}
-      </Button>
+      </PillButton>
 
-      <Button type="button" variant="ghost" className="w-full" onClick={handleResend}>
+      <button type="button" className="cinema-auth-secondary-btn" onClick={handleResend}>
         Resend reset code
-      </Button>
+      </button>
     </form>
   );
 }

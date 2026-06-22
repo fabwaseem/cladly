@@ -1,4 +1,4 @@
-import { BlogIndex } from "@/components/blog/blog-index";
+import { CinematicBlogIndex } from "@/components/landing/cinematic/cinematic-blog-index";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildBlogIndexJsonLd } from "@/lib/blog/metadata";
 import {
@@ -30,7 +30,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
       {jsonLd.map((schema) => (
         <JsonLd key={schema["@type"] as string} data={schema} />
       ))}
-      <BlogIndex
+      <CinematicBlogIndex
         posts={posts}
         allPosts={allPosts}
         featuredPosts={featuredPosts}

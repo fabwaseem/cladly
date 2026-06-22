@@ -5,11 +5,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { AuthAlert } from "@/components/auth/auth-alert";
 import { FormField } from "@/components/auth/form-field";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/landing/cinematic/ui/primitives";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { verifyEmailSchema, type VerifyEmailInput } from "@/lib/validations/auth";
+
+const inputClassName = "cinema-auth-input";
 
 export function VerifyEmailForm() {
   const router = useRouter();
@@ -45,7 +48,7 @@ export function VerifyEmailForm() {
       return;
     }
 
-    router.push("/dashboard");
+    router.push("/onboarding");
     router.refresh();
   }
 
@@ -73,14 +76,15 @@ export function VerifyEmailForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="cinema-auth-form">
       <FormField label="Email" error={errors.email?.message}>
         <Input
           type="email"
           autoComplete="email"
           placeholder="you@studio.com"
+          className={inputClassName}
+          disabled
           {...register("email")}
-          disabled={true}
         />
       </FormField>
 
@@ -90,30 +94,24 @@ export function VerifyEmailForm() {
           autoComplete="one-time-code"
           placeholder="6-digit code"
           maxLength={6}
-          className="text-center font-mono text-lg tracking-[0.35em]"
+          className={`${inputClassName} cinema-auth-input--otp`}
           {...register("otp")}
         />
       </FormField>
 
-      {formError ? (
-        <p className="rounded-clad-md border border-clad-error/20 bg-clad-error/5 px-4 py-3 text-sm text-clad-error">
-          {formError}
-        </p>
-      ) : null}
+      {formError ? <AuthAlert variant="error">{formError}</AuthAlert> : null}
 
       {resent ? (
-        <p className="rounded-clad-md border border-clad-success/20 bg-clad-success/5 px-4 py-3 text-sm text-clad-success">
-          A new verification code has been sent.
-        </p>
+        <AuthAlert variant="success">A new verification code has been sent.</AuthAlert>
       ) : null}
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <PillButton type="submit" variant="dark" arrow="right" disabled={isSubmitting} className="w-full">
         {isSubmitting ? "Verifying..." : "Verify email"}
-      </Button>
+      </PillButton>
 
-      <Button type="button" variant="ghost" className="w-full" onClick={handleResend}>
+      <button type="button" className="cinema-auth-secondary-btn" onClick={handleResend}>
         Resend code
-      </Button>
+      </button>
     </form>
   );
 }

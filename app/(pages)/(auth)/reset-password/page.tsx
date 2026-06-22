@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { AuthCard } from "@/components/auth/auth-card";
+import { AuthLink } from "@/components/auth/auth-link";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 
 export const metadata: Metadata = {
@@ -17,13 +17,7 @@ export default function ResetPasswordPage() {
       description="Enter the code from your email and choose a new password."
       footer={
         <>
-          Need a new code?{" "}
-          <Link
-            href="/forgot-password"
-            className="font-medium text-clad-accent hover:underline"
-          >
-            Request again
-          </Link>
+          Need a new code? <AuthLink href="/forgot-password">Request again</AuthLink>
         </>
       }
     >

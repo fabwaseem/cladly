@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
+import { AuthAlert } from "@/components/auth/auth-alert";
 import { AuthCard } from "@/components/auth/auth-card";
+import { AuthLink } from "@/components/auth/auth-link";
 import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata: Metadata = {
@@ -22,21 +23,18 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <AuthCard
-      title="Welcome back"
-      description="Sign in to edit your page, links, and analytics."
+      title="Sign in to Cladly"
+      description="Edit your page, links, and analytics."
       footer={
         <>
-          Don&apos;t have an account?{" "}
-          <Link href="/signup" className="font-medium text-clad-accent hover:underline">
-            Create one
-          </Link>
+          Don&apos;t have an account? <AuthLink href="/signup">Create one</AuthLink>
         </>
       }
     >
       {resetSuccess ? (
-        <p className="mb-5 rounded-clad-md border border-clad-success/20 bg-clad-success/5 px-4 py-3 text-sm text-clad-success">
+        <AuthAlert variant="success" className="mb-5">
           Password updated. Sign in with your new password.
-        </p>
+        </AuthAlert>
       ) : null}
 
       <Suspense fallback={null}>
