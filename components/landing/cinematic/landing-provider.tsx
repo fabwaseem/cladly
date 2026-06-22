@@ -8,6 +8,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -24,10 +25,10 @@ import {
 } from "@/lib/landing/cinematic/scroll";
 
 type ScrollListener = (scrollY: number) => void;
+type ScrollIntentListener = (deltaY: number) => void;
 
 type LandingContextValue = {
   ready: boolean;
-  setReady: (value: boolean) => void;
   showPricing: boolean;
   navOpen: boolean;
   openNav: () => void;
@@ -37,6 +38,7 @@ type LandingContextValue = {
   stopScroll: () => void;
   startScroll: () => void;
   subscribeScroll: (listener: ScrollListener) => () => void;
+  subscribeScrollIntent: (listener: ScrollIntentListener) => () => void;
 };
 
 const LandingContext = createContext<LandingContextValue | null>(null);
@@ -64,23 +66,34 @@ function applyAdaptiveGrid() {
 export function LandingProvider({
   children,
   showPricing = true,
-  readyOnMount = false,
+  readyOnMount = true,
 }: {
   children: ReactNode;
   showPricing?: boolean;
   readyOnMount?: boolean;
 }) {
-  const [ready, setReady] = useState(readyOnMount);
+  const [ready] = useState(readyOnMount);
   const [navOpen, setNavOpen] = useState(false);
   const lenisRef = useRef<Lenis | null>(null);
+  const scrollYRef = useRef(0);
   const scrollListenersRef = useRef<Set<ScrollListener>>(new Set());
+  const scrollIntentListenersRef = useRef<Set<ScrollIntentListener>>(new Set());
   const router = useRouter();
   const pathname = usePathname();
 
   const subscribeScroll = useCallback((listener: ScrollListener) => {
     scrollListenersRef.current.add(listener);
+    const lenis = lenisRef.current;
+    listener(lenis?.scroll ?? scrollYRef.current);
     return () => {
       scrollListenersRef.current.delete(listener);
+    };
+  }, []);
+
+  const subscribeScrollIntent = useCallback((listener: ScrollIntentListener) => {
+    scrollIntentListenersRef.current.add(listener);
+    return () => {
+      scrollIntentListenersRef.current.delete(listener);
     };
   }, []);
 
@@ -163,9 +176,11 @@ export function LandingProvider({
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [ready]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     applyAdaptiveGrid();
+  }, []);
 
+  useEffect(() => {
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -181,9 +196,16 @@ export function LandingProvider({
       prevent: (node) => Boolean(node.closest(".phone-preview-screen")),
     });
     lenisRef.current = lenis;
+    scrollYRef.current = lenis.scroll;
+    scrollListenersRef.current.forEach((listener) => listener(lenis.scroll));
 
-    lenis.on("scroll", ({ scroll }) => {
-      scrollListenersRef.current.forEach((listener) => listener(scroll));
+    lenis.on("scroll", () => {
+      scrollYRef.current = lenis.scroll;
+      scrollListenersRef.current.forEach((listener) => listener(lenis.scroll));
+    });
+
+    lenis.on("virtual-scroll", ({ deltaY }) => {
+      scrollIntentListenersRef.current.forEach((listener) => listener(deltaY));
     });
 
     let rafId = 0;
@@ -199,14 +221,19 @@ export function LandingProvider({
     };
     window.addEventListener("resize", onResize);
 
+    let lastContentHeight = document.body.scrollHeight;
+    let resizeDebounceId = 0;
     const contentObserver = new ResizeObserver(() => {
       if (isProgrammaticScrollLocked()) return;
-      lenis.resize();
+      const nextHeight = document.body.scrollHeight;
+      if (Math.abs(nextHeight - lastContentHeight) < 2) return;
+      lastContentHeight = nextHeight;
+      window.clearTimeout(resizeDebounceId);
+      resizeDebounceId = window.setTimeout(() => {
+        lenis.resize();
+      }, 200);
     });
     contentObserver.observe(document.body);
-
-    const landing = document.querySelector(".cinema-landing");
-    if (landing) contentObserver.observe(landing);
 
     const onLoad = () => lenis.resize();
     window.addEventListener("load", onLoad);
@@ -215,6 +242,7 @@ export function LandingProvider({
     const resizeTimer = window.setTimeout(() => lenis.resize(), 400);
 
     return () => {
+      window.clearTimeout(resizeDebounceId);
       window.clearTimeout(resizeTimer);
       cancelAnimationFrame(rafId);
       contentObserver.disconnect();
@@ -242,7 +270,6 @@ export function LandingProvider({
   const value = useMemo(
     () => ({
       ready,
-      setReady,
       showPricing,
       navOpen,
       openNav,
@@ -252,6 +279,7 @@ export function LandingProvider({
       stopScroll,
       startScroll,
       subscribeScroll,
+      subscribeScrollIntent,
     }),
     [
       ready,
@@ -264,6 +292,7 @@ export function LandingProvider({
       stopScroll,
       startScroll,
       subscribeScroll,
+      subscribeScrollIntent,
     ],
   );
 

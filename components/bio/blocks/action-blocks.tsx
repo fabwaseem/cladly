@@ -1,6 +1,7 @@
 import { ArrowUpRight, DownloadSimple } from "@phosphor-icons/react/dist/ssr";
 
 import { PlatformIcon } from "@/components/icons/platform-icon";
+import { PreviewSafeLink } from "@/components/bio/blocks/preview-safe-link";
 import type {
   ButtonBlockConfig,
   ButtonGroupBlockConfig,
@@ -19,7 +20,7 @@ import { cn } from "@/lib/utils";
 
 function MenuLineLink({ config }: { config: LinkBlockConfig }) {
   return (
-    <a
+    <PreviewSafeLink
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
@@ -37,13 +38,13 @@ function MenuLineLink({ config }: { config: LinkBlockConfig }) {
       <span className="clad-link-row-action shrink-0 self-center font-serif text-sm italic text-clad-ink-muted transition-all group-hover:translate-x-0.5 group-hover:text-clad-accent">
         servir →
       </span>
-    </a>
+    </PreviewSafeLink>
   );
 }
 
 function TerminalRowLink({ config }: { config: LinkBlockConfig }) {
   return (
-    <a
+    <PreviewSafeLink
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
@@ -57,13 +58,13 @@ function TerminalRowLink({ config }: { config: LinkBlockConfig }) {
         className="h-3.5 w-3.5 opacity-70"
       />
       <span className="truncate">{config.title}</span>
-    </a>
+    </PreviewSafeLink>
   );
 }
 
 function ExhibitLink({ config }: { config: LinkBlockConfig }) {
   return (
-    <a
+    <PreviewSafeLink
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
@@ -79,13 +80,13 @@ function ExhibitLink({ config }: { config: LinkBlockConfig }) {
       <span className="clad-link-row-action font-serif text-sm italic text-clad-ink-muted group-hover:text-clad-accent">
         ⤷
       </span>
-    </a>
+    </PreviewSafeLink>
   );
 }
 
 function LedgerLineLink({ config }: { config: LinkBlockConfig }) {
   return (
-    <a
+    <PreviewSafeLink
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
@@ -101,7 +102,7 @@ function LedgerLineLink({ config }: { config: LinkBlockConfig }) {
       <span className="clad-link-row-action shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-clad-ink-muted group-hover:text-clad-accent">
         ref ↗
       </span>
-    </a>
+    </PreviewSafeLink>
   );
 }
 
@@ -113,7 +114,7 @@ function SetRowLink({
   setNumber: number;
 }) {
   return (
-    <a
+    <PreviewSafeLink
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
@@ -135,7 +136,7 @@ function SetRowLink({
       <span className="clad-link-row-action shrink-0 text-xs font-bold text-clad-accent opacity-0 transition-opacity group-hover:opacity-100">
         GO →
       </span>
-    </a>
+    </PreviewSafeLink>
   );
 }
 
@@ -147,7 +148,7 @@ function LessonLineLink({
   lessonNumber: number;
 }) {
   return (
-    <a
+    <PreviewSafeLink
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
@@ -169,13 +170,13 @@ function LessonLineLink({
       <span className="min-w-0 flex-1 truncate font-semibold">
         {config.title}
       </span>
-    </a>
+    </PreviewSafeLink>
   );
 }
 
 function SpecLineLink({ config }: { config: LinkBlockConfig }) {
   return (
-    <a
+    <PreviewSafeLink
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
@@ -192,13 +193,13 @@ function SpecLineLink({ config }: { config: LinkBlockConfig }) {
       <span className="clad-link-row-action shrink-0 text-[10px] text-clad-ink-muted group-hover:text-clad-accent">
         REF↗
       </span>
-    </a>
+    </PreviewSafeLink>
   );
 }
 
 function FolioLineLink({ config }: { config: LinkBlockConfig }) {
   return (
-    <a
+    <PreviewSafeLink
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
@@ -216,7 +217,7 @@ function FolioLineLink({ config }: { config: LinkBlockConfig }) {
       <span className="clad-link-row-action shrink-0 font-serif text-sm italic text-clad-ink-muted group-hover:text-clad-accent">
         p. →
       </span>
-    </a>
+    </PreviewSafeLink>
   );
 }
 
@@ -224,7 +225,7 @@ function PortfolioIndexLink({ config }: { config: LinkBlockConfig }) {
   const platform = getPlatform(config.platform);
 
   return (
-    <a
+    <PreviewSafeLink
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
@@ -248,13 +249,13 @@ function PortfolioIndexLink({ config }: { config: LinkBlockConfig }) {
         className="clad-link-row-arrow h-5 w-5 shrink-0 text-clad-ink-muted opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-clad-accent group-hover:opacity-100"
         weight="bold"
       />
-    </a>
+    </PreviewSafeLink>
   );
 }
 
 function PillCtaLink({ config }: { config: LinkBlockConfig }) {
   return (
-    <a
+    <PreviewSafeLink
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
@@ -262,7 +263,7 @@ function PillCtaLink({ config }: { config: LinkBlockConfig }) {
     >
       <PlatformIcon platform={config.platform} className="h-4 w-4 opacity-90" />
       {config.title}
-    </a>
+    </PreviewSafeLink>
   );
 }
 
@@ -313,7 +314,7 @@ function StructuralLinkRow({
 
 function LinkButton({ config }: { config: LinkBlockConfig }) {
   return (
-    <a
+    <PreviewSafeLink
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
@@ -324,7 +325,7 @@ function LinkButton({ config }: { config: LinkBlockConfig }) {
         className="h-4.5 w-4.5 opacity-80"
       />
       {config.title}
-    </a>
+    </PreviewSafeLink>
   );
 }
 
@@ -356,9 +357,16 @@ export function LinkBlock({
 
 /* ── Links group (card + stacked rows) ── */
 
-function LinkGroupRow({ config }: { config: LinkBlockConfig }) {
+function LinkGroupRow({
+  config,
+  preview = false,
+}: {
+  config: LinkBlockConfig;
+  preview?: boolean;
+}) {
   return (
-    <a
+    <PreviewSafeLink
+      preview={preview}
       href={config.url}
       target="_blank"
       rel="noopener noreferrer"
@@ -374,16 +382,18 @@ function LinkGroupRow({ config }: { config: LinkBlockConfig }) {
         className="h-4 w-4 shrink-0 text-clad-ink-muted opacity-0 transition-all group-hover:translate-x-0.5 group-hover:text-clad-accent group-hover:opacity-100"
         weight="bold"
       />
-    </a>
+    </PreviewSafeLink>
   );
 }
 
 export function LinkGroupBlock({
   config,
   variant = "default",
+  preview = false,
 }: {
   config: LinkGroupBlockConfig;
   variant?: BlockVariant;
+  preview?: boolean;
 }) {
   if (variant === "terminal-row") {
     return (
@@ -475,7 +485,7 @@ export function LinkGroupBlock({
       ) : null}
       <div className="divide-y divide-clad-border">
         {config.items.map((item, index) => (
-          <LinkGroupRow key={index} config={item} />
+          <LinkGroupRow key={index} config={item} preview={preview} />
         ))}
       </div>
     </div>
@@ -509,7 +519,7 @@ function CtaButton({
   grouped?: boolean;
 }) {
   return (
-    <a
+    <PreviewSafeLink
       href={url}
       target="_blank"
       rel="noopener noreferrer"
@@ -534,7 +544,7 @@ function CtaButton({
     >
       {label}
       <ArrowUpRight className="h-4 w-4" weight="bold" />
-    </a>
+    </PreviewSafeLink>
   );
 }
 
@@ -620,16 +630,19 @@ export function ButtonGroupBlock({
 export function SocialBlock({
   config,
   variant = "default",
+  preview = false,
 }: {
   config: SocialBlockConfig;
   variant?: BlockVariant;
+  preview?: boolean;
 }) {
   if (variant === "terminal-row") {
     return (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm">
         {config.items.map((item, index) => (
-          <a
+          <PreviewSafeLink
             key={index}
+            preview={preview}
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
@@ -643,7 +656,7 @@ export function SocialBlock({
             <span className="text-clad-accent" aria-hidden>
               ]
             </span>
-          </a>
+          </PreviewSafeLink>
         ))}
       </div>
     );
@@ -657,8 +670,9 @@ export function SocialBlock({
       )}
     >
       {config.items.map((item, index) => (
-        <a
+        <PreviewSafeLink
           key={index}
+          preview={preview}
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
@@ -672,7 +686,7 @@ export function SocialBlock({
           )}
         >
           <PlatformIcon platform={item.platform} className="h-4.5 w-4.5" />
-        </a>
+        </PreviewSafeLink>
       ))}
     </div>
   );
@@ -689,7 +703,7 @@ export function ProductBlock({
 }) {
   if (variant === "ledger-line") {
     return (
-      <a
+      <PreviewSafeLink
         href={config.buyUrl}
         target="_blank"
         rel="noopener noreferrer"
@@ -704,12 +718,12 @@ export function ProductBlock({
         <span className="shrink-0 text-clad-ink-muted group-hover:text-clad-accent">
           ↗
         </span>
-      </a>
+      </PreviewSafeLink>
     );
   }
 
   return (
-    <a
+    <PreviewSafeLink
       href={config.buyUrl}
       target="_blank"
       rel="noopener noreferrer"
@@ -742,7 +756,7 @@ export function ProductBlock({
       <span className="shrink-0 rounded-clad-md bg-gradient-to-br from-clad-accent to-clad-accent-mid px-3 py-2 text-xs font-bold text-white shadow-[0_2px_12px_var(--clad-accent-glow)]">
         {config.buttonLabel ?? `${config.currency} ${config.price}`}
       </span>
-    </a>
+    </PreviewSafeLink>
   );
 }
 
@@ -757,7 +771,7 @@ export function DownloadBlock({
 }) {
   if (variant === "ledger-line") {
     return (
-      <a
+      <PreviewSafeLink
         href={config.fileUrl}
         target="_blank"
         rel="noopener noreferrer"
@@ -774,12 +788,12 @@ export function DownloadBlock({
         <span className="shrink-0 text-clad-ink-muted group-hover:text-clad-accent">
           DL↗
         </span>
-      </a>
+      </PreviewSafeLink>
     );
   }
 
   return (
-    <a
+    <PreviewSafeLink
       href={config.fileUrl}
       target="_blank"
       rel="noopener noreferrer"
@@ -804,6 +818,6 @@ export function DownloadBlock({
       <span className="shrink-0 rounded-clad-md border border-clad-accent/30 bg-clad-accent/5 px-3 py-2 text-xs font-bold text-clad-accent">
         {config.buttonLabel}
       </span>
-    </a>
+    </PreviewSafeLink>
   );
 }

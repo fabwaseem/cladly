@@ -16,7 +16,6 @@ import { CinematicHeader, SkipLink } from "./header";
 import { HeroSection } from "./hero-section";
 import { LandingProvider } from "./landing-provider";
 import { NavMenu } from "./nav-menu";
-import { PageLoader } from "./page-loader";
 import { FeaturesSection, SkinsSection } from "./sections";
 
 export function CinematicLanding({
@@ -34,7 +33,6 @@ export function CinematicLanding({
   return (
     <LandingProvider showPricing={billingEnabled}>
       <div className="cinema-landing">
-        <PageLoader />
         <SkipLink />
         <CinematicHeader />
         <main id="main">

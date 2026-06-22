@@ -3,8 +3,6 @@ import { siteConfig } from "@/lib/seo/site";
 
 export const BRAND = siteConfig.name;
 
-export const LOADER_TAGLINE = siteConfig.tagline;
-
 export const NAV_ITEMS = [
   { label: "Home", id: "home" },
   { label: "Features", id: "features" },
@@ -51,6 +49,16 @@ export const PLATFORMS = [
 ] as const;
 
 export const FEATURED_SKINS = SKINS.slice(0, 4).map((skin) => ({
+  id: skin.id,
+  name: skin.name,
+  category: skin.profession,
+  year: "Live",
+  description: skin.tagline,
+  tags: [skin.profession, "Skin", "Demo"],
+  accent: skin.previewAccent,
+}));
+
+export const CAROUSEL_SKINS = SKINS.filter((skin) => !skin.comingSoon).map((skin) => ({
   id: skin.id,
   name: skin.name,
   category: skin.profession,

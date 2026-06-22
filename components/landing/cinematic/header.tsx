@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 import { BRAND, SIGNUP_HREF, getDesktopNavItems } from "@/lib/landing/cinematic/constants";
 import { isHomePath } from "@/lib/landing/cinematic/navigation";
@@ -12,31 +12,61 @@ import { GridIcon, LogoMark } from "./icons";
 import { useLanding } from "./landing-provider";
 import { HoverSpring } from "./ui/hover-spring";
 
-const SCROLL_DELTA = 10;
+const SCROLL_INTENT_THRESHOLD = 2;
 const TOP_REVEAL_OFFSET = 72;
 
 export function CinematicHeader() {
-  const { ready, scrollTo, navigate, openNav, showPricing, navOpen, subscribeScroll } =
-    useLanding();
+  const {
+    scrollTo,
+    navigate,
+    openNav,
+    showPricing,
+    navOpen,
+    subscribeScroll,
+    subscribeScrollIntent,
+  } = useLanding();
   const pathname = usePathname();
   const isHome = isHomePath(pathname);
   const navItems = getDesktopNavItems(showPricing);
+  const [entered, setEntered] = useState(false);
   const [revealed, setRevealed] = useState(true);
-  const lastScrollY = useRef(0);
+
+  useLayoutEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      requestAnimationFrame(() => setEntered(true));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
+    function applyScrollIntent(deltaY: number) {
+      if (navOpen) return;
+      if (Math.abs(deltaY) < SCROLL_INTENT_THRESHOLD) return;
+      if (deltaY > 0) setRevealed(false);
+      else setRevealed(true);
+    }
+
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      applyScrollIntent(e.deltaY);
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: true, capture: true });
+    const unsubscribeIntent = subscribeScrollIntent(applyScrollIntent);
+
+    return () => {
+      window.removeEventListener("wheel", onWheel, { capture: true });
+      unsubscribeIntent();
+    };
+  }, [navOpen, subscribeScrollIntent]);
 
   useEffect(() => {
     return subscribeScroll((currentY) => {
-      if (currentY <= TOP_REVEAL_OFFSET) {
-        setRevealed(true);
-      } else if (currentY > lastScrollY.current + SCROLL_DELTA) {
-        setRevealed(false);
-      } else if (currentY < lastScrollY.current - SCROLL_DELTA) {
-        setRevealed(true);
-      }
-
-      lastScrollY.current = currentY;
+      if (navOpen) return;
+      if (!Number.isFinite(currentY)) return;
+      if (currentY <= TOP_REVEAL_OFFSET) setRevealed(true);
     });
-  }, [subscribeScroll]);
+  }, [navOpen, subscribeScroll]);
 
   const showHeader = navOpen || revealed;
 
@@ -44,7 +74,7 @@ export function CinematicHeader() {
     <header
       className={cn(
         "cinema-header",
-        ready && "cinema-header--ready",
+        entered && "cinema-header--entered",
         showHeader ? "cinema-header--revealed" : "cinema-header--hidden",
       )}
     >

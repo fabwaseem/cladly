@@ -17,16 +17,24 @@ function isInView(el: HTMLElement) {
   return rect.top < viewHeight * 0.94 && rect.bottom > viewHeight * 0.06;
 }
 
-function markVisible(el: HTMLElement) {
-  if (el.dataset.visible === "true") return true;
-  if (!isInView(el)) return false;
-  el.dataset.visible = "true";
-  return true;
+function shouldReveal(el: HTMLElement) {
+  if (el.dataset.visible === "true") return false;
+  return isInView(el);
+}
+
+function scheduleReveal(el: HTMLElement) {
+  if (el.dataset.visible === "true") return;
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      el.dataset.visible = "true";
+    });
+  });
 }
 
 function useRevealVisible(
   ref: RefObject<HTMLElement | null>,
-  ready: boolean,
+  animateOnMount: boolean,
   once: boolean,
 ) {
   const { subscribeScroll } = useLanding();
@@ -35,17 +43,17 @@ function useRevealVisible(
     const el = ref.current;
     if (!el) return;
 
-    if (ready) {
-      el.dataset.visible = "true";
+    if (animateOnMount) {
+      scheduleReveal(el);
       return;
     }
 
     let observer: IntersectionObserver | null = null;
 
     const reveal = () => {
-      if (markVisible(el) && once) {
-        observer?.disconnect();
-      }
+      if (!shouldReveal(el)) return;
+      scheduleReveal(el);
+      if (once) observer?.disconnect();
     };
 
     const frame = requestAnimationFrame(reveal);
@@ -62,13 +70,16 @@ function useRevealVisible(
       observer?.disconnect();
       unsubscribe();
     };
-  }, [once, ready, ref, subscribeScroll]);
+  }, [animateOnMount, once, ref, subscribeScroll]);
 }
 
 type RevealProps = {
   children: ReactNode;
   className?: string;
   delay?: number;
+  /** Animate in on mount (hero, above-the-fold). */
+  animateOnMount?: boolean;
+  /** @deprecated Use animateOnMount */
   ready?: boolean;
   style?: "fade-up" | "fade-up-scale" | "fade";
   once?: boolean;
@@ -78,12 +89,13 @@ export function Reveal({
   children,
   className,
   delay = 0,
+  animateOnMount = false,
   ready = false,
   style = "fade-up",
   once = true,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  useRevealVisible(ref, ready, once);
+  useRevealVisible(ref, animateOnMount || ready, once);
 
   return (
     <div
@@ -101,6 +113,8 @@ type LineRevealProps = {
   className?: string;
   delay?: number;
   lineStagger?: number;
+  animateOnMount?: boolean;
+  /** @deprecated Use animateOnMount */
   ready?: boolean;
   as?: "h1" | "h2" | "h3" | "p";
 };
@@ -110,11 +124,12 @@ export function LineReveal({
   className,
   delay = 0,
   lineStagger = 120,
+  animateOnMount = false,
   ready = false,
   as: Component = "h2",
 }: LineRevealProps) {
   const ref = useRef<HTMLElement>(null);
-  useRevealVisible(ref, ready, true);
+  useRevealVisible(ref, animateOnMount || ready, true);
 
   return (
     <Component

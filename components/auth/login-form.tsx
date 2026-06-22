@@ -10,6 +10,7 @@ import { AuthContinueButton } from "@/components/auth/auth-continue-button";
 import { AuthDivider } from "@/components/auth/auth-divider";
 import { AuthLink } from "@/components/auth/auth-link";
 import { AuthSplitPanel } from "@/components/auth/auth-split-panel";
+import { useOtpResendCooldown } from "@/components/auth/use-otp-resend-cooldown";
 import { GoogleButton } from "@/components/auth/google-button";
 import { EmailInput } from "@/components/ui/email-input";
 import { authClient } from "@/lib/auth-client";
@@ -31,6 +32,10 @@ export function LoginForm() {
   const [step, setStep] = useState<Step>("email");
   const [formError, setFormError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const { cooldown: resendCooldown, restartCooldown, canResend } = useOtpResendCooldown(
+    step === "otp",
+  );
 
   const emailForm = useForm<LoginEmailInput>({
     resolver: zodResolver(loginEmailSchema),
@@ -97,6 +102,7 @@ export function LoginForm() {
 
   async function handleVerifyCode(values: EmailOtpInput) {
     setFormError(null);
+    setIsVerifying(true);
 
     const result = await authClient.signIn.emailOtp({
       email: values.email,
@@ -121,6 +127,7 @@ export function LoginForm() {
       }
 
       setFormError(result.error.message ?? "Invalid or expired code.");
+      setIsVerifying(false);
       return;
     }
 
@@ -143,7 +150,10 @@ export function LoginForm() {
 
       if (result.error) {
         setFormError(result.error.message ?? "Unable to resend code.");
+        return;
       }
+
+      restartCooldown();
     } finally {
       setIsSending(false);
     }
@@ -179,15 +189,19 @@ export function LoginForm() {
 
         {formError ? <AuthAlert variant="error">{formError}</AuthAlert> : null}
 
-        <AuthContinueButton loading={otpForm.formState.isSubmitting}>Sign in</AuthContinueButton>
+        <AuthContinueButton loading={isVerifying}>Sign in</AuthContinueButton>
 
         <button
           type="button"
           className="auth-split-form__text-btn"
-          disabled={isSending}
+          disabled={isSending || !canResend}
           onClick={() => void handleResend()}
         >
-          {isSending ? "Sending..." : "Resend code"}
+          {isSending
+            ? "Sending..."
+            : canResend
+              ? "Resend code"
+              : `Resend code in ${resendCooldown}s`}
         </button>
 
         <button
@@ -196,6 +210,7 @@ export function LoginForm() {
           onClick={() => {
             setStep("email");
             setFormError(null);
+            setIsVerifying(false);
           }}
         >
           Use a different email
@@ -241,6 +256,7 @@ export function LoginForm() {
           ? () => {
               setStep("email");
               setFormError(null);
+              setIsVerifying(false);
             }
           : undefined
       }

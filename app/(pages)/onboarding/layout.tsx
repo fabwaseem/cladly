@@ -1,6 +1,6 @@
 import { PaddleProvider } from "@/components/billing/paddle-provider";
-import { OnboardingLayoutWrapper } from "@/components/onboarding/onboarding-layout-wrapper";
 
+import "@/app/styles/onboarding.css";
 import "@/app/styles/skins.css";
 
 export default function OnboardingLayout({
@@ -8,9 +8,5 @@ export default function OnboardingLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <PaddleProvider>
-      <OnboardingLayoutWrapper>{children}</OnboardingLayoutWrapper>
-    </PaddleProvider>
-  );
+  return <PaddleProvider>{children}</PaddleProvider>;
 }

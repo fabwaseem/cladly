@@ -7,13 +7,18 @@ import { useForm } from "react-hook-form";
 
 import { AuthAlert } from "@/components/auth/auth-alert";
 import { AuthContinueButton } from "@/components/auth/auth-continue-button";
+import { AuthDivider } from "@/components/auth/auth-divider";
+import { GoogleButton } from "@/components/auth/google-button";
 import { AuthLink } from "@/components/auth/auth-link";
 import { AuthSplitPanel } from "@/components/auth/auth-split-panel";
+import { useOtpResendCooldown } from "@/components/auth/use-otp-resend-cooldown";
 import { EmailInput } from "@/components/ui/email-input";
 import { UsernameInput } from "@/components/ui/username-input";
 import { authClient } from "@/lib/auth-client";
 import {
   normalizePendingUsername,
+  parsePendingUsername,
+  readStoredPendingUsername,
   storePendingUsername,
 } from "@/lib/auth/pending-username";
 import { restrictionRedirectPath } from "@/lib/auth/restriction-messages";
@@ -39,7 +44,11 @@ export function SignupForm({ defaultUsername = "" }: SignupFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [isCheckingUsername, setIsCheckingUsername] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
   const [usernameSuggestions, setUsernameSuggestions] = useState<string[]>([]);
+  const { cooldown: resendCooldown, restartCooldown, canResend } = useOtpResendCooldown(
+    step === "otp",
+  );
 
   const emailForm = useForm<SignupEmailInput>({
     resolver: zodResolver(signupEmailSchema),
@@ -172,6 +181,7 @@ export function SignupForm({ defaultUsername = "" }: SignupFormProps) {
 
   async function handleVerifyCode(values: EmailOtpInput) {
     setFormError(null);
+    setIsVerifying(true);
 
     const result = await authClient.signIn.emailOtp({
       email: values.email,
@@ -196,6 +206,7 @@ export function SignupForm({ defaultUsername = "" }: SignupFormProps) {
       }
 
       setFormError(result.error.message ?? "Invalid or expired code.");
+      setIsVerifying(false);
       return;
     }
 
@@ -218,7 +229,10 @@ export function SignupForm({ defaultUsername = "" }: SignupFormProps) {
 
       if (result.error) {
         setFormError(result.error.message ?? "Unable to resend code.");
+        return;
       }
+
+      restartCooldown();
     } finally {
       setIsSending(false);
     }
@@ -254,17 +268,19 @@ export function SignupForm({ defaultUsername = "" }: SignupFormProps) {
 
         {formError ? <AuthAlert variant="error">{formError}</AuthAlert> : null}
 
-        <AuthContinueButton loading={otpForm.formState.isSubmitting}>
-          Create account
-        </AuthContinueButton>
+        <AuthContinueButton loading={isVerifying}>Create account</AuthContinueButton>
 
         <button
           type="button"
           className="auth-split-form__text-btn"
-          disabled={isSending}
+          disabled={isSending || !canResend}
           onClick={() => void handleResend()}
         >
-          {isSending ? "Sending..." : "Resend code"}
+          {isSending
+            ? "Sending..."
+            : canResend
+              ? "Resend code"
+              : `Resend code in ${resendCooldown}s`}
         </button>
 
         <button
@@ -273,6 +289,7 @@ export function SignupForm({ defaultUsername = "" }: SignupFormProps) {
           onClick={() => {
             setStep("username");
             setFormError(null);
+            setIsVerifying(false);
           }}
         >
           Change username
@@ -323,6 +340,22 @@ export function SignupForm({ defaultUsername = "" }: SignupFormProps) {
   } else {
     formContent = (
       <form onSubmit={emailForm.handleSubmit(handleEmailContinue)} className="auth-split-form">
+        <GoogleButton
+          label="Sign up with Google"
+          callbackURL="/onboarding"
+          onBeforeSignIn={() => {
+            const pending =
+              parsePendingUsername(defaultUsername) ??
+              readStoredPendingUsername();
+            if (pending) {
+              storePendingUsername(pending);
+            }
+            return true;
+          }}
+        />
+
+        <AuthDivider />
+
         <div className="auth-split-form__field">
           <label className="auth-split-form__label" htmlFor="signup-email">
             Email
@@ -360,6 +393,7 @@ export function SignupForm({ defaultUsername = "" }: SignupFormProps) {
             ? () => {
                 setStep("username");
                 setFormError(null);
+                setIsVerifying(false);
               }
             : undefined
       }

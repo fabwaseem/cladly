@@ -56,7 +56,7 @@ function useReducedMotion() {
   return reduced;
 }
 
-export function HeroBento({ ready = true }: { ready?: boolean }) {
+export function HeroBento() {
   const rootRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const [visible, setVisible] = useState(false);
@@ -74,28 +74,21 @@ export function HeroBento({ ready = true }: { ready?: boolean }) {
   const highlightedBar = activeBar ?? peakIndex;
 
   useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) setVisible(true);
-      },
-      { threshold: 0.35 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+    const frame = requestAnimationFrame(() => {
+      requestAnimationFrame(() => setVisible(true));
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
-    if (!visible || !ready || reducedMotion || paused) return;
+    if (!visible || reducedMotion || paused) return;
 
     const interval = window.setInterval(() => {
       setActiveSkin((index) => (index + 1) % FEATURED_SKINS.length);
     }, 3200);
 
     return () => window.clearInterval(interval);
-  }, [paused, ready, reducedMotion, visible]);
+  }, [paused, reducedMotion, visible]);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -136,7 +129,7 @@ export function HeroBento({ ready = true }: { ready?: boolean }) {
   return (
     <div
       ref={rootRef}
-      className={cn("cinema-hero-bento", visible && ready && "cinema-hero-bento--visible")}
+      className={cn("cinema-hero-bento", visible && "cinema-hero-bento--visible")}
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
     >

@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-
 import { Suspense } from "react";
 
 import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
-import { isBillingEnabled } from "@/lib/billing/config";
-import { isPaddleConfigured } from "@/lib/billing/paddle";
 import { requireUser } from "@/lib/auth-utils";
 import { getProfileForUser } from "@/lib/services/profile";
 
@@ -26,10 +23,7 @@ export default async function OnboardingPage() {
 
   return (
     <Suspense fallback={null}>
-      <OnboardingFlow
-        defaultName={session.user.name ?? ""}
-        showPricingStep={isBillingEnabled() && isPaddleConfigured()}
-      />
+      <OnboardingFlow defaultName={session.user.name ?? ""} />
     </Suspense>
   );
 }

@@ -1,82 +1,116 @@
 "use client";
 
-import {
-  ArrowRight,
-  Check,
-  CircleNotch,
-} from "@phosphor-icons/react";
-import { AnimatePresence, motion } from "motion/react";
+import { Check, LinkSimple, Plus, X } from "@phosphor-icons/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { Logo } from "@/components/common/logo";
+import { PhonePreview } from "@/components/dashboard/phone-preview";
+import { PlatformIcon } from "@/components/icons/platform-icon";
+import { OnboardingAvatarPicker } from "@/components/onboarding/onboarding-avatar-picker";
+import { OnboardingConfetti } from "@/components/onboarding/onboarding-confetti";
+import { OnboardingSkinPreview } from "@/components/onboarding/onboarding-skin-preview";
 import {
-  usePaddle,
-  usePaddleCheckoutCompleted,
-} from "@/components/billing/paddle-provider";
-import { OnboardingPolishStep } from "@/components/onboarding/onboarding-polish-step";
-import { OnboardingPricingStep } from "@/components/onboarding/onboarding-pricing-step";
-import { ProfileTypeField } from "@/components/dashboard/profile-type-field";
-import { ProfessionField } from "@/components/dashboard/profession-field";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import type { PaidPlanId } from "@/lib/api/billing-client";
-import { startCheckout, confirmCheckout } from "@/lib/api/billing-client";
-import type { BillingInterval } from "@/lib/billing/plans";
-import { useCreateProfile } from "@/lib/hooks/use-profile";
-import { type ProfessionId } from "@/lib/professions";
-import { type ProfileType } from "@/lib/profile/types";
-import { toast } from "@/lib/toast";
-import { transitions } from "@/lib/motion";
-import { cn } from "@/lib/utils";
+  OnboardingContinueButton,
+  OnboardingShell,
+} from "@/components/onboarding/onboarding-shell";
+import type { ProfileDto } from "@/lib/api/types";
+import {
+  createBlock,
+  fetchProfile,
+  updateProfile,
+} from "@/lib/api/profile-client";
+import { replaceProfileImage } from "@/lib/api/upload-client";
 import {
   clearStoredPendingUsername,
   readStoredPendingUsername,
   readUsernameParam,
 } from "@/lib/auth/pending-username";
-import { createProfileSchema } from "@/lib/validations/profile";
+import { useCreateProfile } from "@/lib/hooks/use-profile";
+import {
+  buildOnboardingBlocks,
+  platformLabel,
+} from "@/lib/onboarding/build-blocks";
+import {
+  hasOnboardingLinkErrors,
+  validateOnboardingAdditionalLinks,
+  validateOnboardingPlatformHandles,
+} from "@/lib/onboarding/validate-links";
+import {
+  INITIAL_ADDITIONAL_LINK_COUNT,
+  MAX_ONBOARDING_ADDITIONAL_LINKS,
+  MAX_ONBOARDING_PLATFORMS,
+  ONBOARDING_PLATFORM_IDS,
+  ONBOARDING_SKIN_IDS,
+  ONBOARDING_STEPS,
+  type OnboardingStepId,
+} from "@/lib/onboarding/constants";
+import { getPlatform, type PlatformId } from "@/lib/links/platforms";
+import { getSkinMeta } from "@/lib/skins/registry";
+import { defaultDisplayNameFromUsername } from "@/lib/validations/profile";
+import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 
-type Step = 0 | 1 | 2 | 3 | 4;
+// type Intent = "create" | "explore";
 
-const stepsWithPricing = [
-  "About you",
-  "Pick a plan",
-  "Polish your page",
-  "You're set",
-] as const;
+const STEP_COPY: Record<
+  Exclude<OnboardingStepId, "success">,
+  { title: string; description: string }
+> = {
+  // intent: {
+  //   title: "I'm on Cladly to…",
+  //   description: "",
+  // },
+  skin: {
+    title: "Select a theme",
+    description:
+      "Pick the style that feels right — you can add your content later.",
+  },
+  platforms: {
+    title: "Which platforms are you on?",
+    description: "Pick up to five to get started. You can update at any time.",
+  },
+  links: {
+    title: "Add your links",
+    description:
+      "Complete the fields below to add your content to your new page.",
+  },
+  profile: {
+    title: "Add profile details",
+    description: "Add your profile image, name, and bio.",
+  },
+};
 
-const stepsWithoutPricing = [
-  "About you",
-  "Polish your page",
-  "You're set",
-] as const;
-
-export function OnboardingFlow({
-  defaultName,
-  showPricingStep,
-}: {
-  defaultName: string;
-  showPricingStep: boolean;
-}) {
+export function OnboardingFlow({ defaultName }: { defaultName: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const createProfile = useCreateProfile();
-  const { openCheckout } = usePaddle();
 
-  const [step, setStep] = useState<Step>(0);
+  const [stepIndex, setStepIndex] = useState(0);
   const [username, setUsername] = useState("");
+  // const [intent, setIntent] = useState<Intent | null>(null);
+  const [skinId, setSkinId] = useState("skin.base");
+  const [selectedPlatforms, setSelectedPlatforms] = useState<PlatformId[]>([]);
+  const [platformHandles, setPlatformHandles] = useState<
+    Partial<Record<PlatformId, string>>
+  >({});
+  const [additionalLinks, setAdditionalLinks] = useState<string[]>(
+    Array.from({ length: INITIAL_ADDITIONAL_LINK_COUNT }, () => ""),
+  );
   const [displayName, setDisplayName] = useState(defaultName);
-  const [profileType, setProfileType] = useState<ProfileType>("personal");
   const [bio, setBio] = useState("");
-  const [profession, setProfession] = useState<ProfessionId | "">("");
-  const [professionOther, setProfessionOther] = useState("");
-  const [profileId, setProfileId] = useState<string | null>(null);
-  const [baseSkinId, setBaseSkinId] = useState("skin.base");
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [avatarBlob, setAvatarBlob] = useState<Blob | null>(null);
+  const [createdProfile, setCreatedProfile] = useState<ProfileDto | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [checkoutPlan, setCheckoutPlan] = useState<PaidPlanId | null>(null);
-  const [billingInterval, setBillingInterval] =
-    useState<BillingInterval>("monthly");
-  const [pagePolished, setPagePolished] = useState(false);
+  const [platformLinkErrors, setPlatformLinkErrors] = useState<
+    Partial<Record<PlatformId, string>>
+  >({});
+  const [additionalLinkErrors, setAdditionalLinkErrors] = useState<
+    (string | undefined)[]
+  >([]);
+  const [submitting, setSubmitting] = useState(false);
+
+  const step = ONBOARDING_STEPS[stepIndex];
 
   useEffect(() => {
     const fromUrl = readUsernameParam(searchParams);
@@ -85,330 +119,584 @@ export function OnboardingFlow({
 
     if (initial) {
       setUsername(initial);
+      if (!defaultName) {
+        setDisplayName(defaultDisplayNameFromUsername(initial));
+      }
       return;
     }
 
     router.replace("/signup");
-  }, [router, searchParams]);
+  }, [defaultName, router, searchParams]);
 
-  const stepLabels = showPricingStep ? stepsWithPricing : stepsWithoutPricing;
+  const progress = useMemo(() => {
+    if (step === "success") return 100;
+    return ((stepIndex + 1) / (ONBOARDING_STEPS.length - 1)) * 100;
+  }, [step, stepIndex]);
 
-  function polishStep(): Step {
-    return showPricingStep ? 2 : 1;
-  }
-
-  function doneStep(): Step {
-    return showPricingStep ? 3 : 2;
-  }
-
-  function displayStepIndex(current: Step): number {
-    return current;
-  }
-
-  usePaddleCheckoutCompleted(({ kind }) => {
-    setCheckoutPlan(null);
-    if (kind === "credit_pack") return;
-    void (async () => {
-      try {
-        await confirmCheckout();
-      } catch {
-        // Webhook may have already synced.
-      }
-      setStep(polishStep());
-    })();
-  });
-
-  async function handleCreate() {
+  function goToStep(index: number) {
     setError(null);
+    setStepIndex(index);
+  }
 
+  function validateLinksStep(): boolean {
+    const nextPlatformErrors = validateOnboardingPlatformHandles(
+      selectedPlatforms,
+      platformHandles,
+    );
+    const nextAdditionalErrors =
+      validateOnboardingAdditionalLinks(additionalLinks);
+
+    setPlatformLinkErrors(nextPlatformErrors);
+    setAdditionalLinkErrors(nextAdditionalErrors);
+
+    return !hasOnboardingLinkErrors(nextPlatformErrors, nextAdditionalErrors);
+  }
+
+  function goToStepById(id: OnboardingStepId) {
+    const index = ONBOARDING_STEPS.indexOf(id);
+    if (index >= 0) goToStep(index);
+  }
+
+  function goBack() {
+    if (stepIndex <= 0) return;
+
+    if (step === "profile" && selectedPlatforms.length === 0) {
+      goToStepById("platforms");
+      return;
+    }
+
+    goToStep(stepIndex - 1);
+  }
+
+  function goNext() {
+    // if (step === "intent") {
+    //   if (intent === "explore") {
+    //     clearStoredPendingUsername();
+    //     router.push("/");
+    //     return;
+    //   }
+    //   if (!intent) return;
+    //   goToStepById("skin");
+    //   return;
+    // }
+
+    if (step === "skin") {
+      goToStepById("platforms");
+      return;
+    }
+
+    if (step === "platforms") {
+      if (selectedPlatforms.length === 0) {
+        goToStepById("profile");
+      } else {
+        goToStepById("links");
+      }
+      return;
+    }
+
+    if (step === "links") {
+      if (!validateLinksStep()) return;
+      goToStepById("profile");
+    }
+  }
+
+  function handleSkip() {
+    // if (step === "intent") {
+    //   setIntent("create");
+    //   goToStepById("skin");
+    //   return;
+    // }
+
+    if (step === "skin") {
+      setSkinId("skin.base");
+      goToStepById("platforms");
+      return;
+    }
+
+    if (step === "platforms") {
+      setSelectedPlatforms([]);
+      setPlatformHandles({});
+      goToStepById("profile");
+      return;
+    }
+
+    if (step === "links") {
+      if (!validateLinksStep()) return;
+      goToStepById("profile");
+      return;
+    }
+
+    if (step === "profile") {
+      void handleCreateProfile();
+    }
+  }
+
+  function togglePlatform(platform: PlatformId) {
+    setSelectedPlatforms((current) => {
+      if (current.includes(platform)) {
+        return current.filter((item) => item !== platform);
+      }
+      if (current.length >= MAX_ONBOARDING_PLATFORMS) {
+        toast.error(`Pick up to ${MAX_ONBOARDING_PLATFORMS} platforms`);
+        return current;
+      }
+      return [...current, platform];
+    });
+  }
+
+  function removeSelectedPlatform(platform: PlatformId) {
+    setSelectedPlatforms((current) =>
+      current.filter((item) => item !== platform),
+    );
+    setPlatformHandles((current) => {
+      const next = { ...current };
+      delete next[platform];
+      return next;
+    });
+    setPlatformLinkErrors((current) => {
+      const next = { ...current };
+      delete next[platform];
+      return next;
+    });
+  }
+
+  function addAdditionalLink() {
+    setAdditionalLinks((current) => {
+      if (current.length >= MAX_ONBOARDING_ADDITIONAL_LINKS) {
+        toast.error(`Add up to ${MAX_ONBOARDING_ADDITIONAL_LINKS} links`);
+        return current;
+      }
+      return [...current, ""];
+    });
+  }
+
+  function removeAdditionalLink(index: number) {
+    setAdditionalLinks((current) => {
+      if (current.length <= 1) return [""];
+      return current.filter((_, itemIndex) => itemIndex !== index);
+    });
+    setAdditionalLinkErrors((current) => {
+      if (current.length <= 1) return [];
+      return current.filter((_, itemIndex) => itemIndex !== index);
+    });
+  }
+
+  async function handleCreateProfile() {
     if (!username) {
       router.replace("/signup");
       return;
     }
 
-    const parsed = createProfileSchema.safeParse({
-      username,
-      displayName,
-      profileType,
-      bio: bio || undefined,
-      profession: profession || undefined,
-      professionOther: professionOther || undefined,
-    });
-
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Check your details");
+    const name = displayName.trim();
+    if (name.length < 2) {
+      setError("Add a display name");
       return;
     }
 
+    if (!validateLinksStep()) {
+      goToStepById("links");
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+
     try {
-      const result = await createProfile.mutateAsync(parsed.data);
-      if (result.profile) {
-        setProfileId(result.profile.id);
-        setBaseSkinId(result.profile.baseSkinId);
-        clearStoredPendingUsername();
+      const result = await createProfile.mutateAsync({
+        username,
+        displayName: name,
+        profileType: "personal",
+        bio: bio.trim() || undefined,
+        profession: null,
+        professionOther: null,
+        skinId,
+        published: true,
+      });
+
+      const profile = result.profile;
+      if (!profile) {
+        throw new Error("Could not create your page");
       }
-      toast.success("Your page is ready");
-      setStep(showPricingStep ? 1 : polishStep());
+
+      const blocks = buildOnboardingBlocks({
+        platformHandles,
+        additionalLinks,
+      });
+
+      for (const block of blocks) {
+        await createBlock(profile.id, block);
+      }
+
+      if (avatarBlob) {
+        const upload = await replaceProfileImage({
+          profileId: profile.id,
+          context: "avatar",
+          file: avatarBlob,
+          originalFilename:
+            avatarBlob.type === "image/png" ? "avatar.png" : "avatar.jpg",
+        });
+        await updateProfile(profile.id, { avatarUrl: upload.url });
+      }
+
+      clearStoredPendingUsername();
+
+      const fresh = await fetchProfile();
+      setCreatedProfile(fresh.profile ?? profile);
+      goToStepById("success");
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Could not create your page";
       setError(message);
       toast.error(message);
+    } finally {
+      setSubmitting(false);
     }
   }
 
-  async function handleCheckout(plan: PaidPlanId) {
-    setCheckoutPlan(plan);
-    try {
-      const payload = await startCheckout(plan, billingInterval);
-      await openCheckout(payload);
-      setCheckoutPlan(null);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Checkout failed");
-      setCheckoutPlan(null);
-    }
-  }
+  const canContinue =
+    step === "skin"
+      ? Boolean(skinId)
+      : step === "platforms"
+        ? selectedPlatforms.length > 0
+        : step === "links"
+          ? true
+          : step === "profile"
+            ? displayName.trim().length >= 2
+            : false;
 
-  function finishOnboarding() {
-    router.replace("/dashboard");
-    router.refresh();
-  }
-
-  function handleDoneAction() {
-    finishOnboarding();
-  }
-
-  const currentDisplayIndex = displayStepIndex(step);
-  const polishActive = step === polishStep();
-  const doneActive = step === doneStep();
+  const copy =
+    step !== "success"
+      ? STEP_COPY[step]
+      : { title: "Looking good!", description: "" };
 
   return (
-    <div className="relative flex min-h-dvh flex-col items-center px-6 py-12">
-      <div
-        className="pointer-events-none absolute inset-0 clad-hero-glow"
-        aria-hidden
+    <>
+      <OnboardingConfetti
+        active={step === "success" && createdProfile !== null}
       />
 
-      <div
-        className={cn(
-          "relative w-full",
-          step === 1 && showPricingStep ? "max-w-4xl" : "max-w-md",
-        )}
+      <OnboardingShell
+        stepKey={step}
+        progress={progress}
+        showBack={stepIndex > 0 && step !== "success"}
+        showSkip={step !== "success"}
+        onBack={goBack}
+        onSkip={handleSkip}
+        wide={step === "skin" || step === "platforms"}
+        success={step === "success"}
+        footer={
+          step !== "success" ? (
+            <OnboardingContinueButton
+              disabled={!canContinue && step !== "links" && step !== "profile"}
+              loading={submitting}
+              onClick={() => {
+                if (step === "profile") {
+                  void handleCreateProfile();
+                } else {
+                  goNext();
+                }
+              }}
+            >
+              {step === "skin" ? "Start with this skin" : "Continue"}
+            </OnboardingContinueButton>
+          ) : createdProfile ? (
+            <OnboardingContinueButton
+              className="onboarding__continue--success"
+              onClick={() => {
+                router.replace("/dashboard");
+                router.refresh();
+              }}
+            >
+              Continue building your page
+            </OnboardingContinueButton>
+          ) : null
+        }
       >
-        <div className="mb-10 flex justify-center">
-          <Logo size="md" />
-        </div>
+        {step !== "success" ? (
+          <>
+            <h1 className="onboarding__title">{copy.title}</h1>
+            {copy.description ? (
+              <p className="onboarding__description">{copy.description}</p>
+            ) : null}
+          </>
+        ) : null}
 
-        <div className="mb-8 flex items-center justify-center gap-2">
-          {stepLabels.map((label, index) => (
-            <div key={label} className="flex items-center gap-2">
-              <div
+        <div className="onboarding__content">
+          {/* {step === "intent" ? (
+            <div className="onboarding-intent">
+              <button
+                type="button"
                 className={cn(
-                  "flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold transition-colors",
-                  index < currentDisplayIndex
-                    ? "bg-clad-success text-white"
-                    : index === currentDisplayIndex
-                      ? "bg-clad-accent text-white"
-                      : "border border-clad-border bg-clad-surface text-clad-ink-muted",
+                  "onboarding-intent__card",
+                  intent === "explore" && "onboarding-intent__card--active",
                 )}
+                onClick={() => setIntent("explore")}
               >
-                {index < currentDisplayIndex ? (
-                  <Check className="h-3.5 w-3.5" weight="bold" />
-                ) : (
-                  index + 1
-                )}
-              </div>
-              {index < stepLabels.length - 1 ? (
-                <div
-                  className={cn(
-                    "h-px w-8 transition-colors",
-                    index < currentDisplayIndex
-                      ? "bg-clad-success"
-                      : "bg-clad-border",
-                  )}
+                <span className="onboarding-intent__label">Explore creators on Cladly</span>
+                <span
+                  className="onboarding-intent__art"
+                  style={{ background: "linear-gradient(135deg, #ff6b6b, #5b4fe8)" }}
+                  aria-hidden
                 />
-              ) : null}
+              </button>
+              <button
+                type="button"
+                className={cn(
+                  "onboarding-intent__card",
+                  intent === "create" && "onboarding-intent__card--active",
+                )}
+                onClick={() => setIntent("create")}
+              >
+                <span className="onboarding-intent__label">Create a Cladly</span>
+                <span
+                  className="onboarding-intent__art"
+                  style={{ background: "linear-gradient(135deg, #c4f542, #ec4899)" }}
+                  aria-hidden
+                />
+              </button>
             </div>
-          ))}
-        </div>
+          ) : null} */}
 
-        <div className="rounded-clad-xl border border-clad-border bg-clad-surface p-8 shadow-[0_24px_80px_var(--clad-shadow-layer)]">
-          <AnimatePresence mode="wait">
-            {step === 0 ? (
-              <motion.div
-                key="step-details"
-                initial={{ opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -24 }}
-                transition={transitions.subtle}
-              >
-                <h1 className="font-display text-2xl font-bold tracking-tight text-clad-ink">
-                  About you
-                </h1>
-                <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
-                  Shown at the top of{" "}
-                  <span className="font-mono text-clad-accent">
-                    cladly.bio/{username}
-                  </span>
-                </p>
+          {step === "skin" ? (
+            <div className="onboarding-skins">
+              {ONBOARDING_SKIN_IDS.map((id) => {
+                const meta = getSkinMeta(id);
+                const active = skinId === id;
 
-                <div className="mt-6 space-y-4">
-                  <ProfileTypeField
-                    value={profileType}
-                    onChange={setProfileType}
-                    disabled={createProfile.isPending}
-                  />
-
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-clad-ink">
-                      Display name
-                    </label>
-                    <Input
-                      value={displayName}
-                      onChange={(event) => setDisplayName(event.target.value)}
-                      placeholder="Alex Rivera"
-                      autoFocus
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-clad-ink">
-                      Bio{" "}
-                      <span className="text-clad-ink-muted">(optional)</span>
-                    </label>
-                    <textarea
-                      value={bio}
-                      onChange={(event) => setBio(event.target.value)}
-                      maxLength={180}
-                      placeholder="Product designer building calm digital experiences."
-                      className="flex min-h-24 w-full rounded-clad-md border border-clad-border-strong bg-clad-surface px-4 py-3 text-sm text-clad-ink transition-colors placeholder:text-clad-ink-muted focus-visible:border-clad-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-clad-accent/15"
-                    />
-                    <p className="text-right font-mono text-[11px] text-clad-ink-muted">
-                      {bio.length}/180
-                    </p>
-                  </div>
-                  <ProfessionField
-                    profession={profession}
-                    professionOther={professionOther}
-                    onProfessionChange={setProfession}
-                    onProfessionOtherChange={setProfessionOther}
-                    disabled={createProfile.isPending}
-                    optional
-                  />
-                </div>
-
-                {error ? (
-                  <p className="mt-3 text-sm text-clad-error">{error}</p>
-                ) : null}
-
-                <Button
-                  className="mt-6 w-full"
-                  onClick={handleCreate}
-                  disabled={
-                    createProfile.isPending || displayName.trim().length < 2
-                  }
-                >
-                  {createProfile.isPending ? (
-                    <CircleNotch className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <>
-                      Create my page
-                      <ArrowRight className="h-4 w-4" weight="bold" />
-                    </>
-                  )}
-                </Button>
-              </motion.div>
-            ) : null}
-
-            {step === 1 && showPricingStep ? (
-              <motion.div
-                key="step-pricing"
-                initial={{ opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -24 }}
-                transition={transitions.subtle}
-              >
-                <OnboardingPricingStep
-                  billingInterval={billingInterval}
-                  checkoutPlan={checkoutPlan}
-                  onIntervalChange={setBillingInterval}
-                  onSelectPlan={(plan) => void handleCheckout(plan)}
-                  onContinueFree={() => setStep(polishStep())}
-                />
-              </motion.div>
-            ) : null}
-
-            {polishActive && profileId ? (
-              <motion.div
-                key="step-polish"
-                initial={{ opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -24 }}
-                transition={transitions.subtle}
-              >
-                <OnboardingPolishStep
-                  profileId={profileId}
-                  baseSkinId={baseSkinId}
-                  displayName={displayName}
-                  bio={bio}
-                  profession={profession}
-                  professionOther={professionOther}
-                  profileType={profileType}
-                  onComplete={() => {
-                    setPagePolished(true);
-                    setStep(doneStep());
-                  }}
-                  onSkip={() => setStep(doneStep())}
-                />
-              </motion.div>
-            ) : null}
-
-            {doneActive ? (
-              <motion.div
-                key="step-done"
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={transitions.smooth}
-                className="text-center"
-              >
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-clad-success/15 text-clad-success">
-                  <Check className="h-7 w-7" weight="bold" />
-                </div>
-
-                <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-clad-ink">
-                  You&apos;re live
-                </h1>
-                <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
-                  Your page is published. Share it at{" "}
-                  <a
-                    href={`/${username}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono font-medium text-clad-accent hover:underline"
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={cn(
+                      "onboarding-skin",
+                      active && "onboarding-skin--active",
+                    )}
+                    onClick={() => setSkinId(id)}
+                    aria-pressed={active}
+                    aria-label={meta.name}
                   >
-                    cladly.bio/{username}
-                  </a>
-                </p>
+                    <div className="onboarding-skin__phone-wrap">
+                      {active ? (
+                        <span className="onboarding-skin__check" aria-hidden>
+                          <Check weight="bold" />
+                        </span>
+                      ) : null}
+                      <OnboardingSkinPreview skinId={id} />
+                    </div>
+                    <span className="onboarding-skin__label">{meta.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
 
-                {pagePolished ? (
-                  <Button className="mt-8 w-full" onClick={handleDoneAction}>
-                    Continue to my page
-                    <ArrowRight className="h-4 w-4" weight="bold" />
-                  </Button>
-                ) : (
-                  <Button className="mt-8 w-full" onClick={handleDoneAction}>
-                    Customize your page
-                    <ArrowRight className="h-4 w-4" weight="bold" />
-                  </Button>
-                )}
-              </motion.div>
-            ) : null}
-          </AnimatePresence>
+          {step === "platforms" ? (
+            <div className="onboarding-platforms">
+              {ONBOARDING_PLATFORM_IDS.map((platform) => {
+                const active = selectedPlatforms.includes(platform);
+
+                return (
+                  <button
+                    key={platform}
+                    type="button"
+                    className={cn(
+                      "onboarding-platform",
+                      active && "onboarding-platform--active",
+                    )}
+                    onClick={() => togglePlatform(platform)}
+                    aria-pressed={active}
+                  >
+                    <span className="onboarding-platform__icon">
+                      <PlatformIcon platform={platform} className="h-6 w-6" />
+                    </span>
+                    <span className="onboarding-platform__name">
+                      {platformLabel(platform)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {step === "links" ? (
+            <div>
+              {selectedPlatforms.length > 0 ? (
+                <div className="onboarding-links__section">
+                  <h2 className="onboarding-links__heading">Your selections</h2>
+                  {selectedPlatforms.map((platform) => (
+                    <div key={platform} className="onboarding-links__field">
+                      <div className="onboarding-links__row">
+                        <div className="onboarding-links__icon">
+                          <PlatformIcon
+                            platform={platform}
+                            className="h-5 w-5"
+                          />
+                        </div>
+                        <input
+                          className={cn(
+                            "onboarding-links__input",
+                            platformLinkErrors[platform] &&
+                              "onboarding-links__input--error",
+                          )}
+                          placeholder={getPlatform(platform).placeholder}
+                          value={platformHandles[platform] ?? ""}
+                          aria-invalid={Boolean(platformLinkErrors[platform])}
+                          onChange={(event) => {
+                            setPlatformHandles((current) => ({
+                              ...current,
+                              [platform]: event.target.value.replace(/^@/, ""),
+                            }));
+                            if (platformLinkErrors[platform]) {
+                              setPlatformLinkErrors((current) => {
+                                const next = { ...current };
+                                delete next[platform];
+                                return next;
+                              });
+                            }
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="onboarding-links__action"
+                          aria-label={`Remove ${platformLabel(platform)}`}
+                          onClick={() => removeSelectedPlatform(platform)}
+                        >
+                          <X className="h-4 w-4" weight="bold" />
+                        </button>
+                      </div>
+                      {platformLinkErrors[platform] ? (
+                        <p className="onboarding-links__error">
+                          {platformLinkErrors[platform]}
+                        </p>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              <div className="onboarding-links__section">
+                <h2 className="onboarding-links__heading">Additional links</h2>
+                {additionalLinks.map((link, index) => (
+                  <div key={index} className="onboarding-links__field">
+                    <div className="onboarding-links__row">
+                      <div className="onboarding-links__icon">
+                        <LinkSimple className="h-5 w-5 text-clad-ink-muted" />
+                      </div>
+                      <input
+                        className={cn(
+                          "onboarding-links__input",
+                          additionalLinkErrors[index] &&
+                            "onboarding-links__input--error",
+                        )}
+                        placeholder="url"
+                        value={link}
+                        aria-invalid={Boolean(additionalLinkErrors[index])}
+                        onChange={(event) => {
+                          setAdditionalLinks((current) => {
+                            const next = [...current];
+                            next[index] = event.target.value;
+                            return next;
+                          });
+                          if (additionalLinkErrors[index]) {
+                            setAdditionalLinkErrors((current) => {
+                              const next = [...current];
+                              next[index] = undefined;
+                              return next;
+                            });
+                          }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="onboarding-links__action"
+                        aria-label="Remove link"
+                        disabled={additionalLinks.length <= 1}
+                        onClick={() => removeAdditionalLink(index)}
+                      >
+                        <X className="h-4 w-4" weight="bold" />
+                      </button>
+                    </div>
+                    {additionalLinkErrors[index] ? (
+                      <p className="onboarding-links__error">
+                        {additionalLinkErrors[index]}
+                      </p>
+                    ) : null}
+                  </div>
+                ))}
+                {additionalLinks.length < MAX_ONBOARDING_ADDITIONAL_LINKS ? (
+                  <button
+                    type="button"
+                    className="onboarding-links__add"
+                    onClick={addAdditionalLink}
+                  >
+                    <Plus className="h-4 w-4" weight="bold" />
+                    Add another link
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+
+          {step === "profile" ? (
+            <div>
+              <OnboardingAvatarPicker
+                displayName={displayName}
+                previewUrl={avatarPreview}
+                onPreviewChange={setAvatarPreview}
+                onBlobChange={setAvatarBlob}
+              />
+
+              <div className="onboarding-profile__field">
+                <label
+                  className="onboarding-profile__label"
+                  htmlFor="onboarding-name"
+                >
+                  Display name
+                </label>
+                <input
+                  id="onboarding-name"
+                  className="onboarding-profile__input"
+                  value={displayName}
+                  onChange={(event) => setDisplayName(event.target.value)}
+                  autoFocus
+                />
+              </div>
+
+              <div className="onboarding-profile__field">
+                <label
+                  className="onboarding-profile__label"
+                  htmlFor="onboarding-bio"
+                >
+                  Bio
+                </label>
+                <textarea
+                  id="onboarding-bio"
+                  className="onboarding-profile__textarea"
+                  value={bio}
+                  maxLength={180}
+                  onChange={(event) => setBio(event.target.value)}
+                />
+                <p className="onboarding-profile__counter">{bio.length}/180</p>
+              </div>
+
+              {error ? <p className="auth-split-form__error">{error}</p> : null}
+            </div>
+          ) : null}
+
+          {step === "success" && createdProfile ? (
+            <>
+              <h1 className="onboarding__title">Looking good!</h1>
+              <p className="onboarding__description">
+                Your page is off to a great start. Continue building to make it
+                even better.
+              </p>
+              <div className="onboarding-success__phone">
+                <PhonePreview profile={createdProfile} />
+              </div>
+            </>
+          ) : null}
         </div>
-
-        <p className="mt-8 text-center font-display text-sm font-semibold tracking-wide text-clad-ink-muted">
-          Your link, your way.
-        </p>
-      </div>
-    </div>
+      </OnboardingShell>
+    </>
   );
 }

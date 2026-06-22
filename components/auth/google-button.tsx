@@ -1,8 +1,8 @@
 "use client";
 
-import { GoogleLogo } from "@phosphor-icons/react";
-
 import { authClient } from "@/lib/auth-client";
+
+import { GoogleIcon } from "@/components/auth/google-icon";
 
 type GoogleButtonProps = {
   label?: string;
@@ -29,8 +29,10 @@ export function GoogleButton({
 
   return (
     <button type="button" className="cinema-auth-google" onClick={handleGoogleSignIn}>
-      <GoogleLogo className="cinema-auth-google__icon" weight="duotone" />
-      <span>{label}</span>
+      <span className="cinema-auth-google__icon-wrap" aria-hidden>
+        <GoogleIcon className="cinema-auth-google__icon" />
+      </span>
+      <span className="cinema-auth-google__label">{label}</span>
     </button>
   );
 }

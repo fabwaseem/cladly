@@ -94,7 +94,7 @@ export function BlockRenderer({
     case "linkGroup":
       return (
         <BioBlockShell block={block} skinId={skinId}>
-          <LinkGroupBlock config={block.config} variant={variant} />
+          <LinkGroupBlock config={block.config} variant={variant} preview={preview} />
         </BioBlockShell>
       );
     case "button":
@@ -170,7 +170,7 @@ export function BlockRenderer({
     case "social":
       return (
         <BioBlockShell block={block} skinId={skinId}>
-          <SocialBlock config={block.config} variant={variant} />
+          <SocialBlock config={block.config} variant={variant} preview={preview} />
         </BioBlockShell>
       );
     case "faq":

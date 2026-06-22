@@ -3,16 +3,15 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { SkinsCarousel } from "./skins-carousel";
 import {
-  FEATURED_SKINS,
   FEATURES,
   SIGNUP_HREF,
   STATS,
 } from "@/lib/landing/cinematic/constants";
-import { skinDemoHref } from "@/lib/skins/demo-profiles";
 
-import { ArrowUpRight, LogoMark } from "./icons";
-import { Eyebrow, TagChip } from "./ui/primitives";
+import { ArrowUpRight } from "./icons";
+import { Eyebrow } from "./ui/primitives";
 import { LineReveal, Reveal } from "./ui/reveal";
 
 export function SkinsSection() {
@@ -27,53 +26,12 @@ export function SkinsSection() {
           className="cinema-section__title cinema-section__title--center cinema-portfolio__title"
           lines={["Looks that match your work"]}
         />
-
-        <ul className="cinema-portfolio__grid">
-          {FEATURED_SKINS.map((item, index) => (
-            <SkinCard key={item.id} item={item} index={index} />
-          ))}
-        </ul>
       </div>
+
+      <Reveal delay={200} style="fade-up">
+        <SkinsCarousel />
+      </Reveal>
     </section>
-  );
-}
-
-function SkinCard({
-  item,
-  index,
-}: {
-  item: (typeof FEATURED_SKINS)[number];
-  index: number;
-}) {
-  const demoHref = skinDemoHref(item.id) ?? "#skins";
-
-  return (
-    <Reveal delay={index * 90} style="fade-up" className="cinema-portfolio__card-wrap">
-      <Link href={demoHref} className="cinema-portfolio__link">
-        <article className="cinema-portfolio__card">
-          <div className="cinema-portfolio__meta">
-            <span>
-              {item.category} — {item.year}
-            </span>
-            <span className="cinema-portfolio__badge">
-              <ArrowUpRight />
-            </span>
-          </div>
-          <div className="cinema-portfolio__mark" aria-hidden>
-            <LogoMark className="text-[4.5rem] opacity-90" />
-          </div>
-          <div className="cinema-portfolio__bottom">
-            <h3>{item.name}</h3>
-            <p>{item.description}</p>
-            <div className="cinema-portfolio__tags">
-              {item.tags.map((tag) => (
-                <TagChip key={tag}>{tag}</TagChip>
-              ))}
-            </div>
-          </div>
-        </article>
-      </Link>
-    </Reveal>
   );
 }
 
@@ -206,11 +164,7 @@ export function StatsSection() {
   );
 }
 
-function StatNumber({
-  stat,
-}: {
-  stat: (typeof STATS)[number];
-}) {
+function StatNumber({ stat }: { stat: (typeof STATS)[number] }) {
   return useCountUp(stat.value, stat.suffix, {
     prefix: "prefix" in stat ? stat.prefix : undefined,
     display: "display" in stat ? stat.display : undefined,

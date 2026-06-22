@@ -37,7 +37,10 @@ export const UsernameInput = forwardRef<HTMLInputElement, UsernameInputProps>(
             hasError && "username-input__shell--error",
           )}
         >
-          <span className="username-input__prefix">cladly.bio/</span>
+          <span className="username-input__prefix">cladly.bio</span>
+          <span className="username-input__slash" aria-hidden>
+            /
+          </span>
           <input
             {...props}
             ref={ref}
