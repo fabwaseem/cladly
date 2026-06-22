@@ -11,6 +11,7 @@ const PUBLIC_ROUTES = new Set([
   "auth/[...all]",
   "auth/account-restriction",
   "auth/check-signup-email",
+  "auth/check-signup-username",
   "auth/reactivate-account",
   "webhooks/paddle",
   "track/view",

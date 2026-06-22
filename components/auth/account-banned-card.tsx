@@ -1,11 +1,11 @@
 "use client";
 
 import { Prohibit } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { AuthCard } from "@/components/auth/auth-card";
-import { PillButton } from "@/components/landing/cinematic/ui/primitives";
+import { AuthSplitPanel } from "@/components/auth/auth-split-panel";
 
 type RestrictionLookup = {
   restricted: boolean;
@@ -34,9 +34,11 @@ export function AccountBannedCard() {
   }, [banReason, email]);
 
   return (
-    <AuthCard
+    <AuthSplitPanel
       title="Account banned"
       description="Your account has been permanently restricted from Cladly."
+      backHref="/login"
+      backLabel="Back to sign in"
       footer={
         <>
           Need help?{" "}
@@ -61,10 +63,10 @@ export function AccountBannedCard() {
           </p>
         )}
 
-        <PillButton href="/login" variant="dark" className="w-full">
+        <Link href="/login" className="cinema-hero-claim__btn auth-accent-btn">
           Back to sign in
-        </PillButton>
+        </Link>
       </div>
-    </AuthCard>
+    </AuthSplitPanel>
   );
 }

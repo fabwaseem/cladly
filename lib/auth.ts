@@ -9,8 +9,7 @@ import { accountRestrictionPlugin } from "@/lib/auth/account-restriction-plugin"
 import { reactivateDeletedUserPlugin } from "@/lib/auth/reactivate-deleted-user-plugin";
 import {
   runEmailInBackground,
-  sendPasswordChangedEmail,
-  sendPasswordResetOtpEmail,
+  sendSignInOtpEmail,
   sendVerificationOtpEmail,
   sendWelcomeEmail,
 } from "@/lib/email";
@@ -36,40 +35,13 @@ export const auth = betterAuth({
     window: 60,
     max: 60,
     customRules: {
-      "/sign-up/email": { window: 60, max: 5 },
-      "/sign-in/email": { window: 60, max: 10 },
-      "/email-otp/send-verification-otp": { window: 60, max: 3 },
+      "/email-otp/send-verification-otp": { window: 60, max: 5 },
+      "/sign-in/email-otp": { window: 60, max: 10 },
       "/email-otp/verify-email": { window: 60, max: 10 },
-      "/forget-password/email-otp": { window: 60, max: 3 },
-      "/email-otp/reset-password": { window: 60, max: 10 },
     },
   },
   emailAndPassword: {
-    enabled: true,
-    requireEmailVerification: true,
-    autoSignIn: false,
-    minPasswordLength: 8,
-    revokeSessionsOnPasswordReset: true,
-    onPasswordReset: async ({ user }) => {
-      runEmailInBackground("password-changed", () =>
-        sendPasswordChangedEmail({
-          email: user.email,
-          name: user.name,
-        }),
-      );
-    },
-  },
-  emailVerification: {
-    sendOnSignIn: true,
-    autoSignInAfterVerification: true,
-    afterEmailVerification: async (user) => {
-      runEmailInBackground("welcome", () =>
-        sendWelcomeEmail({
-          email: user.email,
-          name: user.name,
-        }),
-      );
-    },
+    enabled: false,
   },
   socialProviders: {
     google: {
@@ -90,21 +62,21 @@ export const auth = betterAuth({
     }),
     emailOTP({
       overrideDefaultEmailVerification: true,
-      sendVerificationOnSignUp: true,
+      sendVerificationOnSignUp: false,
       otpLength: 6,
       expiresIn: 300,
       allowedAttempts: 5,
       async sendVerificationOTP({ email, otp, type }) {
-        if (type === "email-verification") {
-          runEmailInBackground("verification-otp", () =>
-            sendVerificationOtpEmail({ email, otp }),
+        if (type === "sign-in") {
+          runEmailInBackground("sign-in-otp", () =>
+            sendSignInOtpEmail({ email, otp }),
           );
           return;
         }
 
-        if (type === "forget-password") {
-          runEmailInBackground("password-reset-otp", () =>
-            sendPasswordResetOtpEmail({ email, otp }),
+        if (type === "email-verification") {
+          runEmailInBackground("verification-otp", () =>
+            sendVerificationOtpEmail({ email, otp }),
           );
         }
       },

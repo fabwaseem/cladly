@@ -1,46 +1,106 @@
 "use client";
 
-import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { AuthAlert } from "@/components/auth/auth-alert";
+import { AuthContinueButton } from "@/components/auth/auth-continue-button";
 import { AuthDivider } from "@/components/auth/auth-divider";
-import { FormField } from "@/components/auth/form-field";
+import { AuthLink } from "@/components/auth/auth-link";
+import { AuthSplitPanel } from "@/components/auth/auth-split-panel";
 import { GoogleButton } from "@/components/auth/google-button";
-import { PillButton } from "@/components/landing/cinematic/ui/primitives";
-import { Input } from "@/components/ui/input";
-import { PasswordInput } from "@/components/ui/password-input";
+import { EmailInput } from "@/components/ui/email-input";
 import { authClient } from "@/lib/auth-client";
 import { restrictionRedirectPath } from "@/lib/auth/restriction-messages";
 import { safeCallbackUrl } from "@/lib/safe-redirect";
-import { loginSchema, type LoginInput } from "@/lib/validations/auth";
+import {
+  emailOtpSchema,
+  loginEmailSchema,
+  type EmailOtpInput,
+  type LoginEmailInput,
+} from "@/lib/validations/auth";
 
-const inputClassName = "cinema-auth-input";
+type Step = "email" | "otp";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
+  const [step, setStep] = useState<Step>("email");
   const [formError, setFormError] = useState<string | null>(null);
+  const [isSending, setIsSending] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<LoginInput>({
-    resolver: zodResolver(loginSchema),
+  const emailForm = useForm<LoginEmailInput>({
+    resolver: zodResolver(loginEmailSchema),
+    defaultValues: { email: searchParams.get("email") ?? "" },
   });
 
-  async function onSubmit(values: LoginInput) {
+  const otpForm = useForm<EmailOtpInput>({
+    resolver: zodResolver(emailOtpSchema),
+    defaultValues: {
+      email: searchParams.get("email") ?? "",
+      otp: "",
+    },
+  });
+
+  const email = otpForm.watch("email");
+
+  const panelCopy =
+    step === "email"
+      ? {
+          title: "Welcome back",
+          description: "Enter your email and we'll send you a one-time sign-in code.",
+        }
+      : {
+          title: "Check your email",
+          description: "Enter the 6-digit code we sent you to sign in.",
+        };
+
+  async function handleSendCode(values: LoginEmailInput) {
+    setFormError(null);
+    setIsSending(true);
+
+    try {
+      const checkResponse = await fetch("/api/auth/check-login-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: values.email }),
+      });
+
+      if (checkResponse.ok) {
+        const check = (await checkResponse.json()) as { ok: boolean };
+        if (!check.ok) {
+          setFormError("No account found for this email. Create a page first.");
+          return;
+        }
+      }
+
+      const result = await authClient.emailOtp.sendVerificationOtp({
+        email: values.email,
+        type: "sign-in",
+      });
+
+      if (result.error) {
+        setFormError(result.error.message ?? "Unable to send sign-in code.");
+        return;
+      }
+
+      otpForm.setValue("email", values.email);
+      otpForm.setValue("otp", "");
+      setStep("otp");
+    } finally {
+      setIsSending(false);
+    }
+  }
+
+  async function handleVerifyCode(values: EmailOtpInput) {
     setFormError(null);
 
-    const result = await authClient.signIn.email({
+    const result = await authClient.signIn.emailOtp({
       email: values.email,
-      password: values.password,
-      callbackURL: callbackUrl,
+      otp: values.otp,
     });
 
     if (result.error) {
@@ -60,15 +120,7 @@ export function LoginForm() {
         return;
       }
 
-      if (message.includes("verify")) {
-        router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
-        return;
-      }
-
-      setFormError(
-        result.error.message ??
-          "Unable to sign in. If you originally used Google, sign in with Google or use Forgot password to set a password.",
-      );
+      setFormError(result.error.message ?? "Invalid or expired code.");
       return;
     }
 
@@ -76,42 +128,132 @@ export function LoginForm() {
     router.refresh();
   }
 
+  async function handleResend() {
+    const currentEmail = otpForm.getValues("email");
+    if (!currentEmail) return;
+
+    setFormError(null);
+    setIsSending(true);
+
+    try {
+      const result = await authClient.emailOtp.sendVerificationOtp({
+        email: currentEmail,
+        type: "sign-in",
+      });
+
+      if (result.error) {
+        setFormError(result.error.message ?? "Unable to resend code.");
+      }
+    } finally {
+      setIsSending(false);
+    }
+  }
+
+  let formContent: React.ReactNode;
+
+  if (step === "otp") {
+    formContent = (
+      <form onSubmit={otpForm.handleSubmit(handleVerifyCode)} className="auth-split-form">
+        <AuthAlert variant="success">
+          We sent a 6-digit code to <strong>{email}</strong>.
+        </AuthAlert>
+
+        <div className="auth-split-form__field">
+          <label className="auth-split-form__label" htmlFor="login-otp">
+            Sign-in code
+          </label>
+          <input
+            id="login-otp"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            placeholder="6-digit code"
+            maxLength={6}
+            className="auth-split-form__input"
+            style={{ textAlign: "center", letterSpacing: "0.35em" }}
+            {...otpForm.register("otp")}
+          />
+          {otpForm.formState.errors.otp?.message ? (
+            <p className="auth-split-form__error">{otpForm.formState.errors.otp.message}</p>
+          ) : null}
+        </div>
+
+        {formError ? <AuthAlert variant="error">{formError}</AuthAlert> : null}
+
+        <AuthContinueButton loading={otpForm.formState.isSubmitting}>Sign in</AuthContinueButton>
+
+        <button
+          type="button"
+          className="auth-split-form__text-btn"
+          disabled={isSending}
+          onClick={() => void handleResend()}
+        >
+          {isSending ? "Sending..." : "Resend code"}
+        </button>
+
+        <button
+          type="button"
+          className="auth-split-form__text-btn"
+          onClick={() => {
+            setStep("email");
+            setFormError(null);
+          }}
+        >
+          Use a different email
+        </button>
+      </form>
+    );
+  } else {
+    formContent = (
+      <form onSubmit={emailForm.handleSubmit(handleSendCode)} className="auth-split-form">
+        <GoogleButton label="Sign in with Google" callbackURL={callbackUrl} />
+
+        <AuthDivider />
+
+        <div className="auth-split-form__field">
+          <label className="auth-split-form__label" htmlFor="login-email">
+            Email
+          </label>
+          <EmailInput
+            id="login-email"
+            placeholder="you@studio.com"
+            inputClassName="auth-split-form__input"
+            {...emailForm.register("email")}
+          />
+          {emailForm.formState.errors.email?.message ? (
+            <p className="auth-split-form__error">{emailForm.formState.errors.email.message}</p>
+          ) : null}
+        </div>
+
+        {formError ? <AuthAlert variant="error">{formError}</AuthAlert> : null}
+
+        <AuthContinueButton loading={isSending}>Continue</AuthContinueButton>
+      </form>
+    );
+  }
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="cinema-auth-form">
-      <GoogleButton label="Sign in with Google" callbackURL={callbackUrl} />
-
-      <AuthDivider />
-
-      <FormField label="Email" error={errors.email?.message}>
-        <Input
-          type="email"
-          autoComplete="email"
-          placeholder="you@studio.com"
-          className={inputClassName}
-          {...register("email")}
-        />
-      </FormField>
-
-      <FormField label="Password" error={errors.password?.message}>
-        <PasswordInput
-          autoComplete="current-password"
-          placeholder="••••••••"
-          className={inputClassName}
-          {...register("password")}
-        />
-      </FormField>
-
-      <div className="cinema-auth-form__row">
-        <Link href="/forgot-password" className="cinema-auth-link">
-          Forgot password?
-        </Link>
-      </div>
-
-      {formError ? <AuthAlert variant="error">{formError}</AuthAlert> : null}
-
-      <PillButton type="submit" variant="dark" arrow="right" disabled={isSubmitting} className="w-full">
-        {isSubmitting ? "Signing in..." : "Sign in"}
-      </PillButton>
-    </form>
+    <AuthSplitPanel
+      title={panelCopy.title}
+      description={panelCopy.description}
+      backHref={step === "email" ? "/" : null}
+      onBack={
+        step === "otp"
+          ? () => {
+              setStep("email");
+              setFormError(null);
+            }
+          : undefined
+      }
+      animationKey={step}
+      footer={
+        step === "email" ? (
+          <>
+            Don&apos;t have an account? <AuthLink href="/signup">Create one</AuthLink>
+          </>
+        ) : undefined
+      }
+    >
+      {formContent}
+    </AuthSplitPanel>
   );
 }

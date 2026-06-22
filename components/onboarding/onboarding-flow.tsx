@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowLeft,
   ArrowRight,
   Check,
   CircleNotch,
@@ -24,7 +23,6 @@ import { Input } from "@/components/ui/input";
 import type { PaidPlanId } from "@/lib/api/billing-client";
 import { startCheckout, confirmCheckout } from "@/lib/api/billing-client";
 import type { BillingInterval } from "@/lib/billing/plans";
-import { checkUsername } from "@/lib/api/profile-client";
 import { useCreateProfile } from "@/lib/hooks/use-profile";
 import { type ProfessionId } from "@/lib/professions";
 import { type ProfileType } from "@/lib/profile/types";
@@ -35,14 +33,12 @@ import {
   clearStoredPendingUsername,
   readStoredPendingUsername,
   readUsernameParam,
-  storePendingUsername,
 } from "@/lib/auth/pending-username";
-import { createProfileSchema, usernameSchema } from "@/lib/validations/profile";
+import { createProfileSchema } from "@/lib/validations/profile";
 
 type Step = 0 | 1 | 2 | 3 | 4;
 
 const stepsWithPricing = [
-  "Claim your link",
   "About you",
   "Pick a plan",
   "Polish your page",
@@ -50,7 +46,6 @@ const stepsWithPricing = [
 ] as const;
 
 const stepsWithoutPricing = [
-  "Claim your link",
   "About you",
   "Polish your page",
   "You're set",
@@ -78,7 +73,6 @@ export function OnboardingFlow({
   const [profileId, setProfileId] = useState<string | null>(null);
   const [baseSkinId, setBaseSkinId] = useState("skin.base");
   const [error, setError] = useState<string | null>(null);
-  const [checking, setChecking] = useState(false);
   const [checkoutPlan, setCheckoutPlan] = useState<PaidPlanId | null>(null);
   const [billingInterval, setBillingInterval] =
     useState<BillingInterval>("monthly");
@@ -91,17 +85,20 @@ export function OnboardingFlow({
 
     if (initial) {
       setUsername(initial);
+      return;
     }
-  }, [searchParams]);
+
+    router.replace("/signup");
+  }, [router, searchParams]);
 
   const stepLabels = showPricingStep ? stepsWithPricing : stepsWithoutPricing;
 
   function polishStep(): Step {
-    return showPricingStep ? 3 : 2;
+    return showPricingStep ? 2 : 1;
   }
 
   function doneStep(): Step {
-    return showPricingStep ? 4 : 3;
+    return showPricingStep ? 3 : 2;
   }
 
   function displayStepIndex(current: Step): number {
@@ -121,34 +118,13 @@ export function OnboardingFlow({
     })();
   });
 
-  async function handleUsernameNext() {
-    setError(null);
-
-    const parsed = usernameSchema.safeParse(username);
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Invalid username");
-      return;
-    }
-
-    setChecking(true);
-    try {
-      const result = await checkUsername(parsed.data);
-      if (!result.available) {
-        setError(result.reason ?? "That username is taken");
-        return;
-      }
-      setUsername(parsed.data);
-      storePendingUsername(parsed.data);
-      setStep(1);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not check username");
-    } finally {
-      setChecking(false);
-    }
-  }
-
   async function handleCreate() {
     setError(null);
+
+    if (!username) {
+      router.replace("/signup");
+      return;
+    }
 
     const parsed = createProfileSchema.safeParse({
       username,
@@ -172,7 +148,7 @@ export function OnboardingFlow({
         clearStoredPendingUsername();
       }
       toast.success("Your page is ready");
-      setStep(showPricingStep ? 2 : polishStep());
+      setStep(showPricingStep ? 1 : polishStep());
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Could not create your page";
@@ -216,7 +192,7 @@ export function OnboardingFlow({
       <div
         className={cn(
           "relative w-full",
-          step === 2 && showPricingStep ? "max-w-4xl" : "max-w-md",
+          step === 1 && showPricingStep ? "max-w-4xl" : "max-w-md",
         )}
       >
         <div className="mb-10 flex justify-center">
@@ -260,74 +236,6 @@ export function OnboardingFlow({
           <AnimatePresence mode="wait">
             {step === 0 ? (
               <motion.div
-                key="step-username"
-                initial={{ opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -24 }}
-                transition={transitions.subtle}
-              >
-                <h1 className="font-display text-2xl font-bold tracking-tight text-clad-ink">
-                  Claim your link
-                </h1>
-                <p className="mt-2 text-sm leading-relaxed text-clad-ink-muted">
-                  This is the link you&apos;ll paste in every bio. You can
-                  change it later in settings.
-                </p>
-
-                <div className="mt-6 space-y-4">
-                  <ProfileTypeField
-                    value={profileType}
-                    onChange={setProfileType}
-                    disabled={checking}
-                  />
-
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-clad-ink">
-                      Username
-                    </label>
-                    <div className="flex overflow-hidden rounded-clad-md border border-clad-border-strong bg-clad-surface focus-within:border-clad-accent">
-                      <span className="flex items-center border-r border-clad-border bg-clad-surface-2 px-4 font-mono text-sm text-clad-ink-muted">
-                        cladly.bio/
-                      </span>
-                      <Input
-                        value={username}
-                        onChange={(event) =>
-                          setUsername(event.target.value.toLowerCase().trim())
-                        }
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter") handleUsernameNext();
-                        }}
-                        placeholder="yourname"
-                        autoFocus
-                        className="border-0 font-mono focus-visible:ring-0"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {error ? (
-                  <p className="mt-3 text-sm text-clad-error">{error}</p>
-                ) : null}
-
-                <Button
-                  className="mt-6 w-full"
-                  onClick={handleUsernameNext}
-                  disabled={checking || username.length === 0}
-                >
-                  {checking ? (
-                    <CircleNotch className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <>
-                      Continue
-                      <ArrowRight className="h-4 w-4" weight="bold" />
-                    </>
-                  )}
-                </Button>
-              </motion.div>
-            ) : null}
-
-            {step === 1 ? (
-              <motion.div
                 key="step-details"
                 initial={{ opacity: 0, x: 24 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -345,6 +253,12 @@ export function OnboardingFlow({
                 </p>
 
                 <div className="mt-6 space-y-4">
+                  <ProfileTypeField
+                    value={profileType}
+                    onChange={setProfileType}
+                    disabled={createProfile.isPending}
+                  />
+
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-clad-ink">
                       Display name
@@ -386,35 +300,26 @@ export function OnboardingFlow({
                   <p className="mt-3 text-sm text-clad-error">{error}</p>
                 ) : null}
 
-                <div className="mt-6 flex gap-3">
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      setError(null);
-                      setStep(0);
-                    }}
-                  >
-                    <ArrowLeft className="h-4 w-4" weight="bold" />
-                    Back
-                  </Button>
-                  <Button
-                    className="flex-1"
-                    onClick={handleCreate}
-                    disabled={
-                      createProfile.isPending || displayName.trim().length < 2
-                    }
-                  >
-                    {createProfile.isPending ? (
-                      <CircleNotch className="h-4 w-4 animate-spin" />
-                    ) : (
-                      "Create my page"
-                    )}
-                  </Button>
-                </div>
+                <Button
+                  className="mt-6 w-full"
+                  onClick={handleCreate}
+                  disabled={
+                    createProfile.isPending || displayName.trim().length < 2
+                  }
+                >
+                  {createProfile.isPending ? (
+                    <CircleNotch className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <>
+                      Create my page
+                      <ArrowRight className="h-4 w-4" weight="bold" />
+                    </>
+                  )}
+                </Button>
               </motion.div>
             ) : null}
 
-            {step === 2 && showPricingStep ? (
+            {step === 1 && showPricingStep ? (
               <motion.div
                 key="step-pricing"
                 initial={{ opacity: 0, x: 24 }}

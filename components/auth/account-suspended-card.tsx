@@ -1,11 +1,11 @@
 "use client";
 
 import { Clock, ShieldWarning } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { AuthCard } from "@/components/auth/auth-card";
-import { PillButton } from "@/components/landing/cinematic/ui/primitives";
+import { AuthSplitPanel } from "@/components/auth/auth-split-panel";
 import { formatDateTime, formatRelativeTime } from "@/lib/format/date";
 
 type RestrictionLookup = {
@@ -40,9 +40,11 @@ export function AccountSuspendedCard() {
   }, [email, expiresAt]);
 
   return (
-    <AuthCard
+    <AuthSplitPanel
       title="Account suspended"
       description="Your account is temporarily restricted. You can sign in again after the suspension ends."
+      backHref="/login"
+      backLabel="Back to sign in"
       footer={
         <>
           Need help?{" "}
@@ -79,10 +81,10 @@ export function AccountSuspendedCard() {
           </p>
         ) : null}
 
-        <PillButton href="/login" variant="dark" className="w-full">
+        <Link href="/login" className="cinema-hero-claim__btn auth-accent-btn">
           Back to sign in
-        </PillButton>
+        </Link>
       </div>
-    </AuthCard>
+    </AuthSplitPanel>
   );
 }

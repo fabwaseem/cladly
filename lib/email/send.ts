@@ -6,6 +6,7 @@ import {
 import { logEmailDevFallback, logEmailFailure } from "@/lib/email/logger";
 import { renderPasswordChangedEmail } from "@/lib/email/templates/password-changed";
 import { renderPasswordResetOtpEmail } from "@/lib/email/templates/password-reset-otp";
+import { renderSignInOtpEmail } from "@/lib/email/templates/sign-in-otp";
 import { renderVerificationOtpEmail } from "@/lib/email/templates/verification-otp";
 import { renderWelcomeEmail } from "@/lib/email/templates/welcome";
 
@@ -39,6 +40,27 @@ async function deliverEmail({ to, subject, html, text, kind }: SendEmailInput) {
     logEmailFailure({ to, kind, error });
     throw error;
   }
+}
+
+export async function sendSignInOtpEmail({
+  email,
+  otp,
+  name,
+}: {
+  email: string;
+  otp: string;
+  name?: string;
+}) {
+  const html = renderSignInOtpEmail({ otp, name });
+  const text = `Your Cladly sign-in code is ${otp}. It expires in 5 minutes.`;
+
+  return deliverEmail({
+    to: email,
+    subject: "Your Cladly sign-in code",
+    html,
+    text,
+    kind: "sign-in-otp",
+  });
 }
 
 export async function sendVerificationOtpEmail({
