@@ -16,6 +16,7 @@ import { EmailInput } from "@/components/ui/email-input";
 import { UsernameInput } from "@/components/ui/username-input";
 import { authClient } from "@/lib/auth-client";
 import {
+  buildOnboardingHref,
   normalizePendingUsername,
   parsePendingUsername,
   readStoredPendingUsername,
@@ -46,6 +47,7 @@ export function SignupForm({ defaultUsername = "" }: SignupFormProps) {
   const [isCheckingUsername, setIsCheckingUsername] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [usernameSuggestions, setUsernameSuggestions] = useState<string[]>([]);
+  const [googleCallbackUrl, setGoogleCallbackUrl] = useState("/onboarding");
   const { cooldown: resendCooldown, restartCooldown, canResend } = useOtpResendCooldown(
     step === "otp",
   );
@@ -70,6 +72,10 @@ export function SignupForm({ defaultUsername = "" }: SignupFormProps) {
       usernameForm.setValue("username", defaultUsername);
       storePendingUsername(defaultUsername);
     }
+
+    const pending =
+      parsePendingUsername(defaultUsername) ?? readStoredPendingUsername();
+    setGoogleCallbackUrl(buildOnboardingHref(pending));
   }, [defaultUsername, usernameForm]);
 
   const otpEmail = otpForm.watch("email");
@@ -210,7 +216,7 @@ export function SignupForm({ defaultUsername = "" }: SignupFormProps) {
       return;
     }
 
-    router.push("/onboarding");
+    router.push(buildOnboardingHref(usernameForm.getValues("username")));
     router.refresh();
   }
 
@@ -342,7 +348,7 @@ export function SignupForm({ defaultUsername = "" }: SignupFormProps) {
       <form onSubmit={emailForm.handleSubmit(handleEmailContinue)} className="auth-split-form">
         <GoogleButton
           label="Sign up with Google"
-          callbackURL="/onboarding"
+          callbackURL={googleCallbackUrl}
           onBeforeSignIn={() => {
             const pending =
               parsePendingUsername(defaultUsername) ??

@@ -2,7 +2,7 @@
 
 import { Check, LinkSimple, Plus, X } from "@phosphor-icons/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { PhonePreview } from "@/components/dashboard/phone-preview";
 import { PlatformIcon } from "@/components/icons/platform-icon";
@@ -22,8 +22,11 @@ import {
 import { replaceProfileImage } from "@/lib/api/upload-client";
 import {
   clearStoredPendingUsername,
+  normalizePendingUsername,
+  parsePendingUsername,
   readStoredPendingUsername,
   readUsernameParam,
+  storePendingUsername,
 } from "@/lib/auth/pending-username";
 import { useCreateProfile } from "@/lib/hooks/use-profile";
 import {
@@ -46,7 +49,10 @@ import {
 } from "@/lib/onboarding/constants";
 import { getPlatform, type PlatformId } from "@/lib/links/platforms";
 import { getSkinMeta } from "@/lib/skins/registry";
-import { defaultDisplayNameFromUsername } from "@/lib/validations/profile";
+import {
+  defaultDisplayNameFromUsername,
+  usernameSchema,
+} from "@/lib/validations/profile";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -60,6 +66,10 @@ const STEP_COPY: Record<
   //   title: "I'm on Cladly to…",
   //   description: "",
   // },
+  username: {
+    title: "Claim your link",
+    description: "Pick the handle your page will live on. You can change it later.",
+  },
   skin: {
     title: "Select a theme",
     description:
@@ -85,8 +95,18 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
   const searchParams = useSearchParams();
   const createProfile = useCreateProfile();
 
-  const [stepIndex, setStepIndex] = useState(0);
-  const [username, setUsername] = useState("");
+  // Available during SSR, so the flow renders the right step on first paint.
+  const usernameFromUrl = parsePendingUsername(readUsernameParam(searchParams));
+
+  const [stepIndex, setStepIndex] = useState(() =>
+    usernameFromUrl ? ONBOARDING_STEPS.indexOf("skin") : 0,
+  );
+  const [username, setUsername] = useState(usernameFromUrl ?? "");
+  const [usernameDraft, setUsernameDraft] = useState(usernameFromUrl ?? "");
+  const [usernameError, setUsernameError] = useState<string | null>(null);
+  const [usernameSuggestions, setUsernameSuggestions] = useState<string[]>([]);
+  const [checkingUsername, setCheckingUsername] = useState(false);
+  const resolvedInitialUsername = useRef(false);
   // const [intent, setIntent] = useState<Intent | null>(null);
   const [skinId, setSkinId] = useState("skin.base");
   const [selectedPlatforms, setSelectedPlatforms] = useState<PlatformId[]>([]);
@@ -96,7 +116,10 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
   const [additionalLinks, setAdditionalLinks] = useState<string[]>(
     Array.from({ length: INITIAL_ADDITIONAL_LINK_COUNT }, () => ""),
   );
-  const [displayName, setDisplayName] = useState(defaultName);
+  const [displayName, setDisplayName] = useState(
+    defaultName ||
+      (usernameFromUrl ? defaultDisplayNameFromUsername(usernameFromUrl) : ""),
+  );
   const [bio, setBio] = useState("");
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [avatarBlob, setAvatarBlob] = useState<Blob | null>(null);
@@ -112,21 +135,27 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
 
   const step = ONBOARDING_STEPS[stepIndex];
 
+  // Fall back to the username stashed during signup when it is not in the URL
+  // (the Google round-trip). If neither source has one the flow simply opens on
+  // its own username step — it must never bounce back to /signup, because the
+  // proxy sends authenticated users from /signup to onboarding again and that
+  // ping-pongs forever against the dashboard's "no profile" redirect.
   useEffect(() => {
-    const fromUrl = readUsernameParam(searchParams);
-    const fromStorage = readStoredPendingUsername();
-    const initial = fromUrl || fromStorage || "";
+    if (resolvedInitialUsername.current) return;
+    resolvedInitialUsername.current = true;
 
-    if (initial) {
-      setUsername(initial);
-      if (!defaultName) {
-        setDisplayName(defaultDisplayNameFromUsername(initial));
-      }
-      return;
+    if (usernameFromUrl) return;
+
+    const stored = readStoredPendingUsername();
+    if (!stored) return;
+
+    setUsername(stored);
+    setUsernameDraft(stored);
+    if (!defaultName) {
+      setDisplayName(defaultDisplayNameFromUsername(stored));
     }
-
-    router.replace("/signup");
-  }, [defaultName, router, searchParams]);
+    setStepIndex(ONBOARDING_STEPS.indexOf("skin"));
+  }, [defaultName, usernameFromUrl]);
 
   const progress = useMemo(() => {
     if (step === "success") return 100;
@@ -168,6 +197,58 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
     goToStep(stepIndex - 1);
   }
 
+  async function confirmUsername() {
+    if (checkingUsername) return;
+
+    const parsed = usernameSchema.safeParse(usernameDraft);
+
+    if (!parsed.success) {
+      setUsernameError(
+        parsed.error.issues[0]?.message ?? "Pick a valid username",
+      );
+      return;
+    }
+
+    const candidate = parsed.data;
+
+    setUsernameError(null);
+    setUsernameSuggestions([]);
+    setCheckingUsername(true);
+
+    try {
+      const response = await fetch("/api/auth/check-signup-username", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: candidate }),
+      });
+
+      const result = (await response.json()) as {
+        available: boolean;
+        reason: string | null;
+        suggestions?: string[];
+      };
+
+      if (!result.available) {
+        setUsernameError(result.reason ?? "That username is already taken");
+        setUsernameSuggestions(result.suggestions ?? []);
+        return;
+      }
+
+      setUsername(candidate);
+      storePendingUsername(candidate);
+      if (!displayName.trim()) {
+        setDisplayName(defaultDisplayNameFromUsername(candidate));
+      }
+      goToStepById("skin");
+    } catch (err) {
+      setUsernameError(
+        err instanceof Error ? err.message : "Could not check that username",
+      );
+    } finally {
+      setCheckingUsername(false);
+    }
+  }
+
   function goNext() {
     // if (step === "intent") {
     //   if (intent === "explore") {
@@ -179,6 +260,11 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
     //   goToStepById("skin");
     //   return;
     // }
+
+    if (step === "username") {
+      void confirmUsername();
+      return;
+    }
 
     if (step === "skin") {
       goToStepById("platforms");
@@ -201,6 +287,9 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
   }
 
   function handleSkip() {
+    // The username is required, so this step is never skippable.
+    if (step === "username") return;
+
     // if (step === "intent") {
     //   setIntent("create");
     //   goToStepById("skin");
@@ -283,7 +372,7 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
 
   async function handleCreateProfile() {
     if (!username) {
-      router.replace("/signup");
+      goToStepById("username");
       return;
     }
 
@@ -346,23 +435,34 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Could not create your page";
-      setError(message);
       toast.error(message);
+
+      // The username was claimed between signup and now — the profile step has
+      // no field for it, so send them back rather than leaving a dead end.
+      if (message.toLowerCase().includes("username")) {
+        setUsernameError(message);
+        goToStepById("username");
+        return;
+      }
+
+      setError(message);
     } finally {
       setSubmitting(false);
     }
   }
 
   const canContinue =
-    step === "skin"
-      ? Boolean(skinId)
-      : step === "platforms"
-        ? selectedPlatforms.length > 0
-        : step === "links"
-          ? true
-          : step === "profile"
-            ? displayName.trim().length >= 2
-            : false;
+    step === "username"
+      ? Boolean(parsePendingUsername(usernameDraft))
+      : step === "skin"
+        ? Boolean(skinId)
+        : step === "platforms"
+          ? selectedPlatforms.length > 0
+          : step === "links"
+            ? true
+            : step === "profile"
+              ? displayName.trim().length >= 2
+              : false;
 
   const copy =
     step !== "success"
@@ -379,7 +479,7 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
         stepKey={step}
         progress={progress}
         showBack={stepIndex > 0 && step !== "success"}
-        showSkip={step !== "success"}
+        showSkip={step !== "success" && step !== "username"}
         onBack={goBack}
         onSkip={handleSkip}
         wide={step === "skin" || step === "platforms"}
@@ -388,7 +488,7 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
           step !== "success" ? (
             <OnboardingContinueButton
               disabled={!canContinue && step !== "links" && step !== "profile"}
-              loading={submitting}
+              loading={submitting || checkingUsername}
               onClick={() => {
                 if (step === "profile") {
                   void handleCreateProfile();
@@ -456,6 +556,77 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
               </button>
             </div>
           ) : null} */}
+
+          {step === "username" ? (
+            <div className="onboarding-username">
+              <div className="onboarding-profile__field">
+                <label
+                  className="onboarding-profile__label"
+                  htmlFor="onboarding-username"
+                >
+                  Your Cladly link
+                </label>
+                <div
+                  className={cn(
+                    "onboarding-username__shell",
+                    usernameError && "onboarding-username__shell--error",
+                  )}
+                >
+                  <span className="onboarding-username__prefix">
+                    cladly.bio/
+                  </span>
+                  <input
+                    id="onboarding-username"
+                    className="onboarding-username__input"
+                    placeholder="yourname"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    autoFocus
+                    value={usernameDraft}
+                    aria-invalid={Boolean(usernameError)}
+                    onChange={(event) => {
+                      setUsernameDraft(
+                        normalizePendingUsername(event.target.value),
+                      );
+                      setUsernameError(null);
+                      setUsernameSuggestions([]);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        void confirmUsername();
+                      }
+                    }}
+                  />
+                </div>
+                {usernameError ? (
+                  <p className="onboarding-links__error" role="alert">
+                    {usernameError}
+                  </p>
+                ) : null}
+                {usernameSuggestions.length > 0 ? (
+                  <div className="onboarding-username__suggestions">
+                    {usernameSuggestions.map((suggestion) => (
+                      <button
+                        key={suggestion}
+                        type="button"
+                        className="onboarding-username__suggestion"
+                        onClick={() => {
+                          setUsernameDraft(suggestion);
+                          setUsernameError(null);
+                          setUsernameSuggestions([]);
+                        }}
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
 
           {step === "skin" ? (
             <div className="onboarding-skins">

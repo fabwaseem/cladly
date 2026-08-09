@@ -40,7 +40,11 @@ export function proxy(request: NextRequest) {
   }
 
   if (isAuthRoute(pathname) && isAuthenticated) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    // Signed-in users land on onboarding, which forwards to the dashboard once a
+    // profile exists. Sending /signup straight to /dashboard instead would let a
+    // profile-less user bounce dashboard -> onboarding -> signup -> dashboard.
+    const target = pathname === "/signup" ? "/onboarding" : "/dashboard";
+    return NextResponse.redirect(new URL(target, request.url));
   }
 
   return NextResponse.next();

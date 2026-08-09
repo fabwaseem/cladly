@@ -31,6 +31,17 @@ export function buildSignupHref(username?: string | null): string {
   return `/signup?username=${encodeURIComponent(parsed)}`;
 }
 
+/**
+ * Onboarding reads the username from this param first and falls back to
+ * localStorage, so carrying it in the URL keeps the flow working when storage
+ * is unavailable (private browsing, cross-device magic links).
+ */
+export function buildOnboardingHref(username?: string | null): string {
+  const parsed = parsePendingUsername(username);
+  if (!parsed) return "/onboarding";
+  return `/onboarding?username=${encodeURIComponent(parsed)}`;
+}
+
 export function storePendingUsername(username: string | null | undefined) {
   if (typeof window === "undefined") return;
 

@@ -2,6 +2,7 @@ import type { PlatformId } from "@/lib/links/platforms";
 
 export const ONBOARDING_STEPS = [
   // "intent",
+  "username",
   "skin",
   "platforms",
   "links",
