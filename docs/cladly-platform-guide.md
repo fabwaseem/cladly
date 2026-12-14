@@ -826,4 +826,3 @@ Access: users with **admin role** (Better Auth admin plugin).
 | `cladly-layout-system-architecture.md` | Future bento/grid layout plans |
 | `cladly-ai-skin-prompt-and-guide.md` | AI skin generation prompt reference |
 | `billing-and-pricing.md` | Canonical pricing & credit rules |
-| `link-in-bio-exploration.md` | Product strategy & competitive positioning |

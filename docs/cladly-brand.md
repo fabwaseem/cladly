@@ -3,7 +3,7 @@
 > **Product:** Link-in-bio for growing and owning your audience  
 > **Domain:** `cladly.bio`  
 > **Last updated:** June 2026  
-> **Companion doc:** `link-in-bio-exploration.md` (product strategy & skin specs)
+> **Companion docs:** see `cladly-platform-guide.md`
 
 ---
 
